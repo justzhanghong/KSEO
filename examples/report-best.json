@@ -13,7 +13,9 @@
           "run_dir": "runs/best",
           "label": "Best当前正式部署"
         }
-      ]
+      ],
+      "analysis_file": null,
+      "deployment_notes_file": null
     }
   ],
   "pdf_renderer": {

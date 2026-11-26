@@ -276,8 +276,8 @@
     },
     {
       "path": "tools/serving_reports.py",
-      "sha256": "bfaa109afda5aa2c5164d369e6d625a2b47db0b672675f8853851e6397b0894d",
-      "scope": "独立报告的窄屏长文本换行与导航修复；测量、数据、列合同和模型执行不变。"
+      "sha256": "9f47797776992e1aa35af48bfdfcd0b81bb482c44556f8370d5401913fed1020",
+      "scope": "可配置作者分析/部署建议、逐代字节快照及10项反例；模型执行、采集和独立验收绑定不变。"
     },
     {
       "path": "tools/serving_render_pdf.py",
@@ -291,18 +291,18 @@
     },
     {
       "path": "docs/continuous-reports.md",
-      "sha256": "399829c5eb1a5ab1335aa20d15354f0e64dd6fbc5fefd2410f21ce898f72646e",
-      "scope": "只读搜索路由审计与反例；保持模型、原网关和既有测速不变。"
+      "sha256": "8672a8aaefaf12262ad6f3f63fd811e9ac0083055b2573ccb10bca8a99dff070",
+      "scope": "可配置作者分析/部署建议、逐代字节快照及10项反例；模型执行、采集和独立验收绑定不变。"
     },
     {
       "path": "examples/report-day0.json",
-      "sha256": "869759f41ae6a284ea9d7e49ba4c6afcdcd198060136354ddb2c5360adeaae33",
-      "scope": "独立持续报告工具及CPU反例；不改变冻结GPU执行源。"
+      "sha256": "b4a62d4c3a6d37a7d07a7478befb7fd1e41c8e58d390d8f47129da9a752861d2",
+      "scope": "可配置作者分析/部署建议、逐代字节快照及10项反例；模型执行、采集和独立验收绑定不变。"
     },
     {
       "path": "examples/report-best.json",
-      "sha256": "fbe6ee6ecb776614b2f5925460b71390049bbf529b7131eb51ee54442c647440",
-      "scope": "独立持续报告工具及CPU反例；不改变冻结GPU执行源。"
+      "sha256": "6d336962a587eae2787e10f9797ad75b38aa37efb6bf1166664656fca075fd54",
+      "scope": "可配置作者分析/部署建议、逐代字节快照及10项反例；模型执行、采集和独立验收绑定不变。"
     },
     {
       "path": "docs/messages-performance.md",
@@ -348,6 +348,11 @@
       "path": "tests/test_serving_audit_routes.py",
       "sha256": "82de952e637fdb888039137fd46b068c57998033d6e68a7c7767f20c6376a5c5",
       "scope": "只读搜索路由审计与反例；保持模型、原网关和既有测速不变。"
+    },
+    {
+      "path": "tests/test_serving_reports_editorial.py",
+      "sha256": "b9d4865517ffe42c7c8926925ee75f2841540da1a0175523e71c04a6c63030a9",
+      "scope": "可配置作者分析/部署建议、逐代字节快照及10项反例；模型执行、采集和独立验收绑定不变。"
     }
   ],
   "historical_accepted_execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f",
@@ -361,7 +366,8 @@
     "generator_sha256": "05fc3e906df8b7b2840662b7e472a1be200f3790ffef5619bfbee9bef2ec868d",
     "renderer_sha256": "ab023346b924ea5fa8a0e54fedd4dcc062d3f691106822e596d5d4e7c4e13249",
     "visual_review": "all_26_pages_and_desktop_mobile_inspected",
-    "new_gpu_measurement": false
+    "new_gpu_measurement": false,
+    "historical_generator_scope": true
   },
   "previous_execution_source_sha256": "3243a94fcb186c5204e89e18ab2bd942bd6bb98b2069350ea4e753762f6110e5",
   "preflight_observation_continuation": {
@@ -371,5 +377,14 @@
     "model_operator_changes": false,
     "gateway_changes": false,
     "full_model_workflow_validation": "PENDING"
+  },
+  "authored_report_support": {
+    "generator_sha256": "9f47797776992e1aa35af48bfdfcd0b81bb482c44556f8370d5401913fed1020",
+    "fields": [
+      "analysis_file",
+      "deployment_notes_file"
+    ],
+    "measurement_bindings_unchanged": true,
+    "full_report_layout_requires_review": true
   }
 }
