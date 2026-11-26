@@ -4,10 +4,10 @@
 
 ```mermaid
 graph LR
-  C[客户端] --> A[全局准入：Messages原样透传]
-  A --> G[未修改的任务分发网关]
-  G --> M[模型服务入口：HTTP协议转换]
-  M --> V[原生vLLM或P/D服务]
+  C["客户端"] --> A["全局准入：Messages原样透传"]
+  A --> G["未修改的任务分发网关"]
+  G --> M["模型服务入口：HTTP协议转换"]
+  M --> V["原生vLLM或P/D服务"]
 ```
 
 模型服务入口配置`service_role=model_service`、`messages_model_profile=qwen3_5_native_v1`。全局准入配置`messages_passthrough=true`，不能同时设置转换profile；其count_tokens与SSE原样转发。双metrics通过`metrics_registry_url`只读查询原网关既有`/gateway/backends`登记表，再由独立组件采集所有实际登记的模型服务；包括不健康后端，失败显式返回502，移除后恢复。固定配置可用`metrics_backends`。不改动任务分发网关。

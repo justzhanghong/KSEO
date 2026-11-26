@@ -206,8 +206,8 @@
     {
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
-      "delivered_sha256": "764b44f481531bd7e23a703c7f63f1bec9c0d4eafc474b78ee8259cd28a60f79",
-      "reason": "独立工具README和用户当前验收边界；执行代码不变。"
+      "delivered_sha256": "402fec02d1be2e66cb64170d4ab38911162e3d4fab99d5713fe3b2061e9dcb00",
+      "reason": "独立README与用户当前要求；Mermaid8.9.2全角标点标签双引号、速度复用流程与重复段清理。"
     },
     {
       "path": "examples/adapters/serving_capture_claude.py",
