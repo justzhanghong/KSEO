@@ -34,6 +34,40 @@ def owned_path(root, relative):
     return path
 
 
+def gateway_log_for_deployment(run, trial_root, runtime, expected_identity):
+    """由唯一且完整匹配的部署收据定位日志，保留初部署与oracle后新部署。"""
+    run = run.resolve()
+    trial_root = owned_path(run, trial_root)
+    deployment_id = runtime.get('deployment_id')
+    if (not isinstance(deployment_id, str) or not deployment_id
+            or deployment_id in ('.', '..') or Path(deployment_id).name != deployment_id):
+        raise ValueError('部署ID不是安全目录标识')
+    matches = []
+    for phase in ('deploy', 'benchmark_deploy'):
+        path = owned_path(run, trial_root / phase / 'result.json')
+        if not path.is_file():
+            continue
+        raw = path.read_bytes()
+        receipt = json.loads(raw)
+        if receipt.get('runtime', {}).get('deployment_id') != deployment_id:
+            continue
+        if (receipt.get('kind') != 'measured' or receipt.get('passed') is not True
+                or receipt.get('runtime') != runtime
+                or not isinstance(receipt.get('identity'), dict)
+                or any(receipt['identity'].get(key) != value for key, value in expected_identity.items())):
+            raise ValueError('部署生命周期收据与当前运行身份或runtime不匹配')
+        matches.append((phase, path, hashlib.sha256(raw).hexdigest()))
+    if len(matches) != 1:
+        raise ValueError('需要唯一匹配当前部署的生命周期收据')
+    phase, receipt_path, receipt_sha256 = matches[0]
+    log = owned_path(run, trial_root / phase / ('deployment-' + deployment_id)
+                     / 'gateway/logs/gateway_requests.jsonl')
+    if not log.is_file():
+        raise ValueError('匹配部署的原始网关日志缺失')
+    return log, dict(phase=phase, result_path=str(receipt_path.relative_to(run)),
+                     result_sha256=receipt_sha256)
+
+
 def match_routes(raw, logs, *, planned, deployment_id, allowed_backends, protocol):
     """只匹配推理请求；同ID的分词、健康与API压力请求不充当性能请求。"""
     if type(planned) is not int or planned < 1 or not allowed_backends:
@@ -104,7 +138,10 @@ def audit(run):
         if set(runtime['gpu_uuids']) != set(platform['resources']['keys']) or runtime['image'] != task['inputs']['image']:
             raise ValueError('实际活动GPU或镜像与冻结候选不符')
         trial_root = owned_path(run, trial['directory'])
-        log_path = trial_root / 'benchmark_deploy' / ('deployment-' + deployment_id) / 'gateway/logs/gateway_requests.jsonl'
+        expected_deployment_identity = dict(run_id=state['run_id'], workflow='best', contract_sha256=task_digest,
+            **{key: task['inputs'][key] for key in ('source_sha256', 'model_revision', 'workload_sha256', 'image')})
+        log_path, deployment_binding = gateway_log_for_deployment(
+            run, trial_root, runtime, expected_deployment_identity)
         log_data = log_path.read_bytes()
         log_events = []
         for index, line in enumerate(log_data.splitlines()):
@@ -135,7 +172,8 @@ def audit(run):
             point.update(candidate_id=candidate['id'], group=trial['group'], case_id=cid, protocol=protocol,
                 active_gpu_count=runtime['active_gpu_count'], raw_sha256=sha(raw_path),
                 gateway_log_sha256_at_observation=hashlib.sha256(log_data).hexdigest(),
-                gateway_log_path=str(log_path.relative_to(run)), deployment_id=deployment_id)
+                gateway_log_path=str(log_path.relative_to(run)), deployment_id=deployment_id,
+                deployment_receipt=deployment_binding)
             result['cases'][str(trial['group']) + ':' + candidate['id'] + ':' + cid] = point
             result['passed'] = result['passed'] and point['passed']
     result.update(completed_cases=len(result['cases']), joined_requests=sum(row['joined_requests'] for row in result['cases'].values()),

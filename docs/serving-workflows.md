@@ -72,3 +72,8 @@ BSEO的搜索及后续生命周期adapter可统一指向`python3 -m kseo.serving
 真实搜索完成当前批次测量后，在`post_measurement_review`边界自动暂停，写出`search_terminal_review_request.json`。执行者必须结合实际瓶颈、失败、资源效率和研究材料复盘高价值方向，生成`search_terminal_review.json`；这属于实验复盘，无需用户另行批准。复盘用`identity`和`measurements_sha256`绑定本次全部候选／trial证据，须包含`kind=measured_review`、`decision=accept_cohort`、非空`rationale`／`directions`及空的`unresolved_high_value`。仍有值得验证的方向时保持暂停，另建冻结扩展实验，不能仅为结束流程清空未解决项。既有测量不因等待复盘而重跑；有效复盘后使用`serving-resume`完成选择与后续全量验证。缺失、过期或不匹配的复盘不能产生最终选择，独立验收会重算其绑定摘要。
 
 PD／KV共享／kernel候选必须提供冻结的局部oracle与raw证据。`kseo.serving_pd`支持NIXL的完整P/D传输描述符，合并usage时使用P侧真实APC读取，保留D侧传输读取计数作为单独证据；D收到全部KV不能自动计为用户前缀命中。P/D服务与未分离对照仍从同一外部路由网关进入，协调与转移开销均进入端到端计时。
+
+
+## 路由证据与部署收据
+
+`tools/serving_audit_routes.py`按当前部署ID、完整runtime和运行身份核对生命周期收据，唯一定位`deploy`或`benchmark_deploy`中的原始网关日志，再按正式请求ID关联。无局部oracle的候选直接使用初部署；有oracle的候选使用验证后同配置新部署。缺失、身份不符或冲突收据保持失败，不按文件存在猜测。每次审计保留新的输出和收据SHA，旧记录及原始速度保持原身份；此工具只读证据，不修改网关或重新发送模型请求。
