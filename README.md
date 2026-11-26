@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/bseo-logo.png" alt="BSEO LOGO" width="560" />
+</p>
+
 # BSEO：有限资源最佳部署优化工具
 
 Budgeted Serving Efficiency Optimizer，在给定硬件、模型和负载下研究、实测并比较部署方式，选择适合场景的配置并重新完成上线验证。
