@@ -63,7 +63,7 @@ graph TD
   X --> A
 ```
 
-报告随case持续更新，图中报告节点表示最终汇总。以上是完整验收流程；新增Claude Code门禁仍在接入，当前状态以前文说明及真实记录为准。
+报告随case持续更新，图中报告节点表示最终汇总。以上是完整验收流程；统一API adapter已提供，执行状态以本次合同和真实记录为准。
 
 协议转换只在vLLM模型服务入口执行，任务分发网关使用原文件逐字节副本；架构与配置见[模型服务层协议](docs/messages-model-service.md)。
 
@@ -83,7 +83,7 @@ graph TD
 
 保存客户端argv、版本／摘要、请求、响应、SSE事件、工具轨迹、缓存与计时证据，并独立核对。仅HTTP 200、手写curl或模拟客户端不能替代这五项。客户端副本使用任务内隔离配置，原用户配置和凭据保持不变；所有模型请求指向被测服务。规范见[Claude Code验收要求](claude_code_acceptance_requirements.json)。
 
-当前HTTP验收实现与新增客户端验收分开记账；五类Claude Code真实验证尚未完成。模型服务层的图像／thinking协议和准入透传已实现；官方多模态配置与五类真实客户端验证仍待完成，不能宣布图文已通过。改动服务配置或执行源码后按新身份验证，保留原轮次证据。
+核心HTTP与真实客户端结果分别记账，并通过统一API adapter串联；集成方式见[API与客户端workflow](docs/api-clients-workflow.md)。模型服务层的图像／thinking与准入透传保留原实现，结果按实际部署和独立raw审计确认。
 
 ## 报告与证据
 
@@ -107,3 +107,5 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 本轮[已有速度结果使用规则](docs/measured-performance-policy.md)：126个合法case、19,980条已测请求继续有效；新增API要求不触发全量重跑，最终服务按需做代表性复验。结果保留原实际版本，API与Claude验收分别完成。
 
 流程图按GitLab使用的Mermaid 8.9.2实测兼容；[查看静态流程图](docs/diagrams/day0-workflow.svg)或[兼容性记录](docs/mermaid-8.9.2-validation.json)。
+
+统一API adapter可在服务运行期间自动完成核心HTTP、真实Claude五类、补充语义/schema并绑定当前部署；[配置与调用](docs/api-clients-workflow.md)。
