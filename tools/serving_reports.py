@@ -4,6 +4,7 @@ import argparse
 import csv
 from contextlib import ExitStack
 import fcntl
+import gzip
 import hashlib
 import html
 import json
@@ -146,10 +147,56 @@ def measurement_path(root, run, value):
     return directory
 
 
+
+def protocol_diagnostic(root, task, item, point):
+    manifest_path = within(root, item['dataset_manifest'])
+    declared = [task.get('dataset_manifest'), *task.get('protocol_manifests', {}).values()]
+    if manifest_path not in [within(root, path) for path in declared if path]:
+        raise ValueError('协议诊断负载未在任务中声明')
+    checksum = sha(manifest_path)
+    assets = task.get('assets', {}).values()
+    bound = any(within(root, entry['path']) == manifest_path and entry['sha256'] == checksum for entry in assets)
+    if not bound:
+        raise ValueError('协议诊断manifest缺少冻结摘要或已改变')
+    manifest = read(manifest_path)
+    matches = [case for case in manifest['cases'] if case['id'] == point['summary']['case_id']]
+    if len(matches) != 1:
+        raise ValueError('协议诊断case不属于唯一冻结负载')
+    case = matches[0]
+    protocol = case.get('protocol', manifest.get('protocol'))
+    if protocol not in ['openai_completions_v1', 'kseo_messages_v1']:
+        raise ValueError('协议诊断协议未明确或不受支持')
+    payload_path = within(root, manifest_path.parent / case['file'])
+    if not payload_path.is_relative_to(manifest_path.parent) or sha(payload_path) != case['sha256']:
+        raise ValueError('协议诊断payload摘要改变')
+    if point['summary']['planned'] != case['requests'] or point['summary'].get('payload_sha256') != case['sha256']:
+        raise ValueError('协议诊断分母或payload身份不符')
+    opener = gzip.open if payload_path.suffix == '.gz' else open
+    with opener(payload_path, 'rt', encoding='utf-8') as stream:
+        payloads = [json.loads(line) for line in stream if line.strip()]
+    expected = {row['request_id']: (row['input_tokens'], digest(row['payload'])) for row in payloads}
+    with (Path(point['directory']) / 'requests.jsonl').open() as stream:
+        rows = [json.loads(line) for line in stream if line.strip()]
+    if len(expected) != case['requests'] or set(expected) != {row['request_id'] for row in rows}:
+        raise ValueError('协议诊断请求manifest分母或ID不符')
+    deployments = {row.get('deployment_id') for row in rows}
+    if len(deployments) != 1 or not next(iter(deployments)):
+        raise ValueError('协议诊断不能混合部署身份')
+    for row in rows:
+        if (row.get('source_sha256') != task['inputs']['source_sha256']
+                or row.get('model_revision') != task['inputs']['model_revision']
+                or row.get('workload_sha256') != checksum or row.get('protocol') != protocol
+                or (row.get('expected_input_tokens'), row.get('payload_sha256')) != expected.get(row['request_id'])):
+            raise ValueError('协议诊断原始请求身份不符')
+    return dict(case=case, protocol=protocol, workload_sha256=checksum, deployment_id=next(iter(deployments)),
+                task_workload_sha256=task['inputs']['workload_sha256'], diagnostic_dataset_bound=True)
+
+
 def collect(root, report):
     events, datasets, states, apis = {}, [], [], []
     source_metadata = []
     identities = set()
+    model_revisions = set()
     client_events = {}
     for source in report.get('sources', []):
         run = within(root, source['run_dir'])
@@ -159,6 +206,7 @@ def collect(root, report):
         if task['workflow'] != report['workflow']:
             raise ValueError('报告与运行Workflow不一致')
         identities.add((task['inputs']['model_revision'], task['inputs']['workload_sha256']))
+        model_revisions.add(task['inputs']['model_revision'])
         source_metadata.append(dict(label=source.get('label', run.name), **task['inputs']))
         state = read(run / 'state.json')
         states.append(state)
@@ -208,14 +256,20 @@ def collect(root, report):
         task = measured_task(root, run)
         if task['workflow'] != report['workflow'] or item['kind'] not in ['stability', 'diagnostic']:
             raise ValueError('额外测量只能显式登记本Workflow的稳定性或诊断')
-        identities.add((task['inputs']['model_revision'], task['inputs']['workload_sha256']))
-        source_metadata.append(dict(label=item['label'], **task['inputs']))
+        model_revisions.add(task['inputs']['model_revision'])
+        explicit_diagnostic = item['kind'] == 'diagnostic' and 'dataset_manifest' in item
+        if 'dataset_manifest' in item and not explicit_diagnostic:
+            raise ValueError('不同协议负载只能登记为诊断，不能填补正式矩阵或稳定性')
+        if not explicit_diagnostic:
+            identities.add((task['inputs']['model_revision'], task['inputs']['workload_sha256']))
         directory = measurement_path(root, run, Path(item['directory']))
         if not (directory / 'summary.json').exists():
             continue
         point = verify_measurement(directory)
-        key = ':'.join([str(directory.relative_to(root)), item['kind'], point['raw_sha256']])
-        events[key] = dict(point, kind=item['kind'], case_id=point['summary']['case_id'], source_sha256=task['inputs']['source_sha256'], label=item['label'])
+        details = protocol_diagnostic(root, task, item, point) if explicit_diagnostic else {}
+        source_metadata.append({**task['inputs'], **{key: details[key] for key in ['protocol', 'workload_sha256', 'task_workload_sha256'] if key in details}, 'label': item['label']})
+        key = ':'.join([str(directory.relative_to(root)), item['kind'], details.get('workload_sha256', ''), details.get('protocol', ''), point['raw_sha256']])
+        events[key] = dict(point, **details, kind=item['kind'], case_id=point['summary']['case_id'], source_sha256=task['inputs']['source_sha256'], label=item['label'])
     for item in report.get('api_reports', []):
         path = within(root, item['path'])
         if not path.exists():
@@ -223,6 +277,7 @@ def collect(root, report):
         run = within(root, item['run_dir'])
         task = measured_task(root, run)
         identities.add((task['inputs']['model_revision'], task['inputs']['workload_sha256']))
+        model_revisions.add(task['inputs']['model_revision'])
         api = read(path)
         if api.get('kind') != 'measured' or api.get('source_sha256') != task['inputs']['source_sha256'] or task['workflow'] != report['workflow']:
             raise ValueError('API报告的真实身份与实际任务不符')
@@ -232,6 +287,8 @@ def collect(root, report):
                               ['deployment_id', 'image', 'effective_config_sha256', 'gpu_uuids', 'active_gpu_count']):
             raise ValueError('API报告不属于声明运行的实际部署')
         apis.append(api)
+    if len(model_revisions) > 1:
+        raise ValueError('同一报告不能混入不同模型')
     if len(identities) > 1:
         raise ValueError('同一矩阵不能混入不同模型或不同负载')
     for record in apis:
@@ -353,7 +410,7 @@ class Document:
         return '\n'.join(markdown), document
 
 
-def latency_curves(doc, cases, selected, prefix):
+def latency_curves(doc, cases, selected, prefix, asset_namespace=''):
     """标准 SVG 实测曲线；按实际源码、GPU 和来源分线，不合并跨配置数据。"""
     chosen = [(case, selected[case['id']]) for case in cases
               if case['id'] in selected and case['body_tokens'] in (65536, 131072)]
@@ -416,7 +473,7 @@ def latency_curves(doc, cases, selected, prefix):
             svg.append(f'<text x="112" y="{ordinate + 5}">{html.escape(legend)}</text>')
         svg.append('</svg>')
         caption = f'{label} 64K／128K实测曲线，前缀目标{prefix_label}%。横轴为并发，纵轴为{unit}；每点来自对应case成功请求的均值或P90，图线按实际来源、源码和GPU数分组。样本数及完整身份见表格与机器可读材料。'
-        doc.figure(f'{metric.replace("_", "-")}-p{prefix_label.replace(".", "d")}.svg', ''.join(svg), caption)
+        doc.figure(asset_namespace + f'{metric.replace("_", "-")}-p{prefix_label.replace(".", "d")}.svg', ''.join(svg), caption)
 
 
 def speed_tables(doc, cases, selected, headers):
@@ -510,14 +567,19 @@ def build(report, collected, allowed, headers):
     groups = {}
     for event in events:
         if event['kind'] in ['search', 'diagnostic']:
-            groups.setdefault((event['kind'], event['label'], event['source_sha256'], event['summary']['gpu_count']), []).append(event)
+            groups.setdefault((event['kind'], event['label'], event['source_sha256'], event['summary']['gpu_count'], event.get('workload_sha256', ''), event.get('protocol', '')), []).append(event)
     if groups:
         doc.heading('4.4 搜索轮次与代表性诊断', 3)
     case_index = {c['id']: c for c in dataset['cases']} if dataset else {}
-    for (kind, label, source, gpu), values in groups.items():
+    for (kind, label, source, gpu, workload, protocol), values in groups.items():
         doc.text(f'配置：{label}；实际GPU：{gpu}；源码：{source}。类型：' + ('搜索实测' if kind == 'search' else '代表性诊断，不外推完整矩阵或优化收益') + '。')
+        if protocol:
+            doc.text(f'独立协议：{protocol}；负载摘要：{workload}。该组使用自身冻结case与实际分母，不填补正式性能或稳定性验收。')
         cases = []
         for value in values:
+            if value.get('case'):
+                cases.append(value['case'])
+                continue
             if value['case_id'] not in case_index:
                 match = re.fullmatch(r'i(\d+)-p(\d+)-c(\d+)', value['case_id'])
                 if not match:
@@ -529,6 +591,9 @@ def build(report, collected, allowed, headers):
             chosen = [c for c in cases if c['shared_prefix_ratio'] == prefix]
             doc.text('本组前缀目标：' + f'{100 * prefix:g}' + '%。')
             speed_tables(doc, chosen, {v['case_id']: v for v in values}, headers)
+            if protocol and any(c['body_tokens'] in [65536, 131072] for c in chosen):
+                namespace = 'diagnostic-' + digest([kind, label, source, gpu, workload, protocol])[:12] + '-'
+                latency_curves(doc, chosen, {v['case_id']: v for v in values}, prefix, asset_namespace=namespace)
     doc.heading('5. 稳定性测试')
     doc.table(['样本', '成功', '失败', '实际结果'], [[v['summary']['terminal'], v['summary']['success'], v['summary']['failed'], v['summary']['passed']] for v in stable.values()] or [['', '', '', '']])
     doc.text('稳定性样本和速度请求分开计数，保留各自实际环境。缺少样本或独立验收时不宣称已通过完整稳定性。')

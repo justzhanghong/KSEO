@@ -885,8 +885,8 @@
     },
     {
       "path": "tools/serving_reports.py",
-      "sha256": "05fc3e906df8b7b2840662b7e472a1be200f3790ffef5619bfbee9bef2ec868d",
-      "scope": "独立持续报告工具及CPU反例；不改变冻结GPU执行源。"
+      "sha256": "2359965a96eab37cae74e089dd072e54a072f353b89b69b60124d2398f0194c3",
+      "scope": "独立协议诊断报告/配对负载选择及CPU验证；不改变模型执行源码。"
     },
     {
       "path": "tools/serving_render_pdf.py",
@@ -900,8 +900,8 @@
     },
     {
       "path": "docs/continuous-reports.md",
-      "sha256": "5355d7b47bdff23b338133f927eda17c49355aacf7edca53124d18005d97b448",
-      "scope": "独立持续报告工具及CPU反例；不改变冻结GPU执行源。"
+      "sha256": "e131582f992d0086d0241beb75fedb84854824ce1cf5b299e2566f21d0363ad3",
+      "scope": "独立协议诊断报告/配对负载选择及CPU验证；不改变模型执行源码。"
     },
     {
       "path": "examples/report-day0.json",
@@ -917,6 +917,21 @@
       "path": "docs/messages-performance.md",
       "sha256": "00c9503aafbc38749a75632ee69ab752c4b54a08676d074838cc6b1c6a816cfd",
       "scope": "可选协议与真实资格要求"
+    },
+    {
+      "path": "examples/adapters/serving_select_protocol_data.py",
+      "sha256": "94b934effa6cad183ebd3beec59cedad5c51d71e1862e9da76b6a2a507b1689a",
+      "scope": "独立协议诊断报告/配对负载选择及CPU验证；不改变模型执行源码。"
+    },
+    {
+      "path": "tests/test_serving_reports_protocol.py",
+      "sha256": "b5f7824370f67b01a2d5844d5071fd9a64d885e216469cc461a2a52686359419",
+      "scope": "独立协议诊断报告/配对负载选择及CPU验证；不改变模型执行源码。"
+    },
+    {
+      "path": "tests/test_select_protocol_data.py",
+      "sha256": "d0969d649a8d5a6a2a9df937eda4a66da70502695a515d868d61682c4ce57b16",
+      "scope": "独立协议诊断报告/配对负载选择及CPU验证；不改变模型执行源码。"
     }
   ],
   "historical_accepted_execution_source_sha256": "aa6d729dfde8c5187684f85e9e3c6933db86f93c48e087fc825cb591d95f6ce6",

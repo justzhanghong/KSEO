@@ -22,6 +22,34 @@ python3 tools/serving_reports.py --config "$TASK_ROOT/contracts/report.json" --w
 
 报告只读重算请求数、Mean/P50/P90/P99、实际 token、缓存和吞吐，每轮重新核对 raw SHA256。统计核验不替代 HTTP/SSE、模型局部数值和服务稳定性独立 Validator。完整机器可读内容在每次生成的 `evidence.json` 与 `performance.csv`，包括逐点来源和实际部署绑定。
 
+## 不同协议的独立诊断
+
+正式矩阵、搜索和稳定性继续要求相同模型与负载身份。需要同时呈现 Messages/completions 等独立诊断时，在 `measurements` 中显式设置 `kind: diagnostic` 与 `dataset_manifest`。该 manifest 必须是该任务声明的 `dataset_manifest` 或 `protocol_manifests` 之一，并由任务 `assets` 固定实际 SHA256；对应 payload 文件及逐请求 ID、输入计数、摘要、协议、源码、模型、负载和单一部署身份均要匹配。
+
+```json
+{
+  "measurements": [
+    {
+      "run_dir": "runs/protocol-diagnostic",
+      "kind": "diagnostic",
+      "label": "同资源Messages诊断",
+      "directory": "steps/integration/benchmark/messages/i65536-p80-c8",
+      "dataset_manifest": "data/protocol-selected/messages/manifest.json"
+    }
+  ]
+}
+```
+
+每个已完成诊断 case 显式登记一项；目录还未产生 summary 时先等待，完成后触发更新。两种协议分别使用自己的 manifest、实际请求分母及部署记录，即使标签相同也按负载和协议分组，速度列保持原参考格式。64K／128K诊断曲线使用独立资源文件，不与正式曲线混合。诊断不填补正式矩阵、1200稳定性或最终验收；不同模型仍拒绝合并。原来未声明独立 manifest 的额外材料继续遵循相同负载规则。
+
+生成配对输入后，可用随分支提供的标准库预处理工具选择两个协议：
+
+```bash
+python3 examples/adapters/serving_select_protocol_data.py --source "$TASK_ROOT/data/protocol-pairs" --out "$TASK_ROOT/data/protocol-selected"
+```
+
+此步骤只提取已冻结的配对 payload，不修改模型 token，也不产生性能数据；输出目录存在时拒绝覆盖。Agent 应把两个 manifest 及 payload 摘要加入本次外部任务合同，再实际部署与测试。生成器、选取器及正式计时前的实际 `/tokenize` 核验见[Messages速度测试](messages-performance.md)。
+
 ## 表格、曲线和 PDF
 
 三组速度表列名、顺序和单位严格使用 `docs/report-speed-columns.json` 中的原参考合同。固定256数单独列示，缺失及不支持项留空。TTFT 10s、TPOT 50ms 只用于表内参考状态，不决定验收、候选选择或停止。
