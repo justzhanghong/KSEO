@@ -202,8 +202,9 @@
     {
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
-      "delivered_sha256": "eb95091d8dfb855b5cef8aff2be18f36eb811bd9f87c1a8f6a47ba054aae0885",
-      "reason": "说明持续同步状态、最终验收边界及官方实现优先约束；执行Python源码不变。"
+      "delivered_sha256": "de5e0959b5663bb4c5eb8925730598584ba548159a697c4833e94a62db85d276",
+      "reason": "独立工具README，用户新增Claude Code真实客户端验收要求；执行Python源码未变。"
     }
-  ]
+  ],
+  "scope": "持续开发同步的执行源码身份；独立工具说明和新增客户端验收要求不代表最终验收通过。"
 }
