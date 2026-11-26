@@ -57,6 +57,7 @@ def main():
     parser.add_argument('--contract', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--case', required=True)
+    parser.add_argument('--report', type=Path, help='独立输出文件；默认写入当前case的independent.json')
     args = parser.parse_args()
     contract = read(args.contract)
     case = next(row for row in contract['cases'] if row['id'] == args.case)
@@ -114,7 +115,7 @@ def main():
                   runtime=contract['runtime'], client_sha256=contract['client_sha256'])
     if case['kind'] == 'cache':
         output['cache_usage'] = usage
-    (root / 'independent.json').write_text(json.dumps(output, ensure_ascii=False, indent=2) + '\n')
+    (args.report or root / 'independent.json').write_text(json.dumps(output, ensure_ascii=False, indent=2) + '\n')
     print(json.dumps(dict(case=case['id'], passed=output['passed'], checks=checks), ensure_ascii=False))
     return 0 if output['passed'] else 2
 

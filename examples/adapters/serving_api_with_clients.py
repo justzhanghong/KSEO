@@ -86,12 +86,13 @@ def run(config, out, runtime, identity, result_path):
         argv.append(token)
     execute(argv, out / 'clients.log', environment, config.get('client_timeout_seconds', 1800))
     for cid in expected:
-        execute([sys.executable, config['client_auditor'], '--contract', str(client_contract), '--out', str(out / 'clients'), '--case', cid],
+        execute([sys.executable, config['client_auditor'], '--contract', str(client_contract), '--out', str(out / 'clients'), '--case', cid,
+                 '--report', str(out / ('client-independent-' + cid + '.json'))],
                 out / ('client-independent-' + cid + '.log'), environment, 120)
     client = read(out / 'clients/report.json')
     validate_client_report(client, actual_runtime, expected)
     for cid in expected:
-        independent = read(out / 'clients' / cid / 'independent.json')
+        independent = read(out / ('client-independent-' + cid + '.json'))
         if independent.get('passed') is not True or independent.get('runtime') != actual_runtime:
             raise ValueError('独立重算客户端任务失败')
     supplement_contract = out / 'supplement-contract.json'

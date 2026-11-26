@@ -218,8 +218,8 @@
     {
       "path": "examples/adapters/serving_audit_claude.py",
       "executed_sha256": "539d812b7147b20bb6f7f4f7eb94eacbd90a91b3a7e8b8303bae3cc49198d5ff",
-      "delivered_sha256": "49ddd669a53792e52245ec1adfec9ff86ebe9a3892abe303902c5df5d4924aa9",
-      "reason": "实际任务的固定执行用户移入外部合同，仍核验UID、用户、原件/副本SHA；公开适配器不嵌入本地账号。"
+      "delivered_sha256": "2130b98e1cdac849d2dd25e1c73783e14ec9934e6201310cac9a09797514044d",
+      "reason": "授权用户参数化，独立审计可输出到控制器目录，不回写客户端拥有的文件；审计语义不变。"
     }
   ],
   "scope": "新原生模型服务层协议实现；独立README与目录约束；原始任务网关未修改。前轮真实Claude四类通过；工具CLI参数已修，动态metrics已补齐，修复后全项真实复验待完成。",
@@ -232,7 +232,7 @@
   "delivery_additions": [
     {
       "path": "examples/adapters/serving_api_with_clients.py",
-      "sha256": "461c20a9b690050369379aa5a0f48c20fd1c7986ba7f18c0750f5f7e023e6d6f",
+      "sha256": "4a584825d8c3510df480cd970b4f3ac6edfc54b7e8abd182f85d94dac55b8b58",
       "scope": "统一API/实际客户端控制适配器与独立门禁反例；推理运行模块不变"
     },
     {
@@ -244,6 +244,11 @@
       "path": "docs/api-clients-workflow.md",
       "sha256": "38029ccee9a8f34810458475e17974f6a61e3a7508c7969375c259ff04db823b",
       "scope": "统一API/实际客户端控制适配器与独立门禁反例；推理运行模块不变"
+    },
+    {
+      "path": "docs/report-speed-columns.json",
+      "sha256": "5bf78f727e8d99c5fd3ce6dbc8b31fc3a84673de4a44a5877ac1459d6eb7bea1",
+      "scope": "用户指定参考报告的原速度表列合同"
     }
   ]
 }
