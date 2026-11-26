@@ -96,6 +96,8 @@ graph TD
 
 可选的[Messages速度测试](docs/messages-performance.md)使用同后端usage与原始SSE独立审计；默认completions结果继续有效，新协议需单独冻结并真实验证。
 
+多实例局部oracle可用[冻结样本对到实例的adapter](docs/per-instance-oracle.md)，保留原校准样本、冷warm及分布门禁，避免跨实例路由混入同实例缓存检查。正式API与速度仍走原样网关，计时前按原流程重新部署。
+
 大规模文件预检默认持续观测同一命令，观测窗口到期只记事件，不重复校验或判为成功；显式等待上限仍生效。旧控制器已超时时，保留失败并核对原命令终态，完整证据可在符合要求的新合同中复用。接入方式见[预检观测恢复](docs/preflight-recovery.md)。
 
 ## 报告与证据

@@ -214,8 +214,8 @@
     {
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
-      "delivered_sha256": "319faf78ce9e5d43494d5297d1a04f58dda4c2dcf6688df5c9bf42376e8bb172",
-      "reason": "独立工具README与Logo、示例Prompt、平台持续观测说明。"
+      "delivered_sha256": "7211b0ba4e9812f1f0effd49ed74e1d63e489e717131cb225715125c3620c9f9",
+      "reason": "独立工具README与Logo、流程及多实例样本对oracle说明；冻结执行源码不变。"
     },
     {
       "path": "examples/adapters/serving_capture_claude.py",
@@ -358,6 +358,21 @@
       "path": "tests/test_serving_reports_cohorts.py",
       "sha256": "40a2cd633d1e845f6d9738c6ac3631b77554aa08ccf5fc719195373fddc19719",
       "scope": "独立冻结搜索批次的身份链验证与分组报告；正式矩阵、API与最终验收绑定不变。"
+    },
+    {
+      "path": "examples/adapters/serving_pair_oracle.py",
+      "sha256": "411b17a01d375abfa91bed63b09b6efbcb27cfe6fc244efc74032acd28450323",
+      "scope": "仅局部oracle冻结样本对到实际实例，原校准/独立门禁不变；正式API/性能与网关不改。"
+    },
+    {
+      "path": "tests/test_serving_pair_oracle.py",
+      "sha256": "e0b021e2642358f9b6b7660cf13cee430d69b53ef24c858738fe9053b8216191",
+      "scope": "仅局部oracle冻结样本对到实际实例，原校准/独立门禁不变；正式API/性能与网关不改。"
+    },
+    {
+      "path": "docs/per-instance-oracle.md",
+      "sha256": "8a660f8f71b950ce2ee6b3d4e76d2f3430cc3f1bcf2f724637685a6d1e443e35",
+      "scope": "仅局部oracle冻结样本对到实际实例，原校准/独立门禁不变；正式API/性能与网关不改。"
     }
   ],
   "historical_accepted_execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f",
@@ -398,5 +413,12 @@
     "new_cpu_tests": 20,
     "formal_bindings_unchanged": true,
     "full_report_layout_requires_review": true
+  },
+  "pair_oracle_support": {
+    "adapter_sha256": "411b17a01d375abfa91bed63b09b6efbcb27cfe6fc244efc74032acd28450323",
+    "new_cpu_tests": 19,
+    "original_calibration_unchanged": true,
+    "gateway_and_formal_measurement_path_unchanged": true,
+    "actual_model_validation_pending": true
   }
 }
