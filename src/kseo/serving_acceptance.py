@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import gzip
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -71,6 +72,25 @@ def first_payload(path):
     with gzip.open(path,'rt') as stream:return json.loads(next(stream))['payload']
 
 
+def gateway_recovered(snapshot, wall_time):
+    if type(wall_time) not in (int, float) or not math.isfinite(wall_time):
+        return False
+    backends = snapshot.get('backends') if isinstance(snapshot, dict) else None
+    if not isinstance(backends, dict) or not backends:
+        return False
+    for backend in backends.values():
+        if not isinstance(backend, dict) or backend.get('state') != 'healthy':
+            return False
+        for name in ('inflight', 'running', 'waiting'):
+            value = backend.get(name)
+            if type(value) not in (int, float) or not math.isfinite(value) or value != 0:
+                return False
+        cooldown = backend.get('cooldown_until')
+        if type(cooldown) not in (int, float) or not math.isfinite(cooldown) or cooldown > wall_time:
+            return False
+    return True
+
+
 class Acceptance:
     def __init__(self,config,out):
         self.config=config;self.out=out;self.raw=out/'api_raw';self.raw.mkdir(parents=True,exist_ok=True)
@@ -78,7 +98,7 @@ class Acceptance:
         self.identity=read_json(Path(os.environ['KSEO_IDENTITY_PATH'])) if os.environ.get('KSEO_IDENTITY_PATH') else dict(scope='standalone_live_api_diagnostic',namespace=self.namespace)
         self.profile=config.get('cache_usage_profile','vllm_automatic_prefix_cache_v1')
         if self.profile not in ('vllm_automatic_prefix_cache_v1',CREATION_PROFILE):raise ValueError('unknown API cache accounting contract')
-        write_json(out/'api_contract.json',dict(required=list(REQUIRED_API),cache_profile=self.profile,require_backend_usage_evidence=config.get('require_backend_usage_evidence',self.profile==CREATION_PROFILE),cache_formula='server_prompt_tokens=input_tokens+cache_creation_input_tokens+cache_read_input_tokens' if self.profile==CREATION_PROFILE else 'server_prompt_tokens=input_tokens+cache_read_input_tokens; no separately metered creation operation',timing='backend histograms preserved; client timing observes output events, not token ITL',context_length=config['context_length'],max_requests=config['max_requests'],max_reserved_tokens=config['max_reserved_tokens']))
+        write_json(out/'api_contract.json',dict(required=list(REQUIRED_API),cache_profile=self.profile,require_backend_usage_evidence=config.get('require_backend_usage_evidence',self.profile==CREATION_PROFILE),cache_formula='server_prompt_tokens=input_tokens+cache_creation_input_tokens+cache_read_input_tokens' if self.profile==CREATION_PROFILE else 'server_prompt_tokens=input_tokens+cache_read_input_tokens; no separately metered creation operation',timing='backend histograms preserved; client timing observes output events, not token ITL',context_length=config['context_length'],max_requests=config['max_requests'],max_reserved_tokens=config['max_reserved_tokens'],gateway_recovery_required=True))
 
     def call(self,name,path,payload=None,*,base=None,method=None,timeout=120):
         req=urllib.request.Request((base or self.config['base_url']).rstrip('/')+path,data=json.dumps(payload,ensure_ascii=False).encode() if payload is not None else None,method=method,headers={'Content-Type':'application/json','X-Request-Id':self.namespace+'-'+name})
@@ -193,6 +213,28 @@ class Acceptance:
             time.sleep(.5)
         return a,v
 
+    def wait_gateway_recovery(self, name):
+        timeout = float(self.config.get('gateway_recovery_timeout_seconds', 360))
+        if not math.isfinite(timeout) or timeout <= 0:
+            raise ValueError('网关恢复等待必须有正的观测超时')
+        deadline = time.monotonic() + timeout
+        index = 0
+        while True:
+            meta, body = self.call(name + '-' + str(index), '/gateway/backends', base=self.config['gateway_admin_url'], timeout=15)
+            try:
+                snapshot = json.loads(body)
+            except ValueError:
+                snapshot = {}
+            ready = meta['status'] == 200 and gateway_recovered(snapshot, meta['wall_time'])
+            if ready or time.monotonic() >= deadline:
+                (self.raw / (name + '.response')).write_bytes(body)
+                write_json(self.raw / (name + '.meta.json'), meta)
+                if not ready:
+                    raise ValueError('故意取消负载后原网关未恢复；不执行下一语义case')
+                return dict(polls=index + 1, state='healthy', exact_response=name + '.response')
+            index += 1
+            time.sleep(.5)
+
     def full(self):
         short=first_payload(Path(self.config['short_payload_file']));long=first_payload(Path(self.config['long_payload_file']))
         # Capacity probes must not seed any performance-case prefix. The model
@@ -206,6 +248,7 @@ class Acceptance:
         request_payload={**short,'max_tokens':4096,'ignore_eos':True}
         responses,samples=self.cancelled_cohort('request-limit',request_payload,self.config['max_requests']+16)
         a,v=self.drain('after-request-limit')
+        request_recovery = self.wait_gateway_recovery('after-request-recovery')
         request_limit=all(x['status'] in (200,429) for x in responses) and any(x['status']==429 for x in responses) and max((x['admission'].get('active_requests',0) for x in samples),default=0)<=self.config['max_requests']
         # Token-bound cohort: each request reserves exactly native context after clipping;
         # its count is well below the global request ceiling.
@@ -213,6 +256,7 @@ class Acceptance:
         n=self.config['max_reserved_tokens']//self.config['context_length']+8
         token_responses,token_samples=self.cancelled_cohort('token-limit',token_payload,n)
         a,v=self.drain('after-token-limit')
+        token_recovery = self.wait_gateway_recovery('after-token-recovery')
         # A multi-instance service may handle every short request immediately.
         # The long-prefill cohort exercises its real scheduler queue as well.
         all_samples=samples+token_samples
@@ -223,7 +267,7 @@ class Acceptance:
         token_limit=all(x['status'] in (200,429) for x in token_responses) and any(x['status']==429 for x in token_responses) and max((x['admission'].get('reserved_tokens',0) for x in token_samples),default=0)<=self.config['max_reserved_tokens']
         self.check('global_admission',request_limit and token_limit,['request-limit','token-limit','after-token-limit-admission'],dict(request_bound=request_limit,token_bound=token_limit))
         released=a.get('active_requests')==0 and a.get('reserved_tokens')==0 and a.get('acquired_total')==a.get('released_total')
-        self.check('cancel_release',released,['request-limit','token-limit','after-token-limit-admission'],dict(admission=a))
+        self.check('cancel_release',released,['request-limit','token-limit','after-token-limit-admission','after-request-recovery','after-token-recovery'],dict(admission=a,request_recovery=request_recovery,token_recovery=token_recovery))
         context=self.config['context_length'];prompt=long['prompt'];base=(prompt*((context+len(prompt)-1)//len(prompt)))[:context]
         before,body=self.call('before-context-admission','/admission');prior=json.loads(body)
         m1,_=self.call('context-full','/v1/completions',{**short,'prompt':base,'max_tokens':1})
@@ -280,6 +324,8 @@ def audit_api(directory):
     token_bound=all(x['status'] in (200,429) for x in token['requests']) and any(x['status']==429 for x in token['requests']) and max(x['admission'].get('reserved_tokens',0) for x in token['samples'])<=contract['max_reserved_tokens']
     result['global_admission']=request_bound and token_bound
     result['cancel_release']=admission.get('active_requests')==0 and admission.get('reserved_tokens')==0 and admission.get('acquired_total')==admission.get('released_total')
+    if contract.get('gateway_recovery_required'):
+        result['cancel_release'] &= all(status(name)==200 and gateway_recovered(data(name),read_json(raw/(name+'.meta.json'))['wall_time']) for name in ['after-request-recovery','after-token-recovery'])
     clipped=data('context-clipped').get('usage',{})
     result['context_budget']=status('context-full')==status('context-over')==400 and data('before-context-admission')['acquired_total']==data('after-context-reject-admission')['acquired_total'] and status('context-clipped')==200 and clipped.get('prompt_tokens')==contract['context_length']-2 and clipped.get('completion_tokens')==2
     result['error_visibility']=status('fault-register')==200 and status('fault-metrics')==status('fault-v1metrics')==502 and status('fault-recovery')==200 and status('invalid-model') in (400,404)

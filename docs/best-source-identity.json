@@ -1,7 +1,7 @@
 {
-  "status": "WORKFLOW_IMPLEMENTATION_FINAL_ACCEPTANCE_PENDING",
-  "execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f",
-  "execution_manifest_sha256": "28c789297004c637045b71d7278edd03c987e2fb5eb1166a6689f9990284a17f",
+  "status": "COLLECTOR_RECOVERY_CPU_AND_REAL_VALIDATION_REQUIRED",
+  "execution_source_sha256": "0662ac89f2d160ddea5c86a5e45993bdb7c068b084ddeda252b3432e770d34d1",
+  "execution_manifest_sha256": "c0e344177021f567bc35e7fb837f3314a37adc6fee4e82a61345052161170599",
   "execution_files": {
     ".gitattributes": "80eba0fbd26396861f30d5b32ebb80e4bb61b53be1db3766b5f0a37ee74d799e",
     ".github/workflows/ci.yml": "b07575973988b0086623e3f2b540c268116a20696487db8cd44f16e2059db19d",
@@ -137,7 +137,7 @@
     "src/kseo/recipes.py": "df1819856ee205fd96f46a638df255333b4cefa03865f3faa46dd25579fd2d6b",
     "src/kseo/roles.py": "a05a1f8b5b48552f766c5cfa07240069ac9a3f786389182fa72100200c6fce39",
     "src/kseo/runner.py": "ebbe098102057b2e8fd5e869881efa4aac79a9e695a1518206769e3478a6e3e9",
-    "src/kseo/serving_acceptance.py": "71e4591d8dd083f804c671a569b188279a5a55d91a98764a982399db4bbb09ed",
+    "src/kseo/serving_acceptance.py": "a7681ba196a497b7592155a8f35544f1fefffae8228046a5873d3dcea73250de",
     "src/kseo/serving_allocation.py": "aa8bc2c0fa3e27ea3dbceb1bfe1e767ec96555b7e3d87df92b09edae5af870af",
     "src/kseo/serving_api.py": "60b6b3a4f75386b74b131aa533f74a0d36576ceacfff4757a51f1c2b719c3bb6",
     "src/kseo/serving_evaluator.py": "c339f3acccd00e7ae4ad9d394981e2d18570b9cdd66470880bfc8cfc2a556455",
@@ -183,6 +183,7 @@
     "tests/test_serving_api_supplement.py": "ca4586c2a3483fb09c70c98988cd4e63a149dab9a07d2270c7cf2e3103fe7682",
     "tests/test_serving_evaluator.py": "654ca3433ad5dd1b060867ed8165b9307835e7156785cf5f3a4025a8a77e4432",
     "tests/test_serving_final_api_metadata.py": "cdd85ec125d419c6368114948b329af868e3125648cd105d3e66757bb607eecc",
+    "tests/test_serving_gateway_recovery.py": "5ccbd4ff566341d643b2d401c9dead7efbd494b7602e77b235ab963332d7d1be",
     "tests/test_serving_group.py": "34c422ef9fecb76d9a5c8e0ac363b31f01e7ab9f8b7d612b12e28c4c6cbd10e1",
     "tests/test_serving_http_integration.py": "88917e61f3c8a7ab5a3c92e9473f9b9b409fa67223a669ef13681ff5760c5c6b",
     "tests/test_serving_measure.py": "201c6635fe0cb118f733088ed094ef7422ba45c360a61a5379abc5d9d4b28bcf",
@@ -206,7 +207,7 @@
     {
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
-      "delivered_sha256": "d6ef1a1c72e2efc531472d281beaa476523f7f325f06e5297083de0fbbb634f9",
+      "delivered_sha256": "5ca7e9eed6ae9b5af469dae44dd628668b31937f86bb389f467dd1a3a460f867",
       "reason": "独立README与用户当前要求；Mermaid8.9.2全角标点标签双引号、速度复用流程与重复段清理。"
     },
     {
@@ -220,9 +221,15 @@
       "executed_sha256": "539d812b7147b20bb6f7f4f7eb94eacbd90a91b3a7e8b8303bae3cc49198d5ff",
       "delivered_sha256": "2130b98e1cdac849d2dd25e1c73783e14ec9934e6201310cac9a09797514044d",
       "reason": "授权用户参数化，独立审计可输出到控制器目录，不回写客户端拥有的文件；审计语义不变。"
+    },
+    {
+      "path": "assets/LOGO.md",
+      "executed_sha256": "68d71895c4ebbfdecb81b7054df9570465b088f1437aee3d974b28cbba98ef7d",
+      "delivered_sha256": "4e3f47699f37d70315340789294e682bd7cf7e2911c77445965903c7680f3884",
+      "reason": "独立工具文档与同系列 Logo；不改变模型运行。"
     }
   ],
-  "scope": "新原生模型服务层协议实现；独立README与目录约束；原始任务网关未修改。前轮真实Claude四类通过；工具CLI参数已修，动态metrics已补齐，修复后全项真实复验待完成。",
+  "scope": "新采集器只加强 API 故障阶段隔离；模型运行模块与父版保持原字节。历史已验收模型结果仍按原身份使用，新源 API 验证待完成。",
   "additional_gateways": [
     {
       "path": "examples/adapters/serving_gateway_8th.py",
@@ -249,6 +256,17 @@
       "path": "docs/report-speed-columns.json",
       "sha256": "5bf78f727e8d99c5fd3ce6dbc8b31fc3a84673de4a44a5877ac1459d6eb7bea1",
       "scope": "用户指定参考报告的原速度表列合同"
+    },
+    {
+      "path": "docs/api-recovery.md",
+      "sha256": "4557be0c44f8147110231e3a50505e9623c7bfadc1ffd964f8feabffa597c83d",
+      "scope": "API 故障阶段隔离与恢复观测"
+    },
+    {
+      "path": "assets/bseo-logo.png",
+      "sha256": "1c6324addcb5387a75430eff3c0c2785c5209f55a024aa4e66549be325d60ed9",
+      "scope": "同系列透明 Logo"
     }
-  ]
+  ],
+  "historical_accepted_execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f"
 }
