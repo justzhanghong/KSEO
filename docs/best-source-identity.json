@@ -274,8 +274,8 @@
     },
     {
       "path": "tools/serving_reports.py",
-      "sha256": "2359965a96eab37cae74e089dd072e54a072f353b89b69b60124d2398f0194c3",
-      "scope": "独立协议诊断报告/配对负载选择及CPU验证；不改变模型执行源码。"
+      "sha256": "bfaa109afda5aa2c5164d369e6d625a2b47db0b672675f8853851e6397b0894d",
+      "scope": "独立报告的窄屏长文本换行与导航修复；测量、数据、列合同和模型执行不变。"
     },
     {
       "path": "tools/serving_render_pdf.py",
@@ -289,8 +289,8 @@
     },
     {
       "path": "docs/continuous-reports.md",
-      "sha256": "e131582f992d0086d0241beb75fedb84854824ce1cf5b299e2566f21d0363ad3",
-      "scope": "独立协议诊断报告/配对负载选择及CPU验证；不改变模型执行源码。"
+      "sha256": "bd093b543ec26fd409064f6aee88250cc7040842b81b016d850ace0bf567adc3",
+      "scope": "独立报告的窄屏长文本换行与导航修复；测量、数据、列合同和模型执行不变。"
     },
     {
       "path": "examples/report-day0.json",
