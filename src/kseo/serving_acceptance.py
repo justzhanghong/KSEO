@@ -19,6 +19,39 @@ from .workflows.serving import REQUIRED_API
 
 SAMPLE=re.compile(r'^([a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{.*\})?\s+([^\s]+)')
 FIELDS=('input_tokens','output_tokens','cache_creation_input_tokens','cache_read_input_tokens')
+CREATION_PROFILE='vllm_prefix_creation_v1'
+
+
+def prompt_total(usage,profile):
+    return usage.get('input_tokens',-1)+usage.get('cache_read_input_tokens',-1)+(usage.get('cache_creation_input_tokens',-1) if profile==CREATION_PROFILE else 0)
+
+
+def audit_backend_usage(answer,profile,required):
+    """从响应保留的原生计数独立算术重算，不调用兼容层的转换函数。"""
+    if profile not in ('vllm_automatic_prefix_cache_v1',CREATION_PROFILE):return False
+    native=answer.get('kseo_backend_usage')
+    if native is None:return not required
+    if answer.get('kseo_cache_profile')!=profile:return False
+    details=native.get('prompt_tokens_details') or {};prompt=native.get('prompt_tokens');read=details.get('cached_tokens',native.get('prompt_cache_hit_tokens'));output=native.get('completion_tokens');created=details.get('created_cache_tokens')
+    if profile==CREATION_PROFILE:
+        if type(created) is not int or created<0:return False
+    else:
+        if created is not None and (type(created) is not int or created!=0):return False
+        created=0
+    if any(type(v) is not int or v<0 for v in (prompt,read,output)) or created+read>prompt:return False
+    phase=native.get('kseo_pd_usage')
+    if phase:
+        p=phase['prefill'];d=phase['decode'];p_prompt=p.get('prompt_tokens');p_details=p.get('prompt_tokens_details') or {};p_read=p_details.get('cached_tokens',p.get('prompt_cache_hit_tokens'));p_created=p_details.get('created_cache_tokens')
+        if p_read!=read or p_prompt not in (prompt,prompt-1):return False
+        if profile==CREATION_PROFILE:
+            if type(p_created) is not int or not 0<=p_created<=p_prompt-p_read:return False
+            if p_prompt==prompt-1:
+                tail=(d.get('prompt_tokens_details') or {}).get('created_cache_tokens')
+                if type(tail) is not int or not 0<=tail<=1:return False
+                p_created+=tail
+            if created!=p_created:return False
+    expected=dict(input_tokens=prompt-read-created,output_tokens=output,cache_creation_input_tokens=created,cache_read_input_tokens=read)
+    return answer.get('usage')==expected
 
 
 def metrics(text):
@@ -43,7 +76,9 @@ class Acceptance:
         self.config=config;self.out=out;self.raw=out/'api_raw';self.raw.mkdir(parents=True,exist_ok=True)
         self.lock=threading.Lock();self.checks={};self.namespace='api-'+uuid.uuid4().hex
         self.identity=read_json(Path(os.environ['KSEO_IDENTITY_PATH'])) if os.environ.get('KSEO_IDENTITY_PATH') else dict(scope='standalone_live_api_diagnostic',namespace=self.namespace)
-        write_json(out/'api_contract.json',dict(required=list(REQUIRED_API),cache_profile='vllm_automatic_prefix_cache_v1',cache_formula='server_prompt_tokens=input_tokens+cache_read_input_tokens; creation=0 because APC has no separately metered creation operation',timing='backend histograms preserved; client timing observes output events, not token ITL',context_length=config['context_length'],max_requests=config['max_requests'],max_reserved_tokens=config['max_reserved_tokens']))
+        self.profile=config.get('cache_usage_profile','vllm_automatic_prefix_cache_v1')
+        if self.profile not in ('vllm_automatic_prefix_cache_v1',CREATION_PROFILE):raise ValueError('unknown API cache accounting contract')
+        write_json(out/'api_contract.json',dict(required=list(REQUIRED_API),cache_profile=self.profile,require_backend_usage_evidence=config.get('require_backend_usage_evidence',self.profile==CREATION_PROFILE),cache_formula='server_prompt_tokens=input_tokens+cache_creation_input_tokens+cache_read_input_tokens' if self.profile==CREATION_PROFILE else 'server_prompt_tokens=input_tokens+cache_read_input_tokens; no separately metered creation operation',timing='backend histograms preserved; client timing observes output events, not token ITL',context_length=config['context_length'],max_requests=config['max_requests'],max_reserved_tokens=config['max_reserved_tokens']))
 
     def call(self,name,path,payload=None,*,base=None,method=None,timeout=120):
         req=urllib.request.Request((base or self.config['base_url']).rstrip('/')+path,data=json.dumps(payload,ensure_ascii=False).encode() if payload is not None else None,method=method,headers={'Content-Type':'application/json','X-Request-Id':self.namespace+'-'+name})
@@ -81,10 +116,10 @@ class Acceptance:
         payload=dict(model=self.config['model'],max_tokens=32,temperature=0,messages=[dict(role='user',content=text)])
         tokenmeta,tokenbody=self.call('cache-tokenize','/tokenize',dict(model=self.config['model'],messages=payload['messages'],add_generation_prompt=True))
         count=json.loads(tokenbody).get('count') if tokenmeta['status']==200 else None
-        usages=[];nonstream=[]
+        usages=[];nonstream=[];answers=[]
         for name,request in [('cold',payload),('warm',payload),('control',{**payload,'messages':[dict(role='user',content=self.namespace+' independent '+uuid.uuid4().hex+'\n'+fixture[:100000])]} )]:
             meta,raw=self.call(name,'/v1/messages',request,timeout=600)
-            data=json.loads(raw) if raw else {};usage=data.get('usage',{});usages.append(usage)
+            data=json.loads(raw) if raw else {};usage=data.get('usage',{});usages.append(usage);answers.append(data)
             nonstream.append(meta['status']==200 and data.get('type')=='message' and bool(data.get('content')) and data.get('stop_reason') is not None)
         self.check('messages_nonstream',all(nonstream),['cold','warm','control'])
         meta,raw=self.call('stream','/v1/messages',{**payload,'stream':True},timeout=600)
@@ -94,8 +129,10 @@ class Acceptance:
         except (ValueError,KeyError,StopIteration):stream_usage={};stream_ok=False
         self.check('messages_stream',stream_ok,['stream'])
         correct=all(all(type(u.get(k)) is int and u[k]>=0 for k in FIELDS) for u in usages+[stream_usage])
-        correct &= count is not None and all(u.get('input_tokens',-1)+u.get('cache_read_input_tokens',-1)==count for u in usages[:2]+[stream_usage])
-        self.check('cache_usage',correct,['cache-tokenize','cold','warm','control','stream'],dict(formula='server_prompt=input+cache_read',creation_basis='Explicitly verified vLLM APC contract; unknown engine counters remain errors'))
+        correct &= count is not None and all(prompt_total(u,self.profile)==count for u in usages[:2]+[stream_usage])
+        required=read_json(self.out/'api_contract.json')['require_backend_usage_evidence']
+        correct &= all(audit_backend_usage(answer,self.profile,required) for answer in answers+[final if stream_ok else {}])
+        self.check('cache_usage',correct,['cache-tokenize','cold','warm','control','stream'],dict(profile=self.profile,formula=read_json(self.out/'api_contract.json')['cache_formula'],creation_basis='Actual native creation counts where present; absence allowed only by the explicit legacy APC convention'))
         hit=correct and usages[0]['cache_read_input_tokens']==0 and usages[1]['cache_read_input_tokens']>0 and usages[2]['cache_read_input_tokens']==0
         self.check('cache_hit_control',hit,['cold','warm','control'],dict(measured_usage=usages))
         completed,body=self.call('after-core-metrics','/metrics');self.after_core=metrics(body.decode(errors='replace'))
@@ -169,10 +206,6 @@ class Acceptance:
         request_payload={**short,'max_tokens':4096,'ignore_eos':True}
         responses,samples=self.cancelled_cohort('request-limit',request_payload,self.config['max_requests']+16)
         a,v=self.drain('after-request-limit')
-        peak_running=max((x['metrics'].get('vllm:num_requests_running',0) for x in samples),default=0)
-        peak_waiting=max((x['metrics'].get('vllm:num_requests_waiting',0) for x in samples),default=0)
-        gauges=peak_running>0 and peak_waiting>0 and v.get('vllm:num_requests_running')==v.get('vllm:num_requests_waiting')==0
-        self.check('running_waiting',gauges,['request-limit','after-request-limit-metrics'],dict(peak_running=peak_running,peak_waiting=peak_waiting))
         request_limit=all(x['status'] in (200,429) for x in responses) and any(x['status']==429 for x in responses) and max((x['admission'].get('active_requests',0) for x in samples),default=0)<=self.config['max_requests']
         # Token-bound cohort: each request reserves exactly native context after clipping;
         # its count is well below the global request ceiling.
@@ -180,6 +213,13 @@ class Acceptance:
         n=self.config['max_reserved_tokens']//self.config['context_length']+8
         token_responses,token_samples=self.cancelled_cohort('token-limit',token_payload,n)
         a,v=self.drain('after-token-limit')
+        # A multi-instance service may handle every short request immediately.
+        # The long-prefill cohort exercises its real scheduler queue as well.
+        all_samples=samples+token_samples
+        peak_running=max(x['metrics']['vllm:num_requests_running'] for x in all_samples)
+        peak_waiting=max(x['metrics']['vllm:num_requests_waiting'] for x in all_samples)
+        gauges=peak_running>0 and peak_waiting>0 and v['vllm:num_requests_running']==v['vllm:num_requests_waiting']==0
+        self.check('running_waiting',gauges,['request-limit','token-limit','after-request-limit-metrics','after-token-limit-metrics'],dict(peak_running=peak_running,peak_waiting=peak_waiting))
         token_limit=all(x['status'] in (200,429) for x in token_responses) and any(x['status']==429 for x in token_responses) and max((x['admission'].get('reserved_tokens',0) for x in token_samples),default=0)<=self.config['max_reserved_tokens']
         self.check('global_admission',request_limit and token_limit,['request-limit','token-limit','after-token-limit-admission'],dict(request_bound=request_limit,token_bound=token_limit))
         released=a.get('active_requests')==0 and a.get('reserved_tokens')==0 and a.get('acquired_total')==a.get('released_total')
@@ -228,12 +268,14 @@ def audit_api(directory):
     result['messages_nonstream']=all(status(k)==200 and a.get('type')=='message' and bool(a.get('content')) and a.get('stop_reason') is not None for k,a in zip(('cold','warm','control'),answers))
     stream=events(body('stream'));final=next((r for r in stream if r.get('type')=='message_delta'),{});u=final.get('usage',{});count=data('cache-tokenize').get('count')
     result['messages_stream']=status('stream')==200 and bool(stream) and stream[-1].get('type')=='message_stop' and any(r.get('type')=='content_block_delta' for r in stream) and bool(final.get('kseo_timing'))
-    result['cache_usage']=all(all(type(v.get(k)) is int and v[k]>=0 for k in FIELDS) for v in usages+[u]) and count is not None and all(v.get('input_tokens',-1)+v.get('cache_read_input_tokens',-1)==count for v in usages[:2]+[u])
+    profile=contract['cache_profile'];required=contract.get('require_backend_usage_evidence',False)
+    result['cache_usage']=all(all(type(v.get(k)) is int and v[k]>=0 for k in FIELDS) for v in usages+[u]) and count is not None and all(prompt_total(v,profile)==count for v in usages[:2]+[u]) and all(audit_backend_usage(answer,profile,required) for answer in answers+[final])
     result['cache_hit_control']=result['cache_usage'] and usages[0]['cache_read_input_tokens']==0 and usages[1]['cache_read_input_tokens']>0 and usages[2]['cache_read_input_tokens']==0
     keys=['vllm:time_to_first_token_seconds_count','vllm:time_to_first_token_seconds_sum','vllm:inter_token_latency_seconds_count','vllm:inter_token_latency_seconds_sum']
     result['ttft_decode_metrics']=status('after-core-metrics')==200 and all(k in idle and k in after and after[k]>idle[k] for k in keys)
     request=data('request-limit');token=data('token-limit');drained=metrics(body('after-request-limit-metrics').decode());admission=data('after-token-limit-admission')
-    result['running_waiting']=max(x['metrics'].get('vllm:num_requests_running',0) for x in request['samples'])>0 and max(x['metrics'].get('vllm:num_requests_waiting',0) for x in request['samples'])>0 and drained.get('vllm:num_requests_running')==drained.get('vllm:num_requests_waiting')==0
+    queued_samples=request['samples']+token['samples'];token_drained=metrics(body('after-token-limit-metrics').decode())
+    result['running_waiting']=max(x['metrics']['vllm:num_requests_running'] for x in queued_samples)>0 and max(x['metrics']['vllm:num_requests_waiting'] for x in queued_samples)>0 and all(v.get('vllm:num_requests_running')==v.get('vllm:num_requests_waiting')==0 for v in (drained,token_drained))
     request_bound=all(x['status'] in (200,429) for x in request['requests']) and any(x['status']==429 for x in request['requests']) and max(x['admission'].get('active_requests',0) for x in request['samples'])<=contract['max_requests']
     token_bound=all(x['status'] in (200,429) for x in token['requests']) and any(x['status']==429 for x in token['requests']) and max(x['admission'].get('reserved_tokens',0) for x in token['samples'])<=contract['max_reserved_tokens']
     result['global_admission']=request_bound and token_bound

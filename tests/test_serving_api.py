@@ -1,5 +1,6 @@
 import unittest
-from kseo.serving_api import Admission,cache_usage,output_budget,messages_to_chat,full_message
+from kseo.serving_api import Admission,Service,cache_usage,output_budget,messages_to_chat,full_message,CREATION_PROFILE
+from kseo.serving_acceptance import audit_backend_usage
 from kseo.util import KSEOError
 
 class ServingAPITest(unittest.TestCase):
@@ -14,10 +15,31 @@ class ServingAPITest(unittest.TestCase):
                         with a.reserve('d',0):pass
                 raise RuntimeError()
         self.assertEqual(a.snapshot(),dict(active_requests=0,reserved_tokens=0,acquired_total=2,released_total=2,rejected_total=2))
+    def test_unknown_creation_profile_and_nonzero_creation_are_rejected(self):
+        with self.assertRaises(ValueError):Service({})
+        for creation in (1,None):
+            with self.assertRaises(ValueError):cache_usage(dict(prompt_tokens=10,completion_tokens=2,cache_creation_input_tokens=creation,prompt_tokens_details=dict(cached_tokens=0)))
+        for creation in (1,True,'0'):
+            with self.assertRaises(ValueError):cache_usage(dict(prompt_tokens=10,completion_tokens=2,prompt_tokens_details=dict(cached_tokens=0,created_cache_tokens=creation)))
+        for creation in (0,None):
+            self.assertEqual(cache_usage(dict(prompt_tokens=10,completion_tokens=2,prompt_tokens_details=dict(cached_tokens=0,created_cache_tokens=creation)))['cache_creation_input_tokens'],0)
+
     def test_context_clipped_before_reserve(self):
         self.assertEqual(output_budget(90,30,100),10)
         for n in (100,101):
             with self.assertRaises(ValueError):output_budget(n,1,100)
+    def test_native_creation_is_partitioned_and_independently_audited(self):
+        native=dict(prompt_tokens=100,completion_tokens=5,prompt_tokens_details=dict(cached_tokens=20,created_cache_tokens=60))
+        expected=dict(input_tokens=20,output_tokens=5,cache_creation_input_tokens=60,cache_read_input_tokens=20)
+        self.assertEqual(cache_usage(native,CREATION_PROFILE),expected)
+        answer=dict(usage=expected,kseo_backend_usage=native,kseo_cache_profile=CREATION_PROFILE)
+        self.assertTrue(audit_backend_usage(answer,CREATION_PROFILE,True))
+        forged={**answer,'usage':dict(input_tokens=80,output_tokens=5,cache_creation_input_tokens=0,cache_read_input_tokens=20)}
+        self.assertFalse(audit_backend_usage(forged,CREATION_PROFILE,True))
+        for value in (None,81):
+            bad={**native,'prompt_tokens_details':dict(cached_tokens=20,created_cache_tokens=value)}
+            with self.assertRaises(ValueError):cache_usage(bad,CREATION_PROFILE)
+        self.assertFalse(audit_backend_usage(dict(usage=expected),CREATION_PROFILE,True))
     def test_unknown_cache_is_not_zero_and_counts_are_mutually_exclusive(self):
         with self.assertRaises(ValueError):cache_usage(dict(prompt_tokens=10,completion_tokens=2))
         self.assertEqual(cache_usage(dict(prompt_tokens=10,completion_tokens=2,prompt_tokens_details=dict(cached_tokens=6))),dict(input_tokens=4,output_tokens=2,cache_creation_input_tokens=0,cache_read_input_tokens=6))

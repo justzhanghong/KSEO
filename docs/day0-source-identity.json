@@ -1,8 +1,8 @@
 {
-  "scope": "新原生模型服务层协议实现；独立README与目录约束；原始任务网关未修改。前轮真实Claude四类通过；工具CLI参数已修，动态metrics已补齐，修复后全项真实复验待完成。",
-  "declared_execution_source_sha256": "cfd640e1ee0efb8fd254f54397d49bf70a8003786af8707632decbf41220deea",
+  "scope": "Day0完整服务补验的native计数验收/运行时元数据/清理适配器对齐；模型服务代码和Mermaid8.9.2修复保留。稳定性与最终验收待完成。",
+  "declared_execution_source_sha256": "aa6d729dfde8c5187684f85e9e3c6933db86f93c48e087fc825cb591d95f6ce6",
   "declared_identity_note": "source_sha256为完整相对路径→逐文件SHA256字典的sort_keys紧凑JSON之SHA256；执行manifest另有自身SHA。",
-  "execution_manifest_sha256": "2b55d53b84fb0448e6f998db1883abea46a7240285c5d92bf5fb0907362af7a1",
+  "execution_manifest_sha256": "95577521416272f0277bed0582ee4d9d320b6bebd5f4b66b86b1722b2ba7f9fe",
   "executed_files": [
     {
       "path": ".gitattributes",
@@ -133,6 +133,10 @@
       "sha256": "e9368c69e5d1edef6937d078e858ed80f04044a514463f55cf9c6fc913ae68a0"
     },
     {
+      "path": "examples/adapters/serving_gateway_8th.py",
+      "sha256": "88429953b840dd29004c6c283c96c6524058268525a1c7e9b918fab91f641d80"
+    },
+    {
       "path": "examples/adapters/serving_observe.py",
       "sha256": "8ab16d20e30965d496b299ae0f511db769fc7bf5dcf47e9494533bc2a9989ce7"
     },
@@ -150,7 +154,11 @@
     },
     {
       "path": "examples/adapters/serving_verify_model.py",
-      "sha256": "58cd4b4041623512b76f18040e43d9b97618591136e7a7af9e9b4c6939847c1b"
+      "sha256": "4fb41986efdfd87d4051e16d5fb1572564d29dd9acd1317a2db865789e2fb4bf"
+    },
+    {
+      "path": "examples/adapters/serving_verify_release.py",
+      "sha256": "c6687b64e96c20cba4c5a73da476053155816979e51210a76b76d1f9eff9b9df"
     },
     {
       "path": "examples/brief/model-a.json",
@@ -502,7 +510,7 @@
     },
     {
       "path": "src/kseo/serving_acceptance.py",
-      "sha256": "06a3bd2d2b699d903484453f93cc05dc49dbe442baf7d1d3c4999709e80b7dc1"
+      "sha256": "71e4591d8dd083f804c671a569b188279a5a55d91a98764a982399db4bbb09ed"
     },
     {
       "path": "src/kseo/serving_allocation.py",
@@ -514,7 +522,7 @@
     },
     {
       "path": "src/kseo/serving_evaluator.py",
-      "sha256": "0247c9600e1fb19cd85a468bc514b37cc8be376d5aeeee66324ec7c70ff6ba74"
+      "sha256": "c339f3acccd00e7ae4ad9d394981e2d18570b9cdd66470880bfc8cfc2a556455"
     },
     {
       "path": "src/kseo/serving_group.py",
@@ -534,7 +542,7 @@
     },
     {
       "path": "src/kseo/serving_platform.py",
-      "sha256": "fd5c30e1fbabe3bb0f548408fc883e3ec6a7ebf18349436be1ebef7eb1c4940a"
+      "sha256": "cbd9fa34c7c3bf385df87a82ea757da3b479c9d4b6c12fb155c6f4345b137cff"
     },
     {
       "path": "src/kseo/source.py",
@@ -650,7 +658,7 @@
     },
     {
       "path": "tests/test_serving_api.py",
-      "sha256": "4840e93019b32373fe148f9b526b3f699edb6e3ed521b0a44856694c8ad7773a"
+      "sha256": "152ed3243332a86678368d321bb89dde48cff5c30aefcb77b628771cd4f94e50"
     },
     {
       "path": "tests/test_serving_evaluator.py",
@@ -675,6 +683,10 @@
     {
       "path": "tests/test_serving_metrics.py",
       "sha256": "660de267f6705788dfd7e09d7120355ea498e09689f2c99c237f04ba8b4bba08"
+    },
+    {
+      "path": "tests/test_serving_platform.py",
+      "sha256": "cf3e8f682ccae6f0bc3c6751013d4629f53145187db64ae31e002608fffbf7d9"
     },
     {
       "path": "tests/test_serving_usage_patch.py",
@@ -709,15 +721,15 @@
       "reason": "独立README与用户当前要求；Mermaid8.9.2全角标点标签双引号、速度复用流程与重复段清理。"
     },
     {
-      "path": "examples/adapters/serving_capture_claude.py",
-      "executed_sha256": "e9368c69e5d1edef6937d078e858ed80f04044a514463f55cf9c6fc913ae68a0",
-      "delivered_sha256": "a34a1b7dca366a4c67088d21cf512bcc168a44a964a37bbeeba0b43f2efbe216",
-      "reason": "实际任务的固定执行用户移入外部合同，仍核验UID、用户、原件/副本SHA；公开适配器不嵌入本地账号。"
-    },
-    {
       "path": "examples/adapters/serving_audit_claude.py",
       "executed_sha256": "539d812b7147b20bb6f7f4f7eb94eacbd90a91b3a7e8b8303bae3cc49198d5ff",
       "delivered_sha256": "49ddd669a53792e52245ec1adfec9ff86ebe9a3892abe303902c5df5d4924aa9",
+      "reason": "实际任务的固定执行用户移入外部合同，仍核验UID、用户、原件/副本SHA；公开适配器不嵌入本地账号。"
+    },
+    {
+      "path": "examples/adapters/serving_capture_claude.py",
+      "executed_sha256": "e9368c69e5d1edef6937d078e858ed80f04044a514463f55cf9c6fc913ae68a0",
+      "delivered_sha256": "a34a1b7dca366a4c67088d21cf512bcc168a44a964a37bbeeba0b43f2efbe216",
       "reason": "实际任务的固定执行用户移入外部合同，仍核验UID、用户、原件/副本SHA；公开适配器不嵌入本地账号。"
     }
   ],

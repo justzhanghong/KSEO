@@ -88,3 +88,176 @@ def matches_report(recomputed,reported):
         return a==b
     fields=('case_id','passed','planned','terminal','success','failed','ttft_ms','tpot_ms','e2e_seconds','window_seconds','output_tokens','input_tokens','cache_read_tokens','output_tokens_per_second','total_tokens_per_second','uncached_input_tokens_per_second','tpgs','gpu_count','gpu_hours','raw_sha256')
     return all(k in reported and equal(recomputed[k],reported[k]) for k in fields)
+
+
+def audit_next_token_oracle(result_path,contract_path,expected_identity=None):
+    """Re-read both HTTP response sets, ignoring all developer comparison flags."""
+    contract=json.loads(contract_path.read_text());dataset=Path(contract['dataset'])
+    if hashlib.sha256(dataset.read_bytes()).hexdigest()!=contract['dataset_sha256']:raise ValueError('oracle data drift')
+    expected={};expected_tokens={}
+    for row in _rows(dataset):
+        encoded=json.dumps(row['payload'],sort_keys=True,separators=(',',':')).encode()
+        for phase in ('cold','warm'):
+            key=row['request_id']+'-'+phase
+            expected[key]=(len(row['payload']['prompt']),hashlib.sha256(encoded).hexdigest(),phase)
+            if 'expected_first_token' in row:expected_tokens[key]=row['expected_first_token']
+    control_path=Path(contract['control'])
+    if hashlib.sha256(control_path.read_bytes()).hexdigest()!=contract['control_sha256']:raise ValueError('oracle control drift')
+    def load(path,is_control=False):
+        result=json.loads(path.read_text());issues=[];observed={};evidence={e['path']:e['sha256'] for e in result['raw_evidence']}
+        if result.get('protocol')!='next-token-distribution-v1':issues.append('oracle_protocol')
+        if not is_control and expected_identity and result.get('identity')!=expected_identity:issues.append('oracle_trial_identity')
+        for record in result['records']:
+            key=record['request_id']
+            if key in observed or key not in expected:issues.append('oracle_coverage');continue
+            incoming,payload_sha,phase=expected[key];files={}
+            for field in ('response','metadata'):
+                raw=(path.parent/record[field]).resolve()
+                if not raw.is_relative_to(path.parent.resolve()) or hashlib.sha256(raw.read_bytes()).hexdigest()!=evidence.get(record[field]):raise ValueError('oracle raw integrity')
+                files[field]=json.loads(raw.read_text())
+            meta=files['metadata'];response=files['response'];usage=response['usage'];choice=response['choices'][0];probs=choice['logprobs'];cached=(usage.get('prompt_tokens_details') or {}).get('cached_tokens',usage.get('prompt_cache_hit_tokens'))
+            if not is_control and expected_identity and (meta.get('identity')!=expected_identity or not meta.get('http_request_id')):issues.append('oracle_response_trial_identity')
+            if meta['http_status']!=200 or meta['request_id']!=key or meta['payload_sha256']!=payload_sha or meta['end_monotonic']<meta['start_monotonic']:issues.append('oracle_http_identity')
+            if usage.get('prompt_tokens')!=incoming or usage.get('completion_tokens')!=1 or choice.get('finish_reason')!='length' or type(cached) is not int or not 0<=cached<=incoming:issues.append('oracle_usage')
+            if phase=='cold' and cached!=0 or phase=='warm' and incoming>8192 and cached==0:issues.append('oracle_cache_control')
+            tokens=probs['tokens'];scores=probs['token_logprobs'];tops=probs['top_logprobs']
+            if len(tokens)!=1 or len(scores)!=1 or len(tops)!=1 or not all(type(x) in (float,int) and math.isfinite(x) for x in [scores[0],*tops[0].values()]):raise ValueError('oracle logprob schema')
+            observed[key]=(tokens[0],scores[0],tops[0])
+        if set(observed)!=set(expected):issues.append('oracle_sample_coverage')
+        return observed,issues
+    control,issues=load(control_path,True);observed,more=load(result_path);issues+=more;differences=[];mismatches=0
+    if 'min_expected_fraction' in contract:
+        if set(expected_tokens)!=set(expected):issues.append('oracle_functional_dataset_coverage')
+        for values in (control,observed):
+            fraction=sum(key in values and values[key][0]==token for key,token in expected_tokens.items())/len(expected)
+            if fraction<contract['min_expected_fraction']:issues.append('oracle_retrieval_failure')
+        if len({value[0] for value in control.values()})<contract['min_unique_control_tokens']:issues.append('oracle_constant_control')
+    for key,(token,score,_) in control.items():
+        if key not in observed:continue
+        actual,_,top=observed[key]
+        if token not in top:issues.append('oracle_topk_miss');continue
+        differences.append(abs(top[token]-score));mismatches+=actual!=token
+    if not differences:issues.append('no_oracle_observations')
+    else:
+        if max(differences)>contract['max_abs_logprob_delta'] or math.fsum(differences)/len(differences)>contract['mean_abs_logprob_delta'] or mismatches/len(expected)>contract['max_top1_mismatch_fraction']:issues.append('oracle_distribution_regression')
+    return dict(passed=not issues,issues=sorted(set(issues)),samples=len(observed),role='evaluator',basis='independent HTTP/logprob/cache recomputation; accuracy not evaluated')
+
+
+def audit_search(root,config,task,result):
+    """独立读取全部候选 raw；不调用搜索器的聚合、排名或统计实现。"""
+    manifest_path=Path(task['dataset_manifest']);data=json.loads(manifest_path.read_text());by_id={c['id']:c for c in data['cases']}
+    case_ids=config['representative_cases'];issues=[];audited=[]
+    if task.get('mode')=='measured' or config.get('require_post_measurement_review',False):
+        # 独立计算绑定摘要，不调用搜索器的复盘门禁。
+        try:
+            evidence=result.get('terminal_review',{}).get('evidence',{})
+            path=(root/evidence.get('path','')).resolve()
+            if not path.is_relative_to(root.resolve()) or not path.is_file():raise ValueError('review path')
+            raw=path.read_bytes();review=json.loads(raw)
+            canonical=json.dumps(dict(identity=result['identity'],config_sha256=hashlib.sha256(json.dumps(config,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest(),candidates=result['candidates']),sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()
+            if (hashlib.sha256(raw).hexdigest()!=evidence.get('sha256')
+                or result['terminal_review']!={**review,'evidence':evidence}
+                or review.get('kind')!='measured_review' or review.get('identity')!=result['identity']
+                or review.get('measurements_sha256')!=hashlib.sha256(canonical).hexdigest()
+                or review.get('decision')!='accept_cohort' or review.get('unresolved_high_value')!=[]
+                or not isinstance(review.get('rationale'),str) or not review['rationale'].strip()
+                or not isinstance(review.get('directions'),list) or not review['directions']):raise ValueError('review binding')
+        except (OSError,ValueError,KeyError,TypeError):issues.append('post_measurement_review')
+    require_api=config.get('require_candidate_api',True)
+    if type(require_api) is not bool or (task.get('mode')=='measured' and require_api is not True):issues.append('candidate_api_disabled_for_measured')
+    if config['repeat_groups']<3 or not {65536,131072}<={by_id[c]['body_tokens'] for c in case_ids}:issues.append('representative_coverage')
+    profiles={c['id']:c for c in config['candidates']}
+    if {c['id'] for c in result['candidates']}!=set(profiles):issues.append('candidate_coverage')
+    for candidate in result['candidates']:
+        cid=candidate['id'];profile=profiles[cid];trials=candidate.get('trials',[]);groups=[];fresh_trials=[];valid=True
+        if hashlib.sha256(Path(profile['platform_config']).read_bytes()).hexdigest()!=profile['platform_sha256']:issues.append('candidate_config_drift')
+        for trial in trials:
+            if trial['candidate_id']!=cid:issues.append('trial_candidate_identity')
+            if trial['status']!='COMPLETED':valid=False;continue
+            groups.append(trial['group']);summaries={}
+            if not trial.get('cleaned') or set(trial['cases'])!=set(case_ids):valid=False
+            if require_api:
+                from .serving_acceptance import audit_api
+                api_record=trial.get('api',{});api_directory=(root/api_record.get('directory','')).resolve()
+                try:
+                    if not api_directory.is_relative_to(root.resolve()):raise ValueError('candidate API raw escapes run directory')
+                    evidence=api_record.get('evidence',[])
+                    integrity=bool(evidence) and len({item['path'] for item in evidence})==len(evidence)
+                    integrity=integrity and {item['path'] for item in evidence}=={str(path.relative_to(api_directory)) for path in api_directory.rglob('*') if path.is_file()}
+                    for item in evidence:
+                        path=(api_directory/item['path']).resolve()
+                        integrity=integrity and path.is_relative_to(api_directory) and hashlib.sha256(path.read_bytes()).hexdigest()==item['sha256']
+                    if not integrity:raise ValueError('candidate API raw integrity')
+                    profile_config=json.loads(Path(profile['platform_config']).read_text());api_result_path=api_directory/'result.json'
+                    expected_api_config=json.loads(Path(profile_config['api_acceptance_config']).read_text());captured_contract=json.loads((api_directory/'api_contract.json').read_text())
+                    expected_cache_profile=expected_api_config.get('cache_usage_profile','vllm_automatic_prefix_cache_v1')
+                    expected_api_identity={**result['identity'],'trial_id':f"group-{trial['group']}-{cid}",'candidate_id':cid,'group':trial['group'],'deployment_id':trial['deployment']['deployment_id'],'role':'candidate-api-capture'}
+                    correct=(api_directory.is_relative_to(root.resolve())
+                             and integrity
+                             and hashlib.sha256(api_result_path.read_bytes()).hexdigest()==api_record.get('result_sha256')
+                             and json.loads(api_result_path.read_text()).get('identity')==expected_api_identity
+                             and json.loads((api_directory/'api_input_config.json').read_text())==expected_api_config
+                             and captured_contract['cache_profile']==expected_cache_profile
+                             and captured_contract.get('require_backend_usage_evidence',False)==expected_api_config.get('require_backend_usage_evidence',expected_cache_profile=='vllm_prefix_creation_v1')
+                             and all(captured_contract[key]==expected_api_config[key] for key in ('context_length','max_requests','max_reserved_tokens'))
+                             and trial['deployment']['endpoint']==profile_config['frontend']['base_url'].rstrip('/')+'/v1/completions'
+                             and audit_api(api_directory)['passed'])
+                except (OSError,ValueError,KeyError,TypeError):correct=False
+                if not correct:valid=False;issues.append('candidate_api:'+cid+':'+str(trial['group']))
+            from .serving_measure import audit_observation
+            observation=trial.get('observation',{}).get('runtime',{});directory=Path(observation.get('directory','')).resolve()
+            if not directory.is_relative_to(root.resolve()) or not audit_observation(directory,[k.split(':',1)[1] for k in trial['deployment']['gpu_uuids']])['passed']:valid=False
+            for case_id,record in trial['cases'].items():
+                directory=(root/record['directory']).resolve()
+                if not directory.is_relative_to(root.resolve()):raise ValueError('search raw escapes run directory')
+                deployment=trial['deployment'];gpu_count=deployment['active_gpu_count']
+                identity=dict(run_id=result['identity']['run_id'],trial_id=f"group-{trial['group']}-{cid}",candidate_id=cid,group=trial['group'],deployment_id=deployment['deployment_id'],contract_sha256=result['identity']['contract_sha256'])
+                fresh=audit_case(directory,by_id[case_id],dataset_root=manifest_path.parent,gpu_count=gpu_count,expected_identity=identity,require_protocol=True,require_metrics=True)
+                if not fresh['passed'] or not matches_report(fresh,record['summary']):valid=False
+                summaries[case_id]=fresh
+            if profile.get('oracle'):
+                record=trial.get('oracle',{});path=(root/record.get('path','')).resolve()
+                if not path.is_relative_to(root.resolve()) or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()!=record.get('sha256'):valid=False
+                else:
+                    oracle=json.loads(path.read_text())
+                    if not oracle.get('raw_evidence'):valid=False
+                    for evidence in oracle.get('raw_evidence',[]):
+                        raw=(path.parent/evidence['path']).resolve()
+                        if not raw.is_relative_to(path.parent.resolve()) or hashlib.sha256(raw.read_bytes()).hexdigest()!=evidence['sha256']:valid=False
+                    validation=trial.get('validation_deployment',{});benchmark=trial['deployment']
+                    if not trial.get('validation_cleanup',{}).get('passed') or not validation.get('deployment_id') or validation.get('deployment_id')==benchmark['deployment_id'] or validation.get('effective_config_sha256')!=benchmark['effective_config_sha256']:valid=False
+                    oracle_identity={**result['identity'],'trial_id':f"group-{trial['group']}-{cid}",'deployment_id':validation.get('deployment_id'),'role':'local-evaluator'}
+                    if not profile.get('oracle_contract') or not audit_next_token_oracle(path,Path(profile['oracle_contract']),oracle_identity)['passed']:valid=False
+            fresh_trials.append(summaries)
+        valid=valid and len(groups)>=config['repeat_groups'] and len(set(groups))==len(groups) and set(groups)==set(range(config['repeat_groups']))
+        if valid!=candidate.get('valid'):issues.append('candidate_validity:'+cid)
+        metrics={}
+        if valid:
+            for case_id in case_ids:
+                values=[t[case_id] for t in fresh_trials]
+                metrics[case_id]=dict(ttft_mean=math.fsum(t['ttft_ms']['mean'] for t in values)/len(values),ttft_p90=math.fsum(t['ttft_ms']['p90'] for t in values)/len(values),tpot_mean=math.fsum(t['tpot_ms']['mean'] for t in values)/len(values),tpot_p90=math.fsum(t['tpot_ms']['p90'] for t in values)/len(values),output_tps=math.fsum(t['output_tokens_per_second'] for t in values)/len(values),gpu_efficiency=math.fsum(t['output_tokens_per_second']/t['gpu_count'] for t in values)/len(values))
+                if set(candidate['measurements'].get(case_id,{}))!=set(metrics[case_id]) or any(not math.isclose(value,candidate['measurements'][case_id][key],rel_tol=1e-12,abs_tol=1e-9) for key,value in metrics[case_id].items()):issues.append('candidate_aggregate:'+cid)
+        audited.append(dict(id=cid,valid=valid,measurements=metrics,groups=groups))
+    baseline=next(c for c in audited if c['id']=='baseline')
+    if not baseline['valid']:issues.append('paired_baseline_invalid')
+    if not any(c['id']!='baseline' and c['valid'] for c in audited):issues.append('no_valid_distinct_measured_candidate')
+    if baseline['valid']:
+        directions=dict(ttft_mean=-1,ttft_p90=-1,tpot_mean=-1,tpot_p90=-1,output_tps=1,gpu_efficiency=1)
+        def dominates(a,b):
+            deltas=[(a['measurements'][case][metric]-b['measurements'][case][metric])*direction for case in case_ids for metric,direction in directions.items()]
+            return all(x>=0 for x in deltas) and any(x>0 for x in deltas)
+        valid=[c for c in audited if c['valid']];frontier=[c for c in valid if not any(dominates(other,c) for other in valid if c['id']!=other['id'])]
+        policy=config['final_selection'];case_id=policy['case_id'];metric=policy['metric'];direction=policy['direction']
+        if metric not in directions or direction not in ('min','max'):raise ValueError('invalid frozen scenario selection')
+        selected=sorted(frontier,key=lambda c:((1 if direction=='min' else -1)*c['measurements'][case_id][metric],c['id']))[0]['id'];saved=json.loads((root/'search_selection.json').read_text())
+        if result.get('selected')!=selected or saved.get('candidate_id')!=selected or set(saved.get('pareto',[]))!={c['id'] for c in frontier}:issues.append('threshold_free_selection_mismatch')
+    return dict(passed=not issues,issues=sorted(set(issues)),candidates=audited,role='evaluator',basis='independent raw and inclusive statistics; independent per-round aggregation, Pareto and single-scenario selection; no cross-scenario weights')
+
+
+def main():
+    import argparse
+    parser=argparse.ArgumentParser();parser.add_argument('--search-run',type=Path,required=True);parser.add_argument('--config',type=Path,required=True);parser.add_argument('--out',type=Path,required=True);args=parser.parse_args()
+    root=args.search_run;task=json.loads((root/'task.json').read_text());result=json.loads((root/'steps/search/result.json').read_text())
+    report=audit_search(root,json.loads(args.config.read_text()),task,result);args.out.write_text(json.dumps(report,indent=2));return 0 if report['passed'] else 2
+
+if __name__=='__main__':raise SystemExit(main())
