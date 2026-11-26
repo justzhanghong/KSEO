@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "kind": "measured",
+  "status": "ACCEPTED",
+  "workflow": "DSEO",
+  "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "coverage": {
+    "legal_performance_cases": 126,
+    "performance_requests": 19980,
+    "unsupported_cases": 21,
+    "final_service_stability_samples": 1200,
+    "real_claude_classes": 5
+  },
+  "acceptance_gates": {
+    "valid_speed_126": true,
+    "existing_speed_raw_integrity": true,
+    "stability_1200": true,
+    "core_api_11": true,
+    "supplementary_api_semantic": true,
+    "supplementary_api_schema": true,
+    "actual_claude_five": true,
+    "immutable_dispatch_gateway": true,
+    "model_side_http_conversion": true,
+    "clean_package_build_install_entry": true,
+    "runtime_python_identity": true,
+    "representative_reproduction": true,
+    "cleanup": true,
+    "unified_api_adapter_real_workflow_stage": true,
+    "reference_speed_table_columns": true
+  },
+  "api_checks": {
+    "dual_metrics": true,
+    "messages_nonstream": true,
+    "messages_stream": true,
+    "cache_usage": true,
+    "cache_hit_control": true,
+    "ttft_decode_metrics": true,
+    "running_waiting": true,
+    "global_admission": true,
+    "cancel_release": true,
+    "context_budget": true,
+    "error_visibility": true
+  },
+  "accuracy_status": "not_evaluated",
+  "performance": {
+    "engine": "vLLM0.20.1",
+    "parallel": "TP2",
+    "cases": 126,
+    "requests": 19980,
+    "source_lineage": "每case保留完整7f/9d源码摘要，不跨版本平均"
+  },
+  "final_service": {
+    "engine": "official vLLM0.34.0",
+    "parallel": "TP4",
+    "gpu": "A800 80GB",
+    "multimodal": true,
+    "stability_success": 1200,
+    "gateway_sha256": "88429953b840dd29004c6c283c96c6524058268525a1c7e9b918fab91f641d80",
+    "http_conversion": "model_service"
+  },
+  "validated_git_commit": "f7c25ec19c3fdede96ca222824d70d7681cab850",
+  "experience_card_ids": [
+    "DSEO-QWEN35-A800-001",
+    "DSEO-WORKFLOW-API-001"
+  ],
+  "report": {
+    "html_sha256": "a99c1d1848cf7ad922b32648101a6f5764eb05202bc7307b7b856ec4563ddfff",
+    "pdf_sha256": "57e5b908b391412f4510cb604890c6696dac410fe3cfe9e1070bac36c9b72767"
+  },
+  "scope": "历史模型流程验证，无新发布当天上线SLA或最佳部署收益结论。"
+}

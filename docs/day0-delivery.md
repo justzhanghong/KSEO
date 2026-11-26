@@ -29,4 +29,7 @@ python3 examples/adapters/serving_validate_final_api.py \
 
 ## Messages兼容性修复
 
-对于实际生成完整工具调用但后端以自然stop结束的响应，兼容层依据真实tool block返回`tool_use`；达到输出上限仍返回`max_tokens`。补充思考测试提供4096 token预算，独立检查实际thinking与正文，不能将截断思考当作通过。源码修复后使用新身份重新执行完整Day0矩阵和稳定性验证；历史失败保留，结果状态以最终报告为准。
+对于实际生成完整工具调用但后端以自然stop结束的响应，兼容层依据真实tool block返回`tool_use`；达到输出上限仍返回`max_tokens`。补充思考测试提供4096 token预算，独立检查实际thinking与正文，不能将截断思考当作通过。接口或打包修正后保留用户认可的有效速度，按新服务实际身份补验API、必要代表case和稳定性；历史失败保留，结果以最终报告为准。
+
+
+本模型已完成技术验收、干净安装包复验和逐页报告检查，报告与分版本范围见[上线报告](reports/day0/report.html)。实际Claude客户端五类全部通过。新增API要求不作废已有速度，不跨版本混合均值。

@@ -2,7 +2,7 @@
 
 Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验收、性能测试和稳定性验证。给定模型、官方recipe、资源及外部任务合同，完成可追溯的上线流程。
 
-> 当前同步状态：工具实现正在真实A800验证中，尚未通过最终上线验收；Claude Code五类真实客户端验收已列为新增必验项。
+> 当前验证：已完成本模型的Day0流程技术验收、干净包复验和报告检查。126个既有TP2速度case继续有效；官方vLLM 0.34.0多模态TP4服务另有API、真实Claude五类与1200样本稳定性验收。
 
 ## 安装与运行
 
@@ -109,3 +109,13 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 流程图按GitLab使用的Mermaid 8.9.2实测兼容；[查看静态流程图](docs/diagrams/day0-workflow.svg)或[兼容性记录](docs/mermaid-8.9.2-validation.json)。
 
 统一API adapter可在服务运行期间自动完成核心HTTP、真实Claude五类、补充语义/schema并绑定当前部署；[配置与调用](docs/api-clients-workflow.md)。
+
+## 本次实测报告
+
+[上线测试报告](docs/reports/day0/report.html) · [PDF](docs/reports/day0/report.pdf) · [Markdown](docs/reports/day0/report.md) · [验收摘要](docs/reports/day0/summary.json)。两类运行配置分别列明，不把历史TP2全矩阵称为TP4新测速度。历史模型未证明新发布当天上线SLA；精度和B300留待后续。
+
+检索[本次独立经验](docs/day0-experience.json)：
+
+```bash
+PYTHONPATH=src python3 -m kseo knowledge --context docs/day0-context.json --extra docs/day0-experience.json --limit 20
+```

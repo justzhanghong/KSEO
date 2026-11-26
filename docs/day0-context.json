@@ -1,0 +1,10 @@
+{
+  "model_family": "qwen3_5",
+  "gpu_arch": "sm80",
+  "workflow": "day0",
+  "capabilities": [
+    "official_vllm034",
+    "model_side_messages",
+    "tp4"
+  ]
+}

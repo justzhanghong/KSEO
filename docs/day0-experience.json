@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "cards": [
+    {
+      "id": "DSEO-QWEN35-A800-001",
+      "title": "Qwen3.5 AWQ4在A800完成Day0工作流验证",
+      "status": "MEASURED_WORKFLOW_ACCEPTED",
+      "applies_to": {
+        "model_family": "qwen3_5",
+        "gpu_arch": "sm80"
+      },
+      "requires_capabilities": [
+        "official_vllm034",
+        "model_side_messages",
+        "tp4"
+      ],
+      "observations": [
+        "既有TP2完整126速度case、19980请求保持有效，各case独立审计和来源保留。",
+        "官方vLLM0.34多模态TP4服务的1200互异样本全部成功，另有干净包代表case复验。"
+      ],
+      "transfer_hypothesis": "新模型或环境重新冻结实际配置和资源，执行独立API、性能与稳定性验收。",
+      "limits": [
+        "历史TP2速度与新TP4功能/稳定性分别解释；没有TP4全矩阵速度结论。",
+        "完整精度、B300和新发布当天上线SLA未评测；最佳部署见独立优化流程。"
+      ],
+      "provenance": "真实实测和独立审计；报告与范围见docs/reports/day0/summary.json。"
+    },
+    {
+      "id": "DSEO-WORKFLOW-API-001",
+      "title": "模型服务层Messages与真实Claude客户端验收",
+      "status": "MEASURED_WORKFLOW_ACCEPTED",
+      "applies_to": {
+        "model_family": "qwen3_5",
+        "gpu_arch": "sm80"
+      },
+      "requires_capabilities": [
+        "official_vllm034",
+        "model_side_messages",
+        "tp4"
+      ],
+      "observations": [
+        "原样任务分发网关，HTTP转换在模型服务层；核心11项及工具/思考/三阶段双metrics独立通过。",
+        "真实Claude Code副本完成纯文本、图文、工具往返、缓存复用和流式五类任务。"
+      ],
+      "transfer_hypothesis": "新模型或环境重新冻结实际配置和资源，执行独立API、性能与稳定性验收。",
+      "limits": [
+        "历史TP2速度与新TP4功能/稳定性分别解释；没有TP4全矩阵速度结论。",
+        "完整精度、B300和新发布当天上线SLA未评测；最佳部署见独立优化流程。"
+      ],
+      "provenance": "真实实测和独立审计；报告与范围见docs/reports/day0/summary.json。"
+    }
+  ]
+}

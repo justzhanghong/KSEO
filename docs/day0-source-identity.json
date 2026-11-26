@@ -1,5 +1,5 @@
 {
-  "scope": "Day0原执行源码及显式公开变换；补齐独立补充API工具，原1200/Claude/API证据保留，干净包复验与最终报告待完成。",
+  "scope": "最终Day0交付：运行Python与DSEO6匹配，公开客户端参数化、README和经验登记变换显式记录。",
   "declared_execution_source_sha256": "aa6d729dfde8c5187684f85e9e3c6933db86f93c48e087fc825cb591d95f6ce6",
   "declared_identity_note": "source_sha256为完整相对路径→逐文件SHA256字典的sort_keys紧凑JSON之SHA256；执行manifest另有自身SHA。",
   "execution_manifest_sha256": "95577521416272f0277bed0582ee4d9d320b6bebd5f4b66b86b1722b2ba7f9fe",
@@ -717,8 +717,8 @@
     {
       "path": "README.md",
       "executed_sha256": "86bda14f3ceb2750888935793227a19282b2e68c5f5a95ae03bef27da65f32d1",
-      "delivered_sha256": "54594c10d8c2db0e8c1a9e3596fea2e27ec774ba4cd6034e8c6d083f7df5d657",
-      "reason": "独立README与用户当前要求；Mermaid8.9.2全角标点标签双引号、速度复用流程与重复段清理。"
+      "delivered_sha256": "1e213b1a2ef4bc932c01fa601e0442ab86e1f66f1875c1d211af5087cd40a3dd",
+      "reason": "真实验收后更新独立工具说明和新增条件化经验；推理Python保持原字节。"
     },
     {
       "path": "examples/adapters/serving_audit_claude.py",
@@ -835,8 +835,13 @@
     },
     {
       "path": "docs/report-speed-columns.json",
-      "sha256": "5bf78f727e8d99c5fd3ce6dbc8b31fc3a84673de4a44a5877ac1459d6eb7bea1",
-      "scope": "用户指定参考报告的原速度表列合同"
+      "sha256": "d2aa41e4f37b3a9e5edf64d42b4bfe4482b07936acea3aa05bc82adbd077dbff",
+      "scope": "用户指定参考报告的原速度列合同"
+    },
+    {
+      "path": "docs/day0-experience.json",
+      "sha256": "54da2a65867dac967ad2f6f4f3c39dd5db594e90934efd826a0d8b98d4dc8685",
+      "scope": "既有--extra入口的独立实测经验；原知识树和运行Python保持实测字节"
     }
   ]
 }
