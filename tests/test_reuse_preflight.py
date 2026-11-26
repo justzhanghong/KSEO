@@ -58,7 +58,7 @@ class ReusePreflightTests(unittest.TestCase):
         self.previous_task = self.root / 'previous-task.json'
         self.put(self.previous_task, copy.deepcopy(self.task))
         self.previous_report = self.root / 'previous-report.json'
-        self.put(self.previous_report, dict(status='INCOMPLETE', cleanup_passed=True,
+        self.put(self.previous_report, dict(kind='measured', status='INCOMPLETE', cleanup_passed=True,
             error='allocation command observation timeout', cases={}, deployments={},
             source_sha256=self.task['inputs']['source_sha256'], model_revision=self.task['inputs']['model_revision']))
         argv = profile['model_verify_argv'] + ['--manifest', str(self.model), '--out', str(self.output),
@@ -67,7 +67,7 @@ class ReusePreflightTests(unittest.TestCase):
         self.put(self.request, dict(owner='fixture-worker', argv=argv, env=profile['backend']['env'], cwd=str(self.output.parent)))
         self.status = self.root / 'status.json'
         self.put(self.status, dict(status='COMPLETED', exit_code=0, owner='fixture-worker', host='fixture-node',
-            pid=7, start_ticks='1234', started_at=10, finished_at=20, argv_sha256=adapter.digest(argv)))
+            pid=7, start_ticks='1234', started_at=10, finished_at=20, argv_sha256=adapter.worker_argv_digest(argv)))
         self.put(self.output, dict(passed=True, checks=[dict(path='weights.bin', passed=True)],
             runtime_patch=dict(passed=True, checks=[dict(path='usage.py', passed=True)]),
             runtime_inventory=dict(passed=True, checks=[dict(path=name, passed=True) for name in ['runtime-a', 'runtime-b']])))
@@ -82,6 +82,9 @@ class ReusePreflightTests(unittest.TestCase):
     def rewrite(self, path, value):
         self.put(path, value)
         self.bind(path)
+
+    def test_worker_digest_matches_known_default_json_bytes(self):
+        self.assertEqual(adapter.worker_argv_digest(["python3", "校验.py"]), 'aacaa451974124fe6c3eed63b2c3e5e3cedfda71e3a3508d53cd12db4bbfc0c6')
 
     def test_complete_bound_original_command_can_be_reused(self):
         result = self.validate()
@@ -117,7 +120,7 @@ class ReusePreflightTests(unittest.TestCase):
 
     def test_worker_host_owner_and_process_times_are_bound(self):
         original = json.loads(self.status.read_text())
-        for updates in [dict(host='other-node'), dict(owner='other-worker'), dict(start_ticks=''), dict(finished_at=5)]:
+        for updates in [dict(host='other-node'), dict(owner='other-worker'), dict(start_ticks=''), dict(start_ticks='0'), dict(finished_at=5)]:
             self.rewrite(self.status, {**original, **updates})
             with self.assertRaises(ValueError):
                 self.validate()
@@ -134,14 +137,22 @@ class ReusePreflightTests(unittest.TestCase):
         value['argv'] = value['argv'][:-2]
         self.rewrite(self.request, value)
         status = json.loads(self.status.read_text())
-        status['argv_sha256'] = adapter.digest(value['argv'])
+        status['argv_sha256'] = adapter.worker_argv_digest(value['argv'])
         self.rewrite(self.status, status)
         with self.assertRaisesRegex(ValueError, '完整校验argv'):
             self.validate()
 
+    def test_previous_platform_must_be_the_one_declared_by_original_task(self):
+        other = self.root / 'undeclared-platform.json'
+        other.write_bytes(self.profile.read_bytes())
+        self.bind(other)
+        self.config['previous_platform'] = str(other)
+        with self.assertRaisesRegex(ValueError, '旧合同声明的平台'):
+            self.validate()
+
     def test_other_failure_or_existing_deployment_not_admitted(self):
         original = json.loads(self.previous_report.read_text())
-        for updates in [dict(error='kernel failure'), dict(deployments={'model': {}}), dict(cleanup_passed=False)]:
+        for updates in [dict(kind='synthetic'), dict(error='kernel failure'), dict(deployments={'model': {}}), dict(cleanup_passed=False)]:
             self.rewrite(self.previous_report, {**original, **updates})
             with self.assertRaisesRegex(ValueError, '部署前观测超时'):
                 self.validate()

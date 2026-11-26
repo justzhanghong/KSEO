@@ -17,8 +17,9 @@ def sha(path):
     return result.hexdigest()
 
 
-def digest(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
+def worker_argv_digest(value):
+    # 与已部署serving_allocation worker的原始JSON序列化逐字节相同。
+    return hashlib.sha256(json.dumps(value).encode()).hexdigest()
 
 
 def validate_certificate(config, current_task, root):
@@ -41,11 +42,13 @@ def validate_certificate(config, current_task, root):
     if old['inputs'] != current_task['inputs'] or old['source_dir'] != current_task['source_dir'] or old['resources'] != current_task['resources']:
         raise ValueError('复用校验时模型、源码、镜像、负载和资源必须相同')
     platform_path = bound(config['previous_platform'])
+    if platform_path != bound(old['platform_config']):
+        raise ValueError('旧合同声明的平台与提供的原平台证据不一致')
     if sha(platform_path) != sha(bound(current_task['platform_config'])):
         raise ValueError('预检平台配置发生变化')
     profile = read(platform_path)
     previous_report = read(bound(config['previous_report']))
-    if (previous_report.get('status') != 'INCOMPLETE' or previous_report.get('cleanup_passed') is not True
+    if (previous_report.get('kind') != 'measured' or previous_report.get('status') != 'INCOMPLETE' or previous_report.get('cleanup_passed') is not True
             or previous_report.get('error') != 'allocation command observation timeout'
             or previous_report.get('cases') or previous_report.get('deployments')
             or previous_report.get('source_sha256') != old['inputs']['source_sha256']
@@ -62,7 +65,7 @@ def validate_certificate(config, current_task, root):
     stamps = [status.get('started_at'), status.get('finished_at')]
     if (any(type(value) not in (int, float) or not math.isfinite(value) or value <= 0 for value in stamps)
             or stamps[1] < stamps[0] or type(status.get('pid')) is not int or status['pid'] < 1
-            or not str(status.get('start_ticks', '')).isdigit()):
+            or not str(status.get('start_ticks', '')).isdigit() or int(status['start_ticks']) < 1):
         raise ValueError('原校验进程身份或时间顺序无效')
     expected_argv = profile['model_verify_argv'] + ['--manifest', profile['model_manifest'], '--out', str(output)]
     patch_path = bound(profile['runtime_patch_manifest']) if profile.get('runtime_patch_manifest') else None
@@ -77,7 +80,7 @@ def validate_certificate(config, current_task, root):
         expected_argv += ['--runtime-inventory', str(inventory_path)]
     if (request.get('owner') != profile['worker_owner'] or request.get('argv') != expected_argv
             or request.get('env') != profile['backend']['env'] or request.get('cwd') != str(output.parent)
-            or status.get('argv_sha256') != digest(expected_argv)):
+            or status.get('argv_sha256') != worker_argv_digest(expected_argv)):
         raise ValueError('复用命令不等于原完整校验argv和环境')
     for argument in profile['model_verify_argv']:
         if Path(argument).suffix == '.py':

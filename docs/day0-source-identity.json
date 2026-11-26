@@ -935,17 +935,17 @@
     },
     {
       "path": "docs/preflight-recovery.md",
-      "sha256": "7d6f24d110042f16cc857b2a39897853daa1a29c45f44f88716e59250a9d2c27",
+      "sha256": "0d04ef21f590dd52ccae234178d06b1930b4b01af8a618df273a127d9aeeb182",
       "scope": "外部预检观测恢复：只复用真实已完成的完整校验，后续资源与服务重新检查。"
     },
     {
       "path": "examples/adapters/serving_reuse_preflight.py",
-      "sha256": "4eaf1a865b489c449f5e0c0c05317679060db1232887e37c67293af36115e532",
+      "sha256": "fdd16001f441a210ede77c9cb119a38d539d69148eeccdad3d502ff53a5fc2d5",
       "scope": "外部预检观测恢复：只复用真实已完成的完整校验，后续资源与服务重新检查。"
     },
     {
       "path": "tests/test_reuse_preflight.py",
-      "sha256": "2717e94fd6a65bb37c6592d5e9d14fa16261d76376f7f0e986cbb2c1a8b5a8cd",
+      "sha256": "a08a23b8cf72a62c3288ccee7598f400c0013b3af304ff6e1a8a2222820ab6fc",
       "scope": "外部预检观测恢复：只复用真实已完成的完整校验，后续资源与服务重新检查。"
     }
   ],
