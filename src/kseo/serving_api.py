@@ -87,7 +87,12 @@ def cache_usage(usage,profile=APC_PROFILE):
                 cache_creation_input_tokens=creation, cache_read_input_tokens=cached)
 
 
-def messages_to_chat(payload):
+def messages_to_chat(payload, model_profile=None):
+    if model_profile is not None:
+        from .serving_messages import NATIVE_PROFILE, native_messages_to_chat
+        if model_profile != NATIVE_PROFILE:
+            raise ValueError('unknown Messages model profile')
+        return native_messages_to_chat(payload)
     result = {k: v for k, v in payload.items() if k in ('model', 'max_tokens', 'temperature', 'top_p', 'stream', 'stop', 'seed', 'chat_template_kwargs')}
     result['messages'] = []
     if payload.get('system'):
@@ -155,6 +160,10 @@ class Service(ThreadingHTTPServer):
     def __init__(self, config):
         if config.get('cache_usage_profile') not in CACHE_PROFILES:
             raise ValueError('需要显式验证的缓存usage profile；未知creation/read语义不能默认为0')
+        if config.get('messages_model_profile') and config.get('service_role') != 'model_service':
+            raise ValueError('HTTP协议转换仅允许部署在模型服务入口')
+        if config.get('messages_passthrough') and config.get('messages_model_profile'):
+            raise ValueError('透传入口不得同时配置协议转换')
         self.config = config
         self.admission = Admission(config['max_requests'], config['max_reserved_tokens'])
         self.log_lock = threading.Lock()
@@ -202,6 +211,13 @@ class Handler(BaseHTTPRequestHandler):
         connection = None
         try:
             metrics = path in ('/metrics', '/v1/metrics')
+            if metrics and self.server.config.get('metrics_backends'):
+                from .serving_metrics import collect
+                text = collect(self.server.config['metrics_backends'], timeout=self.server.config.get('metrics_timeout_seconds', 15))
+                for name, value in self.server.admission.snapshot().items():
+                    text += '\nkseo_admission_' + name + ' ' + str(value)
+                body = (text + '\n').encode()
+                self.send_response(200);self.send_header('Content-Type','text/plain; version=0.0.4');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body);return
             connection, response = self.upstream('GET', '/metrics' if metrics else ('/health' if path == '/healthcheck' else path))
             body = response.read()
             if response.status == 200 and metrics:
@@ -263,6 +279,32 @@ class Handler(BaseHTTPRequestHandler):
         self.event('message_stop', {})
         return usage, timing
 
+    def forward_messages_stream(self, response):
+        """准入入口原样透传模型服务的Messages SSE，不转换或重建事件。"""
+        done = False; usage = None; finish = None; first = last = None; count = 0
+        for raw in response:
+            line = raw.decode().strip()
+            if line.startswith('data:'):
+                row = json.loads(line[5:].strip())
+                kind = row.get('type')
+                if kind == 'error':
+                    raise ValueError('model service Messages SSE error')
+                if row.get('usage'):
+                    usage = row['usage']
+                if kind == 'message_delta':
+                    finish = row.get('delta', {}).get('stop_reason') or finish
+                if kind == 'content_block_delta':
+                    delta = row.get('delta', {})
+                    if any(delta.get(key) for key in ('text', 'thinking', 'partial_json')):
+                        stamp = time.perf_counter();first = stamp if first is None else first;last = stamp;count += 1
+                if kind == 'message_stop':
+                    done = True
+            self.wfile.write(raw);self.wfile.flush()
+        if not done or usage is None or finish is None:
+            raise ValueError('incomplete model service Messages stream/usage')
+        return usage, dict(first_output_monotonic=first, last_output_monotonic=last,
+                           output_event_count=count, basis='forwarded output events; not token-level ITL')
+
     def do_POST(self):
         self.request_id = self.headers.get('X-Request-Id') or uuid.uuid4().hex
         connection = None; streaming_started = False; record = dict(request_id=self.request_id, event='request', status='failed', start_monotonic=time.perf_counter())
@@ -274,10 +316,29 @@ class Handler(BaseHTTPRequestHandler):
             if path in ('/tokenize', '/detokenize'):
                 connection, response = self.upstream('POST', path, payload)
                 body = response.read(); self.send_response(response.status); self.send_header('Content-Type','application/json'); self.end_headers(); self.wfile.write(body); return
+            if path == '/v1/messages/count_tokens':
+                if self.server.config.get('messages_passthrough'):
+                    connection, response = self.upstream('POST', path, payload)
+                    body = response.read();self.send_response(response.status);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(body)
+                    record['status']='completed' if response.status==200 else 'failed';return
+                converted = messages_to_chat(payload, self.server.config.get('messages_model_profile'))
+                if self.server.config.get('served_model') and converted.get('model') != self.server.config['served_model']:
+                    self.error(404, 'model is not served by this deployment');return
+                token_body = {key: converted[key] for key in ('model','messages','tools','chat_template_kwargs') if key in converted}
+                token_body['add_generation_prompt'] = True
+                connection, response = self.upstream('POST', '/tokenize', token_body)
+                raw = response.read()
+                if response.status != 200:
+                    raise ValueError('tokenizer rejected request')
+                count = json.loads(raw)['count']
+                if type(count) is not int or count < 0:
+                    raise ValueError('tokenizer did not provide an actual token count')
+                self.send_json(200, dict(input_tokens=count));record['status']='completed';return
             messages = path == '/v1/messages'
+            passthrough_messages = messages and self.server.config.get('messages_passthrough', False)
             if path not in ('/v1/messages', '/v1/chat/completions', '/v1/completions'):
                 self.error(404, 'unsupported endpoint'); return
-            if messages: payload = messages_to_chat(payload); path = '/v1/chat/completions'
+            if messages and not passthrough_messages: payload = messages_to_chat(payload, self.server.config.get('messages_model_profile')); path = '/v1/chat/completions'
             if self.server.config.get('served_model') and payload.get('model') != self.server.config['served_model']:
                 self.error(404, 'model is not served by this deployment'); return
             token_body = {k:payload[k] for k in ('model', 'messages', 'prompt', 'tools', 'chat_template_kwargs') if k in payload}
@@ -287,17 +348,17 @@ class Handler(BaseHTTPRequestHandler):
                 if not prompt or any(type(t) is not int or t < 0 for t in prompt): raise ValueError('invalid explicit prompt token IDs')
                 prompt_tokens = len(prompt)
             else:
-                token_connection, token_response = self.upstream('POST', '/tokenize', token_body)
+                token_connection, token_response = self.upstream('POST', '/v1/messages/count_tokens' if passthrough_messages else '/tokenize', payload if passthrough_messages else token_body)
                 try:
                     raw = token_response.read()
                     if token_response.status != 200: raise ValueError('tokenizer rejected request')
-                    prompt_tokens = json.loads(raw)['count']
+                    prompt_tokens = json.loads(raw)['input_tokens' if passthrough_messages else 'count']
                 finally: token_connection.close()
             requested = payload.get('max_completion_tokens', payload.get('max_tokens', 256))
             effective = output_budget(prompt_tokens, requested, self.server.config['context_length'])
             payload['max_tokens'] = effective; payload.pop('max_completion_tokens', None)
             record.update(prompt_tokens=prompt_tokens, requested_output_tokens=requested, effective_output_tokens=effective, reservation_order='tokenize,clip,reserve,upstream')
-            if payload.get('stream'): payload['stream_options'] = dict(include_usage=True)
+            if payload.get('stream') and not passthrough_messages: payload['stream_options'] = dict(include_usage=True)
             with self.server.admission.reserve(self.request_id, prompt_tokens + effective), contextlib.ExitStack() as connections:
                 connection, response = self.upstream('POST', path, payload)
                 connections.callback(connection.close)
@@ -307,7 +368,8 @@ class Handler(BaseHTTPRequestHandler):
                     self.send_response(response.status); self.send_header('Content-Type','application/json'); self.end_headers(); self.wfile.write(body); return
                 if payload.get('stream'):
                     self.send_response(200); self.send_header('Content-Type','text/event-stream'); self.send_header('X-Request-Id',self.request_id); self.end_headers(); streaming_started = True
-                    if messages: record['usage'], record['timing'] = self.convert_stream(response)
+                    if passthrough_messages: record['usage'], record['timing'] = self.forward_messages_stream(response)
+                    elif messages: record['usage'], record['timing'] = self.convert_stream(response)
                     else:
                         done = False; usage = None; first = last = None; finish = None
                         for raw in response:
@@ -331,8 +393,8 @@ class Handler(BaseHTTPRequestHandler):
                     record['status'] = 'completed'
                 else:
                     data = json.loads(response.read()); record['backend_usage']=data['usage']
-                    record['usage'] = cache_usage(data['usage'],self.server.config['cache_usage_profile']) if messages else data['usage']
-                    self.send_json(200, full_message(data,self.server.config['cache_usage_profile']) if messages else data); record['status'] = 'completed'
+                    record['usage'] = cache_usage(data['usage'],self.server.config['cache_usage_profile']) if messages and not passthrough_messages else data['usage']
+                    self.send_json(200, full_message(data,self.server.config['cache_usage_profile']) if messages and not passthrough_messages else data); record['status'] = 'completed'
         except KSEOError as exc:
             record['error'] = str(exc)
             if not streaming_started: self.error(429, str(exc))

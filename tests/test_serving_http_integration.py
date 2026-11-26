@@ -10,6 +10,7 @@ class Backend(BaseHTTPRequestHandler):
         text='vllm:time_to_first_token_seconds_count 1\nvllm:inter_token_latency_seconds_count 1\nvllm:num_requests_running 0\nvllm:num_requests_waiting 0\n';self.send_response(200);self.end_headers();self.wfile.write(text.encode())
     def do_POST(self):
         data=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        self.server.last_payload=data
         if self.path=='/tokenize':result=dict(count=10)
         else:
             usage=dict(prompt_tokens=10,completion_tokens=2,prompt_tokens_details=dict(cached_tokens=6))
@@ -56,5 +57,47 @@ class HTTPIntegration(unittest.TestCase):
         self.backend.created_tokens=None
         self.assertEqual(self.request('/v1/messages',dict(model='synthetic',max_tokens=2,messages=[dict(role='user',content='text')]))[0],400)
         status,body=self.request('/v1/completions',dict(model='synthetic',max_tokens=2,prompt=[1]*10));self.assertEqual(status,200);self.assertIsNone(json.loads(body)['usage']['prompt_tokens_details']['created_cache_tokens'])
+    def test_native_profile_image_tool_result_and_actual_count_endpoint(self):
+        self.service.config.update(messages_model_profile='qwen3_5_native_v1',service_role='model_service',served_model='synthetic')
+        image=dict(type='image',source=dict(type='base64',media_type='image/png',data='eA=='))
+        payload=dict(model='synthetic',max_tokens=2,messages=[dict(role='user',content=[dict(type='tool_result',tool_use_id='read',content=[image])])],thinking=dict(type='adaptive'))
+        status,body=self.request('/v1/messages?beta=true',payload)
+        self.assertEqual(status,200)
+        sent=self.backend.last_payload
+        self.assertEqual(sent['messages'][0]['role'],'tool')
+        self.assertEqual(sent['messages'][0]['content'][0]['image_url']['url'],'data:image/png;base64,eA==')
+        self.assertTrue(sent['chat_template_kwargs']['enable_thinking'])
+        self.assertEqual(json.loads(self.request('/v1/messages/count_tokens',payload)[1]),dict(input_tokens=10))
+        self.assertEqual(self.request('/v1/messages/count_tokens',dict(payload,model='wrong'))[0],404)
+    def test_admission_frontend_does_not_convert_native_messages(self):
+        from unittest.mock import patch
+        from kseo.serving_api import messages_to_chat
+        self.service.config.update(messages_model_profile='qwen3_5_native_v1',service_role='model_service')
+        front=Service(dict(cache_usage_profile='vllm_automatic_prefix_cache_v1',messages_passthrough=True,
+            service_role='admission_frontend',host='127.0.0.1',port=0,upstream=self.url,context_length=12,
+            max_requests=2,max_reserved_tokens=24,log=str(Path(self.temp.name)/'front.jsonl')))
+        threading.Thread(target=front.serve_forever,daemon=True).start();previous=self.url;self.url='http://127.0.0.1:'+str(front.server_port)
+        try:
+            payload=dict(model='synthetic',max_tokens=2,thinking=dict(type='adaptive'),messages=[dict(role='user',content='text')])
+            with patch('kseo.serving_api.messages_to_chat',wraps=messages_to_chat) as converter:
+                for stream in [False,True]:
+                    status,body=self.request('/v1/messages?beta=true',dict(payload,stream=stream))
+                    self.assertEqual(status,200)
+                    if stream:self.assertIn(b'event: message_stop',body)
+                    else:self.assertEqual(json.loads(body)['type'],'message')
+                self.assertEqual(len(converter.call_args_list),4)
+                self.assertTrue(all(call.args[1]=='qwen3_5_native_v1' for call in converter.call_args_list))
+            self.assertEqual(front.admission.snapshot()['active_requests'],0)
+            self.assertEqual(front.admission.snapshot()['acquired_total'],2)
+        finally:
+            self.url=previous;front.shutdown();front.server_close()
+    def test_protocol_conversion_cannot_be_assigned_to_admission_frontend(self):
+        with self.assertRaises(ValueError):
+            Service(dict(cache_usage_profile='vllm_automatic_prefix_cache_v1',messages_model_profile='qwen3_5_native_v1',service_role='admission_frontend'))
+    def test_metrics_collection_can_use_model_sources_without_gateway_changes(self):
+        self.service.config['metrics_backends']={'model-a':{'metrics_url':'http://127.0.0.1:'+str(self.backend.server_port)+'/metrics'}}
+        a=self.request('/metrics');b=self.request('/v1/metrics')
+        self.assertEqual(a,b);self.assertEqual(a[0],200)
+        self.assertIn(b'kseo_backend="model-a"',a[1])
 
 if __name__=='__main__':unittest.main()
