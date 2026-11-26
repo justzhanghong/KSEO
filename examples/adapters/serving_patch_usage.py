@@ -10,7 +10,10 @@ from pathlib import Path
 
 def patch(text):
     pattern=r'(if self\.enable_prompt_tokens_details and )((?:[a-zA-Z_]\w*\.)*num_cached_tokens)(:)'
-    return re.subn(pattern,r'\1\2 is not None\3',text)
+    changed,count=re.subn(pattern,r'\1\2 is not None\3',text)
+    # Non-streaming Completions uses a parenthesized multi-line guard.
+    changed,multiline=re.subn(r'(\band )((?:[a-zA-Z_]\w*\.)*num_cached_tokens)([ \t]*\n)',r'\1\2 is not None\3',changed)
+    return changed,count+multiline
 
 
 def main():

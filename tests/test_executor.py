@@ -15,6 +15,12 @@ class ExecutorTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.variables = {"source_dir": str(self.root)}
 
+    def test_explicit_unbounded_execution_does_not_inherit_step_or_total_cap(self):
+        execute({"command": [sys.executable, "-c", "import time; time.sleep(.08)"], "timeout_seconds": None},
+                self.root / "unbounded", self.variables, {}, remaining=.001, unbounded=True)
+        import json
+        self.assertIsNone(json.loads((self.root / "unbounded/process.json").read_text())["timeout_seconds"])
+
     def test_argv_is_not_interpreted_as_shell(self):
         literal = "$(touch SHOULD_NOT_EXIST); literal"
         execute({"command": [sys.executable, "-c", "import sys; print(sys.argv[1])", literal]},

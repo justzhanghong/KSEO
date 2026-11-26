@@ -23,10 +23,10 @@ def expand(text: str, variables: dict[str, str]) -> str:
     return text
 
 
-def execute(step: dict, directory: Path, variables: dict[str, str], environment: dict[str, str], *, remaining: float) -> dict:
+def execute(step: dict, directory: Path, variables: dict[str, str], environment: dict[str, str], *, remaining: float, unbounded: bool = False) -> dict:
     directory.mkdir(parents=True, exist_ok=True)
-    timeout = min(float(step.get("timeout_seconds", 300)), remaining)
-    if timeout <= 0:
+    timeout = None if unbounded else min(float(step.get("timeout_seconds", 300)), remaining)
+    if timeout is not None and timeout <= 0:
         raise StepFailure("预算已耗尽", timeout=True)
     command = [expand(part, variables) for part in step["command"]]
     env = os.environ.copy()

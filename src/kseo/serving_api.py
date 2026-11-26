@@ -57,15 +57,34 @@ def output_budget(prompt_tokens, requested, context):
     return min(requested, context - prompt_tokens)
 
 
-def cache_usage(usage):
-    """vLLM APC 合同：prompt=uncached input+cache read；无独立 cache creation 操作。"""
+APC_PROFILE='vllm_automatic_prefix_cache_v1'
+CREATION_PROFILE='vllm_prefix_creation_v1'
+CACHE_PROFILES={APC_PROFILE,CREATION_PROFILE}
+
+
+def cache_usage(usage,profile=APC_PROFILE):
+    """按显式后端合同映射互斥计数；不丢弃原生creation或把未知填零。"""
+    if profile not in CACHE_PROFILES:raise ValueError('unknown cache usage profile')
     details = usage.get('prompt_tokens_details') or {}
+    for owner,key in ((usage,'cache_creation_input_tokens'),(details,'cache_creation_tokens')):
+        if key in owner and (type(owner[key]) is not int or owner[key]!=0):
+            raise ValueError('backend cache creation semantics differ from the verified APC profile')
+    # vLLM 0.34 emits this optional field as null when there is no separately
+    # metered creation operation. The explicit APC profile defines creation=0;
+    # an actual nonzero counter means a different profile and must not be lost.
+    creation=details.get('created_cache_tokens')
+    if profile==APC_PROFILE:
+        if creation is not None and (type(creation) is not int or creation!=0):
+            raise ValueError('backend exposes separate cache creation accounting')
+        creation=0
+    elif type(creation) is not int or creation<0:
+        raise ValueError('backend did not provide actual cache creation tokens')
     cached = details.get('cached_tokens', usage.get('prompt_cache_hit_tokens'))
     prompt, output = usage.get('prompt_tokens'), usage.get('completion_tokens')
-    if any(type(v) is not int or v < 0 for v in (prompt, output, cached)) or cached > prompt:
+    if any(type(v) is not int or v < 0 for v in (prompt, output, cached)) or cached+creation > prompt:
         raise ValueError('backend did not provide valid actual cache/token usage')
-    return dict(input_tokens=prompt-cached, output_tokens=output,
-                cache_creation_input_tokens=0, cache_read_input_tokens=cached)
+    return dict(input_tokens=prompt-cached-creation, output_tokens=output,
+                cache_creation_input_tokens=creation, cache_read_input_tokens=cached)
 
 
 def messages_to_chat(payload):
@@ -118,7 +137,7 @@ def stop_reason(reason, tool_called=False):
     return {'length': 'max_tokens', 'stop': 'end_turn', 'tool_calls': 'tool_use'}.get(reason, reason)
 
 
-def full_message(chat):
+def full_message(chat,profile=APC_PROFILE):
     choice = chat['choices'][0]; msg = choice['message']; content = []
     reasoning = msg.get('reasoning_content', msg.get('reasoning'))
     if reasoning: content.append(dict(type='thinking', thinking=reasoning))
@@ -126,7 +145,7 @@ def full_message(chat):
     for tool in msg.get('tool_calls') or []:
         content.append(dict(type='tool_use', id=tool['id'], name=tool['function']['name'], input=json.loads(tool['function']['arguments'])))
     return dict(id=chat['id'], type='message', role='assistant', model=chat['model'], content=content,
-                stop_reason=stop_reason(choice['finish_reason'], bool(msg.get('tool_calls'))), stop_sequence=None, usage=cache_usage(chat['usage']))
+                stop_reason=stop_reason(choice['finish_reason'], bool(msg.get('tool_calls'))), stop_sequence=None, usage=cache_usage(chat['usage'],profile),kseo_backend_usage=chat['usage'],kseo_cache_profile=profile)
 
 
 class Service(ThreadingHTTPServer):
@@ -134,6 +153,8 @@ class Service(ThreadingHTTPServer):
     request_queue_size = 256
 
     def __init__(self, config):
+        if config.get('cache_usage_profile') not in CACHE_PROFILES:
+            raise ValueError('需要显式验证的缓存usage profile；未知creation/read语义不能默认为0')
         self.config = config
         self.admission = Admission(config['max_requests'], config['max_reserved_tokens'])
         self.log_lock = threading.Lock()
@@ -199,7 +220,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(('event: '+kind+'\ndata: '+json.dumps(dict(type=kind, **value), ensure_ascii=False)+'\n\n').encode()); self.wfile.flush()
 
     def convert_stream(self, response):
-        blocks = {}; usage = None; finish = None; started = False; done = False
+        blocks = {}; usage = None; native_usage=None; finish = None; started = False; done = False
         first = last = None; times = []; tool_ids = {}
         for raw in response:
             line = raw.decode().strip()
@@ -211,7 +232,8 @@ class Handler(BaseHTTPRequestHandler):
             if not started:
                 self.event('message_start', dict(message=dict(id=row['id'], type='message', role='assistant', model=row['model'], content=[], usage={})))
                 started = True
-            if row.get('usage'): usage = cache_usage(row['usage'])
+            if row.get('usage'):
+                native_usage=row['usage'];usage=cache_usage(native_usage,self.server.config['cache_usage_profile'])
             for choice in row.get('choices', []):
                 delta = choice.get('delta', {})
                 finish = choice.get('finish_reason') or finish
@@ -237,7 +259,7 @@ class Handler(BaseHTTPRequestHandler):
         if not done or usage is None or finish is None: raise ValueError('incomplete upstream stream or usage')
         for index in blocks.values(): self.event('content_block_stop', dict(index=index))
         timing = dict(first_output_monotonic=first, last_output_monotonic=last, output_event_count=len(times), basis='output events; event count is not token count')
-        self.event('message_delta', dict(delta=dict(stop_reason=stop_reason(finish, any(key.startswith('tool-') for key in blocks)), stop_sequence=None), usage=usage, kseo_timing=timing))
+        self.event('message_delta', dict(delta=dict(stop_reason=stop_reason(finish, any(key.startswith('tool-') for key in blocks)), stop_sequence=None), usage=usage, kseo_timing=timing,kseo_backend_usage=native_usage,kseo_cache_profile=self.server.config['cache_usage_profile']))
         self.event('message_stop', {})
         return usage, timing
 
@@ -296,7 +318,7 @@ class Handler(BaseHTTPRequestHandler):
                                 else:
                                     item = json.loads(data)
                                     if item.get('error'): raise ValueError('upstream SSE error')
-                                    if item.get('usage'): usage = cache_usage(item['usage'])
+                                    if item.get('usage'): usage = item['usage']
                                     for choice in item.get('choices', []):
                                         finish = choice.get('finish_reason') or finish
                                         delta = choice.get('delta') or {}
@@ -308,8 +330,9 @@ class Handler(BaseHTTPRequestHandler):
                         record['timing'] = dict(first_output_monotonic=first,last_output_monotonic=last,basis='observed output events; not token-level ITL')
                     record['status'] = 'completed'
                 else:
-                    data = json.loads(response.read()); record['usage'] = cache_usage(data['usage'])
-                    self.send_json(200, full_message(data) if messages else data); record['status'] = 'completed'
+                    data = json.loads(response.read()); record['backend_usage']=data['usage']
+                    record['usage'] = cache_usage(data['usage'],self.server.config['cache_usage_profile']) if messages else data['usage']
+                    self.send_json(200, full_message(data,self.server.config['cache_usage_profile']) if messages else data); record['status'] = 'completed'
         except KSEOError as exc:
             record['error'] = str(exc)
             if not streaming_started: self.error(429, str(exc))
@@ -332,7 +355,7 @@ def main():
     parser = argparse.ArgumentParser(description='KSEO 推理服务 API 兼容层')
     parser.add_argument('--config', type=Path, required=True)
     args = parser.parse_args(); config = read_json(args.config)
-    if config.get('cache_usage_profile') != 'vllm_automatic_prefix_cache_v1':
+    if config.get('cache_usage_profile') not in CACHE_PROFILES:
         raise KSEOError('需要经后端源码核验的显式 cache usage profile')
     for field in ('max_requests', 'max_reserved_tokens', 'context_length', 'port'):
         if type(config.get(field)) is not int or config[field] <= 0: raise KSEOError('invalid '+field)

@@ -1,4 +1,4 @@
-> 当前同步状态：workflow实现已形成，正在进行真实A800全量验证；尚未通过最终上线验收。后续workflow更新同步到day0_deploy分支。
+> 当前同步状态：BSEO工作流实现已形成，正在进行真实A800兼容性和对照验证；尚未通过最终最佳部署验收。每次workflow更新同步到best_deploy分支。
 
 <p align="center">
   <img src="assets/kseo-logo.png" alt="KSEO LOGO" width="560" />
@@ -48,6 +48,8 @@ KSEO 参考 GEAK 的 System 与 Kernel 分层设计，组织端到端推理优�
 ```
 
 仓库里的 CPU 示例使用模拟数据（`synthetic`），用于检查优化流程能否正常走通。这些示例的速度和收益不代表真实模型的优化结果。
+
+新增模型服务入口为 DSEO（Day0 上线）与 BSEO（最佳部署优化）：分别使用 `kseo day0` 和 `kseo best`，通过外部 `serving_v1` 合同连接真实模型、资源与平台。两个流程均验收 API、性能、稳定性和独立复现，支持保留原始证据的暂停恢复。使用方式与指标口径见 [DSEO／BSEO 上线工作流](docs/serving-workflows.md)。
 
 ## Architecture
 
@@ -226,4 +228,8 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 [LOGO 说明与生成 prompt](assets/LOGO.md)
 
 
-DSEO完整交付还需相同冻结配置的新部署补充API验收。使用方法及原执行树／新增协议身份见[Day0交付说明](docs/day0-delivery.md)。
+## 当前开发同步范围
+
+本分支使用冻结Best实现，完整源文件身份见[Best源码身份](docs/best-source-identity.json)。最终搜索、全量性能、1200样本、补充API和干净安装复现仍须逐项通过。保留的Day0源码身份说明对应Day0历史提交，不代表本分支的当前执行源码。
+
+部署优先使用官方vLLM、Triton与原生PD/KV connector，尽量不改Attention/MoE核心算子。持续报告按已完成case更新，缺少的结果留空；CPU示例不当真实模型收益。

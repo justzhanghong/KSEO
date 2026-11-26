@@ -25,10 +25,13 @@ def verify_patch(manifest,root):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--manifest',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--runtime-patch-manifest',type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--manifest',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--runtime-patch-manifest',type=Path);p.add_argument('--runtime-inventory',type=Path);a=p.parse_args()
     result=verify(json.loads(a.manifest.read_text()))
     if a.runtime_patch_manifest:
         result['runtime_patch']=verify_patch(json.loads(a.runtime_patch_manifest.read_text()),Path(importlib.util.find_spec('vllm').origin).parent)
         result['passed']=result['passed'] and result['runtime_patch']['passed']
+    if a.runtime_inventory:
+        result['runtime_inventory']=verify(json.loads(a.runtime_inventory.read_text()))
+        result['passed']=result['passed'] and result['runtime_inventory']['passed']
     a.out.write_text(json.dumps(result,indent=2));print(json.dumps(dict(passed=result['passed'],files=len(result['checks']))));return 0 if result['passed'] else 2
 if __name__=='__main__':raise SystemExit(main())

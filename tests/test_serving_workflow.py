@@ -1,5 +1,7 @@
-import copy,unittest
-from kseo.workflows.serving import validate_contract,pareto
+import copy,tempfile,unittest
+from pathlib import Path
+from unittest.mock import Mock
+from kseo.workflows.serving import validate_contract,pareto,ServingRunner
 from kseo.util import KSEOError
 
 class ServingContractTests(unittest.TestCase):
@@ -26,5 +28,14 @@ class ServingContractTests(unittest.TestCase):
         with self.assertRaises(KSEOError):pareto([baseline,unknown])
         missing=copy.deepcopy(faster);missing['measurements']={}
         with self.assertRaises(KSEOError):pareto([baseline,missing])
+    def test_interrupted_case_cannot_silently_retry_with_warm_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            runner=object.__new__(ServingRunner);runner.root=Path(tmp);runner.state={}
+            runner._dataset=Mock(return_value=(Path(tmp)/'manifest.json',dict(cases=[dict(id='case',capability='SUPPORTED')])))
+            runner._adapter=Mock()
+            raw=Path(tmp)/'benchmark/case/attempt-1/raw.jsonl';raw.parent.mkdir(parents=True);raw.write_text('partial evidence')
+            with self.assertRaisesRegex(KSEOError,'缓存状态不能回放'):runner._cases('benchmark','http://unused')
+            runner._adapter.assert_not_called();self.assertEqual(raw.read_text(),'partial evidence')
+            self.assertFalse((raw.parent.parent/'attempt-2').exists())
 
 if __name__=='__main__':unittest.main()
