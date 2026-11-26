@@ -1,0 +1,36 @@
+{
+  "task_root": "<task_root>",
+  "output_dir": "report_by_zh",
+  "tmp_dir": "tmp",
+  "reports": [
+    {
+      "workflow": "day0",
+      "title": "<model_name> Day0上线测试报告",
+      "model": "<model_name>",
+      "stem": "day0-test-report",
+      "sources": [
+        {
+          "run_dir": "runs/day0",
+          "label": "Day0当前部署"
+        }
+      ]
+    }
+  ],
+  "pdf_renderer": {
+    "command": [
+      "python3",
+      "{tool_dir}/serving_render_pdf.py",
+      "--html",
+      "{html}",
+      "--pdf",
+      "{pdf}",
+      "--work-dir",
+      "{work_dir}",
+      "--ipc-dir",
+      "{ipc_dir}",
+      "--chrome",
+      "<chromium_path>"
+    ],
+    "timeout_seconds": 300
+  }
+}

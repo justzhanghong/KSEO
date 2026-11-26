@@ -1,0 +1,41 @@
+# 独立持续测试报告
+
+本分支自带 `tools/serving_reports.py` 和 `tools/serving_render_pdf.py`，从已产生的 Workflow 原始记录生成独立可读的 Markdown、HTML 和 PDF。Python 部分仅用标准库，运行于 Linux；PDF 使用环境中已有的 Chromium。报告程序只读测试证据，持续更新报告，不启动模型或占用 GPU。
+
+## 接入 Workflow
+
+在仓库根目录，将相应 `examples/report-day0.json` 或 `examples/report-best.json` 复制到本次外部任务合同目录。由执行 Agent 填写 `task_root`、实际 `run_dir`、模型名称及 Chromium 路径，并冻结配置。随后启动持续报告，再启动模型 Workflow：
+
+```bash
+python3 tools/serving_reports.py --config "$TASK_ROOT/contracts/report.json" --watch
+```
+
+去掉 `--watch` 可从已有结果生成一次快照。`kseo serving-report <run_dir>` 保留为简要运行摘要；本页命令负责完整 HTML/PDF。速度和稳定性结果直接复用已测原始材料，不因新增报告工具重复测试。
+
+输出目录一级仅有各 Workflow 的 `.md`、`.html`、`.pdf`。所有 JSON、CSV、曲线、Chromium 日志、临时文档和历史生成过程在唯一 `_process/` 子目录。每个新完成 case、真实 Claude Code 子任务分别触发更新；首次启动汇总已有结果。Day0、Best 各有文件锁与独立登记，同一 Workflow 不允许两个实际写入进程。
+
+## 原始数据与身份
+
+`sources` 指向标准 `serving_v1` 运行目录，可以用 `scopes` 选择 `benchmark`、`stability`、`api`、`search`。来源有不同模型或负载身份时拒绝合并。正式性能只接受 `purpose=formal` 的运行；`synthetic`、`replay` 会被拒绝。历史有效矩阵与新版 API／稳定性可分开登记，逐点保留实际源码、GPU、配置标签和 raw 摘要。
+
+额外历史材料可显式登记在 `measurements`（同一运行内的 `stability` 或 `diagnostic` 目录）及 `api_reports`（同一运行实际部署的机器可读验收记录）。API／真实客户端必须绑定当前部署；HTTP 通过标记不能替代五类真实客户端结果。客户端增量默认读取 `steps/api/clients/<case_id>/independent.json`，可用 `client_subdir` 指定实际相对位置。
+
+报告只读重算请求数、Mean/P50/P90/P99、实际 token、缓存和吞吐，每轮重新核对 raw SHA256。统计核验不替代 HTTP/SSE、模型局部数值和服务稳定性独立 Validator。完整机器可读内容在每次生成的 `evidence.json` 与 `performance.csv`，包括逐点来源和实际部署绑定。
+
+## 表格、曲线和 PDF
+
+三组速度表列名、顺序和单位严格使用 `docs/report-speed-columns.json` 中的原参考合同。固定256数单独列示，缺失及不支持项留空。TTFT 10s、TPOT 50ms 只用于表内参考状态，不决定验收、候选选择或停止。
+
+64K／128K 同时显示 TTFT、TPOT 的 Mean／P90 曲线，按实际来源、源码和 GPU 分线。前缀比例 0.8 显示为 80%，实际缓存命中率仍取后端 usage。不同配置不会被平均成一个结果。
+
+HTML 有固定左侧章节导航、窄屏展开菜单、当前章节高亮与返回目录。PDF 有内部可点击目录、真实页码和分层书签；长表按打印分段重复完整表头，逐单元格核对分段前后内容一致。Chromium 用私有 CDP pipe，仅清理自己创建的浏览器进程。`tmp_dir` 需使用较短的任务内目录（模板为 `tmp`），避免 Unix socket 路径过长。
+
+PDF 渲染失败时保留上次已交付文档及本次失败过程。当前转换器已用既有真实126速度点、1200稳定样本及完整 API／Claude 记录验证，另有原始篡改、跨模型、部署身份、逐case与并发写入反例。转换器验收不代表新的 GPU 测量或 Best 最终优化完成。
+
+## 最终验收绑定
+
+测试过程中可持续生成报告。最终模型验收由独立 Validator 在完整合法矩阵、1200互异样本、API、真实 Claude 五类、独立复核、复现与清理全部完成后签发，不要求人工批准。其机器可读记录可通过 `acceptance_report` 与固定的 `acceptance_sha256` 输入。
+
+外部验收记录须为 `kind=measured`、`status=COMPLETED`，全部 `acceptance_gates` 为真、`independent_audit.passed=true`，并给出与当前原始材料完全相等的 `report_measurements` 与 `api_binding_sha256`。这两个绑定值见生成过程的 `evidence.json`。报告程序仍独立检查完整合法矩阵、单个1200样本稳定性结果、11项核心 API 和同部署真实客户端五类，缺失或矛盾时保持未完成。外部通过标记不能填补缺失的实测结果。
+
+模型验收状态与报告排版检查分别记账。交付前应实际检查全部 PDF 页及目录跳转；历史视觉检查不能沿用到后续变化的版面。

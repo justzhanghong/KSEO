@@ -1,0 +1,36 @@
+{
+  "task_root": "<task_root>",
+  "output_dir": "report_by_zh",
+  "tmp_dir": "tmp",
+  "reports": [
+    {
+      "workflow": "best",
+      "title": "<model_name> 最佳部署测试报告",
+      "model": "<model_name>",
+      "stem": "best-test-report",
+      "sources": [
+        {
+          "run_dir": "runs/best",
+          "label": "Best当前正式部署"
+        }
+      ]
+    }
+  ],
+  "pdf_renderer": {
+    "command": [
+      "python3",
+      "{tool_dir}/serving_render_pdf.py",
+      "--html",
+      "{html}",
+      "--pdf",
+      "{pdf}",
+      "--work-dir",
+      "{work_dir}",
+      "--ipc-dir",
+      "{ipc_dir}",
+      "--chrome",
+      "<chromium_path>"
+    ],
+    "timeout_seconds": 300
+  }
+}

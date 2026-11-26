@@ -207,8 +207,8 @@
     {
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
-      "delivered_sha256": "5ca7e9eed6ae9b5af469dae44dd628668b31937f86bb389f467dd1a3a460f867",
-      "reason": "独立README与用户当前要求；Mermaid8.9.2全角标点标签双引号、速度复用流程与重复段清理。"
+      "delivered_sha256": "4a272803c5e9e74e72861ab9524d91ef172f63a54dd07a82fa18dd9c7dd50c93",
+      "reason": "独立工具说明、同系列Logo及随分支交付的持续报告入口；模型执行源码未改变。"
     },
     {
       "path": "examples/adapters/serving_capture_claude.py",
@@ -266,7 +266,49 @@
       "path": "assets/bseo-logo.png",
       "sha256": "1c6324addcb5387a75430eff3c0c2785c5209f55a024aa4e66549be325d60ed9",
       "scope": "同系列透明 Logo"
+    },
+    {
+      "path": "tools/serving_reports.py",
+      "sha256": "05fc3e906df8b7b2840662b7e472a1be200f3790ffef5619bfbee9bef2ec868d",
+      "scope": "独立持续报告工具及CPU反例；不改变冻结GPU执行源。"
+    },
+    {
+      "path": "tools/serving_render_pdf.py",
+      "sha256": "ab023346b924ea5fa8a0e54fedd4dcc062d3f691106822e596d5d4e7c4e13249",
+      "scope": "独立持续报告工具及CPU反例；不改变冻结GPU执行源。"
+    },
+    {
+      "path": "tests/test_serving_reports.py",
+      "sha256": "a2f52e432bfdc1fe8341d0816b44f281fb991a3e52efd2dd6147dd8d80a1cb51",
+      "scope": "独立持续报告工具及CPU反例；不改变冻结GPU执行源。"
+    },
+    {
+      "path": "docs/continuous-reports.md",
+      "sha256": "5355d7b47bdff23b338133f927eda17c49355aacf7edca53124d18005d97b448",
+      "scope": "独立持续报告工具及CPU反例；不改变冻结GPU执行源。"
+    },
+    {
+      "path": "examples/report-day0.json",
+      "sha256": "869759f41ae6a284ea9d7e49ba4c6afcdcd198060136354ddb2c5360adeaae33",
+      "scope": "独立持续报告工具及CPU反例；不改变冻结GPU执行源。"
+    },
+    {
+      "path": "examples/report-best.json",
+      "sha256": "fbe6ee6ecb776614b2f5925460b71390049bbf529b7131eb51ee54442c647440",
+      "scope": "独立持续报告工具及CPU反例；不改变冻结GPU执行源。"
     }
   ],
-  "historical_accepted_execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f"
+  "historical_accepted_execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f",
+  "report_tool_validation": {
+    "kind": "existing_measured_data_transformation",
+    "pages": 26,
+    "bookmarks": 12,
+    "internal_links": 22,
+    "exact_speed_tables": 9,
+    "pdf_sha256": "28c2e5b6e0d5d5d8687bb679ba51128893d2455f3cf53ed96a02040194708cef",
+    "generator_sha256": "05fc3e906df8b7b2840662b7e472a1be200f3790ffef5619bfbee9bef2ec868d",
+    "renderer_sha256": "ab023346b924ea5fa8a0e54fedd4dcc062d3f691106822e596d5d4e7c4e13249",
+    "visual_review": "all_26_pages_and_desktop_mobile_inspected",
+    "new_gpu_measurement": false
+  }
 }
