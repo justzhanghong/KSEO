@@ -33,18 +33,25 @@ def audit_case(directory,case,*,dataset_root=None,fixed_output=True,gpu_count=1,
             metadata=json.loads((directory/(name+'.json')).read_text());raw=directory/(name+'.prom')
             if metadata.get('http_status')!=200 or not raw.is_file() or not raw.stat().st_size or hashlib.sha256(raw.read_bytes()).hexdigest()!=metadata.get('sha256'):issues.append('backend_metrics_evidence')
     if len(rows)!=case['requests'] or len(set(identifiers))!=case['requests']:issues.append('request_coverage_or_duplicates')
-    expected={}
+    protocol=case.get('protocol','openai_completions_v1')
+    if protocol not in ('openai_completions_v1','kseo_messages_v1'):issues.append('unknown_measurement_protocol')
+    expected={};expected_models={}
     if dataset_root is not None:
         payload_path=dataset_root/case['file']
         if hashlib.sha256(payload_path.read_bytes()).hexdigest()!=case['sha256']:issues.append('frozen_payload_file_changed')
         for item in _rows(payload_path):
             encoded=json.dumps(item['payload'],sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()
             expected[item['request_id']]=(item['input_tokens'],hashlib.sha256(encoded).hexdigest())
+            expected_models[item['request_id']]=item['payload'].get('model')
         if set(expected)!=set(identifiers):issues.append('request_manifest_identity')
     completed=[]
     for row in rows:
+        if row.get('protocol','openai_completions_v1')!=protocol:issues.append('measurement_protocol_mismatch')
         if expected_identity and any(row.get(k)!=v for k,v in expected_identity.items()):issues.append('request_run_identity')
         if row.get('status')!='completed':issues.append('request_failed');continue
+        if require_protocol and case.get('protocol') == 'kseo_messages_v1':
+            from .serving_messages_evaluator import audit_messages_record
+            issues.extend(audit_messages_record(row, expected_models.get(row.get('request_id'))))
         if require_protocol:
             usage=row.get('usage') or {};cache=(usage.get('prompt_tokens_details') or {}).get('cached_tokens',usage.get('prompt_cache_hit_tokens'))
             if row.get('http_status')!=200 or row.get('stream_done') is not True or not row.get('finish_reason'):issues.append('stream_protocol_incomplete')

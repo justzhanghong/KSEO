@@ -1,8 +1,8 @@
 {
-  "scope": "新采集器只加强 API 故障阶段隔离；模型运行模块与父版保持原字节。历史已验收模型结果仍按原身份使用，新源 API 验证待完成。",
-  "declared_execution_source_sha256": "cc8204fe50e3532cbb1f77b91ac42891f12e9c739b0c86a74762c435ba8961e0",
+  "scope": "可选Messages测速与独立SSE复算；模型服务、模型核心、原网关保持父版字节，历史已验收结果保留实际身份。新增真实协议资格仍需单独记录。",
+  "declared_execution_source_sha256": "025f5415c06696a9cf318fda8444d996ec5ea9955dfddf0ad1d8dbf8241bdb85",
   "declared_identity_note": "source_sha256为完整相对路径→逐文件SHA256字典的sort_keys紧凑JSON之SHA256；执行manifest另有自身SHA。",
-  "execution_manifest_sha256": "ee005116c0708dca838af2bac2af2f87f68517a22bc204a56c59d3f5e785503c",
+  "execution_manifest_sha256": "0e569a60ac3448ef50d21ed85a8e8664b45632733cd5cbbb82205913411e73f1",
   "executed_files": [
     {
       "path": ".gitattributes",
@@ -143,6 +143,10 @@
     {
       "path": "examples/adapters/serving_patch_usage.py",
       "sha256": "cf132b84f49f6291a348fd5cd470b1b8ececff9816d8ae0eaa9d6877123ce6a2"
+    },
+    {
+      "path": "examples/adapters/serving_prepare_messages_data.py",
+      "sha256": "345648591e2c5b0bd05863a852cda2be2b72491bc525c25f3dcb568ce69a3533"
     },
     {
       "path": "examples/adapters/serving_prepare_token_data.py",
@@ -522,7 +526,7 @@
     },
     {
       "path": "src/kseo/serving_evaluator.py",
-      "sha256": "c339f3acccd00e7ae4ad9d394981e2d18570b9cdd66470880bfc8cfc2a556455"
+      "sha256": "5a43f2c2734c5360a366d759a72fddd303d434517024ee3d5a8e5d96732272da"
     },
     {
       "path": "src/kseo/serving_group.py",
@@ -530,11 +534,19 @@
     },
     {
       "path": "src/kseo/serving_measure.py",
-      "sha256": "40d9b3f393e2ae94c24aec0aa255401f221764d65fa308b531a134e3bc569037"
+      "sha256": "4da20ba4a32b4f2448dadb716b3645bb6efc6e973610695e30fcebae28a774de"
     },
     {
       "path": "src/kseo/serving_messages.py",
       "sha256": "88ab64a23004a193a1321bda437b777fd3235246f6e5db4089a5708fd9d7b2a8"
+    },
+    {
+      "path": "src/kseo/serving_messages_evaluator.py",
+      "sha256": "b98f02aae1bd36bbed5c4efe36ea7850f2d4a9e88aeed333df763b1fbed45821"
+    },
+    {
+      "path": "src/kseo/serving_messages_measure.py",
+      "sha256": "cea6bffa55e0f28710dc7caa4f9024728002372bead8f40357e7e74367336037"
     },
     {
       "path": "src/kseo/serving_metrics.py",
@@ -629,6 +641,10 @@
       "sha256": "381c30fa2cb1c43c7c72391272d0739e5f0ef3558836513b811115834f637a3e"
     },
     {
+      "path": "tests/test_messages_protocol_workload.py",
+      "sha256": "af61266cee52b2ea24278a06036388e172847766fab97cfe949bbe4462f7089f"
+    },
+    {
       "path": "tests/test_multi_turn.py",
       "sha256": "1706b6989331ceed9a18b0a6c0f1caca753fd7680a80bf0584ec29c6841e921c"
     },
@@ -677,6 +693,10 @@
       "sha256": "201c6635fe0cb118f733088ed094ef7422ba45c360a61a5379abc5d9d4b28bcf"
     },
     {
+      "path": "tests/test_serving_messages_measure.py",
+      "sha256": "9fc1267419b80b3c96d1688dfd2488077b6a4013e9d407e8bf0101145d6d2bdf"
+    },
+    {
       "path": "tests/test_serving_messages_native.py",
       "sha256": "0101258478fa8d8d397f8b7dfa458bce21a56dc6ae637546cb14b4ce777dfca0"
     },
@@ -721,7 +741,7 @@
     {
       "path": "README.md",
       "executed_sha256": "86bda14f3ceb2750888935793227a19282b2e68c5f5a95ae03bef27da65f32d1",
-      "delivered_sha256": "89322212b69e46fe03e418cb417fdd2cf6c5b81a3dff2cf87dd70ab1e33537ac",
+      "delivered_sha256": "b94c4471b8f1cdb2cd796f139fcc83ec782676c6c8dff99b47aca44a38bf6842",
       "reason": "独立工具说明、同系列Logo及随分支交付的持续报告入口；模型执行源码未改变。"
     },
     {
@@ -892,10 +912,15 @@
       "path": "examples/report-best.json",
       "sha256": "fbe6ee6ecb776614b2f5925460b71390049bbf529b7131eb51ee54442c647440",
       "scope": "独立持续报告工具及CPU反例；不改变冻结GPU执行源。"
+    },
+    {
+      "path": "docs/messages-performance.md",
+      "sha256": "00c9503aafbc38749a75632ee69ab752c4b54a08676d074838cc6b1c6a816cfd",
+      "scope": "可选协议与真实资格要求"
     }
   ],
   "historical_accepted_execution_source_sha256": "aa6d729dfde8c5187684f85e9e3c6933db86f93c48e087fc825cb591d95f6ce6",
-  "status": "COLLECTOR_RECOVERY_CPU_AND_REAL_VALIDATION_REQUIRED",
+  "status": "OPTIONAL_MESSAGES_MEASUREMENT_CPU_AND_REAL_QUALIFICATION_PENDING",
   "report_tool_validation": {
     "kind": "existing_measured_data_transformation",
     "pages": 26,
@@ -907,5 +932,6 @@
     "renderer_sha256": "ab023346b924ea5fa8a0e54fedd4dcc062d3f691106822e596d5d4e7c4e13249",
     "visual_review": "all_26_pages_and_desktop_mobile_inspected",
     "new_gpu_measurement": false
-  }
+  },
+  "previous_execution_source_sha256": "cc8204fe50e3532cbb1f77b91ac42891f12e9c739b0c86a74762c435ba8961e0"
 }
