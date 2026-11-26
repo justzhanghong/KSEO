@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/dseo-logo.png" alt="DSEO LOGO" width="560" />
+</p>
+
 # DSEO：Day0模型服务上线工具
 
 Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验收、性能测试和稳定性验证。给定模型、官方recipe、资源及外部任务合同，完成可追溯的上线流程。
