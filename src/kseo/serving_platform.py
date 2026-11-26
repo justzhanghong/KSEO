@@ -164,8 +164,11 @@ class Platform:
                 inventory=Path(overlay['integrity_manifest'])
                 if file_digest(inventory)!=overlay['integrity_manifest_sha256']:raise KSEOError('runtime inventory identity drift')
                 verification_argv+=['--runtime-inventory',str(inventory)]
-        key=self.queue('verify-model-'+uuid.uuid4().hex,verification_argv,self.config['backend']['env'])
-        self.wait_json(key,timeout=1800)
+        from .serving_verification import verification_request, wait_verification
+        key=verification_request(self.mailbox,self.worker,self.stage,verification_argv,self.config['backend']['env'],self.queue)
+        wait_verification(self.mailbox,key,self.worker,self.stage,
+            observation_seconds=self.config.get('model_verification_observation_seconds',1800),
+            timeout_seconds=self.config.get('model_verification_timeout_seconds'))
         if read_json(verification).get('passed') is not True:raise KSEOError('model full-file SHA256 verification failed')
 
         return self.emit(True,checks=dict(all_accessible_clusters_discovered=True,hardware_identity=True,model_shards_present=True),runtime=dict(allocation_id=self.allocation['training_id'],active_gpu_count=self.resources['gpu_count'],allocated_gpu_count=actual['sku_cnt']*actual['instances']))

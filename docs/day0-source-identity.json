@@ -1,8 +1,8 @@
 {
-  "scope": "可选Messages测速与独立SSE复算；模型服务、模型核心、原网关保持父版字节，历史已验收结果保留实际身份。新增真实协议资格仍需单独记录。",
-  "declared_execution_source_sha256": "025f5415c06696a9cf318fda8444d996ec5ea9955dfddf0ad1d8dbf8241bdb85",
+  "scope": "默认持续观测原完整文件校验命令，显式上限仍生效；旧实测按真实源码分别保留，新源码完整模型workflow验收待完成。",
+  "declared_execution_source_sha256": "82ab1dd7aeda2c3582a042bcd89362b59192f7b624accb9f8aa46c91587f1bdb",
   "declared_identity_note": "source_sha256为完整相对路径→逐文件SHA256字典的sort_keys紧凑JSON之SHA256；执行manifest另有自身SHA。",
-  "execution_manifest_sha256": "0e569a60ac3448ef50d21ed85a8e8664b45632733cd5cbbb82205913411e73f1",
+  "execution_manifest_sha256": "051bd89400bee5f7044636500e13e461b418413a4f488de4ef9143d065a65129",
   "executed_files": [
     {
       "path": ".gitattributes",
@@ -554,7 +554,11 @@
     },
     {
       "path": "src/kseo/serving_platform.py",
-      "sha256": "cbd9fa34c7c3bf385df87a82ea757da3b479c9d4b6c12fb155c6f4345b137cff"
+      "sha256": "ec5f63a61bd386e8d2bb1f250fd1994f22b5ef639a4d1a0d72de416248008296"
+    },
+    {
+      "path": "src/kseo/serving_verification.py",
+      "sha256": "823b7e4849ceab38fd43210cf0c42ddb892198bab339964a853f53bce075d835"
     },
     {
       "path": "src/kseo/source.py",
@@ -717,6 +721,10 @@
       "sha256": "e8fa444b4e3ea615efd605eb9748a26b824f3e6d6252b79c933a7635bc4c1d94"
     },
     {
+      "path": "tests/test_serving_verification.py",
+      "sha256": "1c87f4b393a183b43c8c94d37f7aee0ac05e033a7d401d15d4e125725d005a0f"
+    },
+    {
       "path": "tests/test_serving_workflow.py",
       "sha256": "20323b788fe5681e584b62a4e3b74578984563de7116b12f09b2a77b650900e0"
     },
@@ -741,8 +749,8 @@
     {
       "path": "README.md",
       "executed_sha256": "86bda14f3ceb2750888935793227a19282b2e68c5f5a95ae03bef27da65f32d1",
-      "delivered_sha256": "efd3653462ecf9f09c4f337ccb064c5398f3af6ffc7d4b42d7d7e137c60b76f9",
-      "reason": "独立Workflow说明、Logo、示例与外部预检恢复入口；冻结模型执行源不变。"
+      "delivered_sha256": "c09655582e50c124d28779fff4818483da7a3dcb6983758a6bebfd8a9dfec112",
+      "reason": "独立工具README与Logo、示例Prompt、平台持续观测说明。"
     },
     {
       "path": "examples/adapters/serving_audit_claude.py",
@@ -935,8 +943,8 @@
     },
     {
       "path": "docs/preflight-recovery.md",
-      "sha256": "0d04ef21f590dd52ccae234178d06b1930b4b01af8a618df273a127d9aeeb182",
-      "scope": "外部预检观测恢复：只复用真实已完成的完整校验，后续资源与服务重新检查。"
+      "sha256": "290445670fa4332b9f01b9096e32defee8801216b178df5c58ce9c06743bf16b",
+      "scope": "持续观测及旧任务严格恢复说明。"
     },
     {
       "path": "examples/adapters/serving_reuse_preflight.py",
@@ -950,7 +958,7 @@
     }
   ],
   "historical_accepted_execution_source_sha256": "aa6d729dfde8c5187684f85e9e3c6933db86f93c48e087fc825cb591d95f6ce6",
-  "status": "OPTIONAL_MESSAGES_MEASUREMENT_CPU_AND_REAL_QUALIFICATION_PENDING",
+  "status": "PREFLIGHT_CONTINUATION_FULL_MODEL_VALIDATION_PENDING",
   "report_tool_validation": {
     "kind": "existing_measured_data_transformation",
     "pages": 26,
@@ -963,5 +971,13 @@
     "visual_review": "all_26_pages_and_desktop_mobile_inspected",
     "new_gpu_measurement": false
   },
-  "previous_execution_source_sha256": "cc8204fe50e3532cbb1f77b91ac42891f12e9c739b0c86a74762c435ba8961e0"
+  "previous_execution_source_sha256": "025f5415c06696a9cf318fda8444d996ec5ea9955dfddf0ad1d8dbf8241bdb85",
+  "preflight_observation_continuation": {
+    "helper_sha256": "823b7e4849ceab38fd43210cf0c42ddb892198bab339964a853f53bce075d835",
+    "tests_sha256": "1c87f4b393a183b43c8c94d37f7aee0ac05e033a7d401d15d4e125725d005a0f",
+    "controller_only": true,
+    "model_operator_changes": false,
+    "gateway_changes": false,
+    "full_model_workflow_validation": "PENDING"
+  }
 }
