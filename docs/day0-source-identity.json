@@ -741,8 +741,8 @@
     {
       "path": "README.md",
       "executed_sha256": "86bda14f3ceb2750888935793227a19282b2e68c5f5a95ae03bef27da65f32d1",
-      "delivered_sha256": "b94c4471b8f1cdb2cd796f139fcc83ec782676c6c8dff99b47aca44a38bf6842",
-      "reason": "独立工具说明、同系列Logo及随分支交付的持续报告入口；模型执行源码未改变。"
+      "delivered_sha256": "17bc720e0a461a87641703f83b401d8382d589f537379e4396849e0a0f3f1175",
+      "reason": "独立DSEO说明、Logo与Qwen3.5示例Prompt；不改变冻结执行源码。"
     },
     {
       "path": "examples/adapters/serving_audit_claude.py",

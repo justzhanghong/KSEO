@@ -8,6 +8,56 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
 
 > 当前验证：已完成本模型的Day0流程技术验收、干净包复验和报告检查。126个既有TP2速度case继续有效；官方vLLM 0.34.0多模态TP4服务另有API、真实Claude五类与1200样本稳定性验收。
 
+## 使用示例 Prompt
+
+将以下任务交给执行 Agent，替换尖括号内的环境信息。Agent 先核实输入、准备外部任务合同与平台 adapter，再运行 Day0 workflow；示例不会自动启动模型。
+
+```text
+使用 DSEO（day0_deploy 分支）完成 Qwen3.5-35B-A3B-AWQ-4bit 的 Day0 模型服务部署与上线验证。
+
+- 基础材料：
+  - 工具仓库：<gitlab_repo_url>，使用 day0_deploy 分支。
+  - 模型来源：https://www.modelscope.cn/models/cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit
+  - 模型本地目录：<model_path>；核验实际 revision、权重、tokenizer/processor 与 AWQ-4bit 量化配置。
+  - 官方部署指南：https://recipes.vllm.ai/Qwen/Qwen3.5-35B-A3B
+  - 基础镜像：<base_image_uri_or_digest>；选择兼容的官方 vLLM 稳定版，冻结实际镜像 digest、源码及依赖版本。
+  - 性能与报告参考：<reference_report_html>；速度表严格采用本分支 docs/report-speed-columns.json 的列名、顺序和单位。
+
+- 硬件与权限：
+  - 从 AIHub 账号有权访问的所有集群中选择一台可用的八卡 A800 机器，实际用卡数与 TP 配置由部署预检确定。
+  - AIHub 地址：<aihub_url>；使用文档：<aihub_docs_path>。
+  - AIHub token：<aihub_token_file>，或使用外部账号密码文件 <aihub_credentials_file>；创建镜像或任务时填齐必选项。
+  - 服务器权限：<server_credentials_file>；GitLab 执行用户：<authorized_user>，已授权访问、管理分支及推送。
+  - Claude Code：使用该授权本机用户的可执行文件副本，隔离配置，并核对版本与 SHA256。
+  - 凭据仅在运行时从外部文件读取，不写入仓库、镜像、报告或日志。
+
+- 部署目标与约束：
+  - 按官方 recipe 跑通单机上线流程，尽量不做模型适配，不改官方 Attention、MoE 等核心算子。
+  - 使用官方支持的 Triton、并行方式与 connector，保留后续 PD 分离和 KV 池部署能力。
+  - 本模型最大上下文为 262144 token，包含消息模板、正文与输出；1K=1024 token。超限场景明确记为不支持，不缩短输入伪装通过。
+  - 如需网关，使用给定的原样网关 <gateway_source_dir>；不修改任务分发网关，HTTP 协议转换放在模型服务层。
+  - 不限制总执行时间；完整精度可后续补充，记录 accuracy_status=not_evaluated，不沿用 KSEO 主分支的默认精度门槛。
+
+- 必须完成的验证：
+  - 实际验收 /metrics、/v1/metrics、/v1/messages，覆盖流式与非流式、工具往返、缓存命中信息、TTFT/ITL/TPOT、上下文、准入、取消与错误传播。
+  - 用 Claude Code 副本真实发送纯文本、图文、工具调用、缓存复用、流式五类简单任务；独立核对答案、工具轨迹、缓存 usage 与完整 SSE。
+  - 速度测试：输入 1K/8K/32K/64K/96K/128K/256K，前缀目标 0%/80%/95%，并发 1/2/4/8/16/32/48；每个合法 case 为 10×并发请求，固定输出 256 token。
+  - 重点分析 64K、128K，按请求分别统计 Mean/P90 TTFT 与 TPOT，记录实际缓存读取和吞吐，不把 SSE 事件数当 token 数。
+  - TTFT Mean/P90≤10s、TPOT Mean/P90≤50ms 仅作参考，不用参考线代替技术验收或停止依据。
+  - 可用 KSEO 的 72K 基础材料合成数据；使用本模型实际 tokenizer/模板重新核对长度及共享前缀，不继承历史 token 计数。
+  - 同一交付配置完成 1200 个互异样本的稳定性测试，保留每条请求和服务异常记录。
+  - 独立 Validator 从 raw 复算，完成新部署的 API 与代表性能 case 复现，以及受控暂停/恢复演练。
+  - 用户已确认有效的既有速度结果继续使用，标明实际版本；新增 API 或客户端要求只做必要代表复验，不触发全量重跑。
+
+- 产物与持续同步：
+  - 所有日志、中间结果、数据、缓存与状态写入 <task_root>，开始时解析为固定绝对路径。
+  - 每完成一个测试 case，更新 <task_root>/report_by_zh/ 下同一份 Day0 Markdown、HTML、PDF 测试报告。
+  - 报告目录一级只保留 html/pdf/md，其余材料统一放入 _process/；未要求或未测项目留空。
+  - 报告包括环境、方法、速度、API/Claude、稳定性、限制及上线结论；HTML 有章节导航，PDF 有可点击目录、真实页码和书签。
+  - 每次 workflow 更新，完成 CPU 检查及 Mermaid 8.9.2 实际解析/渲染后，普通提交并 push 到 day0_deploy，禁止 force。
+  - 交付可复现部署包、配置、原始证据索引和可供 BSEO 使用的冻结基线；仅在真实验证完成后登记已验收经验，并按归属释放本任务资源。
+```
+
 ## 安装与运行
 
 本分支可独立安装和使用，无需检出主分支。要求Linux、Python 3.10及以上和Git；实际模型服务另外需要兼容的GPU、推理运行时和平台权限。
