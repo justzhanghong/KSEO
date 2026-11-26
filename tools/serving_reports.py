@@ -58,6 +58,24 @@ def within(root, name):
     return path
 
 
+def collect_editorial(root, report):
+    """作者解释单独取证，不能改变原始测量、统计或验收绑定。"""
+    result = {}
+    for field, section in [('analysis_file', 'analysis'), ('deployment_notes_file', 'deployment_notes')]:
+        name = report.get(field)
+        if name is None:
+            continue
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError('作者说明必须提供任务内UTF-8文件路径')
+        path = within(root, name)
+        content = path.read_bytes()
+        text = content.decode('utf-8')
+        result[section] = dict(path=str(path.relative_to(root)),
+            sha256=hashlib.sha256(content).hexdigest(), content=text,
+            paragraphs=[part.strip() for part in re.split(r'\n\s*\n', text) if part.strip()])
+    return result
+
+
 def distribution(values):
     ordered = sorted(values)
     def quantile(fraction):
@@ -346,6 +364,7 @@ def collect(root, report):
             and full_matrix and full_stability and latest_api.get('cleanup_passed', True) is True)
     return dict(events=events, client_events=client_events, dataset=datasets[-1] if datasets else None, states=states, api=apis[-1] if apis else {}, accepted=accepted,
         source_metadata=source_metadata,
+        editorial=collect_editorial(root, report),
         acceptance_sha256=report.get('acceptance_sha256'), report_kind='measured', measurement_bindings=bindings,
         api_binding_sha256=digest(apis[-1] if apis else {}))
 
@@ -369,6 +388,8 @@ class Document:
         self.blocks.append(('heading', (text, level, identity)))
     def text(self, text):
         self.blocks.append(('text', text))
+    def authored_text(self, text):
+        self.blocks.append(('authored_text', text))
     def table(self, headers, rows):
         self.blocks.append(('table', (headers, [[cell(x) for x in row] for row in rows])))
     def figure(self, filename, svg, caption):
@@ -389,8 +410,8 @@ class Document:
                 body.append('<section>')
                 opened = True
                 body.append(f'<h{level} id="{identity}" data-report-heading="true">{html.escape(text)}</h{level}>')
-            elif kind == 'text':
-                markdown += [value, '']
+            elif kind in ('text', 'authored_text'):
+                markdown += [html.escape(value) if kind == 'authored_text' else value, '']
                 body.append('<p>' + html.escape(value) + '</p>')
             elif kind == 'figure':
                 filename, caption = value
@@ -599,8 +620,12 @@ def build(report, collected, allowed, headers):
     doc.text('稳定性样本和速度请求分开计数，保留各自实际环境。缺少样本或独立验收时不宣称已通过完整稳定性。')
     doc.heading('6. 瓶颈分析')
     doc.table(['方向', '实测依据', '结论'], [['长输入prefill', '', ''], ['路由与排队', '', ''], ['通信与kernel', '', ''], ['MFU / Roofline', '', '']])
+    for paragraph in collected.get('editorial', {}).get('analysis', {}).get('paragraphs', []):
+        doc.authored_text(paragraph)
     doc.heading('7. 业务部署落地建议')
     doc.text('部署推荐应基于相同负载和资源预算的真实对比，保留逐场景差异、失败项和实际源码身份；不以参考阈值替代优化目标。尚未评测的完整精度、B300、MFU和roofline不填造结果。')
+    for paragraph in collected.get('editorial', {}).get('deployment_notes', {}).get('paragraphs', []):
+        doc.authored_text(paragraph)
     return doc, events
 
 
@@ -643,9 +668,19 @@ def generate(config, collected, allowed, triggers):
                 (stage / 'figures' / filename).write_text(svg, encoding='utf-8')
         (stage / 'report.md').write_text(markdown, encoding='utf-8')
         (stage / 'report.html').write_text(document, encoding='utf-8')
+        editorial_sources = {}
+        for section, note in data.get('editorial', {}).items():
+            target = stage / 'editorial' / (section + '.md')
+            target.parent.mkdir(exist_ok=True)
+            target.write_bytes(note['content'].encode('utf-8'))
+            if sha(target) != note['sha256']:
+                raise ValueError('作者说明快照摘要不符')
+            editorial_sources[section] = dict(path=note['path'], sha256=note['sha256'],
+                snapshot=str(target.relative_to(stage)), kind='authored_interpretation')
         save(stage / 'evidence.json', dict(kind='measured', accepted=visible['accepted'], acceptance_sha256=data['acceptance_sha256'],
             columns_contract_sha256=sha(contract_path), trigger_events=triggers, events=events, sections=doc.headings,
             source_metadata=data.get('source_metadata', []),
+            editorial_sources=editorial_sources,
             measurement_bindings=data['measurement_bindings'], api_binding_sha256=data['api_binding_sha256'], api=data['api'],
             clients={key: value for key, value in data['client_events'].items() if key in allowed}))
         with (stage / 'performance.csv').open('w', newline='', encoding='utf-8') as stream:
@@ -675,6 +710,7 @@ def generate(config, collected, allowed, triggers):
                 shutil.copyfile(stage / ('report.' + suffix), temporary)
             temporary.replace(target)
         receipt = dict(workflow=report['workflow'], stem=stem, events=len(events), accepted=visible['accepted'],
+            editorial_sha256={section: note['sha256'] for section, note in editorial_sources.items()},
             files={suffix: sha(destination / (stem + '.' + suffix)) for suffix in suffixes}, generation=str(stage.relative_to(root)), trigger_events=triggers)
         save(process / (report['workflow'] + '_latest.json'), receipt)
         results.append(receipt)

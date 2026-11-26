@@ -13,7 +13,9 @@
           "run_dir": "runs/day0",
           "label": "Day0当前部署"
         }
-      ]
+      ],
+      "analysis_file": null,
+      "deployment_notes_file": null
     }
   ],
   "pdf_renderer": {
