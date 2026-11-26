@@ -380,7 +380,8 @@ def collect(root, report):
             raise ValueError('报告与运行Workflow不一致')
         identities.add((task['inputs']['model_revision'], task['inputs']['workload_sha256']))
         model_revisions.add(task['inputs']['model_revision'])
-        source_metadata.append(dict(label=source.get('label', run.name), **task['inputs']))
+        report_source_id = digest(dict(kind='source', run_dir=str(run.relative_to(root)), source=source))
+        source_metadata.append({**task['inputs'], 'label': source.get('label', run.name), 'report_source_id': report_source_id})
         state = read(run / 'state.json')
         states.append(state)
         dataset_path = within(root, task['dataset_manifest'])
@@ -402,14 +403,14 @@ def collect(root, report):
                 if kind == 'benchmark' and point['summary']['passed'] is True and point['fixed256'] != point['summary']['success']:
                     raise ValueError('正式速度通过标记与固定256输出矛盾')
                 key = ':'.join([str(run.relative_to(root)), kind, cid, point['raw_sha256']])
-                events[key] = dict(point, kind=kind, case_id=cid, source_sha256=task['inputs']['source_sha256'], label=source.get('label', run.name))
+                events[key] = dict(point, kind=kind, case_id=cid, source_sha256=task['inputs']['source_sha256'], report_source_id=report_source_id, label=source.get('label', run.name))
         search = read(run / 'search_state.json') if 'search' in scopes and (run / 'search_state.json').exists() else {}
         for trial in search.get('trials', []):
             for cid, row in trial.get('cases', {}).items():
                 point = verify_measurement(measurement_path(root, run, Path(row['directory'])), row['summary'])
                 key = ':'.join([str(run.relative_to(root)), 'search', str(trial['group']), trial['candidate_id'], cid, point['raw_sha256']])
                 events[key] = dict(point, kind='search', case_id=cid, source_sha256=task['inputs']['source_sha256'],
-                    label=trial['candidate_id'] + '／第' + str(trial['group'] + 1) + '组', independent_passed=row.get('independent', {}).get('passed'))
+                    label=trial['candidate_id'] + '／第' + str(trial['group'] + 1) + '组', report_source_id=report_source_id, independent_passed=row.get('independent', {}).get('passed'))
         if 'api' in scopes and state.get('results', {}).get('api'):
             apis.append(dict(api=state['results']['api'], runtime=state['results'].get('deploy', {}).get('runtime', {}), source_sha256=task['inputs']['source_sha256']))
         if 'api' in scopes:
@@ -456,9 +457,10 @@ def collect(root, report):
             continue
         point = verify_measurement(directory)
         details = protocol_diagnostic(root, task, item, point) if explicit_diagnostic else {}
-        source_metadata.append({**task['inputs'], **{key: details[key] for key in ['protocol', 'workload_sha256', 'task_workload_sha256'] if key in details}, 'label': item['label']})
+        report_source_id = digest(dict(kind='measurement', run_dir=str(run.relative_to(root)), measurement=item))
+        source_metadata.append({**task['inputs'], **{key: details[key] for key in ['protocol', 'workload_sha256', 'task_workload_sha256'] if key in details}, 'label': item['label'], 'report_source_id': report_source_id})
         key = ':'.join([str(directory.relative_to(root)), item['kind'], details.get('workload_sha256', ''), details.get('protocol', ''), point['raw_sha256']])
-        events[key] = dict(point, **details, kind=item['kind'], case_id=point['summary']['case_id'], source_sha256=task['inputs']['source_sha256'], label=item['label'])
+        events[key] = dict(point, **details, kind=item['kind'], case_id=point['summary']['case_id'], source_sha256=task['inputs']['source_sha256'], report_source_id=report_source_id, label=item['label'])
     for item in report.get('api_reports', []):
         path = within(root, item['path'])
         if not path.exists():
@@ -707,6 +709,19 @@ def speed_tables(doc, cases, selected, headers):
                 doc.text(f'本表已完成{sum(summary["success"] for summary in observed)}／{sum(summary["planned"] for summary in observed)}条计划请求；固定256数与实际完成数分别列示，缓存命中使用实际usage。')
 
 
+def source_gpu_counts(identity, events):
+    """按实际采集来源归属汇总用卡数；展示标签不作为新数据的身份。"""
+    def matches(event):
+        if event['source_sha256'] != identity['source_sha256']:
+            return False
+        for key in ['report_source_id', 'search_cohort_id']:
+            if identity.get(key):
+                return event.get(key) == identity[key]
+        return (event['label'] == identity['label']
+                and not event.get('report_source_id') and not event.get('search_cohort_id'))
+    return sorted({event['summary']['gpu_count'] for event in events if matches(event)})
+
+
 def build(report, collected, allowed, headers):
     events = [v for k, v in collected['events'].items() if k in allowed]
     points, stable = {}, {}
@@ -722,8 +737,7 @@ def build(report, collected, allowed, headers):
     if collected.get('source_metadata'):
         source_rows = []
         for identity in collected['source_metadata']:
-            gpu_counts = sorted({event['summary']['gpu_count'] for event in events
-                                 if event['source_sha256'] == identity['source_sha256'] and event['label'] == identity['label']})
+            gpu_counts = source_gpu_counts(identity, events)
             image = identity.get('image', '')
             image_digest = image.rsplit('@sha256:', 1)[1][:12] if '@sha256:' in image else ''
             source_rows.append([identity['label'], identity['source_sha256'][:12], identity['model_revision'][:12],

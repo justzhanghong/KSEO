@@ -420,5 +420,11 @@
     "original_calibration_unchanged": true,
     "gateway_and_formal_measurement_path_unchanged": true,
     "actual_model_validation_pending": true
+  },
+  "report_gpu_summary_support": {
+    "origin_matching": "normal_and_explicit_measurement_source_id_or_independent_search_cohort_id",
+    "report_tool_sha256": "6060c97a3daba63fa6267c3e8428ae9ffe496ebe024d51a23fdc17b9276cca68",
+    "runtime_or_core_operator_changes": false,
+    "scope": "修正展开候选标签导致来源总览GPU数为空；同源码/同名批次不串用用卡数，零实测批次留空。"
   }
 }
