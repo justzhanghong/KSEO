@@ -1,7 +1,7 @@
 {
-  "status": "OPTIONAL_MESSAGES_MEASUREMENT_CPU_AND_REAL_QUALIFICATION_PENDING",
-  "execution_source_sha256": "3243a94fcb186c5204e89e18ab2bd942bd6bb98b2069350ea4e753762f6110e5",
-  "execution_manifest_sha256": "cf6c59971257f1af5ea3f2b4b714ec43ab613c3bab9c232dbc811c07d5960001",
+  "status": "PREFLIGHT_CONTINUATION_FULL_MODEL_VALIDATION_PENDING",
+  "execution_source_sha256": "17a67c3887929bd51303d387ad1243483debdf33e4d33ed29e79246d321b5f00",
+  "execution_manifest_sha256": "6e026ba55e5869c8f42fc7f2551832fcadb8e8c0d5abff73a9758cbc59f20be6",
   "execution_files": {
     ".gitattributes": "80eba0fbd26396861f30d5b32ebb80e4bb61b53be1db3766b5f0a37ee74d799e",
     ".github/workflows/ci.yml": "b07575973988b0086623e3f2b540c268116a20696487db8cd44f16e2059db19d",
@@ -150,8 +150,9 @@
     "src/kseo/serving_metrics.py": "fa4081424e2a3f077ec8a29851151fec63260a5a9a51b1705fa471335aaacfe6",
     "src/kseo/serving_oracle.py": "59c31232d5486ffaabdfef05aa10758a4d3525a2f2322b8c6625cd00adb668ea",
     "src/kseo/serving_pd.py": "a1ccf0a2ea5a7e7c5f7db77d5aa07356769508bff7412b6853ad3a19cf616271",
-    "src/kseo/serving_platform.py": "cbd9fa34c7c3bf385df87a82ea757da3b479c9d4b6c12fb155c6f4345b137cff",
-    "src/kseo/serving_search.py": "41bf07fedf767aba6ab0ecb4f8dd5a1cfc531a593ebead90b2630994083e0a15",
+    "src/kseo/serving_platform.py": "ec5f63a61bd386e8d2bb1f250fd1994f22b5ef639a4d1a0d72de416248008296",
+    "src/kseo/serving_search.py": "115a40c1ce9d104d584776a5a6dcdce4c1fdf0def59282ba3cf71b8d364c1d13",
+    "src/kseo/serving_verification.py": "823b7e4849ceab38fd43210cf0c42ddb892198bab339964a853f53bce075d835",
     "src/kseo/source.py": "85c904114352a60d0e282747ac192bb6e380b7b5ece0bbd1b5da0b6ed44446dd",
     "src/kseo/util.py": "635d0272ef8e05393d9ade37d9d9fb1dac594321278263d661e07c96213f30af",
     "src/kseo/validation.py": "e23b343f11df64ae651ea5243212894d1cf3aa24c2f266bf1fa07768a415220c",
@@ -201,6 +202,7 @@
     "tests/test_serving_search.py": "0e247c6ca822dbb114d4df59a2b4fa2cde0f1d7795915fe233518b5d004ecb4a",
     "tests/test_serving_tcp_bootstrap.py": "0826b11e2f81fd1ef71cb907009d508b16a75238aeacd38c3e0a105105dcc096",
     "tests/test_serving_usage_patch.py": "09f3dd0ba688f8ee3593e9931ec8a9e48254aff2c7ae4dbcf63e5f5127f1e93b",
+    "tests/test_serving_verification.py": "1c87f4b393a183b43c8c94d37f7aee0ac05e033a7d401d15d4e125725d005a0f",
     "tests/test_serving_workflow.py": "6f0d86b9a2f3743fc94b55194436317da966e9eb58c96fde996911685874d185",
     "tests/test_validation.py": "4c1cb06afea9d2fc90accad9219bd1c10d9cd265d22ebecc5328bad3b158cdb6",
     "tools/audit_dataset_identity.py": "92e9ec525178d5755737ee72c269e451bec81b23c9ace0fcf15becb80e663a2a",
@@ -212,8 +214,8 @@
     {
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
-      "delivered_sha256": "44ac954e3ef24d382e68be8ae6adddae3acd58fb696b3c192ceb55fafb616b08",
-      "reason": "独立Workflow说明、Logo、示例与外部预检恢复入口；冻结模型执行源不变。"
+      "delivered_sha256": "319faf78ce9e5d43494d5297d1a04f58dda4c2dcf6688df5c9bf42376e8bb172",
+      "reason": "独立工具README与Logo、示例Prompt、平台持续观测说明。"
     },
     {
       "path": "examples/adapters/serving_capture_claude.py",
@@ -234,7 +236,7 @@
       "reason": "独立工具文档与同系列 Logo；不改变模型运行。"
     }
   ],
-  "scope": "可选Messages测速与独立SSE复算；模型服务、模型核心、原网关保持父版字节，历史已验收结果保留实际身份。新增真实协议资格仍需单独记录。",
+  "scope": "默认持续观测原完整文件校验命令，显式上限仍生效；旧实测按真实源码分别保留，新源码完整模型workflow验收待完成。",
   "additional_gateways": [
     {
       "path": "examples/adapters/serving_gateway_8th.py",
@@ -324,8 +326,8 @@
     },
     {
       "path": "docs/preflight-recovery.md",
-      "sha256": "0d04ef21f590dd52ccae234178d06b1930b4b01af8a618df273a127d9aeeb182",
-      "scope": "外部预检观测恢复：只复用真实已完成的完整校验，后续资源与服务重新检查。"
+      "sha256": "290445670fa4332b9f01b9096e32defee8801216b178df5c58ce9c06743bf16b",
+      "scope": "持续观测及旧任务严格恢复说明。"
     },
     {
       "path": "examples/adapters/serving_reuse_preflight.py",
@@ -361,5 +363,13 @@
     "visual_review": "all_26_pages_and_desktop_mobile_inspected",
     "new_gpu_measurement": false
   },
-  "previous_execution_source_sha256": "0662ac89f2d160ddea5c86a5e45993bdb7c068b084ddeda252b3432e770d34d1"
+  "previous_execution_source_sha256": "3243a94fcb186c5204e89e18ab2bd942bd6bb98b2069350ea4e753762f6110e5",
+  "preflight_observation_continuation": {
+    "helper_sha256": "823b7e4849ceab38fd43210cf0c42ddb892198bab339964a853f53bce075d835",
+    "tests_sha256": "1c87f4b393a183b43c8c94d37f7aee0ac05e033a7d401d15d4e125725d005a0f",
+    "controller_only": true,
+    "model_operator_changes": false,
+    "gateway_changes": false,
+    "full_model_workflow_validation": "PENDING"
+  }
 }

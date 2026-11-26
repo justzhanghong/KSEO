@@ -62,11 +62,12 @@ class Search:
 
     def invoke(self,candidate,stage,root,directory):
         directory.mkdir(parents=True,exist_ok=True)
+        from .serving_verification import lifecycle_timeout
         profile=read_json(Path(candidate['platform_config']));task={**self.task}
         write_json(directory/'platform_task.json',task);write_json(directory/'identity.json',self.identity)
         env={**os.environ,'PYTHONPATH':str(Path(__file__).resolve().parents[1]),'KSEO_RUN_DIR':str(root),'KSEO_STAGE_DIR':str(directory),'KSEO_RESULT_PATH':str(directory/'result.json'),'KSEO_IDENTITY_PATH':str(directory/'identity.json'),'KSEO_SERVING_CONTRACT':str(directory/'platform_task.json'),'KSEO_SERVING_STAGE':stage,'KSEO_OBSERVATION_PHASE':os.environ.get('KSEO_OBSERVATION_PHASE','search')}
         with (directory/'execution.log').open('ab') as log:
-            process=subprocess.run([sys.executable,'-m','kseo.serving_platform','--config',candidate['platform_config']],env=env,cwd=str(root),stdout=log,stderr=subprocess.STDOUT,timeout=3600)
+            process=subprocess.run([sys.executable,'-m','kseo.serving_platform','--config',candidate['platform_config']],env=env,cwd=str(root),stdout=log,stderr=subprocess.STDOUT,timeout=lifecycle_timeout(profile,stage))
         if process.returncode:raise KSEOError('候选生命周期失败，见 trial 原始日志: '+stage)
         result=read_json(directory/'result.json')
         if result.get('passed') is not True or result.get('kind')!='measured' or result.get('identity')!=self.identity:raise KSEOError('候选生命周期结果身份/状态无效')
