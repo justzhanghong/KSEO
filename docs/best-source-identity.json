@@ -214,8 +214,8 @@
     {
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
-      "delivered_sha256": "7211b0ba4e9812f1f0effd49ed74e1d63e489e717131cb225715125c3620c9f9",
-      "reason": "独立工具README与Logo、流程及多实例样本对oracle说明；冻结执行源码不变。"
+      "delivered_sha256": "2f293f0fde64defb932465540189798dd740b3cef2e89d5510f58945a085ed5a",
+      "reason": "独立BSEO说明、Logo与流程、样本对oracle及PD阶段指标入口；冻结执行源码不变。"
     },
     {
       "path": "examples/adapters/serving_capture_claude.py",
@@ -256,8 +256,8 @@
     },
     {
       "path": "docs/api-clients-workflow.md",
-      "sha256": "38029ccee9a8f34810458475e17974f6a61e3a7508c7969375c259ff04db823b",
-      "scope": "统一API/实际客户端控制适配器与独立门禁反例；推理运行模块不变"
+      "sha256": "a9792c05f4d873e3d1813272a632d773df649f56621a3432a42278a1800a38d6",
+      "scope": "统一API/真实客户端集成与PD阶段计数说明；推理运行模块和验收器不变"
     },
     {
       "path": "docs/report-speed-columns.json",
@@ -426,5 +426,15 @@
     "report_tool_sha256": "6060c97a3daba63fa6267c3e8428ae9ffe496ebe024d51a23fdc17b9276cca68",
     "runtime_or_core_operator_changes": false,
     "scope": "修正展开候选标签导致来源总览GPU数为空；同源码/同名批次不串用用卡数，零实测批次留空。"
+  },
+  "pd_metrics_semantics_documentation": {
+    "phase_label": "kseo_phase",
+    "client_output_phase": "decode",
+    "raw_phases_preserved": [
+      "prefill",
+      "decode"
+    ],
+    "runtime_python_changes": false,
+    "validator_changes": false
   }
 }
