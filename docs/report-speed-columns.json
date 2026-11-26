@@ -1,0 +1,40 @@
+{
+  "reference_report": "20261120_DeepSeek-V4.1-Flash_A800_300张图版本上线综合测试报告.html",
+  "reference_sha256": "2f8eb7f1ec86a42c61481cc4772f8e25193c426b32bf8341490cc1793719dae8",
+  "headers": [
+    [
+      "输入长度",
+      "并发",
+      "TTFT均值（ms）",
+      "TTFT P90（ms）",
+      "TPOT均值（ms/token）",
+      "TPOT P90（ms/token）",
+      "完整耗时均值（s）",
+      "完整耗时P90（s）",
+      "满足均值SLA"
+    ],
+    [
+      "输入长度",
+      "并发",
+      "TTFT P50（ms）",
+      "TTFT P99（ms）",
+      "TPOT P50（ms/token）",
+      "TPOT P99（ms/token）",
+      "完整耗时P50（s）",
+      "完整耗时P99（s）"
+    ],
+    [
+      "输入长度",
+      "并发",
+      "请求数",
+      "完成数",
+      "固定256数",
+      "失败/未完成",
+      "实际缓存命中率",
+      "整机输出（tok/s）",
+      "总处理（tok/s）",
+      "每GPU总吞吐（tok/(GPU·s)）"
+    ]
+  ],
+  "policy": "速度表严格采用上述三组列名、顺序、单位；SLA仅作参考。"
+}
