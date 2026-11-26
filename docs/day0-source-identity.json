@@ -1,5 +1,5 @@
 {
-  "scope": "Day0完整服务补验的native计数验收/运行时元数据/清理适配器对齐；模型服务代码和Mermaid8.9.2修复保留。稳定性与最终验收待完成。",
+  "scope": "Day0原执行源码及显式公开变换；补齐独立补充API工具，原1200/Claude/API证据保留，干净包复验与最终报告待完成。",
   "declared_execution_source_sha256": "aa6d729dfde8c5187684f85e9e3c6933db86f93c48e087fc825cb591d95f6ce6",
   "declared_identity_note": "source_sha256为完整相对路径→逐文件SHA256字典的sort_keys紧凑JSON之SHA256；执行manifest另有自身SHA。",
   "execution_manifest_sha256": "95577521416272f0277bed0582ee4d9d320b6bebd5f4b66b86b1722b2ba7f9fe",
@@ -797,6 +797,26 @@
     {
       "path": "examples/adapters/serving_gateway_8th.py",
       "sha256": "88429953b840dd29004c6c283c96c6524058268525a1c7e9b918fab91f641d80"
+    }
+  ],
+  "delivery_additions": [
+    {
+      "path": "examples/adapters/serving_capture_api_supplement.py",
+      "sha256": "d8905de4a8836e33076c3cf4b587b6741d95de66ca742f2162c3c4429f0b5774",
+      "origin_release": "bseo-search-v6",
+      "scope": "独立补充API采集/语义/schema验收工具；不改变推理运行模块"
+    },
+    {
+      "path": "examples/adapters/serving_audit_api_supplement.py",
+      "sha256": "c431b5eb59378e95c67f4f9a42f2e6fb3cc4df6e76319e610899728cc19365e1",
+      "origin_release": "bseo-search-v6",
+      "scope": "独立补充API采集/语义/schema验收工具；不改变推理运行模块"
+    },
+    {
+      "path": "examples/adapters/serving_audit_api_schema.py",
+      "sha256": "696fbab08a9c8c819bca20653fee9102878717fb1d37ba0bfb3ed83b86cbb75a",
+      "origin_release": "bseo-search-v6",
+      "scope": "独立补充API采集/语义/schema验收工具；不改变推理运行模块"
     }
   ]
 }
