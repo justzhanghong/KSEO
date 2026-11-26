@@ -1,8 +1,8 @@
 {
-  "scope": "最终Day0交付：运行Python与DSEO6匹配，公开客户端参数化、README和经验登记变换显式记录。",
-  "declared_execution_source_sha256": "aa6d729dfde8c5187684f85e9e3c6933db86f93c48e087fc825cb591d95f6ce6",
+  "scope": "新采集器只加强 API 故障阶段隔离；模型运行模块与父版保持原字节。历史已验收模型结果仍按原身份使用，新源 API 验证待完成。",
+  "declared_execution_source_sha256": "cc8204fe50e3532cbb1f77b91ac42891f12e9c739b0c86a74762c435ba8961e0",
   "declared_identity_note": "source_sha256为完整相对路径→逐文件SHA256字典的sort_keys紧凑JSON之SHA256；执行manifest另有自身SHA。",
-  "execution_manifest_sha256": "95577521416272f0277bed0582ee4d9d320b6bebd5f4b66b86b1722b2ba7f9fe",
+  "execution_manifest_sha256": "ee005116c0708dca838af2bac2af2f87f68517a22bc204a56c59d3f5e785503c",
   "executed_files": [
     {
       "path": ".gitattributes",
@@ -510,7 +510,7 @@
     },
     {
       "path": "src/kseo/serving_acceptance.py",
-      "sha256": "71e4591d8dd083f804c671a569b188279a5a55d91a98764a982399db4bbb09ed"
+      "sha256": "a7681ba196a497b7592155a8f35544f1fefffae8228046a5873d3dcea73250de"
     },
     {
       "path": "src/kseo/serving_allocation.py",
@@ -665,6 +665,10 @@
       "sha256": "654ca3433ad5dd1b060867ed8165b9307835e7156785cf5f3a4025a8a77e4432"
     },
     {
+      "path": "tests/test_serving_gateway_recovery.py",
+      "sha256": "5ccbd4ff566341d643b2d401c9dead7efbd494b7602e77b235ab963332d7d1be"
+    },
+    {
       "path": "tests/test_serving_http_integration.py",
       "sha256": "88917e61f3c8a7ab5a3c92e9473f9b9b409fa67223a669ef13681ff5760c5c6b"
     },
@@ -717,7 +721,7 @@
     {
       "path": "README.md",
       "executed_sha256": "86bda14f3ceb2750888935793227a19282b2e68c5f5a95ae03bef27da65f32d1",
-      "delivered_sha256": "1e213b1a2ef4bc932c01fa601e0442ab86e1f66f1875c1d211af5087cd40a3dd",
+      "delivered_sha256": "251218191255058aaec44b59ab9399ea71580d37ce7ac2a6c3a9d060efb56039",
       "reason": "真实验收后更新独立工具说明和新增条件化经验；推理Python保持原字节。"
     },
     {
@@ -731,6 +735,12 @@
       "executed_sha256": "e9368c69e5d1edef6937d078e858ed80f04044a514463f55cf9c6fc913ae68a0",
       "delivered_sha256": "a34a1b7dca366a4c67088d21cf512bcc168a44a964a37bbeeba0b43f2efbe216",
       "reason": "实际任务的固定执行用户移入外部合同，仍核验UID、用户、原件/副本SHA；公开适配器不嵌入本地账号。"
+    },
+    {
+      "path": "assets/LOGO.md",
+      "executed_sha256": "68d71895c4ebbfdecb81b7054df9570465b088f1437aee3d974b28cbba98ef7d",
+      "delivered_sha256": "b4f2738c57655aa8bb3d49a1dff20b83ff18317b770ca8e6c802c8de8222eb6d",
+      "reason": "独立工具文档与同系列 Logo；不改变模型运行。"
     }
   ],
   "additional_gateway": {
@@ -842,6 +852,18 @@
       "path": "docs/day0-experience.json",
       "sha256": "54da2a65867dac967ad2f6f4f3c39dd5db594e90934efd826a0d8b98d4dc8685",
       "scope": "既有--extra入口的独立实测经验；原知识树和运行Python保持实测字节"
+    },
+    {
+      "path": "docs/api-recovery.md",
+      "sha256": "4557be0c44f8147110231e3a50505e9623c7bfadc1ffd964f8feabffa597c83d",
+      "scope": "API 故障阶段隔离与恢复观测"
+    },
+    {
+      "path": "assets/dseo-logo.png",
+      "sha256": "5052d031ba04699e3ecd555852ec7bca6e5011ba26255643cce0945bc9a62d9a",
+      "scope": "同系列透明 Logo"
     }
-  ]
+  ],
+  "historical_accepted_execution_source_sha256": "aa6d729dfde8c5187684f85e9e3c6933db86f93c48e087fc825cb591d95f6ce6",
+  "status": "COLLECTOR_RECOVERY_CPU_AND_REAL_VALIDATION_REQUIRED"
 }
