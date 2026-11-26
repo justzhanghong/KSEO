@@ -1,8 +1,8 @@
 {
-  "scope": "持续开发同步的执行源码身份；独立工具说明和新增客户端验收要求不代表最终验收通过。",
-  "declared_execution_source_sha256": "9d39ad95e4b0b57763fec407fda2a7b23a73c208161dff62c4ee6cb078f33761",
+  "scope": "新原生模型服务层协议实现；独立README与目录约束；原始任务网关未修改。真实多模态/Claude验收待完成。",
+  "declared_execution_source_sha256": "1ee51e820518423ea917fe021f609a4d492a509556d977a8994d32e84df930d0",
   "declared_identity_note": "source_sha256为完整相对路径→逐文件SHA256字典的sort_keys紧凑JSON之SHA256；执行manifest另有自身SHA。",
-  "execution_manifest_sha256": "f561510e8c4c8094ad1c17c63698774db8590c2706a5a087b7fd19b6d9270012",
+  "execution_manifest_sha256": "65232f68fda6b9cefb07bc3c1d12356cd280a2601a4a34caef6f12674ebac742",
   "executed_files": [
     {
       "path": ".gitattributes",
@@ -217,10 +217,6 @@
       "sha256": "18ad88dc1fe2be57eab9997cb0c9317233ffd87423743baa8ff2ab439a0224d7"
     },
     {
-      "path": "src/kseo/data/datasets.json",
-      "sha256": "b9c70f6fb240aa1fe2564ea833dc08241a7ce76525fad126d16f54bff82df80b"
-    },
-    {
       "path": "src/kseo/data/datasets/gsm8k/LICENSE",
       "sha256": "86bbb73e855821d7c401912fd4bf82e34313e6e3b6fd6f909f2b6cc9e209a53b"
     },
@@ -377,6 +373,10 @@
       "sha256": "2a03dc15518d0a52862c8700abde28dfa8562c03c1090c59f3407f16d0ee4ea9"
     },
     {
+      "path": "src/kseo/data/datasets.json",
+      "sha256": "b9c70f6fb240aa1fe2564ea833dc08241a7ce76525fad126d16f54bff82df80b"
+    },
+    {
       "path": "src/kseo/data/defaults.json",
       "sha256": "28a50d79cd25fd33d1bd9f09d54e0b93d357f6b12688fbb43891cfd79f52ce39"
     },
@@ -502,15 +502,23 @@
     },
     {
       "path": "src/kseo/serving_api.py",
-      "sha256": "5ed7f92b6131f7adb0c77ed9943fb0dd8366a82182d87cd0fe38d3238c4463cd"
+      "sha256": "f771dcdd53ac257d3a178989ec56788a460393a0bbd927556b4b76bf78479f12"
     },
     {
       "path": "src/kseo/serving_evaluator.py",
       "sha256": "0247c9600e1fb19cd85a468bc514b37cc8be376d5aeeee66324ec7c70ff6ba74"
     },
     {
+      "path": "src/kseo/serving_group.py",
+      "sha256": "bd888516a30e3bad889bfb15999f8c5afc438bd90121f9eb6f2bf69cf6cd8dca"
+    },
+    {
       "path": "src/kseo/serving_measure.py",
       "sha256": "40d9b3f393e2ae94c24aec0aa255401f221764d65fa308b531a134e3bc569037"
+    },
+    {
+      "path": "src/kseo/serving_messages.py",
+      "sha256": "88ab64a23004a193a1321bda437b777fd3235246f6e5db4089a5708fd9d7b2a8"
     },
     {
       "path": "src/kseo/serving_metrics.py",
@@ -642,11 +650,15 @@
     },
     {
       "path": "tests/test_serving_http_integration.py",
-      "sha256": "e52f82e4e313b509287509d8aac15b20b0f7b03575e15613c9e4830cd98d1709"
+      "sha256": "688500e8be558b4a9aa96898851829609ed19875a0036612935d05a15f1c98c1"
     },
     {
       "path": "tests/test_serving_measure.py",
       "sha256": "201c6635fe0cb118f733088ed094ef7422ba45c360a61a5379abc5d9d4b28bcf"
+    },
+    {
+      "path": "tests/test_serving_messages_native.py",
+      "sha256": "0101258478fa8d8d397f8b7dfa458bce21a56dc6ae637546cb14b4ce777dfca0"
     },
     {
       "path": "tests/test_serving_messages_stop.py",
@@ -685,8 +697,8 @@
     {
       "path": "README.md",
       "executed_sha256": "86bda14f3ceb2750888935793227a19282b2e68c5f5a95ae03bef27da65f32d1",
-      "delivered_sha256": "2ae777004daff372dd5ae649b3b5fc9e4f2aee5c16ab39ec495b350b5cf02efb",
-      "reason": "独立工具README，用户新增Claude Code真实客户端验收要求；执行Python源码未变。"
+      "delivered_sha256": "68048e2d0409ef7012b1976bfe61271f8ada1956db96d7fcfde3187d9fc9df38",
+      "reason": "独立工具README和用户当前验收边界；执行代码不变。"
     }
   ],
   "additional_gateway": {
@@ -748,5 +760,11 @@
     "path": "docs/day0-model-identity.json",
     "sha256": "a9b24d2b7c34363c1a858808f53f259f0eee40b2bb354cf919dba7fe769c6439"
   },
-  "superseded_execution_source_sha256": "7f2f7cc22d4b1e36852391a6d76612a6db8040984617e6d3e88417a1136884c6"
+  "superseded_execution_source_sha256": "7f2f7cc22d4b1e36852391a6d76612a6db8040984617e6d3e88417a1136884c6",
+  "additional_gateways": [
+    {
+      "path": "examples/adapters/serving_gateway_8th.py",
+      "sha256": "88429953b840dd29004c6c283c96c6524058268525a1c7e9b918fab91f641d80"
+    }
+  ]
 }

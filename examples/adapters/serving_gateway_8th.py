@@ -5,7 +5,6 @@ import json
 import math
 import os
 import re
-import select
 import signal
 import socket
 import sys
@@ -756,7 +755,6 @@ class RouterState:
             "model",
             "system",
             "messages",
-            "prompt",
             "tools",
             "tool_choice",
             "response_format",
@@ -950,13 +948,17 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 payload["routes"] = STATE.route_map
             self.send_json(200, payload)
             return
-        if path in {"/metrics", "/v1/metrics", "/gateway/metrics"}:
-            from kseo.serving_metrics import collect
-            try:
-                body = collect(STATE.backend_snapshot(), timeout=STATE.health_timeout).encode("utf-8")
-            except Exception as exc:
-                self.send_json(502, {"error": {"code": "backend_metrics_failed", "type": type(exc).__name__}})
-                return
+        if path in {"/metrics", "/gateway/metrics"}:
+            snap = STATE.backend_snapshot()
+            lines = [
+                "# HELP gateway_backend_waiting Backend waiting requests.",
+                "# TYPE gateway_backend_waiting gauge",
+            ]
+            for bid, b in snap.items():
+                val = STATE.finite_metric(b.get("waiting"))
+                if val is not None:
+                    lines.append(f'gateway_backend_waiting{{backend="{bid}"}} {val}')
+            body = ("\n".join(lines) + "\n").encode("utf-8")
             self.send_response(200)
             self.send_header("content-type", "text/plain; version=0.0.4")
             self.send_header("content-length", str(len(body)))
@@ -1038,8 +1040,6 @@ class GatewayHandler(BaseHTTPRequestHandler):
         bytes_sent = 0
         error = None
         response_started = False
-        client_gone = threading.Event()
-        monitor_stop = threading.Event()
         STATE.mark_inflight(chosen["id"], 1)
         try:
             timeout = httpx.Timeout(STATE.request_timeout, connect=10.0, read=STATE.request_timeout)
@@ -1065,24 +1065,6 @@ class GatewayHandler(BaseHTTPRequestHandler):
                         self.end_headers()
                         response_started = True
 
-                    def monitor_disconnect():
-                        while not monitor_stop.wait(0.1):
-                            try:
-                                ready, _, _ = select.select([self.connection], [], [], 0)
-                                if ready and not self.connection.recv(1, socket.MSG_PEEK):
-                                    client_gone.set()
-                                    network = resp.extensions.get("network_stream")
-                                    raw_socket = network.get_extra_info("socket") if network else None
-                                    if raw_socket:
-                                        try: raw_socket.shutdown(socket.SHUT_RDWR)
-                                        except OSError: pass
-                                    return
-                            except OSError:
-                                client_gone.set()
-                                return
-
-                    start_response()
-                    threading.Thread(target=monitor_disconnect, daemon=True).start()
                     for chunk in resp.iter_raw():
                         if chunk:
                             if first_chunk_ms is None:
@@ -1100,17 +1082,19 @@ class GatewayHandler(BaseHTTPRequestHandler):
                             f"backend_status={status_code}",
                             status_code=status_code,
                         )
-        except (BrokenPipeError, ConnectionResetError):
+        except BrokenPipeError:
             error = "client_disconnected"
         except Exception as exc:
-            error = "client_disconnected" if client_gone.is_set() else str(exc)
-            if not client_gone.is_set():
-                STATE.record_backend_proxy_failure(
-                    chosen["id"], "proxy_exception", error, status_code=status_code)
-                if bytes_sent == 0 and not response_started:
-                    self.send_json(502, {"error": {"code": "gateway_proxy_error", "message": error}})
+            error = str(exc)
+            STATE.record_backend_proxy_failure(
+                chosen["id"],
+                "proxy_exception",
+                error,
+                status_code=status_code,
+            )
+            if bytes_sent == 0 and not response_started:
+                self.send_json(502, {"error": {"code": "gateway_proxy_error", "message": error}})
         finally:
-            monitor_stop.set()
             STATE.mark_inflight(chosen["id"], -1)
             if proxy_slot_acquired:
                 STATE.release_proxy_slot()
