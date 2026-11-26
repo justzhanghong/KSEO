@@ -204,8 +204,8 @@
     {
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
-      "delivered_sha256": "9ea4ee383da9f3f5b16ccc03c6982357c4856adc5ea167bab3437d44e5d1663e",
-      "reason": "独立工具README和用户当前验收边界；执行代码不变。"
+      "delivered_sha256": "05fd26a187aca081671998fa6344da3262fa482d7a9d9cd0829d1169674ef050",
+      "reason": "独立工具README，完整步骤与图、模型侧转换、用户确认的既有速度有效及代表性复验规则。"
     }
   ],
   "scope": "新原生模型服务层协议实现；独立README与目录约束；原始任务网关未修改。真实多模态/Claude验收待完成。",

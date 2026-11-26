@@ -104,3 +104,5 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 ```
 
 每次workflow代码、配置或流程说明更新后普通提交并同步本分支，禁止force。开发提交说明未完成项；真实全部验收后另行登记已验收经验及交付报告。凭据、内部地址、原始运维日志、权重不提交。详见[同步与目录约定](docs/workflow-sync-policy.md)。
+
+本轮[已有速度结果使用规则](docs/measured-performance-policy.md)：126个合法case、19,980条已测请求继续有效；新增API要求不触发全量重跑，最终服务按需做代表性复验。结果保留原实际版本，API与Claude验收分别完成。
