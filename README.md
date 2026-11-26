@@ -49,14 +49,14 @@ kseo serving-report "$TASK_ROOT/runs/day0"
 
 ```mermaid
 graph TD
-  A[冻结输入与预检] --> B[官方部署模型与服务]
-  B --> C{API与Claude Code五类验收}
-  C -->|通过| D[完整合法性能矩阵]
-  D --> E[1200样本稳定性]
-  E --> F[独立raw审计与新部署复现]
-  F --> G[上线报告与冻结基线包]
-  G --> H[同步分支并释放自有资源]
-  C -->|失败| X[保留证据并清理，修复后新建合同]
+  A["冻结输入与预检"] --> B["官方部署模型与服务"]
+  B --> C{"API与Claude Code五类验收"}
+  C -->|通过| D["保留有效速度并按需复验"]
+  D --> E["1200样本稳定性"]
+  E --> F["独立raw审计与新部署复现"]
+  F --> G["上线报告与冻结基线包"]
+  G --> H["同步分支并释放自有资源"]
+  C -->|失败| X["保留证据并清理，修复后新建合同"]
   D -->|失败| X
   E -->|失败| X
   F -->|失败| X
@@ -64,8 +64,6 @@ graph TD
 ```
 
 报告随case持续更新，图中报告节点表示最终汇总。以上是完整验收流程；新增Claude Code门禁仍在接入，当前状态以前文说明及真实记录为准。
-
-协议转换只在vLLM模型服务入口执行，任务分发网关使用原文件逐字节副本；架构与配置见[模型服务层协议](docs/messages-model-service.md)。
 
 协议转换只在vLLM模型服务入口执行，任务分发网关使用原文件逐字节副本；架构与配置见[模型服务层协议](docs/messages-model-service.md)。
 
@@ -107,3 +105,5 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 每次workflow代码、配置或流程说明更新后普通提交并同步本分支，禁止force。开发提交说明未完成项；真实全部验收后另行登记已验收经验及交付报告。凭据、内部地址、原始运维日志、权重不提交。详见[同步与目录约定](docs/workflow-sync-policy.md)。
 
 本轮[已有速度结果使用规则](docs/measured-performance-policy.md)：126个合法case、19,980条已测请求继续有效；新增API要求不触发全量重跑，最终服务按需做代表性复验。结果保留原实际版本，API与Claude验收分别完成。
+
+流程图按GitLab使用的Mermaid 8.9.2实测兼容；[查看静态流程图](docs/diagrams/day0-workflow.svg)或[兼容性记录](docs/mermaid-8.9.2-validation.json)。
