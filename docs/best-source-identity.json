@@ -206,7 +206,7 @@
     {
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
-      "delivered_sha256": "402fec02d1be2e66cb64170d4ab38911162e3d4fab99d5713fe3b2061e9dcb00",
+      "delivered_sha256": "d6ef1a1c72e2efc531472d281beaa476523f7f325f06e5297083de0fbbb634f9",
       "reason": "独立README与用户当前要求；Mermaid8.9.2全角标点标签双引号、速度复用流程与重复段清理。"
     },
     {
@@ -227,6 +227,23 @@
     {
       "path": "examples/adapters/serving_gateway_8th.py",
       "sha256": "88429953b840dd29004c6c283c96c6524058268525a1c7e9b918fab91f641d80"
+    }
+  ],
+  "delivery_additions": [
+    {
+      "path": "examples/adapters/serving_api_with_clients.py",
+      "sha256": "461c20a9b690050369379aa5a0f48c20fd1c7986ba7f18c0750f5f7e023e6d6f",
+      "scope": "统一API/实际客户端控制适配器与独立门禁反例；推理运行模块不变"
+    },
+    {
+      "path": "tests/test_serving_api_with_clients.py",
+      "sha256": "381721800a128d4682695bad92ec6e3d034c9c637093d6fecb40834e9094308e",
+      "scope": "统一API/实际客户端控制适配器与独立门禁反例；推理运行模块不变"
+    },
+    {
+      "path": "docs/api-clients-workflow.md",
+      "sha256": "38029ccee9a8f34810458475e17974f6a61e3a7508c7969375c259ff04db823b",
+      "scope": "统一API/实际客户端控制适配器与独立门禁反例；推理运行模块不变"
     }
   ]
 }
