@@ -697,8 +697,8 @@
     {
       "path": "README.md",
       "executed_sha256": "86bda14f3ceb2750888935793227a19282b2e68c5f5a95ae03bef27da65f32d1",
-      "delivered_sha256": "68048e2d0409ef7012b1976bfe61271f8ada1956db96d7fcfde3187d9fc9df38",
-      "reason": "独立工具README和用户当前验收边界；执行代码不变。"
+      "delivered_sha256": "9806925db740badf236379bed256e6da5cd72b13a5177c2f7b2aeefe5e19ae7b",
+      "reason": "独立工具README，完整步骤与图、模型侧转换、用户确认的既有速度有效及代表性复验规则。"
     }
   ],
   "additional_gateway": {
