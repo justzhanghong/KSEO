@@ -15,7 +15,8 @@
         }
       ],
       "analysis_file": null,
-      "deployment_notes_file": null
+      "deployment_notes_file": null,
+      "search_cohorts": []
     }
   ],
   "pdf_renderer": {

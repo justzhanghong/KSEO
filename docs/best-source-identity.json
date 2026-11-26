@@ -276,8 +276,8 @@
     },
     {
       "path": "tools/serving_reports.py",
-      "sha256": "9f47797776992e1aa35af48bfdfcd0b81bb482c44556f8370d5401913fed1020",
-      "scope": "可配置作者分析/部署建议、逐代字节快照及10项反例；模型执行、采集和独立验收绑定不变。"
+      "sha256": "f3fb4c8e50c0ada70d2a929b5302c4c769f88ef029979cb720f3faca2710796a",
+      "scope": "独立冻结搜索批次的身份链验证与分组报告；正式矩阵、API与最终验收绑定不变。"
     },
     {
       "path": "tools/serving_render_pdf.py",
@@ -291,8 +291,8 @@
     },
     {
       "path": "docs/continuous-reports.md",
-      "sha256": "8672a8aaefaf12262ad6f3f63fd811e9ac0083055b2573ccb10bca8a99dff070",
-      "scope": "可配置作者分析/部署建议、逐代字节快照及10项反例；模型执行、采集和独立验收绑定不变。"
+      "sha256": "b464dee84d690f5954fac69c42e4e44d7b010d9a0a1e007c94078d5dd81e1f2c",
+      "scope": "独立冻结搜索批次的身份链验证与分组报告；正式矩阵、API与最终验收绑定不变。"
     },
     {
       "path": "examples/report-day0.json",
@@ -301,8 +301,8 @@
     },
     {
       "path": "examples/report-best.json",
-      "sha256": "6d336962a587eae2787e10f9797ad75b38aa37efb6bf1166664656fca075fd54",
-      "scope": "可配置作者分析/部署建议、逐代字节快照及10项反例；模型执行、采集和独立验收绑定不变。"
+      "sha256": "d9314956aac71e53557d862e5bf59eb34365439fbbe9dcd095af672353c2405f",
+      "scope": "独立冻结搜索批次的身份链验证与分组报告；正式矩阵、API与最终验收绑定不变。"
     },
     {
       "path": "docs/messages-performance.md",
@@ -353,6 +353,11 @@
       "path": "tests/test_serving_reports_editorial.py",
       "sha256": "b9d4865517ffe42c7c8926925ee75f2841540da1a0175523e71c04a6c63030a9",
       "scope": "可配置作者分析/部署建议、逐代字节快照及10项反例；模型执行、采集和独立验收绑定不变。"
+    },
+    {
+      "path": "tests/test_serving_reports_cohorts.py",
+      "sha256": "40a2cd633d1e845f6d9738c6ac3631b77554aa08ccf5fc719195373fddc19719",
+      "scope": "独立冻结搜索批次的身份链验证与分组报告；正式矩阵、API与最终验收绑定不变。"
     }
   ],
   "historical_accepted_execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f",
@@ -379,12 +384,19 @@
     "full_model_workflow_validation": "PENDING"
   },
   "authored_report_support": {
-    "generator_sha256": "9f47797776992e1aa35af48bfdfcd0b81bb482c44556f8370d5401913fed1020",
+    "generator_sha256": "f3fb4c8e50c0ada70d2a929b5302c4c769f88ef029979cb720f3faca2710796a",
     "fields": [
       "analysis_file",
       "deployment_notes_file"
     ],
     "measurement_bindings_unchanged": true,
+    "full_report_layout_requires_review": true
+  },
+  "search_cohort_report_support": {
+    "field": "search_cohorts",
+    "generator_sha256": "f3fb4c8e50c0ada70d2a929b5302c4c769f88ef029979cb720f3faca2710796a",
+    "new_cpu_tests": 20,
+    "formal_bindings_unchanged": true,
     "full_report_layout_requires_review": true
   }
 }

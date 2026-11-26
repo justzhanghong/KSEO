@@ -24,7 +24,7 @@ python3 tools/serving_reports.py --config "$TASK_ROOT/contracts/report.json" --w
 
 ## 不同协议的独立诊断
 
-正式矩阵、搜索和稳定性继续要求相同模型与负载身份。需要同时呈现 Messages/completions 等独立诊断时，在 `measurements` 中显式设置 `kind: diagnostic` 与 `dataset_manifest`。该 manifest 必须是该任务声明的 `dataset_manifest` 或 `protocol_manifests` 之一，并由任务 `assets` 固定实际 SHA256；对应 payload 文件及逐请求 ID、输入计数、摘要、协议、源码、模型、负载和单一部署身份均要匹配。
+通过`sources`接入的正式矩阵、搜索和稳定性继续要求相同模型与负载身份。需要同时呈现 Messages/completions 等独立诊断时，在 `measurements` 中显式设置 `kind: diagnostic` 与 `dataset_manifest`。该 manifest 必须是该任务声明的 `dataset_manifest` 或 `protocol_manifests` 之一，并由任务 `assets` 固定实际 SHA256；对应 payload 文件及逐请求 ID、输入计数、摘要、协议、源码、模型、负载和单一部署身份均要匹配。
 
 ```json
 {
@@ -49,6 +49,28 @@ python3 examples/adapters/serving_select_protocol_data.py --source "$TASK_ROOT/d
 ```
 
 此步骤只提取已冻结的配对 payload，不修改模型 token，也不产生性能数据；输出目录存在时拒绝覆盖。Agent 应把两个 manifest 及 payload 摘要加入本次外部任务合同，再实际部署与测试。生成器、选取器及正式计时前的实际 `/tokenize` 核验见[Messages速度测试](messages-performance.md)。
+
+## 不同负载的独立搜索批次
+
+Best报告可用`search_cohorts`接入其他冻结负载的代表搜索，自动读取该运行的`search_state.json`，每个新完成case触发更新。原有`sources`的同负载限制不变；不同模型始终拒绝合并。同一运行的search不能同时在`sources`与`search_cohorts`重复登记；该运行需要保留正式矩阵时，在`sources.scopes`排除`search`。
+
+```json
+{
+  "search_cohorts": [
+    {
+      "run_dir": "runs/best-messages-search",
+      "label": "Messages同资源对照",
+      "task_sha256": "<实际task.json文件的64位SHA256>"
+    }
+  ]
+}
+```
+
+运行必须为`workflow=best`、`mode=measured`、`purpose=formal`、`acceptance_profile=serving_v1`。任务文件摘要由报告配置固定；state的合同摘要、run ID、任务assets中的manifest和search合同、候选平台摘要、payload文件和逐请求ID均独立核对。计时部署必须具有唯一measured凭据，GPU、镜像和有效配置与trial、候选平台一致。原始请求的run／合同／trial／候选／组号／case／部署身份共同关联冻结任务的源码、模型和负载；若原始请求另带这些字段也必须一致，不补写或改名原始数据。
+
+Messages必须在负载和请求中声明`kseo_messages_v1`；原有serving_v1中未声明协议的负载和请求按`openai_completions_v1`处理；旧manifest的完整描述`OpenAI Completions, explicit actual chat-template token prompt`也仅映射到此标识，其他未知名称拒绝。请求数、固定输出、Mean/P50/P90/P99、缓存和吞吐仍从原始记录重算，失败或未完成trial保留状态。批次、协议、负载与组别分别出表及生成曲线，同名case不会覆盖正式矩阵。部署凭据、批次完整身份和失败状态保存在`evidence.json`。
+
+这些搜索结果只作为代表性对照，不进入正式`report_measurements`、1200稳定性、最终API绑定或accepted判定；最终选定配置仍需完整验收。报告工具不发模型请求、不调整搜索合同或网关，HTTP/SSE独立Validator仍单独执行。
 
 ## 表格、曲线和 PDF
 

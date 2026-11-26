@@ -18,6 +18,7 @@ import subprocess
 import time
 
 CACHE = {}
+PAYLOAD_CACHE = {}
 CLIENTS = [('text', '纯文本'), ('image', '图文'), ('tool', '实际工具往返'), ('cache', '冷／热／独有前缀'), ('stream', '流式增量与结束')]
 REQUIRED_API = ['dual_metrics', 'messages_nonstream', 'messages_stream', 'cache_usage', 'cache_hit_control',
                 'ttft_decode_metrics', 'running_waiting', 'global_admission', 'cancel_release', 'context_budget', 'error_visibility']
@@ -210,9 +211,163 @@ def protocol_diagnostic(root, task, item, point):
                 task_workload_sha256=task['inputs']['workload_sha256'], diagnostic_dataset_bound=True)
 
 
+def search_cohort(root, item):
+    """只读独立搜索批次；用冻结合同和原始请求身份链绑定实际测量。"""
+    run = within(root, item['run_dir'])
+    task_path = measurement_path(root, run, Path('task.json'))
+    task_sha = sha(task_path)
+    if not re.fullmatch(r'[a-f0-9]{64}', str(item.get('task_sha256', ''))) or task_sha != item['task_sha256']:
+        raise ValueError('独立搜索批次任务文件摘要不符')
+    task = measured_task(root, run)
+    if task['workflow'] != 'best' or task.get('purpose') != 'formal' or task.get('acceptance_profile') != 'serving_v1':
+        raise ValueError('独立搜索批次必须为Best serving_v1正式搜索合同')
+    inputs = task['inputs']
+    if any(not isinstance(inputs.get(k), str) or not inputs[k] for k in
+           ['source_sha256', 'workload_sha256', 'model_revision', 'image']):
+        raise ValueError('独立搜索批次缺少冻结身份')
+    state = read(run / 'state.json')
+    contract = digest(task)
+    if state.get('contract_sha256') != contract or state.get('workflow') != 'best' or not state.get('run_id'):
+        raise ValueError('独立搜索批次state与冻结任务身份不符')
+
+    def bound_asset(name):
+        path = within(root, task[name])
+        checksum = sha(path)
+        if not any(within(root, entry['path']) == path and entry['sha256'] == checksum
+                   for entry in task.get('assets', {}).values()):
+            raise ValueError('独立搜索批次冻结asset摘要不符：' + name)
+        return path, checksum
+
+    manifest_path, workload = bound_asset('dataset_manifest')
+    if workload != inputs['workload_sha256']:
+        raise ValueError('独立搜索批次负载摘要不符')
+    search_path, search_sha = bound_asset('search_contract')
+    dataset, search = read(manifest_path), read(search_path)
+    cases = {case['id']: case for case in dataset['cases']}
+    candidates = {c['id']: c for c in search['candidates']}
+    if len(cases) != len(dataset['cases']) or len(candidates) != len(search['candidates']):
+        raise ValueError('独立搜索批次重复case或候选身份')
+    representatives = search['representative_cases']
+    if len(set(representatives)) != len(representatives) or not set(representatives) <= set(cases):
+        raise ValueError('独立搜索批次代表case非法')
+    cohort_id = digest([str(run.relative_to(root)), task_sha, state['run_id']])
+    cohort_label = item.get('label', run.name)
+    if not isinstance(cohort_label, str) or not cohort_label.strip():
+        raise ValueError('独立搜索批次标签必须为非空文字')
+    metadata = dict(id=cohort_id, label=cohort_label, run_dir=str(run.relative_to(root)),
+        run_id=state['run_id'], task_sha256=task_sha, contract_sha256=contract,
+        search_contract_sha256=search_sha, **inputs, status=state.get('status'),
+        owned_services_cleaned=state.get('owned_services_cleaned'), trials=[])
+    points, seen_trials, profiles = {}, set(), {}
+    for trial in read(run / 'search_state.json').get('trials', []):
+        cid, group = trial['candidate_id'], trial['group']
+        if cid not in candidates or type(group) is not int or not 0 <= group < search['repeat_groups'] or (cid, group) in seen_trials:
+            raise ValueError('独立搜索批次未知／重复候选或组号')
+        seen_trials.add((cid, group))
+        metadata['trials'].append(dict(candidate_id=cid, group=group, status=trial['status'],
+            cleaned=trial.get('cleaned'), case_count=len(trial.get('cases', {})),
+            errors=trial.get('errors', trial.get('error'))))
+        if not trial.get('cases'):
+            continue
+        candidate = candidates[cid]
+        if candidate.get('source_sha256', inputs['source_sha256']) != inputs['source_sha256']:
+            raise ValueError('独立搜索批次候选源码身份不符')
+        if cid not in profiles:
+            profile_path = within(root, candidate['platform_config'])
+            if sha(profile_path) != candidate['platform_sha256']:
+                raise ValueError('独立搜索批次平台摘要不符')
+            profiles[cid] = read(profile_path)
+        profile = profiles[cid]
+        runtime = trial.get('deployment', {})
+        gpu, keys = profile['resources']['gpu_count'], profile['resources']['keys']
+        if (type(gpu) is not int or gpu < 1 or len(keys) != gpu or len(set(keys)) != gpu
+                or not set(keys) <= set(task['resources']['keys'])
+                or runtime.get('active_gpu_count') != gpu or runtime.get('gpu_uuids') != keys
+                or runtime.get('image') != inputs['image'] or not runtime.get('deployment_id')
+                or not re.fullmatch(r'[a-f0-9]{64}', str(runtime.get('effective_config_sha256', '')))):
+            raise ValueError('独立搜索批次GPU／镜像／部署身份不符')
+        trial_dir = measurement_path(root, run, Path(trial['directory']))
+        expected_identity = dict(run_id=state['run_id'], workflow='best', contract_sha256=contract, **inputs)
+        receipts = []
+        for step in ['deploy', 'benchmark_deploy']:
+            path = measurement_path(root, trial_dir, Path(step) / 'result.json')
+            if path.exists():
+                receipt = read(path)
+                if receipt.get('runtime', {}).get('deployment_id') == runtime['deployment_id']:
+                    receipts.append((path, receipt))
+        if (len(receipts) != 1 or receipts[0][1].get('kind') != 'measured'
+                or receipts[0][1].get('identity') != expected_identity
+                or receipts[0][1].get('runtime') != runtime):
+            raise ValueError('独立搜索批次缺少唯一同部署measured凭据')
+        receipt_sha = sha(receipts[0][0])
+        for case_id, record in trial.get('cases', {}).items():
+            if case_id not in representatives:
+                raise ValueError('独立搜索批次case未在冻结代表负载中')
+            case = cases[case_id]
+            if case.get('capability') != 'SUPPORTED':
+                raise ValueError('独立搜索批次case不受支持')
+            # 状态目录是相对run的路径；绝对路径也必须仍属于本trial。
+            directory = measurement_path(root, trial_dir / 'benchmark', run / record['directory'])
+            for filename in ['summary.json', 'requests.jsonl']:
+                measurement_path(root, directory, Path(filename))
+            point = verify_measurement(directory, record['summary'])
+            summary = point['summary']
+            if (summary['case_id'] != case_id or summary['gpu_count'] != gpu
+                    or summary['planned'] != case['requests'] or summary.get('payload_sha256') != case['sha256']
+                    or summary['passed'] is True and point['fixed256'] != summary['success']):
+                raise ValueError('独立搜索批次分母／case／GPU／固定输出不符')
+            protocol = case.get('protocol', dataset.get('protocol', 'openai_completions_v1'))
+            if 'protocol' not in case and protocol == 'OpenAI Completions, explicit actual chat-template token prompt':
+                protocol = 'openai_completions_v1'
+            if protocol not in ['openai_completions_v1', 'kseo_messages_v1']:
+                raise ValueError('独立搜索批次协议不受支持')
+            payload_path = within(root, manifest_path.parent / case['file'])
+            if not payload_path.is_relative_to(manifest_path.parent) or sha(payload_path) != case['sha256']:
+                raise ValueError('独立搜索批次payload摘要不符')
+            cache_key = (str(payload_path), case['sha256'])
+            if cache_key not in PAYLOAD_CACHE:
+                opener = gzip.open if payload_path.suffix == '.gz' else open
+                expected = {}
+                with opener(payload_path, 'rt', encoding='utf-8') as stream:
+                    for line in stream:
+                        if not line.strip():
+                            continue
+                        row = json.loads(line)
+                        if row['request_id'] in expected:
+                            raise ValueError('独立搜索批次payload请求ID重复')
+                        expected[row['request_id']] = (row['input_tokens'], digest(row['payload']))
+                if len(expected) != case['requests']:
+                    raise ValueError('独立搜索批次payload分母不符')
+                PAYLOAD_CACHE[cache_key] = expected
+            expected = PAYLOAD_CACHE[cache_key]
+            with (directory / 'requests.jsonl').open(encoding='utf-8') as stream:
+                rows = [json.loads(line) for line in stream if line.strip()]
+            if not {row['request_id'] for row in rows} <= set(expected):
+                raise ValueError('独立搜索批次未知请求ID')
+            raw_identity = dict(run_id=state['run_id'], contract_sha256=contract, trial_id=trial_dir.name,
+                candidate_id=cid, group=group, case_id=case_id, deployment_id=runtime['deployment_id'])
+            for row in rows:
+                if (any(row.get(k) != v for k, v in raw_identity.items())
+                        or any(k in row and row[k] != inputs[k] for k in ['source_sha256', 'model_revision', 'workload_sha256'])
+                        or row.get('protocol', 'openai_completions_v1') != protocol
+                        or (row.get('expected_input_tokens'), row.get('payload_sha256')) != expected[row['request_id']]):
+                    raise ValueError('独立搜索批次原始请求身份链不符')
+            if sha(directory / 'requests.jsonl') != point['raw_sha256']:
+                raise ValueError('独立搜索批次raw读取期间改变')
+            key = ':'.join(['search-cohort', cohort_id, str(group), cid, case_id, point['raw_sha256']])
+            points[key] = dict(point, kind='search', case_id=case_id, case=case, protocol=protocol,
+                workload_sha256=workload, source_sha256=inputs['source_sha256'], search_cohort_id=cohort_id,
+                deployment_id=runtime['deployment_id'], deployment_receipt_sha256=receipt_sha,
+                label=cohort_label + '／' + cid + '／第' + str(group + 1) + '组',
+                independent_passed=record.get('independent', {}).get('passed'))
+    return points, metadata
+
+
+
 def collect(root, report):
     events, datasets, states, apis = {}, [], [], []
     source_metadata = []
+    cohorts = []
     identities = set()
     model_revisions = set()
     client_events = {}
@@ -269,6 +424,22 @@ def collect(root, report):
                 if audit.get('kind') != 'measured' or audit.get('case_id') != cid or audit.get('runtime') != expected:
                     raise ValueError('增量客户端验收不属于当前实际部署')
                 client_events['claude:' + str(run.relative_to(root)) + ':' + cid + ':' + sha(path)] = audit
+    if report.get('search_cohorts') and report['workflow'] != 'best':
+        raise ValueError('独立搜索批次仅适用于Best报告')
+    cohort_ids = set()
+    source_search_runs = {within(root, source['run_dir']) for source in report.get('sources', [])
+                          if 'search' in source.get('scopes', ['benchmark', 'stability', 'api', 'search'])}
+    for item in report.get('search_cohorts', []):
+        if within(root, item['run_dir']) in source_search_runs:
+            raise ValueError('同一运行的search不能在sources与独立搜索批次重复登记')
+        cohort_events, metadata = search_cohort(root, item)
+        if metadata['id'] in cohort_ids:
+            raise ValueError('独立搜索批次重复登记')
+        cohort_ids.add(metadata['id'])
+        cohorts.append(metadata)
+        model_revisions.add(metadata['model_revision'])
+        source_metadata.append({**metadata, 'search_cohort_id': metadata['id']})
+        events.update(cohort_events)
     for item in report.get('measurements', []):
         run = within(root, item['run_dir'])
         task = measured_task(root, run)
@@ -363,7 +534,7 @@ def collect(root, report):
             and bool(selected['benchmark']) and bool(selected['stability']) and api_complete and client_complete
             and full_matrix and full_stability and latest_api.get('cleanup_passed', True) is True)
     return dict(events=events, client_events=client_events, dataset=datasets[-1] if datasets else None, states=states, api=apis[-1] if apis else {}, accepted=accepted,
-        source_metadata=source_metadata,
+        source_metadata=source_metadata, search_cohorts=cohorts,
         editorial=collect_editorial(root, report),
         acceptance_sha256=report.get('acceptance_sha256'), report_kind='measured', measurement_bindings=bindings,
         api_binding_sha256=digest(apis[-1] if apis else {}))
@@ -560,6 +731,13 @@ def build(report, collected, allowed, headers):
         doc.table(['来源／配置', '源码摘要', '模型身份摘要', '负载摘要', '基础镜像摘要', '实际GPU数'], source_rows)
         doc.text('摘要展示前12位，完整身份与逐点来源保存在机器可读材料；不同来源分别统计。基础镜像与实际运行时补充环境分别记录，镜像名称不用于推断运行时版本。')
     doc.text('真实测试数据由所列Workflow原始记录生成；历史来源、诊断与正式矩阵分别保存，不跨版本平均。统计重算不是新增GPU测试，也不替代独立HTTP/SSE、数值或最终验收。')
+    if collected.get('search_cohorts'):
+        doc.table(['独立搜索批次', '任务摘要', '负载摘要', '运行状态', '已登记case', '失败trial', '服务已清理'],
+            [[c['label'], c['task_sha256'][:12], c['workload_sha256'][:12], c['status'],
+              sum(t['case_count'] for t in c['trials']),
+              sum(t['status'] not in ['COMPLETED', 'RUNNING'] for t in c['trials']),
+              c['owned_services_cleaned']] for c in collected['search_cohorts']])
+        doc.text('独立搜索批次按冻结任务及协议分别出表，保留失败与未完成状态；不填补正式性能矩阵、稳定性或最终验收。')
     doc.heading('2. 核心结论')
     doc.text(f'已记录{len(points)}个正式性能case、{sum(v["summary"]["terminal"] for v in points.values())}条性能请求；稳定性终态{sum(v["summary"]["terminal"] for v in stable.values())}条。参考阈值不决定技术通过或候选选择。')
     api = collected['api'].get('api', {})
@@ -575,11 +753,12 @@ def build(report, collected, allowed, headers):
     doc.heading('3. 精度测试')
     doc.table(['项目', '结果'], [['综合精度', ''], ['内部Agent 16题', '']])
     doc.heading('4. 推理性能测试')
+    doc.heading('4.1 指标与响应要求', 3)
     doc.text('TTFT从请求发出到首个实际生成事件；TPOT=(末个生成事件−首个生成事件)/(实际输出token−1)，包含实际生成的thinking token。SSE事件不能当token；后端ITL直方图与客户端TPOT分位数分别解释。')
     dataset = collected['dataset']
     if dataset:
         for index, prefix in enumerate(sorted({c['shared_prefix_ratio'] for c in dataset['cases']})):
-            doc.heading('4.' + str(index + 1) + ' 前缀目标' + f'{100 * prefix:g}' + '%', 3)
+            doc.heading('4.' + str(index + 2) + ' 前缀目标' + f'{100 * prefix:g}' + '%', 3)
             cases = [c for c in dataset['cases'] if c['shared_prefix_ratio'] == prefix]
             speed_tables(doc, cases, points, headers)
             latency_curves(doc, cases, points, prefix)
@@ -588,11 +767,11 @@ def build(report, collected, allowed, headers):
     groups = {}
     for event in events:
         if event['kind'] in ['search', 'diagnostic']:
-            groups.setdefault((event['kind'], event['label'], event['source_sha256'], event['summary']['gpu_count'], event.get('workload_sha256', ''), event.get('protocol', '')), []).append(event)
+            groups.setdefault((event['kind'], event['label'], event['source_sha256'], event['summary']['gpu_count'], event.get('workload_sha256', ''), event.get('protocol', ''), event.get('search_cohort_id', '')), []).append(event)
     if groups:
-        doc.heading('4.4 搜索轮次与代表性诊断', 3)
+        doc.heading('4.5 搜索轮次与代表性诊断', 3)
     case_index = {c['id']: c for c in dataset['cases']} if dataset else {}
-    for (kind, label, source, gpu, workload, protocol), values in groups.items():
+    for (kind, label, source, gpu, workload, protocol, cohort_id), values in groups.items():
         doc.text(f'配置：{label}；实际GPU：{gpu}；源码：{source}。类型：' + ('搜索实测' if kind == 'search' else '代表性诊断，不外推完整矩阵或优化收益') + '。')
         if protocol:
             doc.text(f'独立协议：{protocol}；负载摘要：{workload}。该组使用自身冻结case与实际分母，不填补正式性能或稳定性验收。')
@@ -613,7 +792,7 @@ def build(report, collected, allowed, headers):
             doc.text('本组前缀目标：' + f'{100 * prefix:g}' + '%。')
             speed_tables(doc, chosen, {v['case_id']: v for v in values}, headers)
             if protocol and any(c['body_tokens'] in [65536, 131072] for c in chosen):
-                namespace = 'diagnostic-' + digest([kind, label, source, gpu, workload, protocol])[:12] + '-'
+                namespace = 'diagnostic-' + digest([kind, label, source, gpu, workload, protocol, cohort_id])[:12] + '-'
                 latency_curves(doc, chosen, {v['case_id']: v for v in values}, prefix, asset_namespace=namespace)
     doc.heading('5. 稳定性测试')
     doc.table(['样本', '成功', '失败', '实际结果'], [[v['summary']['terminal'], v['summary']['success'], v['summary']['failed'], v['summary']['passed']] for v in stable.values()] or [['', '', '', '']])
@@ -679,7 +858,7 @@ def generate(config, collected, allowed, triggers):
                 snapshot=str(target.relative_to(stage)), kind='authored_interpretation')
         save(stage / 'evidence.json', dict(kind='measured', accepted=visible['accepted'], acceptance_sha256=data['acceptance_sha256'],
             columns_contract_sha256=sha(contract_path), trigger_events=triggers, events=events, sections=doc.headings,
-            source_metadata=data.get('source_metadata', []),
+            source_metadata=data.get('source_metadata', []), search_cohorts=data.get('search_cohorts', []),
             editorial_sources=editorial_sources,
             measurement_bindings=data['measurement_bindings'], api_binding_sha256=data['api_binding_sha256'], api=data['api'],
             clients={key: value for key, value in data['client_events'].items() if key in allowed}))
