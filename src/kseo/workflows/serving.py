@@ -1,0 +1,301 @@
+"""DSEO / BSEO serving_v1 控制器，复用 KSEO 的事件、状态、锁和 argv 执行器。
+
+该显式 profile 将完整精度留待后续；原有 measured 合同保持原门禁。
+"""
+from __future__ import annotations
+
+import html
+import json
+import math
+import os
+import sys
+import time
+import uuid
+from pathlib import Path
+
+from ..config import validate_command
+from ..executor import execute
+from ..locking import file_lock, resource_locks
+from ..runner import Runner
+from ..serving_measure import run_case
+from ..serving_evaluator import audit_case, matches_report
+from ..util import KSEOError, digest, file_digest, now, read_json, write_json
+
+SHA = __import__('re').compile(r'^[0-9a-f]{64}$')
+REQUIRED_API = ('dual_metrics','ttft_decode_metrics','running_waiting','messages_nonstream',
+                'messages_stream','cache_usage','cache_hit_control','context_budget',
+                'global_admission','cancel_release','error_visibility')
+
+
+def validate_contract(config):
+    if config.get('schema_version') != 1 or config.get('acceptance_profile') != 'serving_v1':
+        raise KSEOError('需要显式 serving_v1 合同')
+    if config.get('workflow') not in ('day0','best') or config.get('mode') != 'measured':
+        raise KSEOError('上线合同必须为 measured day0/best')
+    inputs=config.get('inputs',{})
+    for name in ('model_revision','workload_sha256','source_sha256'):
+        if not SHA.fullmatch(inputs.get(name,'')):raise KSEOError('需要冻结 '+name)
+    if not inputs.get('model') or not __import__('re').search(r'@sha256:[0-9a-f]{64}$',inputs.get('image','')):
+        raise KSEOError('需要模型及不可变镜像 digest')
+    if config.get('accuracy_status') != 'not_evaluated':raise KSEOError('本 profile 必须明确 accuracy_status=not_evaluated')
+    resources=config.get('resources',{})
+    if type(resources.get('gpu_count')) is not int or resources['gpu_count']<1 or not resources.get('keys') or not resources.get('lock_dir'):
+        raise KSEOError('需要真实 GPU 数量和共享物理身份锁')
+    # No implicit wall/GPU-hour/candidate limit; accounting is still recorded.
+    for name in ('max_wall_seconds','max_gpu_hours','max_candidates'):
+        if config.get('budget',{}).get(name) is not None:raise KSEOError('serving_v1 不设总时间、GPU小时或候选上限；使用显式 pause')
+    for name in ('preflight','deploy','api','cleanup','reproduce','resume_health','observe_start','observe_stop'):
+        if name not in config.get('adapters',{}):raise KSEOError('缺少真实 adapter: '+name)
+    for adapter in config['adapters'].values():validate_command(adapter)
+    if not config.get('assets'):raise KSEOError('必须独立冻结合同与 validator 资产')
+    for asset in config['assets'].values():
+        if not SHA.fullmatch(asset.get('sha256','')) or not Path(asset.get('path','')).is_absolute():raise KSEOError('asset 需要绝对路径与 SHA256')
+    if config['workflow']=='best' and not config.get('baseline_bundle'):raise KSEOError('BSEO 需要 DSEO baseline_bundle')
+    return config
+
+
+def verify_assets(config):
+    for name,asset in config['assets'].items():
+        if file_digest(Path(asset['path'])) != asset['sha256']:raise KSEOError('冻结资产发生变化: '+name)
+
+
+def pareto(candidates):
+    """同场景、同资源的多目标非支配集；参考阈值不参与准入或排名。"""
+    valid=[c for c in candidates if c.get('valid') is True]
+    if len({c['id'] for c in candidates})!=len(candidates):raise KSEOError('candidate ID 重复')
+    fields=('ttft_mean','ttft_p90','tpot_mean','tpot_p90','output_tps','gpu_efficiency')
+    for candidate in valid:
+        if not candidate.get('measurements') or any(type(row.get(k)) not in (int,float) or not math.isfinite(row[k]) or row[k]<0 for row in candidate['measurements'].values() for k in fields):raise KSEOError('候选指标缺失或无效，不能假定验证通过')
+    if valid and any(set(c['measurements'])!=set(valid[0]['measurements']) for c in valid):raise KSEOError('有效候选的比较 case 集合不同')
+    def dominates(a,b):
+        if set(a['measurements'])!=set(b['measurements']):return False
+        better=False
+        for case,x in a['measurements'].items():
+            y=b['measurements'][case]
+            for metric,direction in (('ttft_mean',-1),('ttft_p90',-1),('tpot_mean',-1),('tpot_p90',-1),('output_tps',1),('gpu_efficiency',1)):
+                va,vb=x.get(metric),y.get(metric)
+                if va is None or vb is None or not math.isfinite(va) or not math.isfinite(vb):return False
+                delta=(va-vb)*direction
+                if delta<0:return False
+                better |= delta>0
+        return better
+    return [c['id'] for c in valid if not any(dominates(other,c) for other in valid if other['id']!=c['id'])]
+
+
+class ServingRunner(Runner):
+    def remaining(self):
+        self.save();return float('inf')
+
+    def _pause(self):
+        if (self.root/'pause.request').exists():
+            self.state['status']='PAUSED';self.save();self.event('pause_at_boundary');return True
+        return False
+
+    def _adapter(self,name,*,suffix='',extra=None):
+        verify_assets(self.config)
+        stage=name+suffix;directory=self.root/'steps'/stage;directory.mkdir(parents=True,exist_ok=True)
+        identity=dict(run_id=self.state['run_id'],workflow=self.config['workflow'],contract_sha256=self.state['contract_sha256'],
+                      **{k:self.config['inputs'][k] for k in ('model_revision','image','workload_sha256','source_sha256')})
+        write_json(directory/'identity.json',identity)
+        env={'KSEO_RUN_DIR':str(self.root),'KSEO_STAGE_DIR':str(directory),'KSEO_RESULT_PATH':str(directory/'result.json'),
+             'KSEO_IDENTITY_PATH':str(directory/'identity.json'),'KSEO_MODE':'measured','KSEO_SERVING_STAGE':name,
+             'KSEO_SERVING_CONTRACT':str(self.root/'task.json')}
+        env.update(extra or {})
+        self.state['stage']=stage;self.save();self.event('stage_start',stage=stage)
+        execute(self.config['adapters'][name],directory,dict(run_dir=str(self.root),stage_dir=str(directory),source_dir=self.config['source_dir'],python=sys.executable),env,remaining=float('inf'))
+        result=read_json(directory/'result.json')
+        if result.get('kind')!='measured' or result.get('identity')!=identity:raise KSEOError('adapter 测量类型或身份不符: '+stage)
+        if result.get('passed') is not True:raise KSEOError('adapter 验收失败: '+stage)
+        if name=='api':
+            checks=result.get('checks',{})
+            if any(checks.get(k,{}).get('passed') is not True for k in REQUIRED_API):raise KSEOError('API 必需门禁缺失或失败')
+            for key in REQUIRED_API:
+                evidence=checks[key].get('evidence',[])
+                if not evidence:raise KSEOError('API 缺少原始证据: '+key)
+                for record in evidence:
+                    path=(directory/record['path']).resolve()
+                    if not path.is_relative_to(directory.resolve()) or file_digest(path)!=record['sha256']:raise KSEOError('API 原始证据摘要不符')
+        if name in ('deploy','reproduce'):
+            runtime=result.get('runtime',{})
+            for field in ('deployment_id','endpoint','image','gpu_uuids','effective_config_sha256'):
+                if not runtime.get(field):raise KSEOError('部署身份缺失: '+field)
+            if runtime['image']!=self.config['inputs']['image']:raise KSEOError('实际镜像不符')
+            if name=='reproduce' and runtime['deployment_id']==self.state['results']['deploy']['runtime']['deployment_id']:raise KSEOError('独立复现没有重新部署')
+        if name=='reproduce':
+            _,data=self._dataset();reproduction=result.get('reproduction',{})
+            case=next((c for c in data['cases'] if c['id']==reproduction.get('case_id') and c['capability']=='SUPPORTED'),None)
+            if not case or result.get('role')!='evaluator':raise KSEOError('独立复现缺少合法 case 或 evaluator 角色')
+            raw_dir=(directory/reproduction.get('directory','')).resolve()
+            if not raw_dir.is_relative_to(directory.resolve()):raise KSEOError('复现原始记录必须位于独立 evaluator 目录')
+            independent_id=reproduction.get('independent_run_id')
+            if not independent_id or independent_id==self.state['run_id']:raise KSEOError('复现必须使用独立run ID')
+            recomputed=audit_case(raw_dir,case,dataset_root=Path(self.config['dataset_manifest']).parent,gpu_count=self.config['resources']['gpu_count'],expected_identity={'run_id':independent_id,'deployment_id':runtime['deployment_id']},require_protocol=True,require_metrics=True)
+            from ..serving_acceptance import audit_api
+            api_reproduction=audit_api(directory/reproduction['api_directory'])
+            if not api_reproduction['passed']:raise KSEOError('独立新部署的API复查失败')
+            if not recomputed['passed'] or recomputed['raw_sha256']!=reproduction.get('raw_sha256'):raise KSEOError('复现 case 原始记录无效')
+        self.state['results'][stage]=result;self.save();self.event('stage_finish',stage=stage,result_sha256=file_digest(directory/'result.json'))
+        return result
+
+    def _dataset(self):
+        path=Path(self.config['dataset_manifest'])
+        if file_digest(path)!=self.config['inputs']['workload_sha256']:raise KSEOError('数据合同摘要不符')
+        manifest=read_json(path)
+        if len(manifest.get('cases',[]))!=147 or len({c['id'] for c in manifest['cases']})!=147:raise KSEOError('需要完整147行矩阵')
+        import itertools
+        expected=set(itertools.product((1024,8192,32768,65536,98304,131072,262144),(0,.8,.95),(1,2,4,8,16,32,48)))
+        actual={(c['body_tokens'],c['shared_prefix_ratio'],c['concurrency']) for c in manifest['cases']}
+        if actual!=expected:raise KSEOError('147行未覆盖冻结的完整设计')
+        legal=[c for c in manifest['cases'] if c['capability']=='SUPPORTED']
+        for case in manifest['cases']:
+            if case['capability'] not in ('SUPPORTED','UNSUPPORTED'):raise KSEOError('矩阵能力未确认')
+            if case['capability']=='UNSUPPORTED' and not case.get('evidence'):raise KSEOError('不支持档位缺少证据')
+        if any(c['requests']!=10*c['concurrency'] or c['output_tokens']!=256 for c in legal):raise KSEOError('性能矩阵请求数或输出发生变化')
+        return path,manifest
+
+    def _cases(self,kind,endpoint):
+        path,data=self._dataset();cases=data['cases'] if kind=='benchmark' else [data['stability']]
+        if kind=='stability' and cases[0]['requests']!=1200:raise KSEOError('稳定性需要1200唯一样本')
+        completed=self.state.setdefault('case_results',{}).setdefault(kind,{})
+        observation_suffix='-'+kind+'-'+str(self.state.get('resume_count',0))
+        self._adapter('observe_start',suffix=observation_suffix,extra={'KSEO_OBSERVATION_PHASE':kind})
+        for case in cases:
+            if kind=='benchmark' and case['capability']=='UNSUPPORTED':continue
+            if case['id'] in completed:continue
+            if self._pause():
+                self._adapter('observe_stop',suffix=observation_suffix,extra={'KSEO_OBSERVATION_PHASE':kind});return False
+            verify_assets(self.config)
+            case_dir=self.root/kind/case['id'];case_dir.mkdir(parents=True,exist_ok=True)
+            attempt=1
+            while (case_dir/f'attempt-{attempt}').exists():attempt+=1
+            out=case_dir/f'attempt-{attempt}'
+            self.state['stage']=kind+':'+case['id'];self.save();self.event('case_start',kind=kind,case=case['id'],attempt=attempt)
+            result=run_case(case,path.parent,out,endpoint,fixed_output=kind=='benchmark',references=self.config.get('references'),gpu_count=self.config['resources']['gpu_count'],timeout=self.config.get('request_timeout_seconds',3600),identity=dict(run_id=self.state['run_id'],trial_id=self.config['workflow']+'-final',contract_sha256=self.state['contract_sha256']),metrics_url=endpoint.rsplit('/v1/',1)[0]+'/metrics')
+            completed[case['id']]=dict(directory=str(out.relative_to(self.root)),summary=result)
+            self.save();self.event('case_finish',kind=kind,case=case['id'],passed=result['passed'],raw_sha256=result['raw_sha256'])
+            if not result['passed']:
+                self._adapter('observe_stop',suffix=observation_suffix,extra={'KSEO_OBSERVATION_PHASE':kind})
+                raise KSEOError('测试失败；保留整轮证据，修复后创建新运行: '+case['id'])
+        self._adapter('observe_stop',suffix=observation_suffix,extra={'KSEO_OBSERVATION_PHASE':kind})
+        return True
+
+    def audit(self):
+        verify_assets(self.config);_,data=self._dataset();by_id={c['id']:c for c in data['cases']};by_id[data['stability']['id']]=data['stability']
+        checks=[]
+        for kind in ('benchmark','stability'):
+            records=self.state.get('case_results',{}).get(kind,{})
+            expected={c['id'] for c in data['cases'] if c['capability']=='SUPPORTED'} if kind=='benchmark' else {data['stability']['id']}
+            checks.append(dict(name=kind+'_coverage',passed=set(records)==expected))
+            for cid,record in records.items():
+                fresh=audit_case(self.root/record['directory'],by_id[cid],dataset_root=Path(self.config['dataset_manifest']).parent,fixed_output=kind=='benchmark',gpu_count=self.config['resources']['gpu_count'],expected_identity={'run_id':self.state['run_id'],'contract_sha256':self.state['contract_sha256']},require_protocol=True,require_metrics=True)
+                old=record['summary']
+                equal=matches_report(fresh,old)
+                checks.append(dict(name=kind+':'+cid,passed=fresh['passed'] and equal))
+        from ..serving_measure import audit_observation
+        observed=set()
+        for key,result in self.state.get('results',{}).items():
+            if key.startswith('observe_stop-'):
+                runtime=result['runtime'];fresh=audit_observation(Path(runtime['directory']),[k.split(':',1)[1] for k in self.config['resources']['keys']])
+                checks.append(dict(name=key,passed=fresh['passed'],details=fresh));observed.add(runtime['phase'])
+        checks.append(dict(name='observation_phase_coverage',passed={'benchmark','stability'}<=observed))
+        from ..serving_acceptance import audit_api
+        api=audit_api(self.root/'steps/api')
+        for check in self.state.get('results',{}).get('api',{}).get('checks',{}).values():
+            for record in check['evidence']:
+                if file_digest(self.root/'steps/api'/record['path'])!=record['sha256']:raise KSEOError('API evidence changed after acceptance')
+        checks.append(dict(name='api_raw_recomputation',passed=api['passed'],details=api))
+        return dict(role='evaluator',recomputed_at=now(),passed=all(c['passed'] for c in checks),checks=checks,accuracy_status='not_evaluated')
+
+    def report(self):
+        state=self.state;coverage={k:len(v) for k,v in state.get('case_results',{}).items()}
+        import datetime
+        end=datetime.datetime.fromisoformat(state.get('finished_at') or now()).timestamp()
+        intake=datetime.datetime.fromisoformat(self.config.get('timeline',{}).get('T_intake') or state['created_at']).timestamp()
+        wall_elapsed=max(0,end-intake)
+        report=dict(wall_elapsed_seconds=wall_elapsed,controller_active_seconds=state['elapsed_seconds'],timeline=self.config.get('timeline',{}),workflow=self.config['workflow'],status=state['status'],run_id=state['run_id'],accuracy_status='not_evaluated',coverage=coverage,
+                    elapsed_seconds=state['elapsed_seconds'],gpu_hours=state['elapsed_seconds']*self.config['resources']['gpu_count']/3600,
+                    identity=self.config['inputs'],reference_policy='仅解释，不参与硬门禁与候选选择',results=state.get('results',{}),
+                    independent_audit=state.get('independent_audit'),best=state.get('best'),case_results=state.get('case_results',{}))
+        write_json(self.root/'summary.json',report)
+        content='# '+self.config['workflow'].upper()+' 工作流报告\n\n状态：'+state['status']+'。精度：not_evaluated。\n\n'+f'已完成覆盖：{coverage}。累计执行时间：{state["elapsed_seconds"]:.1f}s。\n\n所有结论来自本运行目录中的 measured 原始记录。参考线不决定验收。\n\n'
+        content+='| Case | PASS | Mean TTFT ms | P90 TTFT ms | Mean TPOT ms | P90 TPOT ms | 输出 token/s |\n|---|---|---|---|---|---|---|\n'
+        for record in state.get('case_results',{}).get('benchmark',{}).values():
+            s=record['summary'];content+=f'| {s["case_id"]} | {s["passed"]} | {s["ttft_ms"]["mean"]} | {s["ttft_ms"]["p90"]} | {s["tpot_ms"]["mean"]} | {s["tpot_ms"]["p90"]} | {s["output_tokens_per_second"]} |\n'
+        (self.root/'report.md').write_text(content,encoding='utf-8')
+        (self.root/'report.html').write_text('<!doctype html><meta charset="utf-8"><title>上线工作流报告</title><pre>'+html.escape(content)+'</pre>',encoding='utf-8')
+        return report
+
+    def run(self, task_path=None):
+        self.root.mkdir(parents=True,exist_ok=True)
+        with file_lock(self.root/'controller.lock'):
+            if task_path:
+                if (self.root/'state.json').exists():raise KSEOError('运行已存在；使用 resume')
+                self.config=validate_contract(read_json(task_path));verify_assets(self.config);write_json(self.root/'task.json',self.config)
+                self.state=dict(run_id=uuid.uuid4().hex,status='PREPARING',workflow=self.config['workflow'],contract_sha256=digest(self.config),elapsed_seconds=0,charged_at=time.time(),created_at=now(),results={})
+                self.save();self.event('workflow_start',workflow=self.config['workflow'])
+            else:
+                self.config=validate_contract(read_json(self.root/'task.json'));self.state=read_json(self.root/'state.json')
+                if digest(self.config)!=self.state['contract_sha256']:raise KSEOError('运行合同被修改')
+                if self.state['status']=='COMPLETED':return self.state
+                if self.state['status']=='FAILED' or self.state['status'].endswith('_CLEANED'):raise KSEOError('失败轮保留；先 serving-cleanup，再以新运行完成修复后完整验证')
+                if (self.root/'pause.request').exists():raise KSEOError('恢复前请移除 pause.request')
+                self.state['charged_at']=time.time();self.state['status']='RESUMING';self.state['resume_count']=self.state.get('resume_count',0)+1;self.event('workflow_resume')
+            with resource_locks(Path(self.config['resources']['lock_dir']),self.config['resources']['keys'],self.state['run_id']) as lease:
+                self.lease=lease;lease['clean']=False
+                try:
+                    if self.state.get('resume_count') and 'deploy' in self.state['results']:
+                        resumed=self._adapter('resume_health',suffix='-'+str(self.state['resume_count']))
+                        if resumed.get('runtime',{}).get('deployment_id')!=self.state['results']['deploy']['runtime']['deployment_id']:raise KSEOError('暂停期间部署身份发生变化，不能沿用正式case')
+                    if self.config['workflow']=='best':
+                        self._search()
+                    if 'preflight' not in self.state['results']:self._adapter('preflight')
+                    if 'deploy' not in self.state['results']:self._adapter('deploy')
+                    endpoint=self.state['results']['deploy']['runtime']['endpoint']
+                    if 'api' not in self.state['results']:self._adapter('api',extra={'KSEO_SERVICE_ENDPOINT':endpoint})
+                    for kind in ('benchmark','stability'):
+                        if not self._cases(kind,endpoint):return self.state
+                    if 'independent_audit' not in self.state:
+                        # A fresh interpreter reads frozen contract/state/raw independently.
+                        out=self.root/'evaluator';out.mkdir(exist_ok=True)
+                        execute(dict(command=[sys.executable,'-m','kseo','serving-audit',str(self.root),'--out',str(out/'audit.json')],cwd=self.config['source_dir'],timeout_seconds=3600),out,{},dict(PYTHONPATH=str(Path(__file__).resolve().parents[2])),remaining=float('inf'))
+                        audit=read_json(out/'audit.json')
+                        if audit['passed'] is not True:raise KSEOError('独立复算失败')
+                        self.state['independent_audit']=audit;self.save()
+                    if 'reproduce' not in self.state['results']:
+                        self._adapter('reproduce')
+                    if 'cleanup' not in self.state['results']:self._adapter('cleanup')
+                    lease['clean']=True;self.state['status']='COMPLETED';self.state['finished_at']=now();self.save();self.event('workflow_complete')
+                except KeyboardInterrupt:
+                    self.state['status']='PAUSED';self.save();self.event('interrupted_attempt_preserved')
+                except Exception as exc:
+                    self.state['status']='FAILED';self.state['error_type']=type(exc).__name__;self.save();self.event('workflow_failed',error_type=type(exc).__name__);raise
+                finally:
+                    self.save();self.state['charged_at']=None;self.save();self.report()
+        return self.state
+
+    def cleanup_run(self):
+        with file_lock(self.root/'controller.lock'):
+            self.config=validate_contract(read_json(self.root/'task.json'));self.state=read_json(self.root/'state.json')
+            self.state['charged_at']=time.time()
+            with resource_locks(Path(self.config['resources']['lock_dir']),self.config['resources']['keys'],self.state['run_id']) as lease:
+                self.lease=lease;lease['clean']=False
+                self._adapter('cleanup',suffix='-manual-'+str(int(time.time())))
+                lease['clean']=True;self.state['finished_at']=now();self.state['status']=self.state['status']+'_CLEANED' if not self.state['status'].endswith('_CLEANED') else self.state['status']
+                self.save();self.state['charged_at']=None;self.save();self.report()
+            return self.state
+
+    def _search(self):
+        # Search is separately frozen and must emit raw-backed comparisons. Implementations
+        # can add candidates without a numeric cap; the terminal review explains coverage.
+        if 'search' not in self.config['adapters']:raise KSEOError('BSEO 缺少研究/真实候选搜索 adapter')
+        if 'search' not in self.state['results']:
+            baseline=read_json(Path(self.config['baseline_bundle']))
+            if baseline.get('status')!='COMPLETED' or baseline.get('independent_audit',{}).get('passed') is not True:raise KSEOError('DSEO 基线尚未独立验收')
+            if any(baseline['identity'][k]!=self.config['inputs'][k] for k in ('model_revision','workload_sha256')):raise KSEOError('BSEO 基线模型或数据不同')
+            result=self._adapter('search')
+            candidates=result.get('candidates',[])
+            if not any(c.get('id')!='baseline' and c.get('measured') is True for c in candidates):raise KSEOError('BSEO 没有实测不同候选')
+            if not result.get('technique_applicability') or not result.get('research_sources') or not result.get('terminal_review'):raise KSEOError('BSEO 缺少技术适用性、在线调研或搜索复盘')
+            selected=pareto(candidates)
+            if not selected:raise KSEOError('没有有效的实测候选')
+            self.state['best']=dict(pareto=selected,selection_basis='同场景多目标非支配；无性能阈值',recommendations=result.get('recommendations',[]));self.save()

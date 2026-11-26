@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "scope": "最终同配置新部署的补充API独立验收；原有11项检查仍须通过",
+  "required": [
+    {
+      "id": "dual_metrics_three_phases",
+      "requirement": "Capture both /metrics and /v1/metrics at idle, actual generation load and drained completion; compare schemas, labels, units and error semantics; verify actual histogram bucket/count/sum deltas"
+    },
+    {
+      "id": "messages_tools",
+      "requirement": "Actual model-produced named tool_use in nonstream and stream, valid id/name/JSON arguments and tool_use stop reason; do not substitute CPU fixtures"
+    },
+    {
+      "id": "tool_result_roundtrip",
+      "requirement": "Actual assistant tool_use and matching user tool_result accepted, with real subsequent model response"
+    },
+    {
+      "id": "reasoning_content_finish",
+      "requirement": "Record actual reasoning and content fields/events emitted by the given model, preserve finish semantics and usage; deferred full accuracy remains not_evaluated"
+    }
+  ]
+}

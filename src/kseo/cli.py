@@ -21,6 +21,21 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(prog="kseo", description="Kernel、Scheduling 与 End-to-End 推理优化工具")
     result.add_argument("--version", action="version", version=__version__)
     sub = result.add_subparsers(dest="command", required=True)
+    for workflow in ('day0', 'best'):
+        serving = sub.add_parser(workflow, help='执行 '+workflow+' serving_v1 上线工作流')
+        serving.add_argument('task', type=Path)
+        serving.add_argument('--run-dir', type=Path, required=True)
+    serving_resume = sub.add_parser('serving-resume', help='恢复上线工作流，保留已完成 case 和中断 attempt')
+    serving_resume.add_argument('run_dir', type=Path)
+    serving_cleanup = sub.add_parser('serving-cleanup', help='按运行归属清理服务，保留失败／演练证据')
+    serving_cleanup.add_argument('run_dir', type=Path)
+    serving_status = sub.add_parser('serving-status', help='查看上线工作流状态')
+    serving_status.add_argument('run_dir', type=Path)
+    serving_report = sub.add_parser('serving-report', help='从现有状态重建上线报告')
+    serving_report.add_argument('run_dir', type=Path)
+    serving_audit = sub.add_parser('serving-audit', help='独立重算上线工作流原始记录')
+    serving_audit.add_argument('run_dir', type=Path)
+    serving_audit.add_argument('--out', type=Path, required=True)
     run = sub.add_parser("run", help="执行冻结任务合同")
     run.add_argument("task", type=Path, help="任务 JSON 路径")
     run.add_argument("--run-dir", type=Path, required=True, help="独立运行目录")
@@ -117,7 +132,23 @@ def audit(task_path: Path, directory: Path) -> dict:
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
-        if args.command == 'roles':
+        if args.command in ('day0','best','serving-resume','serving-status','serving-report','serving-audit','serving-cleanup'):
+            from .workflows.serving import ServingRunner, validate_contract
+            runner=ServingRunner(args.run_dir)
+            if args.command in ('day0','best'):
+                if read_json(args.task).get('workflow')!=args.command:raise KSEOError('CLI 与工作流类型不符')
+                value=runner.run(args.task)
+            elif args.command=='serving-resume':value=runner.run()
+            elif args.command=='serving-cleanup':value=runner.cleanup_run()
+            else:
+                runner.config=validate_contract(read_json(args.run_dir/'task.json'));runner.state=read_json(args.run_dir/'state.json')
+                if args.command=='serving-audit':
+                    value=runner.audit();write_json(args.out,value)
+                elif args.command=='serving-report':value=runner.report()
+                else:value=runner.state
+            print(json.dumps(value,ensure_ascii=False,indent=2))
+            return 0 if value.get('status') in (None,'COMPLETED','PAUSED','PAUSED_CLEANED','FAILED_CLEANED') and value.get('passed',True) else 2
+        elif args.command == 'roles':
             from .roles import catalog
             print(json.dumps(catalog(), ensure_ascii=False, indent=2))
         elif args.command in ("defaults", "prepare", "doctor"):

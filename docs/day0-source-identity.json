@@ -1,0 +1,752 @@
+{
+  "scope": "新Day0冻结修复源码的未发布交付树；完整新轮与补充API通过前不登记已验收经验。",
+  "declared_execution_source_sha256": "9d39ad95e4b0b57763fec407fda2a7b23a73c208161dff62c4ee6cb078f33761",
+  "declared_identity_note": "source_sha256为完整相对路径→逐文件SHA256字典的sort_keys紧凑JSON之SHA256；执行manifest另有自身SHA。",
+  "execution_manifest_sha256": "f561510e8c4c8094ad1c17c63698774db8590c2706a5a087b7fd19b6d9270012",
+  "executed_files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "80eba0fbd26396861f30d5b32ebb80e4bb61b53be1db3766b5f0a37ee74d799e"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "b07575973988b0086623e3f2b540c268116a20696487db8cd44f16e2059db19d"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "a09708590c7b09ea834601a89633ad80df50c4a0f8a7f3e1a649877e0429632b"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "f6be7c6333d0a70e748c9d1fbd1d191f8d3b8dd37a0e73e75fea5f646534f2ad"
+    },
+    {
+      "path": "README.md",
+      "sha256": "86bda14f3ceb2750888935793227a19282b2e68c5f5a95ae03bef27da65f32d1"
+    },
+    {
+      "path": "assets/LOGO.md",
+      "sha256": "68d71895c4ebbfdecb81b7054df9570465b088f1437aee3d974b28cbba98ef7d"
+    },
+    {
+      "path": "assets/kseo-logo.png",
+      "sha256": "a9af88d5c5c57575a4c2bf96c9a4e45f4dd29bfe647e9a92d8435705bea1549c"
+    },
+    {
+      "path": "docs/adapters.md",
+      "sha256": "1f67bc479b9d6445be1046671492653a008766b0a50653a11339848922a44cfc"
+    },
+    {
+      "path": "docs/agent-bootstrap.md",
+      "sha256": "d8879d8d563e3d9ae6128f0a726c432153ce50f8e3e407dae34aed4845bca299"
+    },
+    {
+      "path": "docs/agent-workflow.md",
+      "sha256": "af0cc5c917d0cf0447645bbff4861ca59b1f655929df8c87fde3c4b7584896f3"
+    },
+    {
+      "path": "docs/architecture.md",
+      "sha256": "a057c2cc9b83ab78a85b235aa063f84e9c3efa38cea8df5acea81f756ec3cbc0"
+    },
+    {
+      "path": "docs/architecture.svg",
+      "sha256": "3241c9d4acecbe61ef64863e70f5097ebc9420fff9c196fe5de4d63b52d93120"
+    },
+    {
+      "path": "docs/conversion.md",
+      "sha256": "55575a024c4a89b2d9ea2aa2539fec0152694584eff653b760a482c988d9702b"
+    },
+    {
+      "path": "docs/datasets.md",
+      "sha256": "e4af4e6ce2e6f4027babfe1aaba5134700af0e8a8257c00874d2fb41cd75d328"
+    },
+    {
+      "path": "docs/final-accuracy.md",
+      "sha256": "299907ab2a1d0e50bdc88e138b60c6da2060d6a25b75ad55491cff7e5c253148"
+    },
+    {
+      "path": "docs/kernel-workflow.svg",
+      "sha256": "6ccb5764afadf1b62f8a5631e06ea421587ecb0f7126d05823b47d17d307429d"
+    },
+    {
+      "path": "docs/knowledge-cases.md",
+      "sha256": "a791b2392abd044e3694a9cc570c2c58fccb9366a1f5035d27aaf07d61bcea8e"
+    },
+    {
+      "path": "docs/knowledge-layers.svg",
+      "sha256": "f0c95d551d5db0490b0b295e30dfa77e6d72973a0d6c28d2462e166703b92c8f"
+    },
+    {
+      "path": "docs/knowledge.md",
+      "sha256": "5fce6448cff368e636829a300f447c9e15f32e578e1a619cd67833a469505ef9"
+    },
+    {
+      "path": "docs/models/deepseek-v4.1-flash.md",
+      "sha256": "8c2f2945bec794ba24ef2d90fcbdc54e983d0fdb32755a79f397b37790fe1423"
+    },
+    {
+      "path": "docs/optimization-methods.md",
+      "sha256": "7f6700e13f9fdb26dad6b278c3ad02c02f95e537858de6427dadd9013a2d0669"
+    },
+    {
+      "path": "docs/optimization-workflows.svg",
+      "sha256": "14c01cc901500a6e48e74f213d59eb345f8adf2cd4d940172e99d432b2d9ce2c"
+    },
+    {
+      "path": "docs/roles.md",
+      "sha256": "6c47dcd6889b67dd9a9928a282e8e22a449678eef26cd7e0ab044b3fbb1d2eec"
+    },
+    {
+      "path": "docs/roles.svg",
+      "sha256": "46ae111da2056c610d7647c3a68f328d2b1a45aebc89c8f50fe3fc8b501e5dd6"
+    },
+    {
+      "path": "docs/serving-workflows.md",
+      "sha256": "8271e2d98a4b4c80295b3ba16f8c799440e4104729a400f8714197af34831d1d"
+    },
+    {
+      "path": "docs/system-workflow.svg",
+      "sha256": "7b0847f4e8cd7c7c535e15f3821021c087ca47ea0aaebf0f76c62b51000379e5"
+    },
+    {
+      "path": "docs/task-contract.md",
+      "sha256": "31a64e13da5ae3aa7117b00ddd24849dbbfabf53b23db7a4911411b4d0733d1c"
+    },
+    {
+      "path": "docs/validation.md",
+      "sha256": "0a379d6b0bb7635b9de01892dfebdee9eed13a24cbd4c0514715762834478930"
+    },
+    {
+      "path": "examples/adapters/final_accuracy_bridge.py",
+      "sha256": "14420def478da57e6c2916ad9fab8eba651dbc3d5f70515b334c8a925e43f0b9"
+    },
+    {
+      "path": "examples/adapters/legacy_bridge.py",
+      "sha256": "28df1f6e638f6b397ffe7ceceaf93f554d05d6ade5829a4183e678d3a2c8efc3"
+    },
+    {
+      "path": "examples/adapters/serving_observe.py",
+      "sha256": "8ab16d20e30965d496b299ae0f511db769fc7bf5dcf47e9494533bc2a9989ce7"
+    },
+    {
+      "path": "examples/adapters/serving_patch_usage.py",
+      "sha256": "cf132b84f49f6291a348fd5cd470b1b8ececff9816d8ae0eaa9d6877123ce6a2"
+    },
+    {
+      "path": "examples/adapters/serving_prepare_token_data.py",
+      "sha256": "e5dd4f3d593fc98a3e5d1ef8db1d47c0ec86f18ae7ed355454026104d9c30170"
+    },
+    {
+      "path": "examples/adapters/serving_runtime.py",
+      "sha256": "f23cd8c1c1ff00c2f8965665618d1be33133b4f4cf642b577ae3d7807c4be129"
+    },
+    {
+      "path": "examples/adapters/serving_verify_model.py",
+      "sha256": "58cd4b4041623512b76f18040e43d9b97618591136e7a7af9e9b4c6939847c1b"
+    },
+    {
+      "path": "examples/brief/model-a.json",
+      "sha256": "607954d93b2667a935b8686d15c4814021d099c56a78eb8b916f9d24f2d0016d"
+    },
+    {
+      "path": "examples/demo/task-agent.json",
+      "sha256": "795734153ec309653307d8ea5e1a7274b7eb38623d82421eae14c722812def59"
+    },
+    {
+      "path": "examples/demo/task-pipeline.json",
+      "sha256": "fe77cad25b06fac76ab8dee2b4dc8314e6aae6e7037e94ec4a1a639ed25a4466"
+    },
+    {
+      "path": "examples/demo/task.json",
+      "sha256": "c117116bd3b6a22f14848d585d23d8f08ee3cc796d11016cb6efd6a06abc8f47"
+    },
+    {
+      "path": "examples/knowledge/glm52-pd-context.json",
+      "sha256": "770ac336c32dc28b3e17a74ee433df691e9d40b8cda5652167236d4e52431b14"
+    },
+    {
+      "path": "examples/knowledge/kernel-method-context.json",
+      "sha256": "a4173ef00a27664984d96ebe2357d8cbdec4a320ba49e7525256582637ad7860"
+    },
+    {
+      "path": "examples/knowledge/v41-context.json",
+      "sha256": "acdad0663877ab704aaa25fcb208d695cfccf1eefe20c2894521b74028c78801"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "30f4a45624656b7b8e55560bbc67789bcf59a33d5b589ce415c9a5ac32e1a64b"
+    },
+    {
+      "path": "setup.cfg",
+      "sha256": "c87fa7cce7426d8528a1fabb95cae96a43870bb85735f6f0ab76c7f51bf3401b"
+    },
+    {
+      "path": "src/kseo/__init__.py",
+      "sha256": "3c90fca537734a6b087064a19760e7c8261acc142721dac934b0e690a61b3e3a"
+    },
+    {
+      "path": "src/kseo/__main__.py",
+      "sha256": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d"
+    },
+    {
+      "path": "src/kseo/adapter.py",
+      "sha256": "95d112d69e6c9261fd204e004bad307395f81c6366741e7b57ef432b8525ddb5"
+    },
+    {
+      "path": "src/kseo/aihub.py",
+      "sha256": "ff19884346c9f754689ec4f1f5ce709770671304952ae51d0548840ae94a89fa"
+    },
+    {
+      "path": "src/kseo/artifacts.py",
+      "sha256": "78729c278fd6158dd1c43cb25cdc4f4517c182dd31d3c03dde1d2343ee107bef"
+    },
+    {
+      "path": "src/kseo/brief.py",
+      "sha256": "f605c65778a0d819c6bd3e0509819d43802762fddfcfb560c91915aef3ca6080"
+    },
+    {
+      "path": "src/kseo/cli.py",
+      "sha256": "39a1926e315c4634e1a09d507d5a2d7ddf3f6657d9943f78aebf72f0c91b14bd"
+    },
+    {
+      "path": "src/kseo/config.py",
+      "sha256": "b114033da2f77b45549d09d5598a36159389ced816ec1dabd2b93d3028bb6edf"
+    },
+    {
+      "path": "src/kseo/data/autonomy-policy.json",
+      "sha256": "18ad88dc1fe2be57eab9997cb0c9317233ffd87423743baa8ff2ab439a0224d7"
+    },
+    {
+      "path": "src/kseo/data/datasets.json",
+      "sha256": "b9c70f6fb240aa1fe2564ea833dc08241a7ce76525fad126d16f54bff82df80b"
+    },
+    {
+      "path": "src/kseo/data/datasets/gsm8k/LICENSE",
+      "sha256": "86bbb73e855821d7c401912fd4bf82e34313e6e3b6fd6f909f2b6cc9e209a53b"
+    },
+    {
+      "path": "src/kseo/data/datasets/gsm8k/test.jsonl",
+      "sha256": "752adc99f23132275139f1f7be57126b08735a55daf0c56859ee6df70abafbac"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/LOCAL_README.md",
+      "sha256": "bbedaf5dfbf14cc793c80554b7b669e9e146461c2bb38c39e2a00a66a21b7b0a"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-000.jsonl.gz",
+      "sha256": "1781155827a2af40a563b94db2315672d5b4319f72a224816c5d0285bc215510"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-001.jsonl.gz",
+      "sha256": "b44f9d40d2881fd2b0804a4cf044cb3d22637b3bccaac112a99fd757d9f1783b"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-002.jsonl.gz",
+      "sha256": "63094a9ef36274407403e5d84244f4d05c8ee260e03574f3a6b0780b82535a8b"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-003.jsonl.gz",
+      "sha256": "238215c861cb83ebcbb76e8a0d5cdeb49d63012194bf36d05e3171676d7d0c3c"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-004.jsonl.gz",
+      "sha256": "9f89bd984cc0507d86adfe03c4bb8808413b17d28fb80031a5b59fb1cb6ea019"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-005.jsonl.gz",
+      "sha256": "08c678afe35811fb3eff2a702e14442f52fb8cdc628c157ff44e0b32b0e5bbea"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-006.jsonl.gz",
+      "sha256": "5e46247f33d42d6aa6885a0af25e284730255ad46208358a68ffe6fee77e803b"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-007.jsonl.gz",
+      "sha256": "40c4e5494791690729f077980fbfcccc6bd0b9a5dd9c853365777873820e2f33"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-008.jsonl.gz",
+      "sha256": "323e62e247b1e1d9fb2d89a273424e6137c576faa2679c65655ca88c55a0668f"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-009.jsonl.gz",
+      "sha256": "bf0fdb994e8eaa31b4cd6051d9e1944629b8583262faeecc5d9ea3c334b57c72"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-010.jsonl.gz",
+      "sha256": "2071075578346bff111797bcbb4b4b45fb9404ca76487aadc0e8d519a156a41e"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-011.jsonl.gz",
+      "sha256": "b5246c656fc00805501caac4ad330ac4ccd0d25afdde8e49e294be1b4db729d7"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-012.jsonl.gz",
+      "sha256": "d5372615a1185ec74bce568eff57e5f977f59e66603f2cc9c275151de83fac33"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-013.jsonl.gz",
+      "sha256": "94bc5af8b29764db05132faa78e91a9377dc2a4bdeef51299cab760ca92d3db9"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-014.jsonl.gz",
+      "sha256": "d95eb22552e9b5f4d4f58ab830c880ccc4e5c33302cd5de4926b28f7e015d76e"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-015.jsonl.gz",
+      "sha256": "6a2f52776d884cd02eb27e2d3ca4b07c0dbd1f5f445bd3df7aa880caa478fddc"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-016.jsonl.gz",
+      "sha256": "a6edbca2d3efb5463d97304121137f9a1c4edaacb019b48b5487f212b5082e7e"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-017.jsonl.gz",
+      "sha256": "969c86b726746adcdbd13380cff3889547183c8e2bdc1a78021fd728b4cfad69"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-018.jsonl.gz",
+      "sha256": "5d34e037c4e0d6a17c39f423f6dddc6c39b2ea3a8578377556a298b0f09995db"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-019.jsonl.gz",
+      "sha256": "c3989c1478b8cfd69d1e77479c8edbe3e03cd2ebeca23edb81fd4c0425a6c63a"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-020.jsonl.gz",
+      "sha256": "cbc510602634db90850c18ee088f5d35a9ca4127ffe53c2dedbf5d81ef2af98c"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-021.jsonl.gz",
+      "sha256": "1e176a52c1d2653d82ff53c2a7812f7802a67f3f61b10717440208d724bb0868"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-022.jsonl.gz",
+      "sha256": "e62297631dd7ac731fdbe49865b1c4ddaf0327dcd504f411cafac0e10ef8e367"
+    },
+    {
+      "path": "src/kseo/data/datasets/livecodebench-v1/test-023.jsonl.gz",
+      "sha256": "f55a7ac65dcc55d7c1083c9fd3a43fc2a50f51b97174241408fc888467973f33"
+    },
+    {
+      "path": "src/kseo/data/datasets/long-context-history/prompt-144029-historical.json",
+      "sha256": "742f369b84c8638dbe95acb7649849ee24573fa743e4f7321edf8fb605d9912c"
+    },
+    {
+      "path": "src/kseo/data/datasets/long-context-history/prompt-162533-historical.json",
+      "sha256": "e0a606676c71e07c1b495143218dad60eaed20f18d601e9affbcd5b18e6626dd"
+    },
+    {
+      "path": "src/kseo/data/datasets/long-context-history/prompt-260525-historical.json",
+      "sha256": "2ceba9dc691793ce9ce7dd36b60e92887a283f82416a7680c93143640dbbb662"
+    },
+    {
+      "path": "src/kseo/data/datasets/long-context-history/prompt-261127-historical.json",
+      "sha256": "5e2aa619edc2f5459555ef5c0e4c0f9a65ff644b11e6ddb352646d866b1d7822"
+    },
+    {
+      "path": "src/kseo/data/datasets/long-context-history/prompt-50033-historical.json",
+      "sha256": "e96b554c0c7c624ea6387fdd7d0b18ce936918042dadb3e0290a92f0cf3101f1"
+    },
+    {
+      "path": "src/kseo/data/datasets/long-context-history/prompt-72029-historical.json",
+      "sha256": "331f18783c2d1a0616fcd78c40265e367ba9565ebf911d501d3f419dd9d5de14"
+    },
+    {
+      "path": "src/kseo/data/datasets/longbench-historical-audit/audit.json",
+      "sha256": "0dfb18f1b978b73a41b838003cd01a8bdd8a684e0060646bc4f64b1458a5994d"
+    },
+    {
+      "path": "src/kseo/data/datasets/longbench-v2/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "src/kseo/data/datasets/longbench-v2/data.json.gz",
+      "sha256": "459cd0b42edf8f16ede42de08e4fd3ecb40b612b4a3072c4ccb7cb86e8a7eafa"
+    },
+    {
+      "path": "src/kseo/data/datasets/rtlbench/LICENSE",
+      "sha256": "3f9fa1795dcc9df2d0cf2fa1a9011f9c0a70e01a9a1b617d499ceb2e105b1941"
+    },
+    {
+      "path": "src/kseo/data/datasets/rtlbench/original-files.json",
+      "sha256": "488ee61046c78eb3652235aa3b8a6bf441a6f2b7f8eb8ef8df4281599277d5fa"
+    },
+    {
+      "path": "src/kseo/data/datasets/rtlbench/test.jsonl",
+      "sha256": "2a03dc15518d0a52862c8700abde28dfa8562c03c1090c59f3407f16d0ee4ea9"
+    },
+    {
+      "path": "src/kseo/data/defaults.json",
+      "sha256": "28a50d79cd25fd33d1bd9f09d54e0b93d357f6b12688fbb43891cfd79f52ce39"
+    },
+    {
+      "path": "src/kseo/data/demo_kernel.py",
+      "sha256": "184689418f4f45287f09f87cbdac9148fe2c332e61d83faed848017f0ade4758"
+    },
+    {
+      "path": "src/kseo/data/experience-final-accuracy.json",
+      "sha256": "c6654e5ba5ee1e76c0dad94418a4dca61e2455ca9592a285c638f5d1c1d7d896"
+    },
+    {
+      "path": "src/kseo/data/experience-v41.json",
+      "sha256": "8366c2d48b26f396302d20419896e1a075e7ba5e7e77ede4bd57a54b197e8412"
+    },
+    {
+      "path": "src/kseo/data/experience.json",
+      "sha256": "b5e17d728e2318bf168444ec9c9ff2780cc6d42f30b3d21a190af2c7e73287c1"
+    },
+    {
+      "path": "src/kseo/data/knowledge-hierarchy.json",
+      "sha256": "2f27fc8e35b5f84ee38bb289fcfcd7ab3d4ce5f07b5da00bb11557c7a3ddba1c"
+    },
+    {
+      "path": "src/kseo/data/optimization-methods-rsi.json",
+      "sha256": "fd0e08da1f50e1e51498ebd999386fddb6e97c479256798a85e455cb768a855d"
+    },
+    {
+      "path": "src/kseo/data/profile-a800.json",
+      "sha256": "ef77c1316dc4403aec9721bdd33aace89e0176690f50510580584484f726ad79"
+    },
+    {
+      "path": "src/kseo/data/recipes.json",
+      "sha256": "5cf99d5931c8acdd6712e8d80a59c8ecb5d6294a48aba6998e27581d79e9b7be"
+    },
+    {
+      "path": "src/kseo/datasets.py",
+      "sha256": "0a1eca7e0f0eb51bc3d7fa81132304b05a10807456a785286224614c5976a148"
+    },
+    {
+      "path": "src/kseo/demo.py",
+      "sha256": "5fa288a915e73d5119e84bf5b8ded26b1baa681b7fedfdde8870062e1d35a39a"
+    },
+    {
+      "path": "src/kseo/demo_kernel_worker.py",
+      "sha256": "d965169411d8d44b30403dc0c8365aeb5fb3c93c155290156ffba510ddcfe5e2"
+    },
+    {
+      "path": "src/kseo/demo_pipeline_proposer.py",
+      "sha256": "5c67869c74a950e830a8dabd5b37c4b2e4993eaed584f7b5a674df7f21519608"
+    },
+    {
+      "path": "src/kseo/demo_proposer.py",
+      "sha256": "4482cbe04e05a37b0e8223e68d730bc72e17f81259644b52320657bf76c96482"
+    },
+    {
+      "path": "src/kseo/demo_worker.py",
+      "sha256": "5ac11fae830b1348fecbbbbb26f3cccb3ab001292dd11e2c5f70bc5b7c8b756d"
+    },
+    {
+      "path": "src/kseo/executor.py",
+      "sha256": "271f03266a64dfb7187118c3b9a79b37a856cb6299114db64cc994ae8b68269f"
+    },
+    {
+      "path": "src/kseo/final_accuracy.py",
+      "sha256": "72bb373378c0c8facb8f874810fe39a45fbaff7b18152411441328e04fc5f4bd"
+    },
+    {
+      "path": "src/kseo/generation.py",
+      "sha256": "da0f80407fb867d14f31cec0b8f88f7104fce9e7f52473d6e7a0ca2c77b7d78e"
+    },
+    {
+      "path": "src/kseo/http_benchmark.py",
+      "sha256": "66398a2c1bdcfc047f0f20f2a6ea203c4b624a4280bb54de0d3b3a9236bf6ee6"
+    },
+    {
+      "path": "src/kseo/knowledge.py",
+      "sha256": "8a6bc4a91f99858151cc6d44e4fe227b4c7545a8d9400a38c4f9ab2645d4a9a9"
+    },
+    {
+      "path": "src/kseo/knowledge_tree.py",
+      "sha256": "a7c9336d0b832e7310b5c627d09190e9e6f1ec04cc806f9e777ad00fee6c8e7c"
+    },
+    {
+      "path": "src/kseo/locking.py",
+      "sha256": "bab0cc30c5e56da0000a2503424f0a5e93c07eef05ed49e134e17659949b4ccb"
+    },
+    {
+      "path": "src/kseo/milestones.py",
+      "sha256": "7fe5ce9ceca581fbe2be8b9b1d3c81723d379d452458f3fb3f249832dd40086a"
+    },
+    {
+      "path": "src/kseo/multi_turn.py",
+      "sha256": "95c9ab5aca93a62bf52c023e0427c0482f0d71dca90ac0934499bcd8e3aeefa4"
+    },
+    {
+      "path": "src/kseo/optimizer.py",
+      "sha256": "0c1d5563d7fe2b8c74a7fa111412adc41f47671ed4eb92bbe49b9aef570de502"
+    },
+    {
+      "path": "src/kseo/profiling.py",
+      "sha256": "66e132ccb3b00df95a347f39c2ddaa6373807ad6d6ca81e6ff14e8965b1e4bcd"
+    },
+    {
+      "path": "src/kseo/recipes.py",
+      "sha256": "df1819856ee205fd96f46a638df255333b4cefa03865f3faa46dd25579fd2d6b"
+    },
+    {
+      "path": "src/kseo/roles.py",
+      "sha256": "a05a1f8b5b48552f766c5cfa07240069ac9a3f786389182fa72100200c6fce39"
+    },
+    {
+      "path": "src/kseo/runner.py",
+      "sha256": "ebbe098102057b2e8fd5e869881efa4aac79a9e695a1518206769e3478a6e3e9"
+    },
+    {
+      "path": "src/kseo/serving_acceptance.py",
+      "sha256": "06a3bd2d2b699d903484453f93cc05dc49dbe442baf7d1d3c4999709e80b7dc1"
+    },
+    {
+      "path": "src/kseo/serving_allocation.py",
+      "sha256": "aa8bc2c0fa3e27ea3dbceb1bfe1e767ec96555b7e3d87df92b09edae5af870af"
+    },
+    {
+      "path": "src/kseo/serving_api.py",
+      "sha256": "5ed7f92b6131f7adb0c77ed9943fb0dd8366a82182d87cd0fe38d3238c4463cd"
+    },
+    {
+      "path": "src/kseo/serving_evaluator.py",
+      "sha256": "0247c9600e1fb19cd85a468bc514b37cc8be376d5aeeee66324ec7c70ff6ba74"
+    },
+    {
+      "path": "src/kseo/serving_measure.py",
+      "sha256": "40d9b3f393e2ae94c24aec0aa255401f221764d65fa308b531a134e3bc569037"
+    },
+    {
+      "path": "src/kseo/serving_metrics.py",
+      "sha256": "93d9e867fb7d3aebf0ce988e685632bd6ae8cc9961aca9bd9f7ce66ce0020725"
+    },
+    {
+      "path": "src/kseo/serving_platform.py",
+      "sha256": "fd5c30e1fbabe3bb0f548408fc883e3ec6a7ebf18349436be1ebef7eb1c4940a"
+    },
+    {
+      "path": "src/kseo/source.py",
+      "sha256": "85c904114352a60d0e282747ac192bb6e380b7b5ece0bbd1b5da0b6ed44446dd"
+    },
+    {
+      "path": "src/kseo/util.py",
+      "sha256": "635d0272ef8e05393d9ade37d9d9fb1dac594321278263d661e07c96213f30af"
+    },
+    {
+      "path": "src/kseo/validation.py",
+      "sha256": "e23b343f11df64ae651ea5243212894d1cf3aa24c2f266bf1fa07768a415220c"
+    },
+    {
+      "path": "src/kseo/workflows/__init__.py",
+      "sha256": "930ad9cf224caadaf1338179fe405ee69b3dbdd6053e262689773d216eb7dc5c"
+    },
+    {
+      "path": "src/kseo/workflows/configuration.py",
+      "sha256": "0fd78ffe362f1613ee9bbd9ad4201861eb05ee6a245da755c8de4c7b2e336a59"
+    },
+    {
+      "path": "src/kseo/workflows/kernel.py",
+      "sha256": "8d30abaa46093bf6d7f109b6750f433da673eb31a1396e84f992618ef8652d21"
+    },
+    {
+      "path": "src/kseo/workflows/pipeline.py",
+      "sha256": "727f556c7e77c1f4890149ada77b4b1dc6b2cbff180b484e06f3b4cde43156b8"
+    },
+    {
+      "path": "src/kseo/workflows/scheduling.py",
+      "sha256": "1ae6bcc6163bccaae534207dafdfe53ce843968c55616b6c07ffbb6330d344b2"
+    },
+    {
+      "path": "src/kseo/workflows/serving.py",
+      "sha256": "64706dc404a7cd66475ef2a12f0717d68eaa7a582319db330763b1206eebc7b7"
+    },
+    {
+      "path": "src/kseo/workflows/system.py",
+      "sha256": "a8fbc465fdd5da44b377c933b24619f1d6876519c361eb521b08f4b5e1085dd7"
+    },
+    {
+      "path": "tests/fixtures/analyst_worker.py",
+      "sha256": "6b8a91df229ab50a7787164de274eda9b04bcfccba2a178e67a271f5da59caad"
+    },
+    {
+      "path": "tests/fixtures/final_accuracy_worker.py",
+      "sha256": "2720e53d831e00e36742d208bf551c93e5b63eba0dc65c9de707e14d603d94ff"
+    },
+    {
+      "path": "tests/test_aihub.py",
+      "sha256": "ecb7363262a5abc3fbcf88127701b550549d547e79626ee87f9159702a86e022"
+    },
+    {
+      "path": "tests/test_autonomy_validation.py",
+      "sha256": "7352b1ed6eaa6925428fbab2c9ff6bac45939a47c9d3575f043622fe614abcae"
+    },
+    {
+      "path": "tests/test_brief.py",
+      "sha256": "4147bc27be73c73d39ca00abfd13d3736ca70e50f5a9db216f90d448844d1925"
+    },
+    {
+      "path": "tests/test_datasets.py",
+      "sha256": "f861d98ae741dcb3eae7484bac719b5e59f1059043d78aa2cbbcbbe51a70e357"
+    },
+    {
+      "path": "tests/test_executor.py",
+      "sha256": "e1236951aaac89021877670b6102bd5013a350941b305f2caf6392742086b5d6"
+    },
+    {
+      "path": "tests/test_final_accuracy.py",
+      "sha256": "add7cb44b16ff9338f83aad5b3555a55cf82f4281f3ab5d2c86ce92ecff7c1e9"
+    },
+    {
+      "path": "tests/test_http.py",
+      "sha256": "8a100c625ccbf3eea9f00e64c7f64398dd7711d42c4d1b2f3ccbb869a99b792f"
+    },
+    {
+      "path": "tests/test_knowledge.py",
+      "sha256": "270af90951b04b4d8cfbe6c58513589382cf7d2232a220601272f1ed39596f09"
+    },
+    {
+      "path": "tests/test_knowledge_tree.py",
+      "sha256": "381c30fa2cb1c43c7c72391272d0739e5f0ef3558836513b811115834f637a3e"
+    },
+    {
+      "path": "tests/test_multi_turn.py",
+      "sha256": "1706b6989331ceed9a18b0a6c0f1caca753fd7680a80bf0584ec29c6841e921c"
+    },
+    {
+      "path": "tests/test_pipeline.py",
+      "sha256": "9cb2e2e4769c27b7424b8f92941091ce4f950aec6298bb6a17e68e38ed55464d"
+    },
+    {
+      "path": "tests/test_recipes.py",
+      "sha256": "f3484643a1dc553d4e752b8afb532cfe0e714dec70940f4a69e2945656657a80"
+    },
+    {
+      "path": "tests/test_roles.py",
+      "sha256": "fef960ce16ac908264c33f01506cd2569d22c4bc09512bfac2c0e51351b966d6"
+    },
+    {
+      "path": "tests/test_runner.py",
+      "sha256": "b13b93b1c2629f47fcf960c04abe5c96fb910eab0a90803d2c16992f2f3500dd"
+    },
+    {
+      "path": "tests/test_serving_aihub.py",
+      "sha256": "72048e225110956f41db399b118c9b83e0c1d4fa5c3a195cf8814966cebe79ed"
+    },
+    {
+      "path": "tests/test_serving_allocation.py",
+      "sha256": "dd68c03704c2b19f81e90fba288d184b8889b132339c31035f1c71c1346af461"
+    },
+    {
+      "path": "tests/test_serving_api.py",
+      "sha256": "4840e93019b32373fe148f9b526b3f699edb6e3ed521b0a44856694c8ad7773a"
+    },
+    {
+      "path": "tests/test_serving_evaluator.py",
+      "sha256": "654ca3433ad5dd1b060867ed8165b9307835e7156785cf5f3a4025a8a77e4432"
+    },
+    {
+      "path": "tests/test_serving_http_integration.py",
+      "sha256": "e52f82e4e313b509287509d8aac15b20b0f7b03575e15613c9e4830cd98d1709"
+    },
+    {
+      "path": "tests/test_serving_measure.py",
+      "sha256": "201c6635fe0cb118f733088ed094ef7422ba45c360a61a5379abc5d9d4b28bcf"
+    },
+    {
+      "path": "tests/test_serving_messages_stop.py",
+      "sha256": "02f9d22804ad66f69bcb41a37c6c745a86358b96f19570a70edc6f2d14f07a5c"
+    },
+    {
+      "path": "tests/test_serving_metrics.py",
+      "sha256": "660de267f6705788dfd7e09d7120355ea498e09689f2c99c237f04ba8b4bba08"
+    },
+    {
+      "path": "tests/test_serving_usage_patch.py",
+      "sha256": "e8fa444b4e3ea615efd605eb9748a26b824f3e6d6252b79c933a7635bc4c1d94"
+    },
+    {
+      "path": "tests/test_serving_workflow.py",
+      "sha256": "20323b788fe5681e584b62a4e3b74578984563de7116b12f09b2a77b650900e0"
+    },
+    {
+      "path": "tests/test_validation.py",
+      "sha256": "4c1cb06afea9d2fc90accad9219bd1c10d9cd265d22ebecc5328bad3b158cdb6"
+    },
+    {
+      "path": "tools/audit_dataset_identity.py",
+      "sha256": "92e9ec525178d5755737ee72c269e451bec81b23c9ace0fcf15becb80e663a2a"
+    },
+    {
+      "path": "tools/render_architecture.py",
+      "sha256": "6934adf4efb227a351841cf9bc32836ce48c157c8cf056f77ae8732133cbaab4"
+    },
+    {
+      "path": "tools/render_knowledge.py",
+      "sha256": "998186730491997ea55faab753b67dec0250fd4d141583e4d0c3867f873b94a9"
+    }
+  ],
+  "delivery_transforms": [
+    {
+      "path": "README.md",
+      "executed_sha256": "86bda14f3ceb2750888935793227a19282b2e68c5f5a95ae03bef27da65f32d1",
+      "delivered_sha256": "7efd4b0466b80056712c7e66257f2de8edf8942154c9be58fdc41aa64cfe8fa7",
+      "reason": "公开说明和持续开发同步状态；不改变推理执行代码。"
+    }
+  ],
+  "additional_gateway": {
+    "path": "examples/adapters/serving_gateway_8th.py",
+    "sha256": "95c11c12ef39c8dd60a01bfb2937efcf0992068d113ab6a54b81948ce04a3878",
+    "dependencies": {
+      "httpx": "0.28.1",
+      "PyYAML": "6.0.4"
+    },
+    "scope": "Byte copy of actual optional gateway adapter; no new core dependency."
+  },
+  "additional_api_protocols": {
+    "scope": "补充API evaluator及独立raw协议；新增交付文件，原执行冻结树不变。真实模型验收状态另见运行报告，不由CPU通过推断。",
+    "files": [
+      {
+        "path": "examples/adapters/serving_capture_api_supplement.py",
+        "sha256": "d8905de4a8836e33076c3cf4b587b6741d95de66ca742f2162c3c4429f0b5774"
+      },
+      {
+        "path": "examples/adapters/serving_audit_api_supplement.py",
+        "sha256": "c431b5eb59378e95c67f4f9a42f2e6fb3cc4df6e76319e610899728cc19365e1"
+      },
+      {
+        "path": "examples/adapters/serving_audit_api_schema.py",
+        "sha256": "696fbab08a9c8c819bca20653fee9102878717fb1d37ba0bfb3ed83b86cbb75a"
+      },
+      {
+        "path": "examples/adapters/serving_validate_final_api.py",
+        "sha256": "793efde78231fa1203456648d215b484037b22c1004c4a483eb3c0a812da05dd"
+      },
+      {
+        "path": "tests/test_serving_api_supplement.py",
+        "sha256": "ca4586c2a3483fb09c70c98988cd4e63a149dab9a07d2270c7cf2e3103fe7682"
+      },
+      {
+        "path": "tests/test_serving_api_schema.py",
+        "sha256": "2f930b50fa6cf01c9bddf42cc599929dea186a64fdfd592058e255fb27de9530"
+      },
+      {
+        "path": "examples/serving_api_supplement_requirements.json",
+        "sha256": "85f5cf7fff0e48a1aebd1c9bd99a7999b136d0fd4e5705218c4a1e6d723b9194"
+      },
+      {
+        "path": "tests/test_serving_final_api_metadata.py",
+        "sha256": "cdd85ec125d419c6368114948b329af868e3125648cd105d3e66757bb607eecc"
+      }
+    ],
+    "requirement": "Day0和Best完整验收均须正式轮与补充API通过；三阶段双metrics及真实模型工具往返。",
+    "metadata_compatibility": {
+      "basis": "GPU分母来自实际部署的唯一UUID，兼容没有profile.resources的旧DSEO，拒绝缺失／重复／计数冲突。",
+      "previous_delivery_sha256": {
+        "examples/adapters/serving_validate_final_api.py": "85af77d2e134651a47921c2c157f9fe6861b7f8044d7fe1e051cc72876b4764f"
+      },
+      "formal_executed_model_source_changed": true,
+      "new_formal_validation_required": true
+    }
+  },
+  "additional_model_identity": {
+    "path": "docs/day0-model-identity.json",
+    "sha256": "a9b24d2b7c34363c1a858808f53f259f0eee40b2bb354cf919dba7fe769c6439"
+  },
+  "superseded_execution_source_sha256": "7f2f7cc22d4b1e36852391a6d76612a6db8040984617e6d3e88417a1136884c6"
+}

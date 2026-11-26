@@ -1,0 +1,20 @@
+{
+  "model_id": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "pinned_upstream_revision": "3737ea66da236e18775eb8933f190d3e55a97ab4",
+  "observed_master_revision": "3737ea66da236e18775eb8933f190d3e55a97ab4",
+  "observed_at": "2026-11-25T19:07:06.884902+00:00",
+  "downloaded_artifact_manifest_sha256": "63a179cb2ec4daa7f4669fd25efe78936348d770df5805155944b30961ba86d3",
+  "artifact_manifest_semantics": "full downloaded artifact manifest SHA256 including two SDK metadata files; not Git revision",
+  "downloaded_upstream_file_manifest_sha256": "bd0ec1fde05d56edc9e1bdad92ba853b97a4092f5d8575b9a0457b4e36faf77f",
+  "matched_upstream_files": 19,
+  "generated_metadata_excluded": [
+    ".msc",
+    ".mv"
+  ],
+  "files_api_url": "https://www.modelscope.cn/api/v1/models/cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit/repo/files?Revision=3737ea66da236e18775eb8933f190d3e55a97ab4&Recursive=true",
+  "revision_negative_control": {
+    "http_status": 404,
+    "success": false,
+    "returned_files": 0
+  }
+}

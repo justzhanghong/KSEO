@@ -1,0 +1,29 @@
+# DSEO／BSEO 上线工作流
+
+新增入口使用显式 `serving_v1` 合同，运行模式为 `measured`。DSEO负责单机上线，BSEO接收已独立验收的DSEO基线，研究、实测并比较部署候选。原有 `kseo run` 的精度门禁保持不变；本profile记录 `accuracy_status=not_evaluated`。
+
+```bash
+kseo day0 "$TASK_ROOT/contracts/day0.json" --run-dir "$TASK_ROOT/runs/day0"
+kseo serving-status "$TASK_ROOT/runs/day0"
+kseo serving-resume "$TASK_ROOT/runs/day0"
+kseo serving-audit "$TASK_ROOT/runs/day0" --out "$TASK_ROOT/reports/day0-audit.json"
+kseo serving-report "$TASK_ROOT/runs/day0"
+kseo serving-cleanup "$TASK_ROOT/runs/day0"
+kseo best "$TASK_ROOT/contracts/best.json" --run-dir "$TASK_ROOT/runs/best"
+```
+
+合同中的模型、源码、镜像、数据、validator和配置必须有可核查的身份。凭据仅引用外部token文件或环境变量；平台地址、账号、资源ID、端口及日志位置从外部配置读取。AIHub适配器动态发现全部可访问集群，并在创建任务或镜像之前验证Web要求的必填项。未知创建结果保留ledger，不自动重发POST。
+
+`kseo.serving_platform`提供已明确归属的AIHub分配的preflight、部署、暂停后的健康与身份核验、重新部署复现以及清理。计算服务通过 `kseo.serving_allocation` 的argv队列启动，日志保留于任务目录。清理只处理当前运行登记的服务；保留平台分配必须显式配置并说明后续交接原因。
+
+`kseo.serving_api`提供双metrics、Messages兼容和全局请求／token admission。缓存计数来自后端实际usage。已知零值和未知值区分处理，缓存语义需显式选择profile。上下文计数和输出裁剪先于reservation；取消与断连关闭上游后释放额度。
+
+`kseo.serving_acceptance`记录真实HTTP响应，验收缓存冷／热／控制、流式和非流式Messages、metrics增量、Running／Waiting、上下文、两类额度、取消和错误传播。独立审计从原始响应重算，不能用developer提供的PASS字段替代。
+
+性能使用closed-loop流式测量，持续落盘逐请求原始记录。TTFT包含首个有效reasoning／content／tool输出；TPOT按实际输出token数归一化首尾输出时间；chunk间隔不作为ITL。Mean和线性插值P90均保留。可选TTFT／TPOT参考线不参与硬门禁或Pareto选择，没有阈值也可比较候选。总时间、GPU小时和候选数量均无隐式上限；独立步骤与网络请求仍有用于识别故障的超时。
+
+在运行目录创建 `pause.request` 后，控制器在case边界暂停。移除文件后用 `serving-resume` 恢复；必须确认原部署仍在运行且身份一致。中断attempt和失败轮保留，失败轮不能通过重试覆盖变为PASS；修复后建立新正式运行。需要释放占用时使用 `serving-cleanup`。
+
+模型环境中的数据adapter位于 `examples/adapters/`，它们可使用该模型的实际tokenizer。核心控制器仅使用Python标准库。显式token prompt采用实际chat template包裹正文，并保留默认thinking前缀；不重新解释历史模型的token计数。所有设计行、能力边界、来源、种子和摘要都进入manifest。
+
+CPU单测和README示例用于协议与恢复验证，不能证明真实模型上线。完整交付还需在真实资源上完成两阶段性能、各1200稳定性、独立复现、恢复演练及指定经验分支交付。

@@ -1,0 +1,342 @@
+"""可复用标准库上线兼容层：真实 usage、双 metrics、上下文和全局 admission。
+
+启动参数仅引用外部 JSON，不在源码保存部署地址或凭据。
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import http.client
+import json
+import threading
+import time
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from .util import KSEOError, read_json
+
+
+class Admission:
+    def __init__(self, requests, tokens):
+        self.max_requests, self.max_tokens = requests, tokens
+        self.lock = threading.Lock()
+        self.active = {}
+        self.acquired = self.released = self.rejected = 0
+
+    @contextlib.contextmanager
+    def reserve(self, request_id, tokens):
+        with self.lock:
+            if request_id in self.active:
+                raise KSEOError('duplicate active request ID')
+            if len(self.active) >= self.max_requests or sum(self.active.values()) + tokens > self.max_tokens:
+                self.rejected += 1
+                raise KSEOError('admission capacity exceeded')
+            self.active[request_id] = tokens
+            self.acquired += 1
+        try:
+            yield
+        finally:
+            with self.lock:
+                del self.active[request_id]
+                self.released += 1
+
+    def snapshot(self):
+        with self.lock:
+            return dict(active_requests=len(self.active), reserved_tokens=sum(self.active.values()),
+                        acquired_total=self.acquired, released_total=self.released,
+                        rejected_total=self.rejected)
+
+
+def output_budget(prompt_tokens, requested, context):
+    if type(prompt_tokens) is not int or prompt_tokens < 0 or type(requested) is not int or requested <= 0:
+        raise ValueError('invalid token count or output budget')
+    if prompt_tokens >= context:
+        raise ValueError('input exceeds context or leaves no generation space')
+    return min(requested, context - prompt_tokens)
+
+
+def cache_usage(usage):
+    """vLLM APC 合同：prompt=uncached input+cache read；无独立 cache creation 操作。"""
+    details = usage.get('prompt_tokens_details') or {}
+    cached = details.get('cached_tokens', usage.get('prompt_cache_hit_tokens'))
+    prompt, output = usage.get('prompt_tokens'), usage.get('completion_tokens')
+    if any(type(v) is not int or v < 0 for v in (prompt, output, cached)) or cached > prompt:
+        raise ValueError('backend did not provide valid actual cache/token usage')
+    return dict(input_tokens=prompt-cached, output_tokens=output,
+                cache_creation_input_tokens=0, cache_read_input_tokens=cached)
+
+
+def messages_to_chat(payload):
+    result = {k: v for k, v in payload.items() if k in ('model', 'max_tokens', 'temperature', 'top_p', 'stream', 'stop', 'seed', 'chat_template_kwargs')}
+    result['messages'] = []
+    if payload.get('system'):
+        blocks = payload['system']
+        text = blocks if isinstance(blocks, str) else '\n'.join(b['text'] for b in blocks if b.get('type') == 'text')
+        result['messages'].append(dict(role='system', content=text))
+    for message in payload['messages']:
+        content = message['content']
+        if isinstance(content, str):
+            result['messages'].append(dict(role=message['role'], content=content)); continue
+        text, thinking, calls, outputs = [], [], [], []
+        for block in content:
+            kind = block['type']
+            if kind == 'text': text.append(block['text'])
+            elif kind == 'thinking': thinking.append(block['thinking'])
+            elif kind == 'tool_use': calls.append(dict(id=block['id'], type='function', function=dict(name=block['name'], arguments=json.dumps(block['input'], ensure_ascii=False))))
+            elif kind == 'tool_result':
+                value = block['content']
+                if isinstance(value, list): value = '\n'.join(b['text'] for b in value if b.get('type') == 'text')
+                outputs.append(dict(role='tool', tool_call_id=block['tool_use_id'], content=value))
+            else: raise ValueError('unsupported Messages content block: ' + kind)
+        if text or calls or thinking:
+            row = dict(role=message['role'], content='\n'.join(text))
+            if thinking: row['reasoning_content'] = '\n'.join(thinking)
+            if calls: row['tool_calls'] = calls
+            result['messages'].append(row)
+        result['messages'].extend(outputs)
+    if payload.get('tools'):
+        result['tools'] = [dict(type='function', function=dict(name=t['name'], description=t.get('description', ''), parameters=t['input_schema'])) for t in payload['tools']]
+    if 'tool_choice' in payload:
+        choice = payload['tool_choice']; kind = choice['type']
+        result['tool_choice'] = {'auto': 'auto', 'any': 'required', 'none': 'none'}.get(kind)
+        if kind == 'tool': result['tool_choice'] = dict(type='function', function=dict(name=choice['name']))
+        if result['tool_choice'] is None: raise ValueError('unsupported tool choice')
+    if 'stop_sequences' in payload: result['stop'] = payload['stop_sequences']
+    if payload.get('thinking') is not None:
+        # Preserve the model default; an unimplemented thinking control must be explicit.
+        raise ValueError('thinking overrides require an explicit model adapter; default thinking is preserved')
+    return result
+
+
+def stop_reason(reason, tool_called=False):
+    # Some OpenAI backends finish a forced tool call with `stop`.
+    # Preserve truncation; only a natural stop with actual tool blocks is tool_use.
+    if reason == 'stop' and tool_called:
+        return 'tool_use'
+    return {'length': 'max_tokens', 'stop': 'end_turn', 'tool_calls': 'tool_use'}.get(reason, reason)
+
+
+def full_message(chat):
+    choice = chat['choices'][0]; msg = choice['message']; content = []
+    reasoning = msg.get('reasoning_content', msg.get('reasoning'))
+    if reasoning: content.append(dict(type='thinking', thinking=reasoning))
+    if msg.get('content'): content.append(dict(type='text', text=msg['content']))
+    for tool in msg.get('tool_calls') or []:
+        content.append(dict(type='tool_use', id=tool['id'], name=tool['function']['name'], input=json.loads(tool['function']['arguments'])))
+    return dict(id=chat['id'], type='message', role='assistant', model=chat['model'], content=content,
+                stop_reason=stop_reason(choice['finish_reason'], bool(msg.get('tool_calls'))), stop_sequence=None, usage=cache_usage(chat['usage']))
+
+
+class Service(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 256
+
+    def __init__(self, config):
+        self.config = config
+        self.admission = Admission(config['max_requests'], config['max_reserved_tokens'])
+        self.log_lock = threading.Lock()
+        super().__init__((config.get('host', '127.0.0.1'), config['port']), Handler)
+
+    def connection(self):
+        url = urlsplit(self.config['upstream'])
+        cls = http.client.HTTPSConnection if url.scheme == 'https' else http.client.HTTPConnection
+        return cls(url.hostname, url.port, timeout=self.config.get('timeout_seconds', 3600))
+
+    def log(self, data):
+        with self.log_lock:
+            with Path(self.config['log']).open('a', encoding='utf-8') as stream:
+                stream.write(json.dumps(dict(wall_time=time.time(), **data), ensure_ascii=False) + '\n')
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.0'
+
+    def log_message(self, *_): pass
+
+    def send_json(self, status, value):
+        body = json.dumps(value, ensure_ascii=False).encode()
+        self.send_response(status); self.send_header('Content-Type', 'application/json')
+        self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
+
+    def error(self, status, message):
+        self.send_json(status, dict(type='error', error=dict(type='serving_error', message=message)))
+
+    def upstream(self, method, path, value=None):
+        connection = self.server.connection()
+        headers = {'Content-Type': 'application/json', 'X-Request-Id': getattr(self, 'request_id', uuid.uuid4().hex)}
+        if self.server.config.get('api_key_env'):
+            import os
+            key = os.environ[self.server.config['api_key_env']]
+            headers['Authorization'] = 'Bearer ' + key
+        connection.request(method, path, body=None if value is None else json.dumps(value, ensure_ascii=False).encode(), headers=headers)
+        return connection, connection.getresponse()
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if path == '/admission': self.send_json(200, self.server.admission.snapshot()); return
+        if path not in ('/metrics', '/v1/metrics', '/health', '/healthcheck', '/v1/models'):
+            self.error(404, 'unsupported endpoint'); return
+        connection = None
+        try:
+            metrics = path in ('/metrics', '/v1/metrics')
+            connection, response = self.upstream('GET', '/metrics' if metrics else ('/health' if path == '/healthcheck' else path))
+            body = response.read()
+            if response.status == 200 and metrics:
+                text = body.decode()
+                if not text.strip() or 'vllm:' not in text: raise ValueError('missing real backend metrics')
+                for name, value in self.server.admission.snapshot().items():
+                    text += '\nkseo_admission_' + name + ' ' + str(value)
+                body = (text + '\n').encode()
+            self.send_response(response.status); self.send_header('Content-Type', response.getheader('Content-Type', 'application/json'))
+            self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
+        except (OSError, http.client.HTTPException, ValueError): self.error(502, 'upstream metrics/health failed')
+        finally:
+            if connection: connection.close()
+
+    def event(self, kind, value):
+        self.wfile.write(('event: '+kind+'\ndata: '+json.dumps(dict(type=kind, **value), ensure_ascii=False)+'\n\n').encode()); self.wfile.flush()
+
+    def convert_stream(self, response):
+        blocks = {}; usage = None; finish = None; started = False; done = False
+        first = last = None; times = []; tool_ids = {}
+        for raw in response:
+            line = raw.decode().strip()
+            if not line.startswith('data:'): continue
+            data = line[5:].strip()
+            if data == '[DONE]': done = True; break
+            row = json.loads(data)
+            if row.get('error'): raise ValueError('upstream SSE error')
+            if not started:
+                self.event('message_start', dict(message=dict(id=row['id'], type='message', role='assistant', model=row['model'], content=[], usage={})))
+                started = True
+            if row.get('usage'): usage = cache_usage(row['usage'])
+            for choice in row.get('choices', []):
+                delta = choice.get('delta', {})
+                finish = choice.get('finish_reason') or finish
+                parts = []
+                reasoning = delta.get('reasoning_content', delta.get('reasoning'))
+                if reasoning: parts.append(('thinking', 'thinking_delta', 'thinking', reasoning))
+                if delta.get('content'): parts.append(('text', 'text_delta', 'text', delta['content']))
+                for kind, dtype, key, value in parts:
+                    stamp = time.perf_counter(); first = stamp if first is None else first; last = stamp; times.append(stamp)
+                    if kind not in blocks:
+                        index = len(blocks); blocks[kind] = index
+                        self.event('content_block_start', dict(index=index, content_block=dict(type=kind, **{key: ''})))
+                    self.event('content_block_delta', dict(index=blocks[kind], delta=dict(type=dtype, **{key:value})))
+                for tool in delta.get('tool_calls') or []:
+                    kind = 'tool-'+str(tool['index']); function = tool.get('function') or {}
+                    if kind not in blocks:
+                        if not tool.get('id') or not function.get('name'): raise ValueError('tool identity missing')
+                        blocks[kind] = len(blocks)
+                        self.event('content_block_start', dict(index=blocks[kind], content_block=dict(type='tool_use', id=tool['id'], name=function['name'], input={})))
+                    if function.get('arguments'):
+                        stamp = time.perf_counter(); first = stamp if first is None else first; last = stamp; times.append(stamp)
+                        self.event('content_block_delta', dict(index=blocks[kind], delta=dict(type='input_json_delta', partial_json=function['arguments'])))
+        if not done or usage is None or finish is None: raise ValueError('incomplete upstream stream or usage')
+        for index in blocks.values(): self.event('content_block_stop', dict(index=index))
+        timing = dict(first_output_monotonic=first, last_output_monotonic=last, output_event_count=len(times), basis='output events; event count is not token count')
+        self.event('message_delta', dict(delta=dict(stop_reason=stop_reason(finish, any(key.startswith('tool-') for key in blocks)), stop_sequence=None), usage=usage, kseo_timing=timing))
+        self.event('message_stop', {})
+        return usage, timing
+
+    def do_POST(self):
+        self.request_id = self.headers.get('X-Request-Id') or uuid.uuid4().hex
+        connection = None; streaming_started = False; record = dict(request_id=self.request_id, event='request', status='failed', start_monotonic=time.perf_counter())
+        try:
+            length = int(self.headers.get('Content-Length', '0'))
+            if length <= 0 or length > self.server.config.get('max_body_bytes', 32000000):
+                self.error(413, 'invalid request body size'); return
+            payload = json.loads(self.rfile.read(length)); path = urlsplit(self.path).path
+            if path in ('/tokenize', '/detokenize'):
+                connection, response = self.upstream('POST', path, payload)
+                body = response.read(); self.send_response(response.status); self.send_header('Content-Type','application/json'); self.end_headers(); self.wfile.write(body); return
+            messages = path == '/v1/messages'
+            if path not in ('/v1/messages', '/v1/chat/completions', '/v1/completions'):
+                self.error(404, 'unsupported endpoint'); return
+            if messages: payload = messages_to_chat(payload); path = '/v1/chat/completions'
+            if self.server.config.get('served_model') and payload.get('model') != self.server.config['served_model']:
+                self.error(404, 'model is not served by this deployment'); return
+            token_body = {k:payload[k] for k in ('model', 'messages', 'prompt', 'tools', 'chat_template_kwargs') if k in payload}
+            if 'messages' in token_body: token_body['add_generation_prompt'] = True
+            if isinstance(token_body.get('prompt'), list):
+                prompt = token_body['prompt']
+                if not prompt or any(type(t) is not int or t < 0 for t in prompt): raise ValueError('invalid explicit prompt token IDs')
+                prompt_tokens = len(prompt)
+            else:
+                token_connection, token_response = self.upstream('POST', '/tokenize', token_body)
+                try:
+                    raw = token_response.read()
+                    if token_response.status != 200: raise ValueError('tokenizer rejected request')
+                    prompt_tokens = json.loads(raw)['count']
+                finally: token_connection.close()
+            requested = payload.get('max_completion_tokens', payload.get('max_tokens', 256))
+            effective = output_budget(prompt_tokens, requested, self.server.config['context_length'])
+            payload['max_tokens'] = effective; payload.pop('max_completion_tokens', None)
+            record.update(prompt_tokens=prompt_tokens, requested_output_tokens=requested, effective_output_tokens=effective, reservation_order='tokenize,clip,reserve,upstream')
+            if payload.get('stream'): payload['stream_options'] = dict(include_usage=True)
+            with self.server.admission.reserve(self.request_id, prompt_tokens + effective), contextlib.ExitStack() as connections:
+                connection, response = self.upstream('POST', path, payload)
+                connections.callback(connection.close)
+                connections.callback(response.close)
+                if response.status != 200:
+                    body = response.read(); record['http_status'] = response.status
+                    self.send_response(response.status); self.send_header('Content-Type','application/json'); self.end_headers(); self.wfile.write(body); return
+                if payload.get('stream'):
+                    self.send_response(200); self.send_header('Content-Type','text/event-stream'); self.send_header('X-Request-Id',self.request_id); self.end_headers(); streaming_started = True
+                    if messages: record['usage'], record['timing'] = self.convert_stream(response)
+                    else:
+                        done = False; usage = None; first = last = None; finish = None
+                        for raw in response:
+                            line = raw.decode().strip()
+                            if line.startswith('data:'):
+                                data = line[5:].strip()
+                                if data == '[DONE]': done = True
+                                else:
+                                    item = json.loads(data)
+                                    if item.get('error'): raise ValueError('upstream SSE error')
+                                    if item.get('usage'): usage = cache_usage(item['usage'])
+                                    for choice in item.get('choices', []):
+                                        finish = choice.get('finish_reason') or finish
+                                        delta = choice.get('delta') or {}
+                                        if choice.get('text') or any(delta.get(k) for k in ('content','reasoning','reasoning_content','tool_calls')):
+                                            stamp = time.perf_counter(); first = stamp if first is None else first; last = stamp
+                            self.wfile.write(raw); self.wfile.flush()
+                        if not done or usage is None or finish is None: raise ValueError('incomplete upstream stream/usage')
+                        record['usage'] = usage
+                        record['timing'] = dict(first_output_monotonic=first,last_output_monotonic=last,basis='observed output events; not token-level ITL')
+                    record['status'] = 'completed'
+                else:
+                    data = json.loads(response.read()); record['usage'] = cache_usage(data['usage'])
+                    self.send_json(200, full_message(data) if messages else data); record['status'] = 'completed'
+        except KSEOError as exc:
+            record['error'] = str(exc)
+            if not streaming_started: self.error(429, str(exc))
+        except (ValueError, KeyError, TypeError) as exc:
+            record['error'] = str(exc)
+            if streaming_started: self.event('error', dict(error=dict(type='api_error',message='invalid backend stream/usage')))
+            else: self.error(400, str(exc))
+        except (OSError, http.client.HTTPException) as exc:
+            record['error_type'] = type(exc).__name__
+            if not streaming_started:
+                try: self.error(502, 'upstream unavailable or client disconnected')
+                except OSError: pass
+        finally:
+            if connection: connection.close()
+            record['end_monotonic'] = time.perf_counter()
+            self.server.log(record)
+
+
+def main():
+    parser = argparse.ArgumentParser(description='KSEO 推理服务 API 兼容层')
+    parser.add_argument('--config', type=Path, required=True)
+    args = parser.parse_args(); config = read_json(args.config)
+    if config.get('cache_usage_profile') != 'vllm_automatic_prefix_cache_v1':
+        raise KSEOError('需要经后端源码核验的显式 cache usage profile')
+    for field in ('max_requests', 'max_reserved_tokens', 'context_length', 'port'):
+        if type(config.get(field)) is not int or config[field] <= 0: raise KSEOError('invalid '+field)
+    Service(config).serve_forever()
+
+
+if __name__ == '__main__': main()

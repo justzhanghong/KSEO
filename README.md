@@ -1,3 +1,5 @@
+> 当前同步状态：workflow实现已形成，正在进行真实A800全量验证；尚未通过最终上线验收。后续workflow更新同步到day0_deploy分支。
+
 <p align="center">
   <img src="assets/kseo-logo.png" alt="KSEO LOGO" width="560" />
 </p>
@@ -21,10 +23,10 @@ KSEO 参考 GEAK 的 System 与 Kernel 分层设计，组织端到端推理优�
 ```text
 使用KSEO完成GLM-5.3-Flash模型适配和推理优化。
 - 基础材料：
-  - KSEO仓库：http://192.168.70.8/zhanghong/kseo
-  - 模型路径：/nfs/AE/zhanghong/ZhipuAI/GLM-5.3-Flash/
+  - KSEO仓库：<gitlab_repo_url>
+  - 模型路径：<model_path>
   - vLLM源码：https://github.com/Malav-P/vllm/tree/glm53flash-a100
-  - 基础镜像：192.168.14.129:80/ae/vllm_openai_ssh:v0.26.0
+  - 基础镜像：<base_image_uri>
 - 相关约束：
   - 最大上下文固定为：256K，1k=1024。
   - 不限制总时间预算，精度测试不限时。
@@ -36,13 +38,13 @@ KSEO 参考 GEAK 的 System 与 Kernel 分层设计，组织端到端推理优�
   - 其余目标和约束使用KSEO默认要求。
 - 硬件资源：
   - 可用的AIHub集群：655，单台八卡A800机器。
-  - AIHub网址：http://192.168.11.18:30021/
-  - AIHub使用文档：/nfs/AE/zhanghong/from_lixiao/aihub_docs.json
+  - AIHub网址：<aihub_url>
+  - AIHub使用文档：<aihub_docs_path>
 - 权限信息：
-  - AIHub用户token：/nfs/AE/zhanghong/workflow/vllm_d/aihub_token.md
-  - 本机用户密码：/nfs/AE/zhanghong/workflow/tmp_vllm_a/server_info.md，其中，Windows机器有访问外网的权限。
-  - 任务执行过程中所有中间结果保存到：/nfs/AE/zhanghong/workflow/tmp_vllm_a/glm53_flash_v1/
-  - GitLab权限：本机用户zhanghong具有GitLab权限。
+  - AIHub用户token：<aihub_token_file>
+  - 本机用户密码：<server_credentials_file>，其中，Windows机器有访问外网的权限。
+  - 任务执行过程中所有中间结果保存到：<task_root>
+  - GitLab权限：本次授权的本机用户具有GitLab权限。
 ```
 
 仓库里的 CPU 示例使用模拟数据（`synthetic`），用于检查优化流程能否正常走通。这些示例的速度和收益不代表真实模型的优化结果。
@@ -222,3 +224,6 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 - 性能测量依据 adapter 提供的原始记录。可信 adapter、计时语义和外部 Agent 的运行隔离仍是实验可信度的前提。
 
 [LOGO 说明与生成 prompt](assets/LOGO.md)
+
+
+DSEO完整交付还需相同冻结配置的新部署补充API验收。使用方法及原执行树／新增协议身份见[Day0交付说明](docs/day0-delivery.md)。
