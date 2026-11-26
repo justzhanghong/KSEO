@@ -37,6 +37,9 @@ def payloads(path):
 
 
 def measure(row, endpoint, *, timeout=3600):
+    if row.get('protocol') == 'kseo_messages_v1':
+        from .serving_messages_measure import measure_messages
+        return measure_messages(row, endpoint, timeout=timeout)
     payload = dict(row['payload']); payload['stream'] = True
     payload['stream_options'] = dict(include_usage=True)
     result = dict(request_id=row['request_id'], body_tokens=row.get('body_tokens'),
@@ -127,6 +130,13 @@ def snapshot_metrics(url, directory, name):
 
 
 def run_case(case, dataset_root, output, endpoint, *, fixed_output=True, references=None, gpu_count=1, timeout=3600, identity=None, metrics_url=None):
+    protocol = case.get('protocol', 'openai_completions_v1')
+    if protocol not in ('openai_completions_v1', 'kseo_messages_v1'):
+        raise KSEOError('未知速度测试协议')
+    if protocol == 'kseo_messages_v1':
+        if not endpoint.rstrip('/').endswith(('/v1/completions', '/v1/messages')):
+            raise KSEOError('Messages测速不能替换未知服务地址')
+        endpoint = endpoint.rsplit('/v1/', 1)[0] + '/v1/messages'
     output.mkdir(parents=True,exist_ok=True)
     raw=output/'requests.jsonl'
     if raw.exists():raise KSEOError('raw 已存在；不静默重放或覆盖，创建明确的新 attempt')
@@ -142,7 +152,8 @@ def run_case(case, dataset_root, output, endpoint, *, fixed_output=True, referen
                 with input_lock:
                     try:row=next(prepared)
                     except StopIteration:return
-                result=measure(row,endpoint,timeout=timeout);result['case_id']=case['id'];result.update(identity or {})
+                measured_row = {**row, 'protocol': protocol} if protocol == 'kseo_messages_v1' else row
+                result=measure(measured_row,endpoint,timeout=timeout);result['case_id']=case['id'];result.update(identity or {})
                 with lock:
                     rows.append(result);stream.write(json.dumps(result,ensure_ascii=False)+'\n');stream.flush()
         with ThreadPoolExecutor(max_workers=case['concurrency']) as pool:

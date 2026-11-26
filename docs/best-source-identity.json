@@ -1,7 +1,7 @@
 {
-  "status": "COLLECTOR_RECOVERY_CPU_AND_REAL_VALIDATION_REQUIRED",
-  "execution_source_sha256": "0662ac89f2d160ddea5c86a5e45993bdb7c068b084ddeda252b3432e770d34d1",
-  "execution_manifest_sha256": "c0e344177021f567bc35e7fb837f3314a37adc6fee4e82a61345052161170599",
+  "status": "OPTIONAL_MESSAGES_MEASUREMENT_CPU_AND_REAL_QUALIFICATION_PENDING",
+  "execution_source_sha256": "3243a94fcb186c5204e89e18ab2bd942bd6bb98b2069350ea4e753762f6110e5",
+  "execution_manifest_sha256": "cf6c59971257f1af5ea3f2b4b714ec43ab613c3bab9c232dbc811c07d5960001",
   "execution_files": {
     ".gitattributes": "80eba0fbd26396861f30d5b32ebb80e4bb61b53be1db3766b5f0a37ee74d799e",
     ".github/workflows/ci.yml": "b07575973988b0086623e3f2b540c268116a20696487db8cd44f16e2059db19d",
@@ -43,6 +43,7 @@
     "examples/adapters/serving_gateway_8th.py": "88429953b840dd29004c6c283c96c6524058268525a1c7e9b918fab91f641d80",
     "examples/adapters/serving_observe.py": "8ab16d20e30965d496b299ae0f511db769fc7bf5dcf47e9494533bc2a9989ce7",
     "examples/adapters/serving_patch_usage.py": "a9dfa87e58d573d7de84bd9fafac35cdbd9a31f076b5226ae05a270e91407753",
+    "examples/adapters/serving_prepare_messages_data.py": "345648591e2c5b0bd05863a852cda2be2b72491bc525c25f3dcb568ce69a3533",
     "examples/adapters/serving_prepare_token_data.py": "e5dd4f3d593fc98a3e5d1ef8db1d47c0ec86f18ae7ed355454026104d9c30170",
     "examples/adapters/serving_runtime.py": "f23cd8c1c1ff00c2f8965665618d1be33133b4f4cf642b577ae3d7807c4be129",
     "examples/adapters/serving_tcp_bootstrap.py": "f935dfe8314bbc3d7d5b7d2a172cff67566257c2a31ed60143e3ce28f662e61f",
@@ -140,10 +141,12 @@
     "src/kseo/serving_acceptance.py": "a7681ba196a497b7592155a8f35544f1fefffae8228046a5873d3dcea73250de",
     "src/kseo/serving_allocation.py": "aa8bc2c0fa3e27ea3dbceb1bfe1e767ec96555b7e3d87df92b09edae5af870af",
     "src/kseo/serving_api.py": "60b6b3a4f75386b74b131aa533f74a0d36576ceacfff4757a51f1c2b719c3bb6",
-    "src/kseo/serving_evaluator.py": "c339f3acccd00e7ae4ad9d394981e2d18570b9cdd66470880bfc8cfc2a556455",
+    "src/kseo/serving_evaluator.py": "5a43f2c2734c5360a366d759a72fddd303d434517024ee3d5a8e5d96732272da",
     "src/kseo/serving_group.py": "bd888516a30e3bad889bfb15999f8c5afc438bd90121f9eb6f2bf69cf6cd8dca",
-    "src/kseo/serving_measure.py": "40d9b3f393e2ae94c24aec0aa255401f221764d65fa308b531a134e3bc569037",
+    "src/kseo/serving_measure.py": "4da20ba4a32b4f2448dadb716b3645bb6efc6e973610695e30fcebae28a774de",
     "src/kseo/serving_messages.py": "88ab64a23004a193a1321bda437b777fd3235246f6e5db4089a5708fd9d7b2a8",
+    "src/kseo/serving_messages_evaluator.py": "b98f02aae1bd36bbed5c4efe36ea7850f2d4a9e88aeed333df763b1fbed45821",
+    "src/kseo/serving_messages_measure.py": "cea6bffa55e0f28710dc7caa4f9024728002372bead8f40357e7e74367336037",
     "src/kseo/serving_metrics.py": "fa4081424e2a3f077ec8a29851151fec63260a5a9a51b1705fa471335aaacfe6",
     "src/kseo/serving_oracle.py": "59c31232d5486ffaabdfef05aa10758a4d3525a2f2322b8c6625cd00adb668ea",
     "src/kseo/serving_pd.py": "a1ccf0a2ea5a7e7c5f7db77d5aa07356769508bff7412b6853ad3a19cf616271",
@@ -170,6 +173,7 @@
     "tests/test_http.py": "8a100c625ccbf3eea9f00e64c7f64398dd7711d42c4d1b2f3ccbb869a99b792f",
     "tests/test_knowledge.py": "270af90951b04b4d8cfbe6c58513589382cf7d2232a220601272f1ed39596f09",
     "tests/test_knowledge_tree.py": "381c30fa2cb1c43c7c72391272d0739e5f0ef3558836513b811115834f637a3e",
+    "tests/test_messages_protocol_workload.py": "af61266cee52b2ea24278a06036388e172847766fab97cfe949bbe4462f7089f",
     "tests/test_mooncake_queue_adapter.py": "76bd87489dcf17c9642eb1c0c077d09ad2a652b9b893ed40f94ddbbf8c1a2170",
     "tests/test_multi_turn.py": "1706b6989331ceed9a18b0a6c0f1caca753fd7680a80bf0584ec29c6841e921c",
     "tests/test_pipeline.py": "9cb2e2e4769c27b7424b8f92941091ce4f950aec6298bb6a17e68e38ed55464d",
@@ -187,6 +191,7 @@
     "tests/test_serving_group.py": "34c422ef9fecb76d9a5c8e0ac363b31f01e7ab9f8b7d612b12e28c4c6cbd10e1",
     "tests/test_serving_http_integration.py": "88917e61f3c8a7ab5a3c92e9473f9b9b409fa67223a669ef13681ff5760c5c6b",
     "tests/test_serving_measure.py": "201c6635fe0cb118f733088ed094ef7422ba45c360a61a5379abc5d9d4b28bcf",
+    "tests/test_serving_messages_measure.py": "9fc1267419b80b3c96d1688dfd2488077b6a4013e9d407e8bf0101145d6d2bdf",
     "tests/test_serving_messages_native.py": "0101258478fa8d8d397f8b7dfa458bce21a56dc6ae637546cb14b4ce777dfca0",
     "tests/test_serving_messages_stop.py": "02f9d22804ad66f69bcb41a37c6c745a86358b96f19570a70edc6f2d14f07a5c",
     "tests/test_serving_metrics.py": "660de267f6705788dfd7e09d7120355ea498e09689f2c99c237f04ba8b4bba08",
@@ -207,7 +212,7 @@
     {
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
-      "delivered_sha256": "4a272803c5e9e74e72861ab9524d91ef172f63a54dd07a82fa18dd9c7dd50c93",
+      "delivered_sha256": "198d419b4f96bf5432a7cbb383308c6d40794b9a9fbb8a73ceff15333661a80f",
       "reason": "独立工具说明、同系列Logo及随分支交付的持续报告入口；模型执行源码未改变。"
     },
     {
@@ -229,7 +234,7 @@
       "reason": "独立工具文档与同系列 Logo；不改变模型运行。"
     }
   ],
-  "scope": "新采集器只加强 API 故障阶段隔离；模型运行模块与父版保持原字节。历史已验收模型结果仍按原身份使用，新源 API 验证待完成。",
+  "scope": "可选Messages测速与独立SSE复算；模型服务、模型核心、原网关保持父版字节，历史已验收结果保留实际身份。新增真实协议资格仍需单独记录。",
   "additional_gateways": [
     {
       "path": "examples/adapters/serving_gateway_8th.py",
@@ -296,6 +301,11 @@
       "path": "examples/report-best.json",
       "sha256": "fbe6ee6ecb776614b2f5925460b71390049bbf529b7131eb51ee54442c647440",
       "scope": "独立持续报告工具及CPU反例；不改变冻结GPU执行源。"
+    },
+    {
+      "path": "docs/messages-performance.md",
+      "sha256": "00c9503aafbc38749a75632ee69ab752c4b54a08676d074838cc6b1c6a816cfd",
+      "scope": "可选协议与真实资格要求"
     }
   ],
   "historical_accepted_execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f",
@@ -310,5 +320,6 @@
     "renderer_sha256": "ab023346b924ea5fa8a0e54fedd4dcc062d3f691106822e596d5d4e7c4e13249",
     "visual_review": "all_26_pages_and_desktop_mobile_inspected",
     "new_gpu_measurement": false
-  }
+  },
+  "previous_execution_source_sha256": "0662ac89f2d160ddea5c86a5e45993bdb7c068b084ddeda252b3432e770d34d1"
 }
