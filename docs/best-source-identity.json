@@ -212,8 +212,8 @@
     {
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
-      "delivered_sha256": "198d419b4f96bf5432a7cbb383308c6d40794b9a9fbb8a73ceff15333661a80f",
-      "reason": "独立工具说明、同系列Logo及随分支交付的持续报告入口；模型执行源码未改变。"
+      "delivered_sha256": "44ac954e3ef24d382e68be8ae6adddae3acd58fb696b3c192ceb55fafb616b08",
+      "reason": "独立Workflow说明、Logo、示例与外部预检恢复入口；冻结模型执行源不变。"
     },
     {
       "path": "examples/adapters/serving_capture_claude.py",
@@ -321,6 +321,21 @@
       "path": "tests/test_select_protocol_data.py",
       "sha256": "d0969d649a8d5a6a2a9df937eda4a66da70502695a515d868d61682c4ce57b16",
       "scope": "独立协议诊断报告/配对负载选择及CPU验证；不改变模型执行源码。"
+    },
+    {
+      "path": "docs/preflight-recovery.md",
+      "sha256": "0d04ef21f590dd52ccae234178d06b1930b4b01af8a618df273a127d9aeeb182",
+      "scope": "外部预检观测恢复：只复用真实已完成的完整校验，后续资源与服务重新检查。"
+    },
+    {
+      "path": "examples/adapters/serving_reuse_preflight.py",
+      "sha256": "fdd16001f441a210ede77c9cb119a38d539d69148eeccdad3d502ff53a5fc2d5",
+      "scope": "外部预检观测恢复：只复用真实已完成的完整校验，后续资源与服务重新检查。"
+    },
+    {
+      "path": "tests/test_reuse_preflight.py",
+      "sha256": "a08a23b8cf72a62c3288ccee7598f400c0013b3af304ff6e1a8a2222820ab6fc",
+      "scope": "外部预检观测恢复：只复用真实已完成的完整校验，后续资源与服务重新检查。"
     }
   ],
   "historical_accepted_execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f",
