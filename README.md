@@ -143,6 +143,8 @@ graph TD
 
 可选的[Messages速度测试](docs/messages-performance.md)使用同后端usage与原始SSE独立审计；默认completions结果继续有效，新协议需单独冻结并真实验证。
 
+大规模文件预检遇到控制器观测超时时，先跟踪原命令的真实终态；完整校验证据可在新冻结合同中显式复用，资源另行检查。接入方式见[预检观测恢复](docs/preflight-recovery.md)。
+
 ## 报告与证据
 
 完整报告使用本分支自带的持续生成工具。由Agent按[报告合同与步骤](docs/continuous-reports.md)填写模板，在测试开始时启动，逐case及真实客户端任务更新：
