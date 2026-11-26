@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "required": true,
+  "stages": [
+    "day0",
+    "best"
+  ],
+  "client": "copied_authorized_user_claude_code",
+  "client_identity": [
+    "version",
+    "original_sha256",
+    "copy_sha256",
+    "execution_user"
+  ],
+  "cases": [
+    "plain_text",
+    "image_text",
+    "tool_roundtrip",
+    "cache_reuse",
+    "streaming"
+  ],
+  "evidence": [
+    "client_argv",
+    "client_json_events",
+    "request_response_raw",
+    "tool_trace",
+    "backend_usage",
+    "metrics_before_after",
+    "timing",
+    "independent_case_verdict"
+  ],
+  "rules": [
+    "五类均须真实被测模型服务完成，不能用curl或mock替代",
+    "图像不得删除或转成题面答案",
+    "工具必须真实执行并验证结果",
+    "缓存用冷/热/独有前缀对照证明真实复用",
+    "流式需真实增量及完整结束",
+    "部署源码或配置改变时使用新身份验证",
+    "任何必验项缺失或未通过时最终上线不通过"
+  ],
+  "status": "REQUIREMENT_REGISTERED_REAL_CLIENT_RUN_PENDING"
+}

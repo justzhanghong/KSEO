@@ -1,5 +1,5 @@
 {
-  "scope": "新Day0冻结修复源码的未发布交付树；完整新轮与补充API通过前不登记已验收经验。",
+  "scope": "持续开发同步的执行源码身份；独立工具说明和新增客户端验收要求不代表最终验收通过。",
   "declared_execution_source_sha256": "9d39ad95e4b0b57763fec407fda2a7b23a73c208161dff62c4ee6cb078f33761",
   "declared_identity_note": "source_sha256为完整相对路径→逐文件SHA256字典的sort_keys紧凑JSON之SHA256；执行manifest另有自身SHA。",
   "execution_manifest_sha256": "f561510e8c4c8094ad1c17c63698774db8590c2706a5a087b7fd19b6d9270012",
@@ -685,8 +685,8 @@
     {
       "path": "README.md",
       "executed_sha256": "86bda14f3ceb2750888935793227a19282b2e68c5f5a95ae03bef27da65f32d1",
-      "delivered_sha256": "7efd4b0466b80056712c7e66257f2de8edf8942154c9be58fdc41aa64cfe8fa7",
-      "reason": "公开说明和持续开发同步状态；不改变推理执行代码。"
+      "delivered_sha256": "2ae777004daff372dd5ae649b3b5fc9e4f2aee5c16ab39ec495b350b5cf02efb",
+      "reason": "独立工具README，用户新增Claude Code真实客户端验收要求；执行Python源码未变。"
     }
   ],
   "additional_gateway": {
