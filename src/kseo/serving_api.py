@@ -211,9 +211,11 @@ class Handler(BaseHTTPRequestHandler):
         connection = None
         try:
             metrics = path in ('/metrics', '/v1/metrics')
-            if metrics and self.server.config.get('metrics_backends'):
-                from .serving_metrics import collect
-                text = collect(self.server.config['metrics_backends'], timeout=self.server.config.get('metrics_timeout_seconds', 15))
+            if metrics and (self.server.config.get('metrics_backends') or self.server.config.get('metrics_registry_url')):
+                from .serving_metrics import collect, discover
+                timeout = self.server.config.get('metrics_timeout_seconds', 15)
+                sources = discover(self.server.config['metrics_registry_url'], timeout=timeout) if self.server.config.get('metrics_registry_url') else self.server.config['metrics_backends']
+                text = collect(sources, timeout=timeout)
                 for name, value in self.server.admission.snapshot().items():
                     text += '\nkseo_admission_' + name + ' ' + str(value)
                 body = (text + '\n').encode()

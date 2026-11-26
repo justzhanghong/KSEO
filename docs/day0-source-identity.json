@@ -1,8 +1,8 @@
 {
-  "scope": "新原生模型服务层协议实现；独立README与目录约束；原始任务网关未修改。真实多模态/Claude验收待完成。",
-  "declared_execution_source_sha256": "1ee51e820518423ea917fe021f609a4d492a509556d977a8994d32e84df930d0",
+  "scope": "新原生模型服务层协议实现；独立README与目录约束；原始任务网关未修改。前轮真实Claude四类通过；工具CLI参数已修，动态metrics已补齐，修复后全项真实复验待完成。",
+  "declared_execution_source_sha256": "cfd640e1ee0efb8fd254f54397d49bf70a8003786af8707632decbf41220deea",
   "declared_identity_note": "source_sha256为完整相对路径→逐文件SHA256字典的sort_keys紧凑JSON之SHA256；执行manifest另有自身SHA。",
-  "execution_manifest_sha256": "65232f68fda6b9cefb07bc3c1d12356cd280a2601a4a34caef6f12674ebac742",
+  "execution_manifest_sha256": "2b55d53b84fb0448e6f998db1883abea46a7240285c5d92bf5fb0907362af7a1",
   "executed_files": [
     {
       "path": ".gitattributes",
@@ -123,6 +123,14 @@
     {
       "path": "examples/adapters/legacy_bridge.py",
       "sha256": "28df1f6e638f6b397ffe7ceceaf93f554d05d6ade5829a4183e678d3a2c8efc3"
+    },
+    {
+      "path": "examples/adapters/serving_audit_claude.py",
+      "sha256": "539d812b7147b20bb6f7f4f7eb94eacbd90a91b3a7e8b8303bae3cc49198d5ff"
+    },
+    {
+      "path": "examples/adapters/serving_capture_claude.py",
+      "sha256": "e9368c69e5d1edef6937d078e858ed80f04044a514463f55cf9c6fc913ae68a0"
     },
     {
       "path": "examples/adapters/serving_observe.py",
@@ -502,7 +510,7 @@
     },
     {
       "path": "src/kseo/serving_api.py",
-      "sha256": "f771dcdd53ac257d3a178989ec56788a460393a0bbd927556b4b76bf78479f12"
+      "sha256": "60b6b3a4f75386b74b131aa533f74a0d36576ceacfff4757a51f1c2b719c3bb6"
     },
     {
       "path": "src/kseo/serving_evaluator.py",
@@ -522,7 +530,7 @@
     },
     {
       "path": "src/kseo/serving_metrics.py",
-      "sha256": "93d9e867fb7d3aebf0ce988e685632bd6ae8cc9961aca9bd9f7ce66ce0020725"
+      "sha256": "fa4081424e2a3f077ec8a29851151fec63260a5a9a51b1705fa471335aaacfe6"
     },
     {
       "path": "src/kseo/serving_platform.py",
@@ -650,7 +658,7 @@
     },
     {
       "path": "tests/test_serving_http_integration.py",
-      "sha256": "688500e8be558b4a9aa96898851829609ed19875a0036612935d05a15f1c98c1"
+      "sha256": "88917e61f3c8a7ab5a3c92e9473f9b9b409fa67223a669ef13681ff5760c5c6b"
     },
     {
       "path": "tests/test_serving_measure.py",
@@ -697,8 +705,20 @@
     {
       "path": "README.md",
       "executed_sha256": "86bda14f3ceb2750888935793227a19282b2e68c5f5a95ae03bef27da65f32d1",
-      "delivered_sha256": "9806925db740badf236379bed256e6da5cd72b13a5177c2f7b2aeefe5e19ae7b",
-      "reason": "独立工具README，完整步骤与图、模型侧转换、用户确认的既有速度有效及代表性复验规则。"
+      "delivered_sha256": "969ada5c9ff2251df68082371dd34a20f0e998dae8a62030984c8e8ea8116ac3",
+      "reason": "独立工具README和用户当前验收边界；执行代码不变。"
+    },
+    {
+      "path": "examples/adapters/serving_capture_claude.py",
+      "executed_sha256": "e9368c69e5d1edef6937d078e858ed80f04044a514463f55cf9c6fc913ae68a0",
+      "delivered_sha256": "a34a1b7dca366a4c67088d21cf512bcc168a44a964a37bbeeba0b43f2efbe216",
+      "reason": "实际任务的固定执行用户移入外部合同，仍核验UID、用户、原件/副本SHA；公开适配器不嵌入本地账号。"
+    },
+    {
+      "path": "examples/adapters/serving_audit_claude.py",
+      "executed_sha256": "539d812b7147b20bb6f7f4f7eb94eacbd90a91b3a7e8b8303bae3cc49198d5ff",
+      "delivered_sha256": "49ddd669a53792e52245ec1adfec9ff86ebe9a3892abe303902c5df5d4924aa9",
+      "reason": "实际任务的固定执行用户移入外部合同，仍核验UID、用户、原件/副本SHA；公开适配器不嵌入本地账号。"
     }
   ],
   "additional_gateway": {

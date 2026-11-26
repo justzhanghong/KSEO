@@ -2,8 +2,33 @@
 import json
 import re
 import urllib.request
+from urllib.parse import urlsplit
 
 SAMPLE=re.compile(r'^([a-zA-Z_:][a-zA-Z0-9_:]*)(\{.*\})?(\s+.+)$')
+
+
+def discover(registry_url, timeout=10):
+    """Read the unchanged dispatcher's registered sources, including unhealthy ones.
+
+    Discovery is read-only. Omitting failed registrations would hide partial
+    metrics failures and falsely report healthy cluster-wide measurements.
+    """
+    with urllib.request.urlopen(registry_url, timeout=timeout) as response:
+        if response.status != 200:
+            raise ValueError('backend registry unavailable')
+        payload = json.loads(response.read())
+    backends = payload.get('backends') if isinstance(payload, dict) else None
+    if not isinstance(backends, dict) or not backends:
+        raise ValueError('backend registry empty or malformed')
+    output = {}
+    for backend, config in backends.items():
+        if not isinstance(backend, str) or not backend or not isinstance(config, dict):
+            raise ValueError('invalid backend registry entry')
+        url = config.get('metrics_url')
+        if not isinstance(url, str) or urlsplit(url).scheme not in ('http', 'https') or not urlsplit(url).hostname:
+            raise ValueError('registered backend has no valid metrics source')
+        output[backend] = dict(metrics_url=url)
+    return output
 
 
 def label_metrics(text, backend):

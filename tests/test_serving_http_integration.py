@@ -100,4 +100,32 @@ class HTTPIntegration(unittest.TestCase):
         self.assertEqual(a,b);self.assertEqual(a[0],200)
         self.assertIn(b'kseo_backend="model-a"',a[1])
 
+    def test_metrics_registry_tracks_dynamic_failure_and_recovery_read_only(self):
+        class Registry(BaseHTTPRequestHandler):
+            def log_message(self,*args):pass
+            def do_GET(self):
+                self.server.paths.append(self.path)
+                self.send_response(200);self.end_headers()
+                self.wfile.write(json.dumps(self.server.payload).encode())
+        registry=ThreadingHTTPServer(('127.0.0.1',0),Registry)
+        registry.paths=[]
+        source={'metrics_url':'http://127.0.0.1:'+str(self.backend.server_port)+'/metrics'}
+        registry.payload={'backends':{'real-model':source}}
+        threading.Thread(target=registry.serve_forever,daemon=True).start()
+        self.service.config.update(metrics_registry_url='http://127.0.0.1:'+str(registry.server_port)+'/gateway/backends',
+                                   metrics_backends={'stale':source})
+        try:
+            self.assertIn(b'kseo_backend="real-model"',self.request('/metrics')[1])
+            registry.payload['backends']['failed-model']={'metrics_url':'http://127.0.0.1:1/metrics','state':'unhealthy'}
+            for path in ['/metrics','/v1/metrics']:self.assertEqual(self.request(path)[0],502)
+            del registry.payload['backends']['failed-model']
+            for path in ['/metrics','/v1/metrics']:self.assertEqual(self.request(path)[0],200)
+            for malformed in [{}, {'backends':{}}, {'backends':{'x':{}}}, {'backends':{'x':{'metrics_url':'file:///unknown'}}}]:
+                registry.payload=malformed
+                self.assertEqual(self.request('/metrics')[0],502)
+            self.assertTrue(registry.paths)
+            self.assertEqual(set(registry.paths),{'/gateway/backends'})
+        finally:
+            registry.shutdown();registry.server_close()
+
 if __name__=='__main__':unittest.main()
