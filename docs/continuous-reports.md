@@ -67,3 +67,17 @@ PDF 渲染失败时保留上次已交付文档及本次失败过程。当前转�
 外部验收记录须为 `kind=measured`、`status=COMPLETED`，全部 `acceptance_gates` 为真、`independent_audit.passed=true`，并给出与当前原始材料完全相等的 `report_measurements` 与 `api_binding_sha256`。这两个绑定值见生成过程的 `evidence.json`。报告程序仍独立检查完整合法矩阵、单个1200样本稳定性结果、11项核心 API 和同部署真实客户端五类，缺失或矛盾时保持未完成。外部通过标记不能填补缺失的实测结果。
 
 模型验收状态与报告排版检查分别记账。交付前应实际检查全部 PDF 页及目录跳转；历史视觉检查不能沿用到后续变化的版面。
+
+## 多实例的实际路由分布
+
+完成代表搜索case后，可只读关联同一次计时部署的原样网关日志与逐请求raw：
+
+```bash
+python3 tools/serving_audit_routes.py \
+  --run-dir "$TASK_ROOT/runs/best" \
+  --out "$TASK_ROOT/report_by_zh/_process/routes-case-snapshot.json"
+```
+
+该工具核对冻结输入、候选平台、活动GPU、部署、重复组及请求ID，只计算推理请求的实例分布，排除同ID的分词调用和其他API压力请求。重复记录、未知实例、代理错误及身份不符会被拒绝；日志尚未写齐时输出PENDING_GATEWAY_LOG，不能当作通过。每次审计使用新的过程文件，保留先前快照。
+
+实际分布可说明配置的实例是否承担了本次请求；它不直接代表GPU利用率，也不能单凭路由次数证明共享KV的收益。仍需结合同资源对照、实际缓存读取、存储加载证据及逐请求延迟。审计不发模型请求、不修改网关，不替代速度统计、API或最终部署验收。

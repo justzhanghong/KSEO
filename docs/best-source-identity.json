@@ -289,8 +289,8 @@
     },
     {
       "path": "docs/continuous-reports.md",
-      "sha256": "bd093b543ec26fd409064f6aee88250cc7040842b81b016d850ace0bf567adc3",
-      "scope": "独立报告的窄屏长文本换行与导航修复；测量、数据、列合同和模型执行不变。"
+      "sha256": "399829c5eb1a5ab1335aa20d15354f0e64dd6fbc5fefd2410f21ce898f72646e",
+      "scope": "只读搜索路由审计与反例；保持模型、原网关和既有测速不变。"
     },
     {
       "path": "examples/report-day0.json",
@@ -336,6 +336,16 @@
       "path": "tests/test_reuse_preflight.py",
       "sha256": "a08a23b8cf72a62c3288ccee7598f400c0013b3af304ff6e1a8a2222820ab6fc",
       "scope": "外部预检观测恢复：只复用真实已完成的完整校验，后续资源与服务重新检查。"
+    },
+    {
+      "path": "tools/serving_audit_routes.py",
+      "sha256": "5385d967e48e51f84a83a80fc01e1a78151fdff558b7b7a7846965a20e8c4ec8",
+      "scope": "只读搜索路由审计与反例；保持模型、原网关和既有测速不变。"
+    },
+    {
+      "path": "tests/test_serving_audit_routes.py",
+      "sha256": "82de952e637fdb888039137fd46b068c57998033d6e68a7c7767f20c6376a5c5",
+      "scope": "只读搜索路由审计与反例；保持模型、原网关和既有测速不变。"
     }
   ],
   "historical_accepted_execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f",
