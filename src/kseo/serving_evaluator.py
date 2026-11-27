@@ -234,6 +234,29 @@ def audit_optimization_oracle_inputs(config):
     return issues
 
 
+def audit_optimization_api_inputs(config):
+    """独立重读候选API文件与前缀；不用producer范围检查。"""
+    issues=[]
+    if config.get('execution_phase','legacy_full')!='optimization':return issues
+    for candidate in config.get('candidates',[]):
+        try:
+            path=Path(candidate['platform_config'])
+            if hashlib.sha256(path.read_bytes()).hexdigest()!=candidate['platform_sha256']:raise ValueError('profile digest')
+            profile=json.loads(path.read_text());api=json.loads(Path(profile['api_acceptance_config']).read_text())
+            prefix=api['load_probe_prefix_ids']
+            if (api.get('input_scope')!='optimization' or api.get('max_generation_input_tokens')!=100000
+                    or not isinstance(prefix,list) or not prefix or any(type(t) is not int or t<0 for t in prefix)):raise ValueError('scope')
+            for name in ('short','long'):
+                data=Path(api[name+'_payload_file'])
+                if hashlib.sha256(data.read_bytes()).hexdigest()!=api.get(name+'_payload_sha256'):raise ValueError('payload digest')
+                with __import__('gzip').open(data,'rt') as stream:tokens=json.loads(next(stream))['payload']['prompt']
+                if (not isinstance(tokens,list) or not tokens or any(type(t) is not int or t<0 for t in tokens)
+                        or not 0<len(prefix)+len(tokens)<=min(100000,api['context_length']-2)
+                        or prefix[0]==tokens[0]):raise ValueError('actual complete input')
+        except (OSError,ValueError,KeyError,TypeError,StopIteration):issues.append('optimization_api_input:'+candidate['id'])
+    return issues
+
+
 def audit_search(root,config,task,result):
     """独立读取全部候选 raw；不调用搜索器的聚合、排名或统计实现。"""
     manifest_path=Path(task['dataset_manifest']);data=json.loads(manifest_path.read_text());by_id={c['id']:c for c in data['cases']}
@@ -262,6 +285,7 @@ def audit_search(root,config,task,result):
     if config.get('execution_phase','legacy_full')=='optimization':
         # 独立读取完整payload，不调用候选搜索器的范围验证。
         issues.extend(audit_optimization_oracle_inputs(config))
+        issues.extend(audit_optimization_api_inputs(config))
         if config.get('max_input_tokens')!=100000 or config['final_selection']['case_id'] not in case_ids:issues.append('optimization_policy')
         for cid in case_ids:
             case=by_id[cid];path=manifest_path.parent/case['file']
@@ -305,6 +329,8 @@ def audit_search(root,config,task,result):
                              and hashlib.sha256(api_result_path.read_bytes()).hexdigest()==api_record.get('result_sha256')
                              and json.loads(api_result_path.read_text()).get('identity')==expected_api_identity
                              and json.loads((api_directory/'api_input_config.json').read_text())==expected_api_config
+                             and captured_contract.get('input_scope','full')==('optimization' if config.get('execution_phase')=='optimization' else 'full')
+                             and captured_contract.get('input_scope','full')==expected_api_config.get('input_scope','full')
                              and captured_contract['cache_profile']==expected_cache_profile
                              and captured_contract.get('require_backend_usage_evidence',False)==expected_api_config.get('require_backend_usage_evidence',expected_cache_profile=='vllm_prefix_creation_v1')
                              and all(captured_contract[key]==expected_api_config[key] for key in ('context_length','max_requests','max_reserved_tokens'))

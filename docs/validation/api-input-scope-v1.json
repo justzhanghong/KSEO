@@ -1,0 +1,31 @@
+{
+  "kind": "synthetic_cpu_only",
+  "unit_test_count": 517,
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "mermaid_version": "8.9.2",
+  "mermaid_actual_parse_render_passed": true,
+  "api_optimization_input_cap": 100000,
+  "native_context_unchanged": true,
+  "native_input_boundary_deferred_only_in_optimization": true,
+  "day0_and_final_best_require_full_scope": true,
+  "raw_request_and_service_count_audited": true,
+  "physical_model_validation": "pending_new_frozen_deployment",
+  "gateway_modified": false,
+  "official_attention_moe_modified": false
+}

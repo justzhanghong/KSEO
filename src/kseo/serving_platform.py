@@ -22,9 +22,12 @@ from .serving_measure import run_case
 from .util import KSEOError,digest,file_digest,read_json,write_json
 
 
-def validate_acceptance_targets(config,acceptance):
+def validate_acceptance_targets(config,acceptance,expected_input_scope=None):
     """在任何故障注入前，将API与管理地址绑定到本部署拥有的前端。"""
     from urllib.parse import urlsplit
+    if expected_input_scope is not None:
+        from .serving_execution_policy import validate_api_input_scope
+        validate_api_input_scope(acceptance,expected_input_scope)
     front=config['frontend']
     if acceptance['base_url'].rstrip('/')!=front['base_url'].rstrip('/'):
         raise KSEOError('API验收地址不属于本部署')
@@ -140,7 +143,7 @@ class Platform:
         return all(self.health(url) for url in backend.get('health_urls',[backend['health_url']]))
 
     def preflight(self):
-        validate_acceptance_targets(self.config,read_json(Path(self.config['api_acceptance_config'])))
+        validate_acceptance_targets(self.config,read_json(Path(self.config['api_acceptance_config'])),expected_input_scope=self.task.get('execution_phase','full'))
         actual=self.client.assert_owned(self.allocation)
         if actual['status']!=2:raise KSEOError('AIHub allocation is not running')
         if actual['image']!=self.task['inputs']['image']:raise KSEOError('AIHub image differs from frozen digest')
@@ -176,7 +179,7 @@ class Platform:
         return self.emit(True,checks=dict(all_accessible_clusters_discovered=True,hardware_identity=True,model_shards_present=True),runtime=dict(allocation_id=self.allocation['training_id'],active_gpu_count=self.resources['gpu_count'],allocated_gpu_count=actual['sku_cnt']*actual['instances']))
 
     def deploy(self,*,reproduction=False):
-        validate_acceptance_targets(self.config,read_json(Path(self.config['api_acceptance_config'])))
+        validate_acceptance_targets(self.config,read_json(Path(self.config['api_acceptance_config'])),expected_input_scope=self.task.get('execution_phase','full'))
         self.stop_all()
         identifier=uuid.uuid4().hex
         backend=self.config['backend'];front=self.config['frontend']

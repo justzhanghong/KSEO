@@ -102,7 +102,7 @@ class Search:
         from .serving_platform import validate_acceptance_targets
         from .serving_acceptance import audit_api
         profile=read_json(Path(candidate['platform_config']));acceptance=Path(profile['api_acceptance_config'])
-        validate_acceptance_targets(profile,read_json(acceptance))
+        validate_acceptance_targets(profile,read_json(acceptance),expected_input_scope='optimization' if self.config.get('execution_phase')=='optimization' else 'full')
         if runtime.get('endpoint')!=profile['frontend']['base_url'].rstrip('/')+'/v1/completions':raise KSEOError('候选API与实际计时部署入口不一致')
         directory.mkdir(parents=True,exist_ok=False)
         write_json(directory/'api_input_config.json',read_json(acceptance))
@@ -285,7 +285,7 @@ class Search:
             from .serving_platform import validate_acceptance_targets
             profile=read_json(Path(candidate['platform_config']))
             acceptance=Path(profile['api_acceptance_config'])
-            validate_acceptance_targets(profile,read_json(acceptance))
+            validate_acceptance_targets(profile,read_json(acceptance),expected_input_scope='full')
             runtime=read_json(self.root/'state.json').get('results',{}).get('deploy',{}).get('runtime',{})
             if (runtime.get('candidate_id')!=candidate['id']
                 or runtime.get('platform_config_sha256')!=candidate['platform_sha256']
