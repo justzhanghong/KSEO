@@ -1,0 +1,26 @@
+{
+  "kind": "cpu_dependency_discovery_not_model_qualification",
+  "passed": true,
+  "python": "3.12.13",
+  "vllm": "0.34.0",
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0",
+  "cxx11_abi": true,
+  "mooncake_package": "mooncake-transfer-engine-cuda13",
+  "mooncake_version": "0.3.14",
+  "nixl_version": "1.5.0",
+  "lmcache_installed": false,
+  "native_module_imports": [
+    "mooncake.store",
+    "mooncake.engine",
+    "nixl"
+  ],
+  "cuda_initialized": false,
+  "model_requests_sent": 0,
+  "model_transfer_and_cache_qualification": "pending",
+  "full_cpu_tests": 581,
+  "three_readme_demos_passed": true,
+  "python_source_sha256": "ca46b0a70b63bfe6fb979098e6bb39f4a5f3b6359bce59788bea940b60db9b25",
+  "mermaid892_diagram_bodies_unchanged": true,
+  "gateway_and_official_attention_moe_modified": false
+}

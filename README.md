@@ -45,7 +45,7 @@ kseo serving-report "$TASK_ROOT/runs/best"
 
 输入为相同模型／量化／tokenizer身份、已验收基线、实际可用硬件、负载、候选方案与可复现启动配置。优先根据实际瓶颈和预期收益调度，研究并复用成熟方案；不设总时间、GPU小时或候选数的隐式上限。
 
-候选包括路由编排、单机或多机PD分离、专家并行、LMCache＋Mooncake共享KV池、通信、调度、batch与kernel配置。优先官方vLLM／Triton和原生connector，尽量不改Attention/MoE核心算子；兼容性、API或局部数值不通过不能进入正式收益比较。优化期局部正确性请求也须完整输入≤100000，入口在部署前校验oracle合同及全部实际token ID；更长正确性样本留最终配置稳定后。
+候选包括路由编排、单机或多机PD分离、专家并行、LMCache＋Mooncake共享KV池、通信、调度、batch与kernel配置。 混合KV模型按[官方共享池／PD资格步骤](docs/hybrid-kv-official-paths.md)区分原生connector、外部LMCache、ABI、完整组恢复及冷清理；资料和导入不算模型通过。优先官方vLLM／Triton和原生connector，尽量不改Attention/MoE核心算子；兼容性、API或局部数值不通过不能进入正式收益比较。优化期局部正确性请求也须完整输入≤100000，入口在部署前校验oracle合同及全部实际token ID；更长正确性样本留最终配置稳定后。
 
 每轮保留原始请求、运行时身份和资源窗口，在实际完整输入≤100000的代表负载（如64K／96K）及不同前缀场景至少三组成对测量。多机／多实例对比使用同一指定网关；共享池开关保持相同GPU和物理缓存预算。不同资源规模分开解释，不能把扩卡当纯软件加速。TTFT／TPOT参考线不决定筛选、排名或停止。
 
