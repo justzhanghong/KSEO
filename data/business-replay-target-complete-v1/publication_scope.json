@@ -5,6 +5,8 @@
   "source_manifest": "data/business-replay-v3/manifest.json",
   "dataset_manifest_sha256": "3f0e69f6034ede15c88945051023a99760733c46c579ce999222fc85eb084c5e",
   "all_payload_shards_present": true,
-  "independent_full_tokenizer_audit": "running_not_yet_certified",
-  "real_3hour_replay": "not_yet_measured"
+  "independent_full_tokenizer_audit": "passed_all46848_external_certificate",
+  "real_3hour_replay": "not_yet_measured",
+  "independent_certificate": "independent-audit-v1/dataset_audit.json",
+  "per_request_proof_sha256": "e4ae3f5eafb3bc24f52c144ff03eabf2b4eb10f9d8532cfa694032f3a965e3fa"
 }

@@ -24,7 +24,7 @@
   "compatibility_basis": "Byte-identical graph source matches previous actual 8.9.2 browser parse/render",
   "complete_payload_requests": 46848,
   "complete_payload_sessions": 22495,
-  "independent_full_tokenizer_audit": "pending external certificate; original manifest flag preserved",
+  "independent_full_tokenizer_audit": "passed46848; external certificate attached; original manifest flag preserved",
   "real_three_hour_execution": "not executed",
   "production_verdict": "证据不足",
   "gateway_modified": false,
@@ -44,5 +44,7 @@
     "seconds_per_point": 1200,
     "cache_start": "all owned KV layers cold",
     "reuse_valid_points": true
-  }
+  },
+  "per_request_token_proof_sha256": "e4ae3f5eafb3bc24f52c144ff03eabf2b4eb10f9d8532cfa694032f3a965e3fa",
+  "cpu_checks_reused_for_identical_python_source": true
 }
