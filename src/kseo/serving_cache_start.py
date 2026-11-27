@@ -26,7 +26,7 @@ def group_policy(config):
     actual = {'gpu': [], 'lmcache_l1': [], 'mooncake_l2': []}
     for component in group['components']:
         argv = component['argv']
-        if '--model' in argv:
+        if '--model' in argv or ('serve' in argv and ('vllm.entrypoints.cli.main' in argv or Path(argv[0]).name == 'vllm')):
             actual['gpu'].append(component['name'])
         if 'lmcache.cli.main' in argv and 'server' in argv:
             actual['lmcache_l1'].append(component['name'])

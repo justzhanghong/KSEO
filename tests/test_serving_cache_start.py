@@ -69,6 +69,21 @@ class ColdPointTests(unittest.TestCase):
         group_policy(self.profile)
         self.assertEqual(self.audit()['all_backend_components_restarted'], 3)
 
+    def check_positional_model(self, argv):
+        self.group['components'][0]['argv'] = argv
+        self.path.write_text(json.dumps(self.group))
+        (self.directory / 'group.json').write_bytes(self.path.read_bytes())
+        self.policy['group_sha256'] = sha(self.path)
+        self.manifest['policy'] = self.policy; self.rebind()
+        group_policy(self.profile)
+        self.assertEqual(self.audit()['cache_components']['gpu'], ['model'])
+
+    def test_module_cli_serve_positional_model_is_gpu_component(self):
+        self.check_positional_model(['python', '-m', 'vllm.entrypoints.cli.main', 'serve', 'weights'])
+
+    def test_executable_cli_serve_positional_model_is_gpu_component(self):
+        self.check_positional_model(['/runtime/bin/vllm', 'serve', 'weights'])
+
     def test_omitting_external_pool_is_rejected_even_when_gpu_is_zero(self):
         self.policy['cache_components'].pop('mooncake_l2')
         self.manifest['policy'] = self.policy

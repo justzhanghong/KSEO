@@ -399,17 +399,17 @@
     },
     {
       "path": "src/kseo/serving_cache_start.py",
-      "sha256": "0ac3dffa22fdbddf6663655524ab2f045038e0ae3d38ed921d8e83ce875712a5",
+      "sha256": "3a82d8a6bdaa8dccb4d68b92ab62fe8d1df5f3fdaf903710a6d5dc48fb577eba",
       "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
     },
     {
       "path": "src/kseo/serving_cache_evaluator.py",
-      "sha256": "5138593b5c5b6708970fe99b0a8b46889146b3b4a77b76b25242174ed2ed7129",
+      "sha256": "d5aeb3ca18c811c410cf63cfa77b2063e7c84da131e66cb6c8cbc71ba75eae85",
       "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
     },
     {
       "path": "tests/test_serving_cache_start.py",
-      "sha256": "aeb5ba8048a2c89afaddd97a08613147b4b7ad8ceafba7324784e08d4dcab3a7",
+      "sha256": "e8f1b85345282c4b2055390f7d91de9867426af1cf866fe79cc20b2303b96f02",
       "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
     }
   ],
@@ -483,6 +483,7 @@
     ],
     "scope": "每个最终性能/TPGS点重启全部自有易失KV组并独立验证；固定网关/官方vLLM核心不改，既有实测不重标为新冷曲线。",
     "gpu_qualification": "pending",
-    "full_best_acceptance": false
+    "full_best_acceptance": false,
+    "positional_vllm_cli": true
   }
 }

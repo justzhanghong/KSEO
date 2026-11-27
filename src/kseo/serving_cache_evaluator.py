@@ -39,7 +39,7 @@ def audit_cache_start(directory, *, case_id, runtime, policy):
     actual = {'gpu': [], 'lmcache_l1': [], 'mooncake_l2': []}
     for component in group['components']:
         args = component['argv']
-        if '--model' in args:
+        if '--model' in args or ('serve' in args and ('vllm.entrypoints.cli.main' in args or Path(args[0]).name == 'vllm')):
             actual['gpu'].append(component['name'])
         if 'lmcache.cli.main' in args and 'server' in args:
             actual['lmcache_l1'].append(component['name'])
