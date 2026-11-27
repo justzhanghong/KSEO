@@ -239,3 +239,5 @@ PYTHONPATH=src python3 -m kseo knowledge --context docs/day0-context.json --extr
 模型启动与清理须核验整个自有进程组，并另查全部GPU是否释放，详见[分配与通信临时目录](docs/allocation-lifecycle.md)。父进程退出0不能单独作为清理成功依据。
 
 API错误验收须覆盖模型服务和统一入口的后端400／429／500、分词器失败、流内error及资源释放；CPU故障检查与真实部署结果分别记账，见[模型服务协议](docs/messages-model-service.md#错误路径与状态码)。
+
+本次独立A800 TP4部署已完成[新版限定范围实机验证](docs/validation/day0-messages-runtime-v6.json)：full API11、真实Claude五类、模型服务及统一入口404四项、1200互异样本。三小时、完整内部错误／故障恢复与业务上线判断分别记账，不能据此宣称完整生产验收通过。

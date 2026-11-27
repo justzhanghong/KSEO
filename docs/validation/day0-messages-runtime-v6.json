@@ -1,0 +1,97 @@
+{
+  "kind": "measured_partial_qualification",
+  "completed_scope_passed": true,
+  "full_workflow_or_production_accepted": false,
+  "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "model_files_manifest_sha256": "63a179cb2ec4daa7f4669fd25efe78936348d770df5805155944b30961ba86d3",
+  "gpu_model": "A800",
+  "active_gpus": 4,
+  "tensor_parallel_size": 4,
+  "vllm_runtime": "0.34.0",
+  "base_image_digest": "sha256:0a71a17798a26da054e7e22c58a1d20782bc843ed37b78cd0b54cfcdbb5741ec",
+  "native_context_tokens": 262144,
+  "supports_1m_context": false,
+  "public_runtime_code_commit": "04c9312c996eaa719d4fa8581350a29a571e7987",
+  "runtime_export_source_sha256": "dc9e7bf3d9f00864f2c3ecbb7d63d68473f03ea68b7d123533df7c323f51fbb8",
+  "serving_api_module_sha256": "6427c35dab1e1768dba121f536bc2e0b4eb74d10402a299803cf56bfac669c53",
+  "fresh_full_sha_checks": {
+    "model": 21,
+    "runtime_patch": 2,
+    "runtime": 97103
+  },
+  "full_api_checks": {
+    "dual_metrics": true,
+    "messages_nonstream": true,
+    "messages_stream": true,
+    "cache_usage": true,
+    "cache_hit_control": true,
+    "ttft_decode_metrics": true,
+    "running_waiting": true,
+    "global_admission": true,
+    "cancel_release": true,
+    "context_budget": true,
+    "error_visibility": true
+  },
+  "real_claude_classes": [
+    "text",
+    "image",
+    "tool",
+    "cache",
+    "stream"
+  ],
+  "real_claude_classes_passed": 5,
+  "real_error_scope": {
+    "status": 404,
+    "origins": [
+      "model_service",
+      "original_gateway_entry"
+    ],
+    "stream_flags": [
+      false,
+      true
+    ],
+    "cases_passed": 4,
+    "anthropic_error_type": "not_found_error",
+    "request_id_verified": true,
+    "admission_released": true,
+    "live_backend500_or_messages429_qualification": false
+  },
+  "stability": {
+    "planned": 1200,
+    "success": 1200,
+    "failed": 0,
+    "distinct_contents": 1200,
+    "concurrency": 8,
+    "allow_eos": true,
+    "window_seconds": 739.3305620327592,
+    "actual_input_tokens": 13119200,
+    "actual_output_tokens": 307200,
+    "gpu_samples": 769,
+    "max_sample_gap_seconds": 1.2255113470018841,
+    "raw_sha256": "4b4a06b2269ff99a21e9f294442bfffcf70424c5c3d882e6c77855aca85d71b2",
+    "independent_receipt_sha256": "5595df8fd78066a0bd8cfa208e1f75dc058290d6d50b0b611cc9939921de762b"
+  },
+  "completed_case_receipt_sha256": {
+    "claude-text": "e30640bb494c6a0db646be9dceb4a178a427ca2d990be3711257f0ca82871712",
+    "claude-image": "d69f933c6644cea18e8e0a92878a1bfa78d0abdc4e8ab5de5d4f74cdf6e531d1",
+    "claude-tool": "e088d3f6acb73b1243561b2b5a7fac421205fa223496381b10b76bac4eee7a8c",
+    "claude-cache": "60631213ac7f575401281f68f3de40925753bd03bead23671aec23ef246c5879",
+    "claude-stream": "f8f108268769e049c947ea45153bb979963e7ec33d87f9ddc685e19bc39df293",
+    "real404-model_service-nonstream": "ec66513adc2a3a646a74ceff0cb7684c592b1ff8b6880b6b091b698da8de1304",
+    "real404-model_service-stream": "385866098408ef1e9b6823352a6d0b4ba1b02e7cbc73b80b30bd48ed2d1ce166",
+    "real404-gateway_entry-nonstream": "b080915e87e90fd4eeaf23b62e451bba3e63d945a56913a1113a49f47f48af83",
+    "real404-gateway_entry-stream": "5c8b9bcee0b09764379ad2375d8dbede01f0d68cde6dcce48f528436f60509c3",
+    "stability-1200": "5595df8fd78066a0bd8cfa208e1f75dc058290d6d50b0b611cc9939921de762b"
+  },
+  "three_hour_replay": "separate_versioned_evidence; not credited by this1200sample run",
+  "pending_or_separate": [
+    "complete live internal-error/fault-recovery acceptance",
+    "full remaining protocol and capability regression scope",
+    "versioned three-hour replay and production verdict",
+    "Best final deployment and cold20minute curve"
+  ],
+  "python_source_unchanged": true,
+  "full_cpu_tests": 429,
+  "three_root_readme_demos_passed": true,
+  "gateway_and_official_attention_moe_modified": false
+}
