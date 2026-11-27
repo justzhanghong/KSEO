@@ -1,0 +1,200 @@
+{
+  "schema": "agentx_scan_v1",
+  "mode": "measured",
+  "phase": "best_final_curve",
+  "duration_seconds": 1200,
+  "initial_step": 64,
+  "gpu_count": 8,
+  "identity": {
+    "workflow": "best",
+    "deployment_id": "<selected-final-deployment-id>",
+    "source_sha256": "<frozen-runtime-source-sha256>",
+    "effective_config_sha256": "<frozen-config-sha256>",
+    "endpoint": "http://<owned-endpoint>/v1/completions",
+    "active_gpu_count": 8,
+    "gpu_uuids": [
+      "<owned-gpu-uuid-0>",
+      "<owned-gpu-uuid-1>",
+      "<owned-gpu-uuid-2>",
+      "<owned-gpu-uuid-3>",
+      "<owned-gpu-uuid-4>",
+      "<owned-gpu-uuid-5>",
+      "<owned-gpu-uuid-6>",
+      "<owned-gpu-uuid-7>"
+    ],
+    "image": "<frozen-actual-image-reference>"
+  },
+  "controller_sha256": "<frozen-controller-source-sha256>",
+  "point_assets": {
+    "graph_manifest": {
+      "path": "<external-absolute-graph_manifest-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "graph_audit": {
+      "path": "<external-absolute-graph_audit-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "source_manifest": {
+      "path": "<external-absolute-source_manifest-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "token_pool": {
+      "path": "<external-absolute-token_pool-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "target_recipe": {
+      "path": "<external-absolute-target_recipe-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "dataset_policy": {
+      "path": "<external-absolute-dataset_policy-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "audit_policy": {
+      "path": "<external-absolute-audit_policy-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "auditor_source": {
+      "path": "<external-absolute-auditor_source-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "evaluator_source_manifest": {
+      "path": "<external-absolute-evaluator_source_manifest-path>",
+      "sha256": "<frozen-file-sha256>"
+    }
+  },
+  "assets": {
+    "selection_evidence": {
+      "path": "<selected-config-receipt>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "binding": {
+      "path": "<absolute-binding-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "audit_policy": {
+      "path": "<external-absolute-audit_policy-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "auditor_source": {
+      "path": "<external-absolute-auditor_source-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "platform_callback_source": {
+      "path": "<absolute-platform_callback_source-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "evaluator_source_manifest": {
+      "path": "<external-absolute-evaluator_source_manifest-path>",
+      "sha256": "<frozen-file-sha256>"
+    }
+  },
+  "adapters": {
+    "prepare": {
+      "argv": [
+        "python3",
+        "-m",
+        "kseo.serving_agentx_platform",
+        "--binding",
+        "<absolute-frozen-binding-path>",
+        "--stage",
+        "prepare",
+        "--point-directory",
+        "{point_directory}",
+        "--concurrency",
+        "{concurrency}",
+        "--controller-pid",
+        "{controller_pid}",
+        "--controller-start-ticks",
+        "{controller_start_ticks}"
+      ],
+      "cwd": "<absolute-evaluator-root>",
+      "env": {
+        "PYTHONPATH": "<absolute-evaluator-root>/src",
+        "TMPDIR": "<absolute-task-root>/tmp"
+      }
+    },
+    "finish": {
+      "argv": [
+        "python3",
+        "-m",
+        "kseo.serving_agentx_platform",
+        "--binding",
+        "<absolute-frozen-binding-path>",
+        "--stage",
+        "finish",
+        "--point-directory",
+        "{point_directory}",
+        "--concurrency",
+        "{concurrency}",
+        "--controller-pid",
+        "{controller_pid}",
+        "--controller-start-ticks",
+        "{controller_start_ticks}"
+      ],
+      "cwd": "<absolute-evaluator-root>",
+      "env": {
+        "PYTHONPATH": "<absolute-evaluator-root>/src",
+        "TMPDIR": "<absolute-task-root>/tmp"
+      }
+    },
+    "report": {
+      "argv": [
+        "python3",
+        "-m",
+        "kseo.serving_agentx_platform",
+        "--binding",
+        "<absolute-frozen-binding-path>",
+        "--stage",
+        "report",
+        "--point-directory",
+        "{point_directory}",
+        "--concurrency",
+        "{concurrency}",
+        "--controller-pid",
+        "{controller_pid}",
+        "--controller-start-ticks",
+        "{controller_start_ticks}"
+      ],
+      "cwd": "<absolute-evaluator-root>",
+      "env": {
+        "PYTHONPATH": "<absolute-evaluator-root>/src",
+        "TMPDIR": "<absolute-task-root>/tmp"
+      }
+    },
+    "collect": {
+      "argv": [
+        "python3",
+        "-m",
+        "kseo.serving_agentx_point",
+        "--config",
+        "{point_config}",
+        "--out",
+        "{point_raw}"
+      ],
+      "cwd": "<absolute-evaluator-root>",
+      "env": {
+        "PYTHONPATH": "<absolute-evaluator-root>/src",
+        "TMPDIR": "<absolute-task-root>/tmp"
+      }
+    },
+    "audit": {
+      "argv": [
+        "python3",
+        "-m",
+        "kseo.serving_agentx_auditor",
+        "--point",
+        "{point_raw}",
+        "--contract",
+        "{point_audit_contract}",
+        "--out",
+        "{point_audit}"
+      ],
+      "cwd": "<absolute-evaluator-root>",
+      "env": {
+        "PYTHONPATH": "<absolute-evaluator-root>/src",
+        "TMPDIR": "<absolute-task-root>/tmp"
+      }
+    }
+  }
+}

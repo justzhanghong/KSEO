@@ -1,0 +1,44 @@
+{
+  "kind": "cpu_and_readonly_probe_validation",
+  "role": "evaluator",
+  "passed": true,
+  "full_cpu_tests": 461,
+  "python_source_sha256": "059f9e52f87fbcec699510b4f3b0ae103195cfeb5461bff8723ab2b35a1420ae",
+  "controller_source_sha256": "02a7fcf89e801cdbdc6fdc45cf25b739fe44711ea12b86cde5a27862bbd5ff10",
+  "platform_callback_source_sha256": "2c09bab05b4afda4aa58bf438152146b413fca9b72cb9602f0e0e586c5eb85ec",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "readme_help_passed": true,
+  "business_contract_example_passed": true,
+  "coarse_to_fine_and_no_repeat_tests": true,
+  "report_before_next_point_and_report_only_resume_tests": true,
+  "failed_collection_finalizes_observer_tests": true,
+  "actual_readonly_probe": {
+    "passed": true,
+    "gpus": 4,
+    "critical_processes": 9,
+    "model_requests_sent": 0,
+    "cache_resets": 0,
+    "scope": "Only new Platform process-probe callback and original raw ownership checks"
+  },
+  "prior_source_identity_guard_failure_preserved": true,
+  "mermaid892_bodies_unchanged": true,
+  "full_measured_1200s_point_qualified": false,
+  "curve_measurement_verified": false,
+  "final_workflow_or_production_acceptance": false
+}

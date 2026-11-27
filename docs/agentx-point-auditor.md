@@ -1,6 +1,6 @@
 # AgentX点独立审计：先冻结门槛，再读取原件
 
-用于Best最终稳定配置，每点1200秒。代码与CPU反例已验证，完整实机点和连续控制链仍待执行；不能据此宣称正式曲线已通过。
+用于Best最终稳定配置，每点1200秒。代码与CPU反例已验证，连续控制器与物理回调已有实现；完整实机点仍待执行；不能据此宣称正式曲线已通过。
 
 1. 在候选目录之外导出并冻结Validator源码，保存包含全部Python文件SHA的source_manifest；与模型服务运行源码身份分别记录。按examples/agentx-audit-policy.json冻结20分钟、4网格、P90 TTFT10秒／TPOT50毫秒、资源最大间隔及墙钟偏移变化门槛。策略文件、auditor源码、完整evaluator manifest和DAG policy的SHA必须进入点合同assets。采集器在T0前验证这些资产；独立审计器也核对同一份策略，后验合同不得放宽门槛。示例占位SHA不能启动实测。
 2. 按原独立cache evaluator保存全部冷启动原件：旧自有进程终态、新进程、完整易失KV后端组（含启用的PD两侧、LMCache、Mooncake）、原生零计数及独立证明。模型运行时、镜像、配置、所有GPU和点cache epoch必须一致。单纯换namespace不算清空；官方算子和任务分发网关不修改。
@@ -25,6 +25,6 @@ PYTHONPATH=src python3 -m kseo.serving_agentx_auditor \
 
 独立结果置measurement_verified=true只表示原始测量及物理证据已核验；latency_slo_pass、错误与业务上线结论分别判断。采集器自己的COLLECTED及measurement_verified=false原样保留，不手改。审计失败保留原件，不能修改合同放宽条件或自动重测有效并发。审计输出放在原始点目录之外。
 6. Validator独立重建源hash块token-ID、原out目标预算和Agent依赖／等待，从原SSE判断首输出、usage、完成与错误，不信采集器success标签。TPOT及完整E2E／实际输出分位数分别重算；横轴是后者P90再求倒数，迟完成进入延迟但不进入窗口吞吐。所有错误保留；技术错误不能作为正常SLO饱和拐点。
-7. 仅已独立核验的点交给serving_curve.next_concurrency；按预冻结最大步长粗扫，再细化32／16／8／4，不低于4、不重复有效并发。每点先更新同名Best报告，再进入下一点；连续物理准备／收尾／报告确认控制器仍在接入。
+7. 仅已独立核验的点交给serving_curve.next_concurrency；按预冻结最大步长粗扫，再细化32／16／8／4，不低于4、不重复有效并发。每点先更新同名Best报告，再进入下一点；[连续控制器](agentx-continuous-scan.md)执行物理准备／收尾及报告确认；完整20分钟链路须实机验证。
 
 CPU资格包括真实socket原件及缺失DONE、提前依赖派发、预算改动反例。进程探针另在自有四卡服务上做过一次只读实机核验，覆盖9个关键进程；未发送新推理、未清KV。这些证明不替代最终Best端点、20分钟物理冷缓存或整条曲线资格。
