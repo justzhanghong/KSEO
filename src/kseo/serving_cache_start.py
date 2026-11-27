@@ -70,6 +70,9 @@ def restart_point(platform, case_id):
     (directory / 'group.json').write_bytes(path.read_bytes())
     old = deployment['model_command']
     previous = read_json(platform.mailbox / (old + '.status.json'))
+    if previous.get('status') != 'RUNNING':
+        raise KSEOError('逐点清缓存前旧后端必须仍在运行，不能掩盖已有失败')
+    write_json(directory / 'previous-status.json', previous)
     epoch = uuid.uuid4().hex
     platform.cancel(old)
     stopped = read_json(platform.mailbox / (old + '.status.json'))

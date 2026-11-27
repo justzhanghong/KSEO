@@ -19,7 +19,7 @@ def audit_cache_start(directory, *, case_id, runtime, policy):
         if manifest.get('runtime', {}).get(key) != runtime.get(key):
             raise KSEOError('冷启动不属于本次被测部署')
     files = manifest.get('files', {})
-    if not {'old-status.json', 'new-status.json', 'group.json', 'backend.log', 'cold-metrics.prom', 'cold-metrics.json'} <= set(files):
+    if not {'previous-status.json', 'old-status.json', 'new-status.json', 'group.json', 'backend.log', 'cold-metrics.prom', 'cold-metrics.json'} <= set(files):
         raise KSEOError('冷启动缺少原始进程或缓存证据')
     for name, expected in files.items():
         path = (directory / name).resolve()
@@ -49,7 +49,7 @@ def audit_cache_start(directory, *, case_id, runtime, policy):
         raise KSEOError('并未覆盖每个GPU和外部KV层')
     old = json.loads((directory / 'old-status.json').read_text())
     new = json.loads((directory / 'new-status.json').read_text())
-    if (old.get('status') != 'COMPLETED' or new.get('status') != 'RUNNING'
+    if (old.get('status') not in ('COMPLETED', 'FAILED') or new.get('status') != 'RUNNING'
             or old.get('owner') != new.get('owner') or old.get('host') != new.get('host')
             or not old.get('owner') or old.get('argv_sha256') != new.get('argv_sha256')
             or new.get('argv_sha256') != policy.get('backend_argv_sha256')
@@ -61,6 +61,14 @@ def audit_cache_start(directory, *, case_id, runtime, policy):
             or type(old.get('exit_code')) is not int
             or old.get('finished_at', float('inf')) > new.get('started_at', 0)):
         raise KSEOError('旧组退出与新组启动的原始时间/身份不符')
+    previous = json.loads((directory / 'previous-status.json').read_text())
+    cancel_time = old.get('cancel_requested_at')
+    times = [old.get('started_at'), cancel_time, old.get('finished_at'), new.get('started_at')]
+    if (previous.get('status') != 'RUNNING'
+            or any(previous.get(k) != old.get(k) for k in ('owner', 'host', 'pid', 'start_ticks', 'argv_sha256', 'started_at'))
+            or any(type(value) not in (int, float) or not math.isfinite(value) for value in times)
+            or not times[0] <= times[1] <= times[2] <= times[3]):
+        raise KSEOError('旧组缺少运行到主动取消再退出的完整原始证据')
     for status in (old, new):
         if type(status.get('pid')) is not int or status['pid'] <= 0 or not str(status.get('start_ticks', '')).isdigit():
             raise KSEOError('缺少真实后端PID/start ticks')

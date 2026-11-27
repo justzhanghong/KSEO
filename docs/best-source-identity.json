@@ -394,22 +394,22 @@
     },
     {
       "path": "docs/tpgs-cold-start.md",
-      "sha256": "dbf47643b3d07a1e80000477bcd4420dc01c486f7b24611d19dd1f52b2833b09",
+      "sha256": "c14dc0a24f7cf68b687187f0646ffe778c3b4a1ffe22b9fd28fbdd916a5ddb4d",
       "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
     },
     {
       "path": "src/kseo/serving_cache_start.py",
-      "sha256": "3a82d8a6bdaa8dccb4d68b92ab62fe8d1df5f3fdaf903710a6d5dc48fb577eba",
+      "sha256": "5c8bb9699b13a67bc7dea9e47a48a7a70dd5bb35ea9ed823ebf7e33cf4e8eab7",
       "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
     },
     {
       "path": "src/kseo/serving_cache_evaluator.py",
-      "sha256": "d5aeb3ca18c811c410cf63cfa77b2063e7c84da131e66cb6c8cbc71ba75eae85",
+      "sha256": "2bfe2f9bef23a287c66536a81ff920be035ca8eae8bf1abc81066ef353b277d7",
       "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
     },
     {
       "path": "tests/test_serving_cache_start.py",
-      "sha256": "e8f1b85345282c4b2055390f7d91de9867426af1cf866fe79cc20b2303b96f02",
+      "sha256": "39338e002572032abb9882a594cb389918723a4ebe8012c20537654081ed063e",
       "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
     }
   ],
@@ -484,6 +484,7 @@
     "scope": "每个最终性能/TPGS点重启全部自有易失KV组并独立验证；固定网关/官方vLLM核心不改，既有实测不重标为新冷曲线。",
     "gpu_qualification": "pending",
     "full_best_acceptance": false,
-    "positional_vllm_cli": true
+    "positional_vllm_cli": true,
+    "controlled_cancel_nonzero_exit": "Require previous RUNNING, matching worker process and explicit cancel/exit/start time chain; real qualification pending."
   }
 }

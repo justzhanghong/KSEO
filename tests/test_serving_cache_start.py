@@ -41,8 +41,9 @@ class ColdPointTests(unittest.TestCase):
         self.directory.mkdir()
         (self.directory / 'group.json').write_bytes(self.path.read_bytes())
         status = dict(owner='owner', host='host', argv_sha256=self.policy['backend_argv_sha256'])
+        (self.directory / 'previous-status.json').write_text(json.dumps(dict(status, status='RUNNING', pid=10, start_ticks='10', started_at=1)))
         (self.directory / 'old-status.json').write_text(json.dumps(dict(status, status='COMPLETED', pid=10,
-            start_ticks='10', exit_code=0, finished_at=2)))
+            start_ticks='10', started_at=1, cancel_requested_at=1.5, exit_code=0, finished_at=2)))
         (self.directory / 'new-status.json').write_text(json.dumps(dict(status, status='RUNNING', pid=20,
             start_ticks='20', started_at=3)))
         (self.directory / 'backend.log').write_text('\n'.join(json.dumps(dict(event='component_started',
@@ -68,6 +69,35 @@ class ColdPointTests(unittest.TestCase):
     def test_full_owned_group_and_zero_counters_pass(self):
         group_policy(self.profile)
         self.assertEqual(self.audit()['all_backend_components_restarted'], 3)
+
+    def cancelled_status(self, **changes):
+        path = self.directory / 'old-status.json'
+        value = json.loads(path.read_text()); value.update(changes)
+        path.write_text(json.dumps(value)); self.rebind()
+
+    def test_owned_cancel_nonzero_exit_is_accepted_with_full_intent_chain(self):
+        self.cancelled_status(status='FAILED', exit_code=1)
+        self.assertTrue(self.audit()['passed'])
+
+    def test_failed_without_worker_cancel_time_is_rejected(self):
+        self.cancelled_status(status='FAILED', exit_code=1, cancel_requested_at=None)
+        with self.assertRaisesRegex(KSEOError, '主动取消'): self.audit()
+
+    def test_cancel_after_exit_is_rejected(self):
+        self.cancelled_status(cancel_requested_at=2.5)
+        with self.assertRaisesRegex(KSEOError, '主动取消'): self.audit()
+
+    def test_preexisting_failure_is_not_relabelled_as_owned_reset(self):
+        path = self.directory / 'previous-status.json'
+        value = json.loads(path.read_text()); value['status'] = 'FAILED'
+        path.write_text(json.dumps(value)); self.rebind()
+        with self.assertRaisesRegex(KSEOError, '主动取消'): self.audit()
+
+    def test_cancel_evidence_from_another_process_is_rejected(self):
+        path = self.directory / 'previous-status.json'
+        value = json.loads(path.read_text()); value['pid'] = 11
+        path.write_text(json.dumps(value)); self.rebind()
+        with self.assertRaisesRegex(KSEOError, '主动取消'): self.audit()
 
     def check_positional_model(self, argv):
         self.group['components'][0]['argv'] = argv
@@ -151,7 +181,7 @@ class ColdPointTests(unittest.TestCase):
         def cancel(key):
             timeline.append('cancel')
             path = mailbox / (key + '.status.json'); value = json.loads(path.read_text())
-            value.update(status='COMPLETED', exit_code=0, finished_at=2 + count[0] * 2)
+            value.update(status='COMPLETED', exit_code=0, cancel_requested_at=1.5 + count[0] * 2, finished_at=2 + count[0] * 2)
             path.write_text(json.dumps(value))
         def queue(key, argv, env):
             self.assertEqual(argv, backend['argv']); self.assertEqual(env, backend['env'])
