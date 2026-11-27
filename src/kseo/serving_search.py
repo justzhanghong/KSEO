@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 import uuid
 
 from .serving_measure import run_case
@@ -49,6 +50,7 @@ class Search:
         if len(self.candidates)!=len(config['candidates']) or 'baseline' not in self.candidates:raise KSEOError('候选 ID 需唯一并包含 baseline')
         if type(config['repeat_groups']) is not int or config['repeat_groups']<3:raise KSEOError('代表场景需要至少3组成对重复')
         if type(config.get('require_candidate_api',True)) is not bool:raise KSEOError('候选API门禁必须为布尔值')
+        if type(config.get('point_cache_isolation',False)) is not bool:raise KSEOError('point_cache_isolation必须为布尔值')
         if self.task.get('mode')=='measured' and config.get('require_candidate_api',True) is not True:raise KSEOError('真实搜索不能关闭每轮候选API验收')
         for c in self.candidates.values():
             if file_digest(Path(c['platform_config']))!=c['platform_sha256']:raise KSEOError('候选配置发生变化')
@@ -60,14 +62,21 @@ class Search:
 
     def save(self):write_json(self.registry,self.state)
 
-    def invoke(self,candidate,stage,root,directory):
+    def invoke(self,candidate,stage,root,directory,extra=None):
         directory.mkdir(parents=True,exist_ok=True)
         from .serving_verification import lifecycle_timeout
+        if file_digest(Path(candidate['platform_config']))!=candidate['platform_sha256']:raise KSEOError('候选配置发生变化，拒绝生命周期操作')
         profile=read_json(Path(candidate['platform_config']));task={**self.task}
         write_json(directory/'platform_task.json',task);write_json(directory/'identity.json',self.identity)
         env={**os.environ,'PYTHONPATH':str(Path(__file__).resolve().parents[1]),'KSEO_RUN_DIR':str(root),'KSEO_STAGE_DIR':str(directory),'KSEO_RESULT_PATH':str(directory/'result.json'),'KSEO_IDENTITY_PATH':str(directory/'identity.json'),'KSEO_SERVING_CONTRACT':str(directory/'platform_task.json'),'KSEO_SERVING_STAGE':stage,'KSEO_OBSERVATION_PHASE':os.environ.get('KSEO_OBSERVATION_PHASE','search')}
+        env.update(extra or {})
+        timing=dict(stage=stage,identity=self.identity,platform_config_sha256=file_digest(Path(candidate['platform_config'])),
+                    phase=env['KSEO_OBSERVATION_PHASE'],cache_point=env.get('KSEO_CACHE_POINT'),
+                    started_wall_time=time.time(),started_monotonic=time.perf_counter())
         with (directory/'execution.log').open('ab') as log:
             process=subprocess.run([sys.executable,'-m','kseo.serving_platform','--config',candidate['platform_config']],env=env,cwd=str(root),stdout=log,stderr=subprocess.STDOUT,timeout=lifecycle_timeout(profile,stage))
+        timing.update(finished_wall_time=time.time(),finished_monotonic=time.perf_counter(),returncode=process.returncode)
+        write_json(directory/'lifecycle_timing.json',timing)
         if process.returncode:raise KSEOError('候选生命周期失败，见 trial 原始日志: '+stage)
         result=read_json(directory/'result.json')
         if result.get('passed') is not True or result.get('kind')!='measured' or result.get('identity')!=self.identity:raise KSEOError('候选生命周期结果身份/状态无效')
@@ -110,6 +119,15 @@ class Search:
         return dict(directory=str(directory.relative_to(self.root)),result_sha256=file_digest(directory/'result.json'),evidence=evidence,independent=independent)
 
     def trial(self,candidate,group,cases):
+        isolated=self.config.get('point_cache_isolation',False)
+        if self.task.get('mode')=='measured' and not isolated:
+            raise KSEOError('新实测搜索必须启用point_cache_isolation，禁止继承上一测试点的KV')
+        profile=read_json(Path(candidate['platform_config']))
+        if isolated:
+            from .serving_cache_start import group_policy
+            group_path,_,_=group_policy(profile)
+            if not any(a['path']==str(group_path) and a['sha256']==file_digest(group_path) for a in self.task.get('assets',{}).values()):
+                raise KSEOError('候选逐点冷启动后端组必须由父合同独立冻结')
         cid=candidate['id'];name=f'group-{group}-{cid}';root=self.stage/name
         if root.exists():raise KSEOError('不覆盖或静默重试已有搜索 trial')
         root.mkdir(parents=True)
@@ -133,14 +151,47 @@ class Search:
                 if not trial['oracle']['independent']['passed']:raise KSEOError('局部oracle独立原始数据验收失败')
                 deployment=self.reset_after_local_validation(candidate,root,trial)
             trial['api']=self.accept_candidate_api(candidate,root,root/'api',trial,deployment);self.save()
-            self.invoke(candidate,'observe_start',root,root/'observe_start');observing=True
+            if not isolated:self.invoke(candidate,'observe_start',root,root/'observe_start');observing=True
             for case in cases:
                 out=root/'benchmark'/case['id'];gpu_count=deployment.get('active_gpu_count',read_json(Path(candidate['platform_config'])).get('resources',self.task['resources'])['gpu_count'])
                 identity=dict(run_id=self.identity['run_id'],trial_id=name,candidate_id=cid,group=group,deployment_id=deployment['deployment_id'],contract_sha256=self.identity['contract_sha256'])
-                summary=run_case(case,self.dataset.parent,out,deployment['endpoint'],gpu_count=gpu_count,identity=identity,metrics_url=deployment['endpoint'].rsplit('/v1/',1)[0]+'/metrics')
+                cold_record=None
+                if isolated:
+                    from .serving_cache_evaluator import audit_cache_start
+                    cold_stage=root/('cache_start-'+case['id'])
+                    cold=self.invoke(candidate,'cache_start',root,cold_stage,extra={'KSEO_CACHE_POINT':case['id']})
+                    detail=cold.get('cache_start',{});cold_dir=(cold_stage/detail.get('directory','')).resolve()
+                    if not cold_dir.is_relative_to(cold_stage.resolve()) or file_digest(cold_dir/'manifest.json')!=detail.get('sha256'):
+                        raise KSEOError('候选冷启动证据目录或摘要无效')
+                    if cold.get('runtime')!=deployment:raise KSEOError('逐点清KV改变了候选部署身份')
+                    checked=audit_cache_start(cold_dir,case_id=case['id'],runtime=deployment,policy=profile['benchmark_cache_start'])
+                    for previous in trial['cases'].values():
+                        old=previous['cache_start']['independent']
+                        if any(old[k]==checked[k] for k in ('epoch','model_command','new_process')):
+                            raise KSEOError('不同候选测试点复用了清缓存进程或epoch')
+                    if trial['cases']:
+                        previous=next(reversed(trial['cases'].values()))['cache_start']['independent']
+                        if read_json(cold_dir/'manifest.json')['previous_model_command']!=previous['model_command']:
+                            raise KSEOError('候选冷启动未延续上一测试点的后端身份')
+                    identity.update(cache_epoch=checked['epoch'],cache_start_sha256=checked['manifest_sha256'])
+                    cold_record=dict(directory=str(cold_dir.relative_to(self.root)),independent=checked)
+                    phase='search-'+case['id'];start=root/('observe_start-'+case['id']);stop=root/('observe_stop-'+case['id'])
+                    extra={'KSEO_OBSERVATION_PHASE':phase,'KSEO_CACHE_POINT':case['id']}
+                    self.invoke(candidate,'observe_start',root,start,extra=extra)
+                try:
+                    summary=run_case(case,self.dataset.parent,out,deployment['endpoint'],gpu_count=gpu_count,identity=identity,metrics_url=deployment['endpoint'].rsplit('/v1/',1)[0]+'/metrics')
+                finally:
+                    if isolated:self.invoke(candidate,'observe_stop',root,stop,extra=extra)
                 independent=audit_case(out,case,dataset_root=self.dataset.parent,gpu_count=gpu_count,expected_identity=identity,require_protocol=True,require_metrics=True)
-                trial['cases'][case['id']]=dict(directory=str(out.relative_to(self.root)),summary=summary,independent=independent);self.save()
                 if not independent['passed'] or not matches_report(independent,summary):raise KSEOError('搜索trial原始统计无效')
+                record=dict(directory=str(out.relative_to(self.root)),summary=summary,independent=independent)
+                if isolated:
+                    from .serving_evaluator import audit_search_point
+                    record.update(cache_start=cold_record,observation=dict(start_directory=str(start.relative_to(self.root)),stop_directory=str(stop.relative_to(self.root))))
+                    record['point_audit']=audit_search_point(self.root,profile,deployment,case['id'],record,self.identity,profile_sha256=candidate['platform_sha256'])
+                    if any(previous['point_audit']['observer_key']==record['point_audit']['observer_key'] for previous in trial['cases'].values()):
+                        raise KSEOError('不同候选测试点复用了同一个监控采样器')
+                trial['cases'][case['id']]=record;self.save()
             trial['status']='COMPLETED';self.save()
         except Exception as exc:
             trial.update(status='FAILED',error_type=type(exc).__name__);self.save()

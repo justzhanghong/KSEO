@@ -269,7 +269,11 @@ class ServingRunner(Runner):
             if key.startswith('observe_stop-'):
                 runtime=result['runtime'];fresh=audit_observation(Path(runtime['directory']),[k.split(':',1)[1] for k in self.state['results']['deploy']['runtime']['gpu_uuids']])
                 checks.append(dict(name=key,passed=fresh['passed'],details=fresh));observed.add(runtime['phase'])
-        checks.append(dict(name='observation_phase_coverage',passed={'benchmark','stability'}<=observed))
+        expected_phases={'benchmark','stability'}
+        if self.config['workflow']=='best':
+            expected_phases={'stability'}|{'benchmark-'+case['id'] for case in data['cases'] if case['capability']=='SUPPORTED'}
+        checks.append(dict(name='observation_phase_coverage',passed=expected_phases<=observed,
+                           expected=sorted(expected_phases),observed=sorted(observed)))
         from ..serving_acceptance import audit_api
         api=audit_api(self.root/'steps/api')
         for check in self.state.get('results',{}).get('api',{}).get('checks',{}).values():

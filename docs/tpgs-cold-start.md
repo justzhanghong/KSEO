@@ -33,9 +33,23 @@ BSEO父合同新增必需的`cache_start` adapter，指向选中配置的生命�
 
 无外部池时只声明GPU层；有外部池时全部相关层均须覆盖，Mooncake地址必须指向同组自有主服务。当前实现拒绝未知外部／持久池；这些场景需要完整且独立验证的清理adapter，不能假定重启模型已清空外部存储。不得停止其他任务或清理他人的池。
 
+## 候选搜索与历史数据
+
+新的实测候选搜索合同必须声明：
+
+```json
+{"point_cache_isolation":true,"require_candidate_api":true,"repeat_groups":3}
+```
+
+每个候选profile同样提供上面的完整缓存层声明，后端组须由父合同冻结。API及局部oracle通过后，每个case依次执行独立清空、启动本点observer、发送请求、停止observer和独立校验。每点保存自己的epoch、后端进程及监控窗口，复用旧进程、错误case/epoch、缺层、提前发送或缺少任一点监控均不能通过。
+
+监控启动和停止以控制器主机的monotonic时间包围请求窗口；不把远端NVML墙钟当成与客户端自动同步。最终Best验收要求全部合法benchmark点各自的监控phase，以及稳定性监控；旧的整段benchmark标签不能填补缺失点。
+
+新实测trial不能关闭该门禁。完整历史trial可按冻结合同继续只读审计和复盘，结果明确保留原缓存协议，不改成逐点冷曲线。最终矩阵支持点边界暂停；搜索保留trial边界暂停，中断trial不原地重试。
+
 ## 控制与验收
 
-每点执行：范围／冻结输入核对 → 旧后端组退出 → 同配置启动全部模型和缓存组件 → 原网关恢复 → 独立清空验收 → observer与closed-loop正式请求 → raw绑定复核 → 停止该点observer并更新报告。支持点边界暂停；中断点保留，不在热缓存状态静默重试。
+每点执行：范围／冻结输入核对 → 旧后端组退出 → 同配置启动全部模型和缓存组件 → 原网关恢复 → 独立清空验收 → observer与closed-loop正式请求 → 停止该点observer → 独立复核raw绑定和监控窗口 → 更新报告。中断点保留，不在热缓存状态静默重试。
 
 `cold-start/`保存group原文、旧／新worker状态、全部组件启动日志、原生metrics、网关恢复观测和manifest。独立evaluator核对真实退出、新PID/start ticks、相同argv、全缓存层覆盖，以及计时前running／waiting／生成token／TTFT计数／ITL计数均为0。
 

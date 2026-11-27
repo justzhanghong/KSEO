@@ -252,8 +252,21 @@
     {
       "path": "src/kseo/workflows/serving.py",
       "executed_sha256": "9864169b6378b3293a7fa545162f825e902a2bf39237f1fcb100b9634aad86a9",
-      "delivered_sha256": "7ca696578e7d3b501a45eeb108021583e6e01765c546193b5e44d8fd874c3255",
-      "reason": "BSEO逐性能/TPGS点清空全部自有易失KV后端组，新增独立冷启动门禁；旧Source7/9运行按原身份保留。"
+      "delivered_sha256": "60729509edd11ed2f0880e6daeec1e6fa4938daead1edc85e04fd7028a06cca4",
+      "reason": "BSEO逐性能/TPGS点清空全部自有易失KV后端组，新增独立冷启动门禁；旧Source7/9运行按原身份保留。；未来候选逐case冷启动、独立请求/监控绑定及最终逐点phase覆盖。",
+      "source13_sha256": "7ca696578e7d3b501a45eeb108021583e6e01765c546193b5e44d8fd874c3255"
+    },
+    {
+      "path": "src/kseo/serving_search.py",
+      "executed_sha256": "115a40c1ce9d104d584776a5a6dcdce4c1fdf0def59282ba3cf71b8d364c1d13",
+      "delivered_sha256": "7437706bce901c065b96aac3295cb978c021347088e735d0eea8601402b79df3",
+      "reason": "未来候选逐case冷启动、独立请求/监控绑定；历史Source7/13测量身份不变。"
+    },
+    {
+      "path": "src/kseo/serving_evaluator.py",
+      "executed_sha256": "5a43f2c2734c5360a366d759a72fddd303d434517024ee3d5a8e5d96732272da",
+      "delivered_sha256": "296695a547966ccd4eff64359338b786f93623dbcb56e063b3af008a68f6bd54",
+      "reason": "未来候选逐case冷启动、独立请求/监控绑定；历史Source7/13测量身份不变。"
     }
   ],
   "scope": "默认持续观测原完整文件校验命令，显式上限仍生效；旧实测按真实源码分别保留，新源码完整模型workflow验收待完成。",
@@ -396,7 +409,7 @@
     },
     {
       "path": "docs/tpgs-cold-start.md",
-      "sha256": "99b7bdb96f64ecd7e145ee01930851b5c4336fa592b7378a0a6187d6340519c4",
+      "sha256": "d0fc6c5f1541acf921a5035cf4b930c84d9700c53f77219337368b00a1517d3a",
       "scope": "逐点清KV控制与独立验收；四A800非PD共享池8K C1/C2实机资格已通过，最终Best全量验收另行记录。"
     },
     {
@@ -423,6 +436,11 @@
       "path": "docs/cold-point-qualification.md",
       "sha256": "4eaef2516b67bcf3d076456e554fc723323745de5ac648096e81ff4f13a344d5",
       "scope": "仅已绑定原始数据的代表性实机资格；无新模型运行或最终验收宣称。"
+    },
+    {
+      "path": "tests/test_serving_search_cold.py",
+      "sha256": "b665ed31d5840713e915f983c2fd4141975981134ef65bd632a9048336c8ab8a",
+      "scope": "新候选逐点冷缓存和监控边界的说明或CPU负例；实机集成另验。"
     }
   ],
   "historical_accepted_execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f",
@@ -705,5 +723,19 @@
         "final_best_acceptance": false
       }
     }
+  },
+  "search_point_cache_support": {
+    "point_cache_isolation": true,
+    "modified_execution_modules": {
+      "src/kseo/serving_search.py": "7437706bce901c065b96aac3295cb978c021347088e735d0eea8601402b79df3",
+      "src/kseo/serving_evaluator.py": "296695a547966ccd4eff64359338b786f93623dbcb56e063b3af008a68f6bd54",
+      "src/kseo/workflows/serving.py": "60729509edd11ed2f0880e6daeec1e6fa4938daead1edc85e04fd7028a06cca4"
+    },
+    "unchanged_source13_execution_python": 53,
+    "real_integrated_search_qualification": "PENDING",
+    "historical_four_long_points_execution_source_sha256": "dd028f70d4269e1562e238dbd28b931dcf43df2b0cad5690588ac7fe3e1aaa8e",
+    "historical_data_relabelled": false,
+    "all_new_points_require_observation": true,
+    "final_best_acceptance": false
   }
 }

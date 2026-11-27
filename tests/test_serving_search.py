@@ -11,7 +11,7 @@ class SearchTests(unittest.TestCase):
  def test_candidate_api_failure_blocks_benchmark_and_cleans_own_trial(self):
   with tempfile.TemporaryDirectory() as temp:
    root=Path(temp);stage=root/'steps/search';stage.mkdir(parents=True);profile=root/'platform.json';write_json(profile,dict(resources=dict(gpu_count=2)))
-   search=object.__new__(Search);search.root=root;search.stage=stage;search.dataset=root/'manifest.json';search.identity=dict(run_id='synthetic',contract_sha256='a'*64);search.task=dict(resources=dict(gpu_count=2));search.state=dict(trials=[]);search.save=Mock()
+   search=object.__new__(Search);search.root=root;search.stage=stage;search.dataset=root/'manifest.json';search.identity=dict(run_id='synthetic',contract_sha256='a'*64);search.task=dict(resources=dict(gpu_count=2));search.config={};search.state=dict(trials=[]);search.save=Mock()
    runtime=dict(deployment_id='new',active_gpu_count=2,endpoint='http://fixture/v1/completions');search.invoke=Mock(side_effect=lambda candidate,name,*args:dict(runtime=runtime) if name=='deploy' else dict(passed=True))
    candidate=dict(id='baseline',platform_config=str(profile))
    with patch.object(search,'accept_candidate_api',side_effect=KSEOError('synthetic failed API'),create=True) as acceptance:

@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 import statistics
+from .util import KSEOError
 
 
 def _rows(path):
@@ -150,10 +151,61 @@ def audit_next_token_oracle(result_path,contract_path,expected_identity=None):
     return dict(passed=not issues,issues=sorted(set(issues)),samples=len(observed),role='evaluator',basis='independent HTTP/logprob/cache recomputation; accuracy not evaluated')
 
 
+def audit_search_point(root,profile,runtime,case_id,record,identity,*,profile_sha256):
+    """独立核验候选冷点及同控制器时钟上的逐点监控窗口。"""
+    from .serving_cache_evaluator import audit_cache_start,audit_point_requests
+    from .serving_measure import audit_observation
+    from .util import KSEOError
+    root=Path(root).resolve()
+    def inside(value):
+        path=(root/value).resolve()
+        if not path.is_relative_to(root):raise KSEOError('候选冷点证据超出本运行')
+        return path
+    detail=record.get('cache_start',{});cold_dir=inside(detail.get('directory',''))
+    proof=audit_cache_start(cold_dir,case_id=case_id,runtime=runtime,policy=profile['benchmark_cache_start'])
+    if proof!=detail.get('independent'):raise KSEOError('候选冷点保存结果与独立证据不一致')
+    directory=inside(record['directory']);linked=audit_point_requests(directory,proof,runtime)
+    requests=list(_rows(directory/'requests.jsonl'))
+    observation=record.get('observation',{})
+    start_dir=inside(observation.get('start_directory',''));stop_dir=inside(observation.get('stop_directory',''))
+    expected_phase='search-'+case_id;captured=[];timings=[]
+    for stage,path in [('observe_start',start_dir),('observe_stop',stop_dir)]:
+        raw=json.loads((path/'result.json').read_text());timing=json.loads((path/'lifecycle_timing.json').read_text())
+        if (raw.get('kind')!='measured' or raw.get('passed') is not True or raw.get('identity')!=identity
+            or timing.get('identity')!=identity or timing.get('stage')!=stage or timing.get('phase')!=expected_phase
+            or timing.get('cache_point')!=case_id or timing.get('returncode')!=0
+            or timing.get('platform_config_sha256')!=profile_sha256):
+            raise KSEOError('候选逐点监控身份或阶段不匹配')
+        for name in ('started_wall_time','finished_wall_time','started_monotonic','finished_monotonic'):
+            value=timing.get(name)
+            if type(value) not in (int,float) or not math.isfinite(value):raise KSEOError('候选逐点监控缺少真实时间窗口')
+        if timing['finished_monotonic']<timing['started_monotonic']:raise KSEOError('候选监控时序无效')
+        captured.append(raw['runtime']);timings.append(timing)
+    first,last=captured;start,stop=timings
+    if (first.get('phase')!=expected_phase or last.get('phase')!=expected_phase
+        or first.get('key')!=last.get('key') or not first.get('key')
+        or first.get('stopped') is not False or last.get('stopped') is not True
+        or Path(first.get('directory','')).resolve()!=(start_dir/'observation').resolve()
+        or first.get('directory')!=last.get('directory')):
+        raise KSEOError('候选逐点监控复用了其他点的采样器或目录')
+    if (start['started_wall_time']<proof['ready_wall_time']
+        or start['finished_monotonic']>min(row['start_monotonic'] for row in requests)
+        or stop['started_monotonic']<max(row['end_monotonic'] for row in requests)):
+        raise KSEOError('候选监控窗口未完整包围空KV后的请求')
+    observed=audit_observation(Path(last['directory']),[key.split(':',1)[1] for key in runtime['gpu_uuids']])
+    if not observed['passed']:raise KSEOError('候选逐点GPU采样或模型日志独立验收失败')
+    return dict(passed=True,cache_start=proof,request_binding=linked,observation=observed,
+                observer_key=last['key'],observer_directory=last['directory'],
+                controller_start=start,controller_stop=stop,
+                timing_basis='同一控制器主机的monotonic窗口；不假设远端NVML墙钟同步')
+
+
 def audit_search(root,config,task,result):
     """独立读取全部候选 raw；不调用搜索器的聚合、排名或统计实现。"""
     manifest_path=Path(task['dataset_manifest']);data=json.loads(manifest_path.read_text());by_id={c['id']:c for c in data['cases']}
     case_ids=config['representative_cases'];issues=[];audited=[]
+    isolated=config.get('point_cache_isolation',False)
+    if type(isolated) is not bool:issues.append('invalid_point_cache_isolation')
     if task.get('mode')=='measured' or config.get('require_post_measurement_review',False):
         # 独立计算绑定摘要，不调用搜索器的复盘门禁。
         try:
@@ -212,13 +264,28 @@ def audit_search(root,config,task,result):
                 except (OSError,ValueError,KeyError,TypeError):correct=False
                 if not correct:valid=False;issues.append('candidate_api:'+cid+':'+str(trial['group']))
             from .serving_measure import audit_observation
-            observation=trial.get('observation',{}).get('runtime',{});directory=Path(observation.get('directory','')).resolve()
-            if not directory.is_relative_to(root.resolve()) or not audit_observation(directory,[k.split(':',1)[1] for k in trial['deployment']['gpu_uuids']])['passed']:valid=False
+            epochs=set();commands=set();processes=set();observers=set();previous_command=None
+            if not isolated:
+                observation=trial.get('observation',{}).get('runtime',{});directory=Path(observation.get('directory','')).resolve()
+                if not directory.is_relative_to(root.resolve()) or not audit_observation(directory,[k.split(':',1)[1] for k in trial['deployment']['gpu_uuids']])['passed']:valid=False
             for case_id,record in trial['cases'].items():
                 directory=(root/record['directory']).resolve()
                 if not directory.is_relative_to(root.resolve()):raise ValueError('search raw escapes run directory')
                 deployment=trial['deployment'];gpu_count=deployment['active_gpu_count']
                 identity=dict(run_id=result['identity']['run_id'],trial_id=f"group-{trial['group']}-{cid}",candidate_id=cid,group=trial['group'],deployment_id=deployment['deployment_id'],contract_sha256=result['identity']['contract_sha256'])
+                if isolated:
+                    try:
+                        profile_config=json.loads(Path(profile['platform_config']).read_text())
+                        point=audit_search_point(root,profile_config,deployment,case_id,record,result['identity'],profile_sha256=profile['platform_sha256'])
+                        cold=point['cache_start'];process=(cold['new_process']['pid'],cold['new_process']['start_ticks'])
+                        if cold['epoch'] in epochs or cold['model_command'] in commands or process in processes or point['observer_key'] in observers:
+                            raise ValueError('reused point process/epoch/observer')
+                        manifest=json.loads((root/record['cache_start']['directory']/'manifest.json').read_text())
+                        if previous_command is not None and manifest['previous_model_command']!=previous_command:raise ValueError('broken backend chain')
+                        epochs.add(cold['epoch']);commands.add(cold['model_command']);processes.add(process);observers.add(point['observer_key']);previous_command=cold['model_command']
+                        identity.update(cache_epoch=cold['epoch'],cache_start_sha256=cold['manifest_sha256'])
+                    except (OSError,ValueError,KeyError,TypeError,KSEOError):
+                        valid=False;issues.append('candidate_cold_point:'+cid+':'+str(trial['group'])+':'+case_id)
                 fresh=audit_case(directory,by_id[case_id],dataset_root=manifest_path.parent,gpu_count=gpu_count,expected_identity=identity,require_protocol=True,require_metrics=True)
                 if not fresh['passed'] or not matches_report(fresh,record['summary']):valid=False
                 summaries[case_id]=fresh
@@ -258,7 +325,9 @@ def audit_search(root,config,task,result):
         if metric not in directions or direction not in ('min','max'):raise ValueError('invalid frozen scenario selection')
         selected=sorted(frontier,key=lambda c:((1 if direction=='min' else -1)*c['measurements'][case_id][metric],c['id']))[0]['id'];saved=json.loads((root/'search_selection.json').read_text())
         if result.get('selected')!=selected or saved.get('candidate_id')!=selected or set(saved.get('pareto',[]))!={c['id'] for c in frontier}:issues.append('threshold_free_selection_mismatch')
-    return dict(passed=not issues,issues=sorted(set(issues)),candidates=audited,role='evaluator',basis='independent raw and inclusive statistics; independent per-round aggregation, Pareto and single-scenario selection; no cross-scenario weights')
+    return dict(passed=not issues,issues=sorted(set(issues)),candidates=audited,role='evaluator',
+                cache_start_protocol='independent_per_case_owned_volatile_group' if isolated else 'original_contract_not_relabelled_cold',
+                basis='independent raw and inclusive statistics; independent per-round aggregation, Pareto and single-scenario selection; no cross-scenario weights')
 
 
 def main():
