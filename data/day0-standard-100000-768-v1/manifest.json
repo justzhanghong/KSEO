@@ -1,0 +1,27 @@
+{
+  "schema": "standard_service_payloads_v1",
+  "kind": "synthetic_not_model_measurement",
+  "input_tokens": 100000,
+  "output_tokens": 768,
+  "concurrency": 21,
+  "minimum_load_seconds": 900,
+  "requests": 1008,
+  "source_fixture_sha256": "331f18783c2d1a0616fcd78c40265e367ba9565ebf911d501d3f419dd9d5de14",
+  "source_token_count": 82051,
+  "tokenizer_files": {
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "config.json": "d1142a190531baf2bf63bb3c9841b066e051782a354a011bc63deea669f3b3f2",
+    "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+    "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715"
+  },
+  "tokenizer_verified": true,
+  "payload_file": "requests.jsonl.gz",
+  "payload_sha256": "04cf482e55a490d79b366f1bcf3c5b300bb10f222b43f9b1f677e4f89fb4af2f",
+  "generator_sha256": "4a6c17b4e740562b630bd674d4c8d02ce5f129174c7d26fb4908a684a0d58da3",
+  "cache_policy": "distinct per-request prefix; nominal p0; actual native cache usage must be measured",
+  "protocol": "Anthropic Messages through unchanged task-dispatch gateway and model-side converter",
+  "thinking": "enabled; unchanged official template",
+  "fixed_output": "max_tokens=768; demand long answer; actual 768 checked, no hidden retry or EOS relabel",
+  "actual_common_prefix_tokens": 3,
+  "elapsed_seconds": 848.1473829040187
+}

@@ -224,7 +224,21 @@ def audit_search(root,config,task,result):
         except (OSError,ValueError,KeyError,TypeError):issues.append('post_measurement_review')
     require_api=config.get('require_candidate_api',True)
     if type(require_api) is not bool or (task.get('mode')=='measured' and require_api is not True):issues.append('candidate_api_disabled_for_measured')
-    if config['repeat_groups']<3 or not {65536,131072}<={by_id[c]['body_tokens'] for c in case_ids}:issues.append('representative_coverage')
+    if config['repeat_groups']<3:issues.append('representative_repeat_groups')
+    if config.get('execution_phase','legacy_full')=='optimization':
+        # 独立读取完整payload，不调用候选搜索器的范围验证。
+        if config.get('max_input_tokens')!=100000 or config['final_selection']['case_id'] not in case_ids:issues.append('optimization_policy')
+        for cid in case_ids:
+            case=by_id[cid];path=manifest_path.parent/case['file']
+            try:
+                if hashlib.sha256(path.read_bytes()).hexdigest()!=case['sha256']:raise ValueError('digest')
+                with __import__('gzip').open(path,'rt') as stream:payloads=[json.loads(line) for line in stream]
+                if len(payloads)!=case['requests'] or case['capability']!='SUPPORTED':raise ValueError('coverage')
+                for row in payloads:
+                    n=row['input_tokens'];tokens=row['payload']['prompt']
+                    if type(n) is not int or not 0<n<=100000 or not isinstance(tokens,list) or len(tokens)!=n or any(type(t) is not int or t<0 for t in tokens):raise ValueError('actual input')
+            except (OSError,ValueError,KeyError,TypeError):issues.append('optimization_actual_input:'+cid)
+    elif config.get('execution_phase','legacy_full')!='legacy_full' or not {65536,131072}<={by_id[c]['body_tokens'] for c in case_ids}:issues.append('representative_coverage')
     profiles={c['id']:c for c in config['candidates']}
     if {c['id'] for c in result['candidates']}!=set(profiles):issues.append('candidate_coverage')
     for candidate in result['candidates']:

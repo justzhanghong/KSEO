@@ -61,6 +61,16 @@ def validate_contract(config):
         if not config.get('baseline_bundle') or not config.get('search_contract'):raise KSEOError('BSEO 需要 DSEO baseline_bundle 和独立冻结的 search_contract')
         for path in (config['baseline_bundle'],config['search_contract']):
             if path not in {v['path'] for v in config['assets'].values()}:raise KSEOError('BSEO 基线与搜索合同必须由父合同冻结')
+    phase=config.get('execution_phase','full')
+    if phase not in ('full','optimization') or (phase=='optimization' and config['workflow']!='best'):
+        raise KSEOError('execution_phase仅Best允许optimization')
+    if config['workflow']=='best':
+        search_path=Path(config['search_contract'])
+        if phase=='optimization' or read_json(search_path).get('execution_phase')=='optimization':
+            asset=next(a for a in config['assets'].values() if a['path']==str(search_path))
+            if file_digest(search_path)!=asset['sha256']:raise KSEOError('优化搜索合同摘要不符')
+            if phase!='optimization' or read_json(search_path).get('execution_phase')!='optimization':
+                raise KSEOError('父合同与搜索合同必须同时冻结optimization阶段')
     if config.get('business_contract_asset'):
         name=config['business_contract_asset']
         if name not in config['assets'] or 'business_acceptance' not in config['adapters']:
@@ -69,6 +79,8 @@ def validate_contract(config):
         asset=config['assets'][name]
         if file_digest(Path(asset['path']))!=asset['sha256']:raise KSEOError('业务合同资产摘要不符')
         validate_business(read_json(Path(asset['path'])))
+        if config['workflow']=='day0' and 'launch_conclusion_tests' not in config['adapters']:
+            raise KSEOError('新Day0交付须提供launch_conclusion_tests，先测上线结论依赖项')
     return config
 
 
@@ -346,7 +358,7 @@ class ServingRunner(Runner):
             else:
                 self.config=validate_contract(read_json(self.root/'task.json'));self.state=read_json(self.root/'state.json')
                 if digest(self.config)!=self.state['contract_sha256']:raise KSEOError('运行合同被修改')
-                if self.state['status']=='COMPLETED':return self.state
+                if self.state['status'] in ('COMPLETED','OPTIMIZATION_COMPLETE'):return self.state
                 if self.state['status']=='FAILED' or self.state['status'].endswith('_CLEANED'):raise KSEOError('失败轮保留；先 serving-cleanup，再以新运行完成修复后完整验证')
                 if (self.root/'pause.request').exists():raise KSEOError('恢复前请移除 pause.request')
                 self.state['charged_at']=time.time();self.state['status']='RESUMING';self.state['resume_count']=self.state.get('resume_count',0)+1;self.event('workflow_resume')
@@ -359,10 +371,16 @@ class ServingRunner(Runner):
                     if self.config['workflow']=='best':
                         if not self._search():
                             self.state['status']='PAUSED';self.save();return self.state
+                    if self.config.get('execution_phase')=='optimization':
+                        # 搜索每个trial已归属清理且独立审计通过；不进入最终全量验证。
+                        lease['clean']=True;self.state['status']='OPTIMIZATION_COMPLETE'
+                        self.state['final_validation_deferred']=True;self.save()
+                        self.event('optimization_complete_final_validation_deferred');return self.state
                     if 'preflight' not in self.state['results']:self._adapter('preflight')
                     if 'deploy' not in self.state['results']:self._adapter('deploy')
                     endpoint=self.state['results']['deploy']['runtime']['endpoint']
                     if 'api' not in self.state['results']:self._adapter('api',extra={'KSEO_SERVICE_ENDPOINT':endpoint})
+                    self._launch_conclusion_tests(endpoint)
                     for kind in ('benchmark','stability'):
                         if not self._cases(kind,endpoint):return self.state
                     if self.config.get('business_contract_asset') and 'business_acceptance' not in self.state['results']:
@@ -397,6 +415,13 @@ class ServingRunner(Runner):
                 self.save();self.state['charged_at']=None;self.save();self.report()
             return self.state
 
+    def _launch_conclusion_tests(self,endpoint):
+        # 完整业务审计仍在末尾；先采集第0章必需的增量测试证据。
+        if (self.config['workflow']=='day0' and self.config.get('business_contract_asset')
+                and 'launch_conclusion_tests' not in self.state['results']):
+            self._adapter('launch_conclusion_tests',extra={'KSEO_SERVICE_ENDPOINT':endpoint,
+                'KSEO_BUSINESS_CONTRACT':self.config['assets'][self.config['business_contract_asset']]['path']})
+
     def _search(self):
         # Search is separately frozen and must emit raw-backed comparisons. Implementations
         # can add candidates without a numeric cap; the terminal review explains coverage.
@@ -415,5 +440,5 @@ class ServingRunner(Runner):
         if not audited['passed']:raise KSEOError('搜索候选独立raw复算失败')
         frontier=pareto(candidates)
         if result.get('selected') not in frontier:raise KSEOError('最终选择不在有效Pareto集合')
-        self.state['best']=dict(selected=result['selected'],pareto=frontier,selection_basis='64K/128K逐场景Pareto；最终验证对象按冻结单场景规则选择，无跨场景权重或性能阈值',recommendations=result.get('recommendations',[]),independent_audit=audited);self.save()
+        self.state['best']=dict(selected=result['selected'],pareto=frontier,selection_basis='冻结代表场景逐场景Pareto；优化阶段实际输入≤100000；最终验证对象按冻结单场景规则选择，无跨场景权重或性能阈值',recommendations=result.get('recommendations',[]),independent_audit=audited);self.save()
         return True

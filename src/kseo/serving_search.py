@@ -235,7 +235,8 @@ class Search:
     def run(self):
         from .workflows.serving import pareto
         by_id={c['id']:c for c in self.data['cases']};cases=[by_id[c] for c in self.config['representative_cases']]
-        if not {65536,131072}<={c['body_tokens'] for c in cases} or any(c['capability']!='SUPPORTED' for c in cases):raise KSEOError('代表场景必须包含合法64K和128K')
+        from .serving_execution_policy import validate_representatives
+        validate_representatives(self.config,cases,self.dataset.parent)
         if not self.config.get('research_sources') or not self.config.get('technique_applicability') or not self.config.get('terminal_review'):raise KSEOError('搜索缺少研究、适用性及终止复盘')
         if self.task.get('mode')!='measured' and not self.config.get('require_post_measurement_review',False) and self.config['terminal_review'].get('unresolved_high_value'):raise KSEOError('仍有未处理的高收益方向，不能声明搜索完成')
         order=list(self.candidates)

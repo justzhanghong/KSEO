@@ -1,0 +1,17 @@
+{
+  "role": "evaluator",
+  "kind": "synthetic_payload_validation_not_model_measurement",
+  "passed": true,
+  "requests": 1008,
+  "actual_input_tokens": 100000,
+  "output_budget_tokens": 768,
+  "thinking": "enabled",
+  "payload_sha256": "04cf482e55a490d79b366f1bcf3c5b300bb10f222b43f9b1f677e4f89fb4af2f",
+  "manifest_sha256": "84e04d2ff2d4397f0055d81a869ff7b7ac1645264f01a9ac782e3c68a48bcffa",
+  "actual_first_prompt_common_prefix_min": 3,
+  "actual_first_prompt_common_prefix_max": 3,
+  "actual_backend_tokens_still_require_validation": true,
+  "elapsed_seconds": 239.58386462100316,
+  "audit_source_sha256": "8ab05d8b866a827d956b50fcb7f21e1ab1e5e60360e9b1a5c87529a2e69061de",
+  "generator_reused": false
+}

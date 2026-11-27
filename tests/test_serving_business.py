@@ -94,6 +94,8 @@ class BusinessAcceptanceTests(unittest.TestCase):
         p=self.root/'contract.json';p.write_text(json.dumps(self.contract))
         c['assets']['business']=dict(path=str(p),sha256=file_digest(p))
         c['adapters']['business_acceptance']=copy.deepcopy(c['adapters']['api'])
+        with self.assertRaises(KSEOError):validate_contract(c)
+        c['adapters']['launch_conclusion_tests']=copy.deepcopy(c['adapters']['api'])
         validate_contract(c)
 
 if __name__=='__main__':unittest.main()
