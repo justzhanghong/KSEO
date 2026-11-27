@@ -1,5 +1,5 @@
 {
-  "status": "TPGS_COLD_POINT_FULL_GPU_VALIDATION_PENDING",
+  "status": "TPGS_REPRESENTATIVE_COLD_POINTS_PASSED_FULL_WORKFLOW_PENDING",
   "execution_source_sha256": "17a67c3887929bd51303d387ad1243483debdf33e4d33ed29e79246d321b5f00",
   "execution_manifest_sha256": "6e026ba55e5869c8f42fc7f2551832fcadb8e8c0d5abff73a9758cbc59f20be6",
   "execution_files": {
@@ -494,11 +494,11 @@
       "src/kseo/serving_cache_evaluator.py"
     ],
     "scope": "每个最终性能/TPGS点清空全部自有易失KV组；固定网关源码配置/官方核心算子。四A800非PD共享池8K C1/C2代表性资格已通过；完整长上下文曲线与最终Best仍待。",
-    "gpu_qualification": "pending",
+    "gpu_qualification": "representative_4xa800_nonpd_8k_c1_c2_30_requests_passed",
     "full_best_acceptance": false,
     "positional_vllm_cli": true,
-    "controlled_cancel_nonzero_exit": "Require previous RUNNING, matching worker process and explicit cancel/exit/start time chain; real qualification pending.",
-    "owned_gateway_quiescence": "At point boundaries suspend/resume only the owned test gateway with same PID/start ticks/argv; freeze gateway source/config; original native counters still zero; actual GPU qualification pending.",
+    "controlled_cancel_nonzero_exit": "Qualified on the representative real-GPU run: previous RUNNING plus matching worker process and explicit cancel/exit/start time chain; nonzero controlled exit retained.",
+    "owned_gateway_quiescence": "Qualified on the representative real-GPU run: same owned test gateway PID/start ticks/argv suspended/resumed, original native counters zero; gateway source/config unchanged.",
     "interrupted_quiescence_cleanup": "Identity-checked cleanup resumes own gateway before terminating it.",
     "representative_real_gpu_qualification": {
       "kind": "measured_representative_cache_isolation_qualification",
