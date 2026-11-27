@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import multiprocessing
+from multiprocessing.util import Finalize
 import os
 import sys
 import time
@@ -14,7 +15,7 @@ import zlib
 # During preparation --source supplies the exact workflow checkout.
 
 def initialize(source,index,model,tokenizer_files):
-    global db,tokenizer,convert,audit_one
+    global db,tokenizer,convert,audit_one,db_finalizer
     os.environ['TOKENIZERS_PARALLELISM']='false'
     os.environ['CUDA_VISIBLE_DEVICES']=''
     sys.path.insert(0,str(Path(source)/'src'))
@@ -23,7 +24,10 @@ def initialize(source,index,model,tokenizer_files):
     from transformers import AutoTokenizer
     for name,expected in tokenizer_files.items():
         if file_sha(Path(model)/name)!=expected:raise ValueError('实际tokenizer文件SHA不匹配')
-    db=read_only(Path(index));tokenizer=AutoTokenizer.from_pretrained(model,local_files_only=True,trust_remote_code=False)
+    db=read_only(Path(index));db_finalizer=Finalize(None,db.close,exitpriority=10)
+    try:tokenizer=AutoTokenizer.from_pretrained(model,local_files_only=True,trust_remote_code=False)
+    except BaseException:
+        db.close();db_finalizer.cancel();raise
     convert=native_messages_to_chat;audit_one=audit_tokens
 
 

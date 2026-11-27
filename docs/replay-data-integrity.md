@@ -43,3 +43,5 @@ PYTHONPATH=src python3 -m kseo.serving_replay_index --dataset-manifest /absolute
 [指定trace全量画像](../data/final-curve-source-profile-v1/manifest.json)冻结393 traces、98827个模型请求及文件SHA。输入是每块64的局部hash序列，没有原始正文；不能把源in当Qwen实际token数。源输入加记录输出超过262144的有29832条；42条记录输出小于2。目标合成、实际模板核对、会话/子agent拓扑及不支持范围需明确保留，不允许通过max-isl丢请求或max-osl缩预算来伪造全量覆盖。
 
 该画像不是最终曲线结果。最佳配置稳定后再按原[曲线合同](tpgs-final-curve.md)执行，每点固定20分钟、全层冷缓存、一个有效点一轮，粗到细最小步长4。
+
+SQLite索引的只读校验、执行前数据绑定和官方tokenizer adapter均在成功／异常路径显式关闭连接；写入测试也显式关闭。SQLite连接的事务context不等于关闭连接，NFS上保留打开句柄会让临时目录清理失败。此修复不改变数据、预算、统计或独立验收门槛，已冻结运行的旧审计源码保持原样。

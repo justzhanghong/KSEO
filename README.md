@@ -21,7 +21,7 @@ Budgeted Serving Efficiency Optimizer，在给定硬件、模型和负载下研�
 PYTHONPATH=src python3 -m kseo.serving_business --contract examples/service-acceptance.json --out "$TASK_ROOT/reports/business-contract-check.json"
 ```
 
-Best优化阶段只新增实际完整输入≤100000 token的case；1200样本、3小时及更长输入留到最佳配置选定并稳定后。 完整顺序和阶段合同见[测试调度规则](docs/business-acceptance.md#测试调度顺序)。Best最终[TPGS–Interactivity曲线](docs/tpgs-final-curve.md)每并发一轮固定20分钟、逐点全层冷缓存；按预冻结最大步长粗扫后细化到4。P90 TTFT≤10s、P90 TPOT≤50ms单独判定；横轴为完整耗时/实际输出token的P90之倒数。
+Best优化阶段只新增实际完整输入≤100000 token的case；1200样本、3小时及更长输入留到最佳配置选定并稳定后。 完整顺序和阶段合同见[测试调度规则](docs/business-acceptance.md#测试调度顺序)。Best最终[TPGS–Interactivity曲线](docs/tpgs-final-curve.md)每并发一轮固定20分钟、逐点全层冷缓存；最大步长依据模型与资源预先冻结，例如64时先按C64、128、192粗扫，找到达标／超限区间后依次细化32／16／8／4；最小步长4，每个并发只测一轮，复用已完成的有效点。P90 TTFT≤10s、P90 TPOT≤50ms单独判定；横轴为完整耗时/实际输出token的P90之倒数。
 
 ## 安装与运行
 

@@ -1,0 +1,47 @@
+{
+  "kind": "synthetic_cpu_only",
+  "unit_test_count": 553,
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "source_unchanged_during_cpu_checks": true,
+  "mermaid_version": "8.9.2",
+  "compatibility_basis": "Byte-identical graph source matches previous actual 8.9.2 browser parse/render",
+  "sqlite_close_on_success_and_exception": true,
+  "cpu_tokenizer_initializer_failure_closes_index": true,
+  "cpu_tokenizer_worker_orderly_exit_finalizer": true,
+  "nfs_original_cleanup_failure_preserved": true,
+  "original_generation_and_frozen_audit_sources_not_modified": true,
+  "model_api_or_stability_credit_from_cpu_tests": false,
+  "gateway_modified": false,
+  "official_attention_moe_modified": false,
+  "final_curve_policy": {
+    "initial_maximum_step": "pre-frozen per model/resources; example64",
+    "refine_steps": [
+      32,
+      16,
+      8,
+      4
+    ],
+    "minimum_step": 4,
+    "rounds_per_concurrency": 1,
+    "seconds_per_point": 1200,
+    "cache_start": "all owned KV layers cold; no warm start",
+    "reuse_valid_points": true,
+    "real_final_curve": "pending best selection and target-data mapping"
+  }
+}
