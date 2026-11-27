@@ -35,6 +35,7 @@ def audit_policy(config):
     assert policy['phase'] == 'best_final_curve' and policy['duration_seconds'] == 1200
     assert policy['minimum_concurrency'] == policy['concurrency_grid'] == 4
     assert policy['slo'] == dict(p90_ttft_seconds=10,p90_tpot_ms=50)
+    assert policy.get('normal_overload_policy', 'stop_on_any_error_v1') in ('stop_on_any_error_v1', 'kseo_admission_429_v1')
     assert all(number(policy[name]) and policy[name] > 0 for name in ('max_resource_gap_seconds','max_wall_clock_offset_change_seconds'))
     assert policy['auditor_sha256'] == assets['auditor_source']['sha256'] == sha(Path(__file__))
     checked(assets['auditor_source'])
@@ -354,6 +355,41 @@ def statistics(records, window, config):
                 tpot_samples=len(tpots), output_lt2_excluded=len(successful)-len(tpots))
 
 
+def overload_counts(root, config, records):
+    """Derive normal admission rejection from original HTTP, never row labels.
+
+    The opt-in policy is a pre-point hashed asset. Generic429, duplicate IDs,
+    malformed errors,5xx and transport failures remain technical failures.
+    """
+    asset = config.get('assets', {}).get('audit_policy')
+    policy = read(checked(asset)).get('normal_overload_policy', 'stop_on_any_error_v1') if asset else 'stop_on_any_error_v1'
+    assert policy in ('stop_on_any_error_v1', 'kseo_admission_429_v1')
+    normal = Counter()
+    if policy == 'kseo_admission_429_v1':
+        for row in records:
+            if row['status'] != 'http_429':
+                continue
+            directory = inside(root, row['raw']['path'])
+            meta_path = directory / 'meta.json'
+            assert sha(meta_path) == row['raw']['meta_sha256']
+            meta = read(meta_path)
+            body = gzip.decompress((directory / 'error_body.bin.gz').read_bytes())
+            assert hashlib.sha256(body).hexdigest() == meta['error_body_sha256']
+            mime = next((v for k, v in meta['response_headers'].items() if k.lower() == 'content-type'), '')
+            try:
+                value = json.loads(body)
+            except (ValueError, UnicodeError):
+                continue
+            if (mime.split(';', 1)[0].strip().lower() == 'application/json'
+                    and isinstance(value, dict) and set(value) == {'type', 'error', 'request_id'}
+                    and value['type'] == 'error' and value['request_id'] == meta['id']
+                    and value['error'] == dict(type='rate_limit_error', message='admission capacity exceeded')):
+                normal['http_429'] += 1
+    failures = Counter(row['status'] for row in records if row['status'] != 'success')
+    technical = failures-normal
+    return dict(failure_policy=policy, normal_overload_rejections=dict(normal), technical_failures=dict(technical))
+
+
 def audit_core(root, config, source=None):
     root = Path(root).resolve()
     assert read(root / 'task.json') == config
@@ -370,8 +406,10 @@ def audit_core(root, config, source=None):
     assert result['request_rows_sha256'] == sha(root/'requests.jsonl') and result['events_sha256'] == sha(root/'events.jsonl')
     assert result['observed_window_close_monotonic'] >= window['deadline_monotonic']
     assert result['drained_monotonic'] >= max([window['deadline_monotonic']]+[m['end_monotonic'] for m in metas])
+    numerical = statistics(records, window, config)
+    numerical.update(overload_counts(root, config, records))
     return dict(kind=config['mode'], role='evaluator', raw_evidence_valid=True,
-                statistics=statistics(records, window, config), scheduling=scheduling,
+                statistics=numerical, scheduling=scheduling,
                 measurement_verified=False, physical_evidence_pending=True)
 
 

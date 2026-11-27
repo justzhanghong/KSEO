@@ -1,0 +1,41 @@
+{
+  "kind": "synthetic_cpu_validation",
+  "role": "evaluator",
+  "passed": true,
+  "full_cpu_tests": 477,
+  "python_source_sha256": "5d24fcfb093bdcc213f8437b63370f375d5d7f589e9750ef4a7ac42142b4f1a1",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "readme_help_passed": true,
+  "business_contract_example_passed": true,
+  "actual_local_http_success_and_429_originals": true,
+  "normal_policy_opt_in_and_predeclared": true,
+  "malformed_body_wrong_id_mime_duplicate_id_or500_remain_technical": true,
+  "original_failure_denominator_unchanged": true,
+  "admission_rejection_point_never_passes": true,
+  "mixed_technical_errors_halt": true,
+  "coarse_to_fine_minimum_step": 4,
+  "one_round_per_concurrency": true,
+  "default_policy": "stop_on_any_error_v1",
+  "optional_policy": "kseo_admission_429_v1",
+  "actual_model_requests_in_this_validation": 0,
+  "running_frozen_tasks_unchanged": true,
+  "final_20minute_curve_verified": false,
+  "previous_points_reclassified": false,
+  "final_goal_accepted": false
+}

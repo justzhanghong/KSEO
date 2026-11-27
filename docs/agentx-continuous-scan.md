@@ -38,3 +38,5 @@ PYTHONPATH="$EVALUATOR_ROOT/src" python3 -m kseo.serving_agentx_scan \
 ```
 
 上述自动化不会将采集器COLLECTED改成通过；独立审计单独出具measurement_verified。报告逐点确认也不等于业务上线审批。最终实机曲线、容量结论及上线结论以各自真实证据为准。
+
+正常模型服务准入限流可在首个正式请求前选择[严格的过载识别策略](agentx-admission-overload.md)：独立原HTTP核对的准入429仍算失败点，可作为上界细化；其余错误或证据不全仍停测。缺省策略仍为遇到任何错误即停止，不允许事后改判已测点。
