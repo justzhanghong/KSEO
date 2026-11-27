@@ -265,5 +265,57 @@ class PortableReportTests(unittest.TestCase):
         self.assertTrue((process / 'portable_registry_day0.json').exists())
 
 
+    def test_launch_conclusion_default_and_separate_from_technical_acceptance(self):
+        _, _, _, report = self.make_run()
+        data = reporter.collect(self.root, report)
+        before = copy.deepcopy(data['measurement_bindings'])
+        doc, _ = reporter.build(report, data, set(data['events']), reporter.EXPECTED_HEADERS)
+        md, html = doc.render()
+        self.assertEqual(doc.headings[0]['title'], '0. 上线结论')
+        self.assertIn('总体上线结论 | 证据不足', md)
+        self.assertEqual(data['measurement_bindings'], before)
+        self.assertFalse(data['accepted'])
+        self.assertIn('1. 测试说明', md)
+
+    def test_launch_conclusion_rejects_false_pass_and_missing_criteria(self):
+        conclusion = reporter.launch_conclusion_defaults()
+        conclusion.update(overall='通过', performance='通过', capability='通过')
+        with self.assertRaises(ValueError):
+            reporter.append_launch_conclusion(reporter.Document('test'), json.dumps(conclusion))
+        conclusion = reporter.launch_conclusion_defaults()
+        conclusion['criteria'].pop()
+        with self.assertRaises(ValueError):
+            reporter.append_launch_conclusion(reporter.Document('test'), json.dumps(conclusion))
+        conclusion = reporter.launch_conclusion_defaults()
+        conclusion['criteria'][0]['verdict'] = '不通过'
+        with self.assertRaises(ValueError):
+            reporter.append_launch_conclusion(reporter.Document('test'), json.dumps(conclusion))
+
+    def test_launch_conclusion_snapshot_escaping_and_metadata_update(self):
+        _, _, _, report = self.make_run()
+        note = self.root / 'notes/launch.json'
+        first = reporter.launch_conclusion_defaults()
+        first['summary'] = '<script>not executable</script>'
+        self.put(note, first)
+        report['launch_conclusion_file'] = str(note.relative_to(self.root))
+        config = self.config(report)
+        reporter.run(config)
+        root = self.root / 'reports'
+        self.assertNotIn('<script>not executable</script>', (root/'day0.html').read_text())
+        self.assertIn('&lt;script&gt;not executable&lt;/script&gt;', (root/'day0.html').read_text())
+        snapshots = list((root/'_process/day0').glob('*/editorial/launch_conclusion.md'))
+        self.assertEqual(len(snapshots), 1)
+        original = snapshots[0].read_bytes()
+        first['summary'] = 'changed conclusion, same measurements'
+        self.put(note, first)
+        second = reporter.collect(self.root, report)
+        self.assertNotEqual(second['editorial']['launch_conclusion']['sha256'], reporter.sha(snapshots[0]))
+        self.assertEqual(snapshots[0].read_bytes(), original)
+        outside = self.root.parent / 'outside-conclusion.json'
+        report['launch_conclusion_file'] = str(outside)
+        with self.assertRaises(ValueError):
+            reporter.collect(self.root, report)
+
+
 if __name__ == '__main__':
     unittest.main()

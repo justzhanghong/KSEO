@@ -62,7 +62,7 @@ def within(root, name):
 def collect_editorial(root, report):
     """作者解释单独取证，不能改变原始测量、统计或验收绑定。"""
     result = {}
-    for field, section in [('analysis_file', 'analysis'), ('deployment_notes_file', 'deployment_notes')]:
+    for field, section in [('analysis_file', 'analysis'), ('deployment_notes_file', 'deployment_notes'), ('launch_conclusion_file', 'launch_conclusion')]:
         name = report.get(field)
         if name is None:
             continue
@@ -722,6 +722,83 @@ def source_gpu_counts(identity, events):
     return sorted({event['summary']['gpu_count'] for event in events if matches(event)})
 
 
+LAUNCH_ITEMS = [
+    ('最大上下文', True), ('测试长度', True), ('并发', True), ('成功率', True),
+    ('TTFT 均值', True), ('TTFT P50', False), ('TTFT P90', False), ('TTFT P99', False),
+    ('TPOT 均值', True), ('TPOT P50', False), ('TPOT P90', False), ('TPOT P99', False),
+    ('稳定性', True), ('协议', True), ('模型能力回归', True)]
+LAUNCH_VERDICTS = {'通过', '不通过', '证据不足'}
+
+
+def launch_conclusion_defaults():
+    return dict(schema='launch_conclusion_v1', overall='证据不足', performance='证据不足',
+        capability='证据不足', summary='尚无完整的业务上线验收证据，不能宣称服务已获准生产上线。',
+        scope='', configuration='', rate_limit='', risks='', observations='',
+        deployment_owner='', platform_reviewer='', launch_time='',
+        criteria=[dict(item=name, standard='', current=None, previous=None, change=None,
+                       verdict='证据不足' if hard else '仅报告', evidence='')
+                  for name, hard in LAUNCH_ITEMS], capability_results=[])
+
+
+def append_launch_conclusion(doc, content=None):
+    """业务上线结论是独立作者说明，不修改Workflow技术验收或原始指标。"""
+    data = launch_conclusion_defaults() if content is None else json.loads(content)
+    if not isinstance(data, dict) or data.get('schema') != 'launch_conclusion_v1':
+        raise ValueError('上线结论须使用launch_conclusion_v1 JSON')
+    for name in ['overall', 'performance', 'capability']:
+        if data.get(name) not in LAUNCH_VERDICTS:
+            raise ValueError('上线结论状态须为通过、不通过或证据不足')
+    criteria = data.get('criteria')
+    if not isinstance(criteria, list) or len(criteria) != len(LAUNCH_ITEMS):
+        raise ValueError('上线结论必须逐项保留完整验收清单')
+    names = [row.get('item') for row in criteria]
+    if names != [name for name, _ in LAUNCH_ITEMS]:
+        raise ValueError('上线验收项缺失、重复或顺序不符')
+    for row, (_, hard) in zip(criteria, LAUNCH_ITEMS):
+        if row.get('verdict') not in (LAUNCH_VERDICTS if hard else {'仅报告'}):
+            raise ValueError('验收项状态无效；分位数仅报告')
+        if hard and row['verdict'] == '通过' and not all(row.get(k) for k in ['standard', 'current', 'evidence']):
+            raise ValueError('通过项必须填写标准、实际结果和证据说明')
+    performance_rows = [row for row, (_, hard) in zip(criteria, LAUNCH_ITEMS)
+                        if hard and row['item'] != '模型能力回归']
+    if data['performance'] == '通过' and any(row['verdict'] != '通过' for row in performance_rows):
+        raise ValueError('性能证据未齐不能声明性能验收通过')
+    if data['capability'] == '通过' and criteria[-1]['verdict'] != '通过':
+        raise ValueError('能力证据未齐不能声明能力验收通过')
+    if data['overall'] == '通过' and (data['performance'] != '通过' or data['capability'] != '通过'):
+        raise ValueError('性能和能力均通过才可声明上线通过')
+    if data['overall'] != '不通过' and ('不通过' in [data['performance'], data['capability']]
+                                     or any(row['verdict'] == '不通过' for row in criteria)):
+        raise ValueError('存在不通过项时总体结论必须为不通过')
+    if data['performance'] != '不通过' and any(row['verdict'] == '不通过' for row in performance_rows):
+        raise ValueError('性能不通过项不能被汇总状态掩盖')
+    doc.heading('0. 上线结论')
+    doc.text('本章面向AI Coding平台组，说明服务能否按业务要求上线。业务上线结论与Workflow技术验证分别记账；已有有效测量继续保留。未测数值留空，不以其他长度、并发、缓存或部署配置的结果替代。')
+    doc.heading('0.1 总体判断与交付范围', 3)
+    doc.table(['项目', '结论／范围'], [
+        ['总体上线结论', data['overall']], ['性能验收', data['performance']],
+        ['模型能力验收', data['capability']], ['服务范围与版本', data.get('scope', '')]])
+    doc.authored_text(data.get('summary', ''))
+    doc.heading('0.2 逐项验收结论', 3)
+    doc.table(['验收项', '验收标准', '本版实测', '上一版本实测', '变化', '是否达标', '证据／测试方法'],
+        [[row['item'], row.get('standard'), row.get('current'), row.get('previous'),
+          row.get('change'), row['verdict'], row.get('evidence')] for row in criteria])
+    doc.text('上一版本实测只引用同模型的已署名报告及日期；缺失留空，不能从候选搜索或跨配置数据推定改善。TTFT、TPOT均值按冻结业务合同验收，P50／P90／P99只报告；优化搜索使用的参考线另行说明。')
+    doc.heading('0.3 模型能力回归', 3)
+    capability = data.get('capability_results', [])
+    doc.table(['评测集', '上一版本得分', '本版得分', '变化', '结论／证据'],
+        [[row.get(k) for k in ['dataset', 'previous', 'current', 'change', 'evidence']] for row in capability]
+        or [['推理加速agent评测集', '', '', '', ''], ['芯片开发agent评测集', '', '', '', '']])
+    doc.text('评测集、推理参数与阈值由平台组冻结，核对同模型参考部署与候选部署；禁止截断上下文或降低推理预算换取性能。局部数值一致性和简单客户端任务不能替代能力回归。')
+    doc.heading('0.4 上线建议与复核', 3)
+    doc.table(['项目', '说明'], [
+        ['推荐配置', data.get('configuration')], ['接入与限流', data.get('rate_limit')],
+        ['瓶颈／风险／待补项', data.get('risks')], ['上线后观测', data.get('observations')],
+        ['部署负责人', data.get('deployment_owner')], ['平台组复核／审批', data.get('platform_reviewer')],
+        ['上线时间', data.get('launch_time')]])
+    doc.text('TTFT从客户端发出请求计至首个内容token；逐请求TPOT＝（E2E−TTFT）÷（输出token−1），输出不足2 token时不计算TPOT并注明排除数。ITL按实际token时间间隔另报，不以SSE事件数代替token数。成功率按冻结范围的全部请求统计，成功、错误、超时、取消分别列明；超限拒绝单列并说明分母。缓存总量命中率＝缓存读取token总量÷输入token总量，与逐请求命中率分位数分开。')
+
+
 def build(report, collected, allowed, headers):
     events = [v for k, v in collected['events'].items() if k in allowed]
     points, stable = {}, {}
@@ -732,6 +809,7 @@ def build(report, collected, allowed, headers):
             stable[event['case_id']] = event
     doc = Document(report['title'])
     doc.text('更新时间：' + time.strftime('%Y-%m-%d %H:%M:%S %z') + '。' + ('独立验收记录已完成，范围与来源分别列明。' if collected['accepted'] else '持续测试中，尚未形成完整上线验收结论。'))
+    append_launch_conclusion(doc, collected.get('editorial', {}).get('launch_conclusion', {}).get('content'))
     doc.heading('1. 测试说明')
     doc.table(['项目', '内容'], [['模型', report['model']], ['Workflow', report['workflow']], ['精度', ''], ['MFU / Roofline', '']])
     if collected.get('source_metadata'):
