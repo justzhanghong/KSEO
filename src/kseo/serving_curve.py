@@ -89,6 +89,33 @@ def capacity_observation(points):
         note='独立物理冷缓存及raw审计通过后才可形成正式容量结论；全部通过继续加压，全部失败向更低并发补点。非单调结果全部保留。')
 
 
+def scan_has_technical_failure(point):
+    """Only independently classified, predeclared admission429 is normal overload.
+
+    The original failure map is never reduced. An overload point still fails
+    the capacity gate even if its successful requests meet both latency SLOs.
+    """
+    failures = point.get('failures', {})
+    normal = point.get('normal_overload_rejections', {})
+    policy = point.get('failure_policy', 'stop_on_any_error_v1')
+    if policy not in ('stop_on_any_error_v1', 'kseo_admission_429_v1'):
+        return True
+    if not isinstance(failures, dict) or not isinstance(normal, dict):
+        return True
+    if any(not isinstance(k, str) or type(v) is not int or v <= 0 for k, v in failures.items()):
+        return True
+    if normal:
+        if (policy != 'kseo_admission_429_v1' or set(normal) != {'http_429'}
+                or type(normal['http_429']) is not int or normal['http_429'] <= 0
+                or normal['http_429'] > failures.get('http_429', 0)):
+            return True
+    technical = {name: count-normal.get(name, 0) for name, count in failures.items()
+                 if count-normal.get(name, 0) > 0}
+    if point.get('technical_failures', technical) != technical:
+        return True
+    return bool(technical)
+
+
 def next_concurrency(points, *, initial_step):
     """预冻结最大步长，先粗扫再二分细化；每个并发只测一轮，最小步长4。"""
     if (type(initial_step) is not int or initial_step < 4
@@ -97,11 +124,11 @@ def next_concurrency(points, *, initial_step):
     by_c = {p['concurrency']: p for p in points}
     if len(by_c) != len(points) or any(type(c) is not int or c < 4 or c % 4 for c in by_c):
         raise KSEOError('每并发只测一轮，并发必须落在不小于4的4步长网格')
-    if any(p.get('failures') or p.get('measurement_verified') is not True for p in points):
+    if any(scan_has_technical_failure(p) or p.get('measurement_verified') is not True for p in points):
         return dict(status='EVIDENCE_OR_TECHNICAL_FAILURE',next_concurrency=None,
                     reason='先独立核对原始证据，不能将技术错误或仅CPU数值当成SLO饱和点')
-    failed = sorted(c for c,p in by_c.items() if not p['latency_slo_pass'])
-    passed = sorted(c for c,p in by_c.items() if p['latency_slo_pass'])
+    failed = sorted(c for c,p in by_c.items() if not p['latency_slo_pass'] or p.get('failures'))
+    passed = sorted(c for c,p in by_c.items() if p['latency_slo_pass'] and not p.get('failures'))
     if not failed:
         return dict(status='COARSE_SCAN',next_concurrency=(max(by_c) if by_c else 0)+initial_step,step=initial_step)
     upper=failed[0]
