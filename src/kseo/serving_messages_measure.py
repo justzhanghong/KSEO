@@ -1,6 +1,7 @@
 """KSEO Messages流式速度采集；保留原始SSE，token数取后端usage。"""
 from __future__ import annotations
 import hashlib
+import base64
 import json
 import time
 import urllib.error
@@ -62,7 +63,17 @@ def measure_messages(row, endpoint, *, timeout=3600):
         result['error_type']=type(error).__name__
         if isinstance(error,urllib.error.HTTPError):
             result['http_status']=error.code
-            result['http_error_body_sha256']=hashlib.sha256(error.read()).hexdigest()
+            try:
+                body = error.read()
+            except Exception as read_error:
+                result['http_error_body_read_error'] = type(read_error).__name__
+                body = None
+            finally:
+                error.close()
+            if body is not None:
+                result['http_error_body_base64'] = base64.b64encode(body).decode('ascii')
+                result['http_error_body_sha256']=hashlib.sha256(body).hexdigest()
+            result['http_error_content_type'] = error.headers.get('Content-Type') if error.headers else None
     finally:
         result.update(end_monotonic=time.perf_counter(),wall_end=time.time(),stream_done=done,
                       output_content=''.join(fragments))

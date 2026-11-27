@@ -18,7 +18,7 @@ kseo best "$TASK_ROOT/contracts/best.json" --run-dir "$TASK_ROOT/runs/best"
 
 一次GPU释放查询仅证明对应provider节点的资源状态，返回实际查询的GPU身份；涉及多个节点时，每个provider分别查询，不能把一台机器的空闲结果计为整个跨节点资源池已释放。
 
-`kseo.serving_api`提供双metrics、Messages兼容和全局请求／token admission。缓存计数来自后端实际usage。已知零值和未知值区分处理，缓存语义需显式选择profile。上下文计数和输出裁剪先于reservation；取消与断连关闭上游后释放额度。
+`kseo.serving_api`提供双metrics、Messages兼容和全局请求／token admission。缓存计数来自后端实际usage。已知零值和未知值区分处理，缓存语义需显式选择profile。完整上下文计数和原始输出预算校验先于reservation；越界明确拒绝，合法预算不裁剪。取消与断连关闭上游后释放额度。详见[预算门禁](output-budget.md)。
 
 缓存合同区分两种后端：`vllm_automatic_prefix_cache_v1`适用于没有独立creation计数的已核验旧运行时，`prompt=input+read`，creation为该合同下的0；`vllm_prefix_creation_v1`使用原生`created_cache_tokens`，`prompt=input+creation+read`，三段互斥。新合同的未知creation会报错，不能填0。Messages非流式响应与流式最终累计usage同时保留`kseo_backend_usage`和`kseo_cache_profile`，便于独立重算；OpenAI原生Completions保持其原生usage，不强行补造它未提供的creation计数。
 

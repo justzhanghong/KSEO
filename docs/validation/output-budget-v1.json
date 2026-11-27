@@ -1,0 +1,47 @@
+{
+  "schema": "output_budget_validation_v1",
+  "kind": "synthetic",
+  "cpu": {
+    "kind": "synthetic",
+    "scope": "Complete CPU suite and README demos only; no GPU/model validation credit",
+    "python_source_sha256": "fdda65fcbe0f6757dda51a0f77ef65f4414ed454bc7a504270894ea4c8e56230",
+    "passed": true,
+    "unit_test_count": 508,
+    "readme_demos": [
+      {
+        "name": "pipeline",
+        "returncode": 0,
+        "status": "COMPLETED"
+      },
+      {
+        "name": "grid",
+        "returncode": 0,
+        "status": "COMPLETED"
+      },
+      {
+        "name": "agent",
+        "returncode": 0,
+        "status": "COMPLETED"
+      }
+    ],
+    "readme_help_passed": true,
+    "readme_business_contract_passed": true,
+    "python_source_unchanged": true
+  },
+  "mermaid_version": "8.9.2",
+  "mermaid_actual_parse_render_passed": true,
+  "mermaid_sources": {
+    "README.md": "211373d13c740fbd02549017240e726db4bafb8f153adf8e09ebc1695909c487",
+    "docs/messages-model-service.md": "7dbe083a6259648a0e6252cdc10acd468e2eda9f96990f532ff400dbf630ab25"
+  },
+  "model_or_gpu_validation": false,
+  "new_physical_api_acceptance_required": true,
+  "checks": [
+    "over-budget rejection before reservation/generation",
+    "unchanged original max_tokens and numeric thinking budget",
+    "exact native-context boundary with original legal budget",
+    "raw request/error/usage independent audit",
+    "HTTP error body retention; no retry on body read failure"
+  ],
+  "historical_results_preserve_original_version": true
+}

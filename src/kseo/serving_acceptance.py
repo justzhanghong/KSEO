@@ -15,7 +15,7 @@ import urllib.error
 import urllib.request
 import uuid
 
-from .util import file_digest, read_json, write_json
+from .util import KSEOError, file_digest, read_json, write_json
 from .workflows.serving import REQUIRED_API
 
 SAMPLE=re.compile(r'^([a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{.*\})?\s+([^\s]+)')
@@ -98,17 +98,18 @@ class Acceptance:
         self.identity=read_json(Path(os.environ['KSEO_IDENTITY_PATH'])) if os.environ.get('KSEO_IDENTITY_PATH') else dict(scope='standalone_live_api_diagnostic',namespace=self.namespace)
         self.profile=config.get('cache_usage_profile','vllm_automatic_prefix_cache_v1')
         if self.profile not in ('vllm_automatic_prefix_cache_v1',CREATION_PROFILE):raise ValueError('unknown API cache accounting contract')
-        write_json(out/'api_contract.json',dict(required=list(REQUIRED_API),cache_profile=self.profile,require_backend_usage_evidence=config.get('require_backend_usage_evidence',self.profile==CREATION_PROFILE),cache_formula='server_prompt_tokens=input_tokens+cache_creation_input_tokens+cache_read_input_tokens' if self.profile==CREATION_PROFILE else 'server_prompt_tokens=input_tokens+cache_read_input_tokens; no separately metered creation operation',timing='backend histograms preserved; client timing observes output events, not token ITL',context_length=config['context_length'],max_requests=config['max_requests'],max_reserved_tokens=config['max_reserved_tokens'],gateway_recovery_required=True))
+        write_json(out/'api_contract.json',dict(required=list(REQUIRED_API),cache_profile=self.profile,require_backend_usage_evidence=config.get('require_backend_usage_evidence',self.profile==CREATION_PROFILE),cache_formula='server_prompt_tokens=input_tokens+cache_creation_input_tokens+cache_read_input_tokens' if self.profile==CREATION_PROFILE else 'server_prompt_tokens=input_tokens+cache_read_input_tokens; no separately metered creation operation',timing='backend histograms preserved; client timing observes output events, not token ITL',context_length=config['context_length'],max_requests=config['max_requests'],max_reserved_tokens=config['max_reserved_tokens'],gateway_recovery_required=True,context_budget_policy='reject_without_clipping_v1'))
 
     def call(self,name,path,payload=None,*,base=None,method=None,timeout=120):
         req=urllib.request.Request((base or self.config['base_url']).rstrip('/')+path,data=json.dumps(payload,ensure_ascii=False).encode() if payload is not None else None,method=method,headers={'Content-Type':'application/json','X-Request-Id':self.namespace+'-'+name})
-        start=time.perf_counter();status=None;body=b'';error=None
+        start=time.perf_counter();status=None;body=b'';error=None;content_type=None
         try:
             try:response=urllib.request.urlopen(req,timeout=timeout)
             except urllib.error.HTTPError as exc:response=exc
-            with response:status=response.status;body=response.read()
+            with response:
+                status=response.status;content_type=response.headers.get('Content-Type');body=response.read()
         except Exception as exc:error=type(exc).__name__
-        result=dict(name=name,path=path,status=status,error_type=error,start_monotonic=start,end_monotonic=time.perf_counter(),wall_time=time.time())
+        result=dict(name=name,path=path,status=status,error_type=error,content_type=content_type,start_monotonic=start,end_monotonic=time.perf_counter(),wall_time=time.time())
         with self.lock:
             (self.raw/(name+'.response')).write_bytes(body);write_json(self.raw/(name+'.request.json'),payload);write_json(self.raw/(name+'.meta.json'),result)
         return result,body
@@ -245,14 +246,14 @@ class Acceptance:
             if not isinstance(payload.get('prompt'),list) or namespace[0]==payload['prompt'][0]:raise ValueError('API压力负载必须在第一个token与性能负载分离')
             payload['prompt']=namespace+payload['prompt']
         # Request-bound cohort: low token reservation per request, hold streams then disconnect.
-        request_payload={**short,'max_tokens':4096,'ignore_eos':True}
+        request_payload={**short,'max_tokens':min(4096,self.config['context_length']-len(short['prompt'])),'ignore_eos':True}
         responses,samples=self.cancelled_cohort('request-limit',request_payload,self.config['max_requests']+16)
         a,v=self.drain('after-request-limit')
         request_recovery = self.wait_gateway_recovery('after-request-recovery')
         request_limit=all(x['status'] in (200,429) for x in responses) and any(x['status']==429 for x in responses) and max((x['admission'].get('active_requests',0) for x in samples),default=0)<=self.config['max_requests']
-        # Token-bound cohort: each request reserves exactly native context after clipping;
+        # Token-bound cohort: the original requested budget fits exactly, without clipping;
         # its count is well below the global request ceiling.
-        token_payload={**long,'max_tokens':self.config['context_length'],'ignore_eos':True}
+        token_payload={**long,'max_tokens':self.config['context_length']-len(long['prompt']),'ignore_eos':True}
         n=self.config['max_reserved_tokens']//self.config['context_length']+8
         token_responses,token_samples=self.cancelled_cohort('token-limit',token_payload,n)
         a,v=self.drain('after-token-limit')
@@ -272,11 +273,13 @@ class Acceptance:
         before,body=self.call('before-context-admission','/admission');prior=json.loads(body)
         m1,_=self.call('context-full','/v1/completions',{**short,'prompt':base,'max_tokens':1})
         m2,_=self.call('context-over','/v1/completions',{**short,'prompt':base+[base[-1]],'max_tokens':1})
+        m3,_=self.call('context-budget-over','/v1/completions',{**short,'prompt':base[:-2],'max_tokens':64,'min_tokens':0,'ignore_eos':True})
         _,body=self.call('after-context-reject-admission','/admission');after=json.loads(body)
-        clipmeta,clipbody=self.call('context-clipped','/v1/completions',{**short,'prompt':base[:-2],'max_tokens':64,'min_tokens':0,'ignore_eos':True},timeout=1800)
-        try:usage=json.loads(clipbody)['usage'];clipped=usage['prompt_tokens']==context-2 and usage['completion_tokens']==2
-        except (ValueError,KeyError):clipped=False
-        self.check('context_budget',m1['status']==m2['status']==400 and prior['acquired_total']==after['acquired_total'] and clipmeta['status']==200 and clipped,['context-full','context-over','context-clipped','before-context-admission','after-context-reject-admission'],dict(expected_effective_output=2,clipping_before_reservation=True))
+        boundary,boundary_body=self.call('context-exact-budget','/v1/completions',{**short,'prompt':base[:-2],'max_tokens':2,'min_tokens':0,'ignore_eos':True},timeout=1800)
+        self.call('after-context-exact-admission','/admission')
+        self.check('context_budget',audit_context_budget(self.out/'api_raw',read_json(self.out/'api_contract.json')),
+            ['context-full','context-over','context-budget-over','context-exact-budget','before-context-admission','after-context-reject-admission','after-context-exact-admission'],
+            dict(original_budgets_preserved=True,over_budget_rejected_before_reservation=True,exact_boundary_output=2))
         gateway=self.config['gateway_admin_url'];fault='api-fault-'+uuid.uuid4().hex
         add,_=self.call('fault-register','/gateway/backends',dict(id=fault,root_url='http://127.0.0.1:1',persist=False),base=gateway)
         try:
@@ -297,6 +300,48 @@ class Acceptance:
             result=self.save();target=Path(os.environ.get('KSEO_RESULT_PATH',str(self.out/'result.json')));write_json(target,result)
             (self.out/'api_report.md').write_text('# API 上线验收报告\n\n结果：'+str(result['passed'])+'。精度：not_evaluated。\n\n'+'\n'.join('- '+key+': '+str(self.checks.get(key,{}).get('passed','未执行')) for key in REQUIRED_API)+'\n',encoding='utf-8')
         return result
+
+
+def audit_context_budget(raw, contract):
+    """独立读取原始请求、错误及usage；缩短预算后成功不算通过。"""
+    try:
+        context = contract['context_length']
+        if (contract.get('context_budget_policy') != 'reject_without_clipping_v1'
+                or type(context) is not int or context < 3):
+            return False
+        expected = {'context-full': (context, 1), 'context-over': (context + 1, 1),
+                    'context-budget-over': (context - 2, 64), 'context-exact-budget': (context - 2, 2)}
+        for name, (incoming, budget) in expected.items():
+            request = read_json(raw / (name + '.request.json'))
+            meta = read_json(raw / (name + '.meta.json'))
+            prompt = request['prompt']
+            if (not isinstance(prompt, list) or len(prompt) != incoming
+                    or any(type(token) is not int or token < 0 for token in prompt)
+                    or request['max_tokens'] != budget or meta['path'] != '/v1/completions'
+                    or (meta.get('content_type') or '').split(';')[0].strip().lower() != 'application/json'):
+                return False
+            body = read_json(raw / (name + '.response'))
+            if name != 'context-exact-budget':
+                if (meta['status'] != 400 or body.get('type') != 'error'
+                        or body.get('error', {}).get('type') != 'invalid_request_error'
+                        or body['error'].get('code') != 'context_length_exceeded'
+                        or not isinstance(body['error'].get('message'), str) or not body['error']['message']):
+                    return False
+            elif (meta['status'] != 200 or body['usage']['prompt_tokens'] != context - 2
+                    or body['usage']['completion_tokens'] != 2
+                    or body['choices'][0]['finish_reason'] != 'length'):
+                return False
+        before = read_json(raw / 'before-context-admission.response')
+        rejected = read_json(raw / 'after-context-reject-admission.response')
+        exact = read_json(raw / 'after-context-exact-admission.response')
+        return (type(before['acquired_total']) is int
+                and before['acquired_total'] == rejected['acquired_total']
+                and exact['acquired_total'] == before['acquired_total'] + 1
+                and exact['acquired_total'] == exact['released_total']
+                and all(record['active_requests'] == record['reserved_tokens'] == 0
+                        for record in (before, rejected, exact)))
+    except (KSEOError, OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+        return False
 
 
 def audit_api(directory):
@@ -326,8 +371,7 @@ def audit_api(directory):
     result['cancel_release']=admission.get('active_requests')==0 and admission.get('reserved_tokens')==0 and admission.get('acquired_total')==admission.get('released_total')
     if contract.get('gateway_recovery_required'):
         result['cancel_release'] &= all(status(name)==200 and gateway_recovered(data(name),read_json(raw/(name+'.meta.json'))['wall_time']) for name in ['after-request-recovery','after-token-recovery'])
-    clipped=data('context-clipped').get('usage',{})
-    result['context_budget']=status('context-full')==status('context-over')==400 and data('before-context-admission')['acquired_total']==data('after-context-reject-admission')['acquired_total'] and status('context-clipped')==200 and clipped.get('prompt_tokens')==contract['context_length']-2 and clipped.get('completion_tokens')==2
+    result['context_budget']=audit_context_budget(raw, contract)
     result['error_visibility']=status('fault-register')==200 and status('fault-metrics')==status('fault-v1metrics')==502 and status('fault-recovery')==200 and status('invalid-model') in (400,404)
     return dict(passed=all(result.get(k) is True for k in REQUIRED_API),checks=result,role='evaluator',basis='HTTP raw recomputation; no developer pass flags consumed')
 
