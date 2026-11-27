@@ -1,0 +1,20 @@
+{
+  "kind": "cpu_data_preparation_only",
+  "passed": true,
+  "manifest_sha256": "78fd5bc8a751028ab6ac6475605434dff7ca8b8bad78c10f7548e6622573e7b2",
+  "independent_audit_sha256": "6638fb16cb7121069217bceea3b8fc4a1beac4251f118c5da59fd3c6e3c82288",
+  "pool_sha256": "ace05524ac883e2aa6e2253ffdfd73424bf169554537f4f0d776d6c050be2999",
+  "pool_ids": 82051,
+  "distinct_pool_ids": 74,
+  "identifier_alphabet_size": 256,
+  "exact_readme_cpu_reproduction_passed": true,
+  "model_requests_sent": 0,
+  "target_trace_mapping_complete": false,
+  "topology_complete": false,
+  "model_measurement_credit": false,
+  "full_cpu_tests": 581,
+  "python_source_sha256": "ca46b0a70b63bfe6fb979098e6bb39f4a5f3b6359bce59788bea940b60db9b25",
+  "python_source_unchanged": true,
+  "three_root_readme_demos_passed": true,
+  "mermaid892_bodies_unchanged": true
+}

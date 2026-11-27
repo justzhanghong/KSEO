@@ -1,0 +1,35 @@
+{
+  "schema": "agentx_target_token_pool_v1",
+  "kind": "cpu_preparation_not_target_trace_or_curve_measurement",
+  "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "source_kind": "KSEO72Kbase_data",
+  "source_sha256": "331f18783c2d1a0616fcd78c40265e367ba9565ebf911d501d3f419dd9d5de14",
+  "source_raw_tokens": 82051,
+  "pool_tokens": 82051,
+  "special_tokens_removed": 0,
+  "distinct_pool_tokens": 74,
+  "alphabet_size": 256,
+  "alphabet_origin": "source distinct IDs followed by lowest ordinary vocabulary IDs within embedding range",
+  "vocab_size": 248320,
+  "tokenizer_files": {
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+    "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+    "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+    "config.json": "d1142a190531baf2bf63bb3c9841b066e051782a354a011bc63deea669f3b3f2",
+    "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715"
+  },
+  "transformers_version": "5.22.2",
+  "tokenizers_version": "0.23.3",
+  "python": "3.12.13 (main, May  4 2026, 09:06:35) [GCC 11.4.0]",
+  "token_pool": {
+    "file": "token_pool.json",
+    "bytes": 364854,
+    "sha256": "ace05524ac883e2aa6e2253ffdfd73424bf169554537f4f0d776d6c050be2999"
+  },
+  "generator_sha256": "1d15b26813b17b06f1c479d4096c5fc99b980cdb8fd6cd9413e1f7f4959b26f5",
+  "model_requests_sent": 0,
+  "target_trace_mapping_complete": false,
+  "topology_complete": false,
+  "model_measurement_credit": false
+}
