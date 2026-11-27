@@ -1,0 +1,33 @@
+{
+  "kind": "synthetic_cpu_only",
+  "unit_test_count": 526,
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "mermaid_version": "8.9.2",
+  "actual_mermaid_parse_render_passed": true,
+  "replay_hourly_success_gate": true,
+  "all_three_relative_hours_required": true,
+  "frozen_denominator_per_hour": true,
+  "unknown_eligible_hour_not_assumed_success": true,
+  "context_exemption_requires_http400_json_body_sha_and_typed_code": true,
+  "full_original_input_plus_budget_must_exceed_native": true,
+  "actual_3hour_model_replay": "not_yet_measured",
+  "raw_replay_executor_integration": "still_pending",
+  "gateway_modified": false,
+  "official_attention_moe_modified": false
+}

@@ -68,3 +68,9 @@ Best优化过程中只执行**实际完整输入≤100000 token**的性能和局
 Best最终配置还须按[固定20分钟冷缓存TPGS–Interactivity](tpgs-final-curve.md)完成容量曲线和饱和边界探测。此项P90 SLO与业务交付均值门槛分别记账，不能因达到曲线SLO停止优化搜索。
 
 已收集源画像及明确输出预算/思考配置见[data/business-replay-v3](../data/business-replay-v3/README.md)。目标Qwen合成数据与三小时实测须另行完成，不能把源画像当作可执行负载。
+
+## 回放逐小时成功率和上下文拒绝
+
+三小时回放既报告全部请求成功率，也按冻结的all_sent或eligible_sent分母计算每小时成功率及最差小时。每个自然测试小时（相对负载开始的0/1/2小时）都必须有可计算样本并达到成功率门槛；整体均值达标不能抵消某小时失败或缺样本。没有eligible请求的小时不能补成100%。
+
+只有HTTP 400、真实JSON错误体SHA/字节核对一致、Anthropic invalid_request_error且code=context_length_exceeded，同时独立tokenizer证明完整输入加原预算超限，才允许记预期上下文拒绝并按冻结分母豁免。普通400、其他4xx、错误体丢失/读取失败、其他错误类型均不能豁免。原始错误体保留base64及SHA；不能只填写一个“预期错误”标志。全量回放执行和原生资源证明仍需独立补齐，这些CPU回归不代表三小时实测完成。

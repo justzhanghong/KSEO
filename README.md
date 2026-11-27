@@ -161,3 +161,5 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 回放源画像已补充输出预算与思考模式，见[数据说明](data/business-replay-v3/README.md)；尚不表示目标数据生成或三小时GPU回放完成。
 
 回放数据生成、可重建索引与独立全量tokenizer审计见[数据流程](docs/replay-data-integrity.md)。已附6个完整会话/9条目标payload的独立CPU审计和最终曲线指定trace的全量源画像；完整46848条及3小时实机回放尚未验收。
+
+三小时回放按[逐小时验收口径](docs/business-acceptance.md#回放逐小时成功率和上下文拒绝)核对最差小时及冻结成功率分母；上下文豁免必须有真实typed错误体和完整预算超限证明，普通400不豁免。

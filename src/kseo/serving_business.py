@@ -1,6 +1,8 @@
 """服务交付合同和独立证据审计；不启动模型，不将技术完成等同上线通过。"""
 from __future__ import annotations
 import argparse
+import base64
+import hashlib
 from collections import Counter
 import json
 import math
@@ -63,12 +65,25 @@ def distribution(values):
     return dict(n=len(values), mean=sum(values)/len(values), p50=percentile(.5),
                 p90=percentile(.9), p99=percentile(.99), max=values[-1])
 
+def context_error_body_verified(row):
+    """只按真实HTTP错误字节判定上下文拒绝；普通400不豁免。"""
+    try:
+        if type(row.get('http_status')) is not int or row['http_status']!=400:return False
+        if (row.get('http_error_content_type') or '').split(';')[0].strip().lower()!='application/json':return False
+        raw=base64.b64decode(row['http_error_body_base64'],validate=True)
+        if hashlib.sha256(raw).hexdigest()!=row['http_error_body_sha256']:return False
+        value=json.loads(raw);error=value['error']
+        return (value.get('type')=='error' and error.get('type')=='invalid_request_error'
+            and error.get('code')=='context_length_exceeded'
+            and isinstance(error.get('message'),str) and bool(error['message']))
+    except (ValueError,KeyError,TypeError,AttributeError):return False
+
 def requests_summary(path, contract, *, standard=False, expected_identity=None):
     rows=[json.loads(line) for line in path.read_text().splitlines() if line.strip()]
     if not rows or len({r['id'] for r in rows}) != len(rows):
         raise KSEOError('逐请求记录为空或ID重复')
     counts=Counter(); metrics={k:[] for k in ['ttft_seconds','tpot_ms','e2e_seconds','input_tokens','output_tokens','output_tps']}
-    excluded=0; fixed=0; buckets=[[] for _ in range(6)]; bucket_counts=[Counter() for _ in range(6)]; hours={}; events=[]
+    excluded=0; fixed=0; buckets=[[] for _ in range(6)]; bucket_counts=[Counter() for _ in range(6)]; hours={}; hours_excluded=Counter(); events=[]
     cache=0; inputs=0
     for row in rows:
         if expected_identity is not None and row.get('identity')!=expected_identity:
@@ -87,13 +102,13 @@ def requests_summary(path, contract, *, standard=False, expected_identity=None):
         events.extend([(row['start_seconds'],1),(row['end_seconds'],-1)])
         h=int(row['start_seconds']//3600); hours.setdefault(h,Counter())[status]+=1
         expected_reject = (status=='context_rejected' and type(row.get('http_status')) is int
-            and 400<=row['http_status']<500 and row['http_status']!=429
+            and context_error_body_verified(row)
             and row.get('tokenizer_verified') is True and type(row.get('input_tokens')) is int
             and type(row.get('output_budget')) is int
             and row['input_tokens']+row['output_budget']>contract['standard']['context_tokens'])
         if status=='context_rejected' and not expected_reject:
             raise KSEOError('超限排除缺少真实长度和明确4xx证明')
-        excluded+=int(expected_reject)
+        excluded+=int(expected_reject);hours_excluded[h]+=int(expected_reject)
         if status!='success':continue
         n=row['output_tokens']; inp=row['input_tokens']; e2e=row['e2e_seconds'];ttft=row['ttft_seconds']
         if (row.get('tokenizer_verified') is not True or type(n) is not int or n<1 or type(inp) is not int or inp<1
@@ -135,14 +150,20 @@ def requests_summary(path, contract, *, standard=False, expected_identity=None):
             tpot_p90=tpot['p90'] if tpot['n']>=100 else None,e2e_p90=e2e['p90'] if len(bucket)>=100 else None))
     hourly=[]
     for h,counts_h in sorted(hours.items()):
-        total=sum(counts_h.values());hourly.append(dict(hour=h,total=total,success=counts_h['success'],success_rate_all=counts_h['success']/total))
+        total=sum(counts_h.values());eligible=total-hours_excluded[h]
+        frozen_denominator=eligible if contract['rate_denominator']=='eligible_sent' else total
+        hourly.append(dict(hour=h,total=total,success=counts_h['success'],expected_context_rejections=hours_excluded[h],eligible=eligible,denominator=frozen_denominator,success_rate_all=counts_h['success']/total,success_rate_eligible=counts_h['success']/eligible if eligible else None,success_rate=counts_h['success']/frozen_denominator if frozen_denominator else None))
+    hour_rates=[h['success_rate'] for h in hourly]
+    hourly_passed=bool(hour_rates and all(rate is not None and rate>=thresholds['success_rate'] for rate in hour_rates))
     return dict(sent=len(rows),counts=dict(counts),expected_context_rejections=excluded,denominator=denominator,
         success_rate=rate,success_rate_all=counts['success']/len(rows),statistics=stats,
         fixed_length_success=fixed,tpot_excluded_short_output=counts['success']-stats['tpot_ms']['n'],
         cache_hit_ratio_total=cache/inputs if inputs else None,peak_inflight=peak,
         time_weighted_mean_inflight=area/elapsed if elapsed else None,elapsed_seconds=elapsed,
         input_buckets=bucket_stats,hourly_all_requests=hourly,
-        worst_hour_success_rate_all=min(h['success_rate_all'] for h in hourly),thresholds_passed=passed)
+        worst_hour_success_rate_all=min(h['success_rate_all'] for h in hourly),
+        hourly_requests=hourly,worst_hour_success_rate=min(hour_rates) if all(r is not None for r in hour_rates) else None,
+        hourly_success_threshold_passed=hourly_passed,thresholds_passed=passed)
 
 def audit_bundle(contract, bundle, root, *, expected_identity=None):
     validate_contract(contract)
@@ -182,6 +203,8 @@ def audit_bundle(contract, bundle, root, *, expected_identity=None):
             if summary['success_rate'] is None or summary['success_rate']<contract['thresholds']['success_rate']:
                 result['verdict']='不通过'
             if area=='replay':
+                if (not summary['hourly_success_threshold_passed']
+                        or {h['hour'] for h in summary['hourly_requests']}!=set(range(math.ceil(duration/3600)))):result['verdict']='不通过'
                 if any(receipt.get(k)!=0 for k in ['oom','process_restarts','hangs','leaks']):result['verdict']='不通过'
                 if result['verdict']!='不通过' and (receipt.get('source_manifest_verified') is not True or receipt.get('all_trace_requests_accounted') is not True):
                     result['verdict']='证据不足'

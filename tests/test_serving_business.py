@@ -1,4 +1,6 @@
 import copy
+import base64
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -57,6 +59,8 @@ class BusinessAcceptanceTests(unittest.TestCase):
     def test_only_proven_context_rejection_may_be_excluded(self):
         reject=dict(id='two',status='context_rejected',start_seconds=0,end_seconds=.1,http_status=400,
                     input_tokens=262144,output_budget=768,tokenizer_verified=True)
+        body=json.dumps(dict(type='error',error=dict(type='invalid_request_error',code='context_length_exceeded',message='original budget too large'))).encode()
+        reject.update(http_error_body_base64=base64.b64encode(body).decode(),http_error_body_sha256=hashlib.sha256(body).hexdigest(),http_error_content_type='application/json')
         result=b.requests_summary(self.raw([self.row(),reject]),self.contract)
         self.assertEqual(result['success_rate_all'],.5);self.assertEqual(result['success_rate'],1)
         reject['input_tokens']=100
