@@ -1,0 +1,153 @@
+{
+  "schema": "launch_conclusion_v1",
+  "overall": "证据不足",
+  "performance": "证据不足",
+  "capability": "证据不足",
+  "summary": "待填写。此模板只有验收要求，所有业务数据和实测结果均为空；必须按本次模型和冻结业务合同核对适用性。",
+  "scope": "",
+  "configuration": "",
+  "rate_limit": "",
+  "risks": "",
+  "observations": "",
+  "deployment_owner": "",
+  "platform_reviewer": "",
+  "launch_time": "",
+  "criteria": [
+    {
+      "item": "最大上下文",
+      "standard": "1048576 token（1M，输入＋输出）",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "证据不足",
+      "evidence": ""
+    },
+    {
+      "item": "测试长度",
+      "standard": "输入99885 token，输出770 token；实际tokenizer计数",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "证据不足",
+      "evidence": ""
+    },
+    {
+      "item": "并发",
+      "standard": "目标21并发稳态，建议至少15分钟；成功率与延迟同时达标",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "证据不足",
+      "evidence": ""
+    },
+    {
+      "item": "成功率",
+      "standard": "≥99.9%；目标并发稳态＋线上回放全程，分母为全部请求",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "证据不足",
+      "evidence": ""
+    },
+    {
+      "item": "TTFT 均值",
+      "standard": "<10s；目标21并发、99885／770 token",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "证据不足",
+      "evidence": ""
+    },
+    {
+      "item": "TTFT P50",
+      "standard": "仅报告，不作门槛；同一目标负载",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "仅报告",
+      "evidence": ""
+    },
+    {
+      "item": "TTFT P90",
+      "standard": "仅报告，不作门槛；同一目标负载",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "仅报告",
+      "evidence": ""
+    },
+    {
+      "item": "TTFT P99",
+      "standard": "仅报告，不作门槛；同一目标负载",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "仅报告",
+      "evidence": ""
+    },
+    {
+      "item": "TPOT 均值",
+      "standard": "<50ms/token；同一目标负载、逐请求计算",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "证据不足",
+      "evidence": ""
+    },
+    {
+      "item": "TPOT P50",
+      "standard": "仅报告，不作门槛；同一目标负载",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "仅报告",
+      "evidence": ""
+    },
+    {
+      "item": "TPOT P90",
+      "standard": "仅报告，不作门槛；同一目标负载",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "仅报告",
+      "evidence": ""
+    },
+    {
+      "item": "TPOT P99",
+      "standard": "仅报告，不作门槛；同一目标负载",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "仅报告",
+      "evidence": ""
+    },
+    {
+      "item": "稳定性",
+      "standard": "现网最大并发3小时线上数据回放；无OOM／卡死／泄漏，成功率≥99.9%",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "证据不足",
+      "evidence": ""
+    },
+    {
+      "item": "协议",
+      "standard": "Anthropic Messages；含流式、工具、thinking、usage、停止原因、取消、错误与长上下文",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "证据不足",
+      "evidence": ""
+    },
+    {
+      "item": "模型能力回归",
+      "standard": "同模型参考部署无能力退化；平台组冻结评测集、参数和阈值",
+      "current": null,
+      "previous": null,
+      "change": null,
+      "verdict": "证据不足",
+      "evidence": ""
+    }
+  ],
+  "capability_results": []
+}

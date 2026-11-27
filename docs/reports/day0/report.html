@@ -1,6 +1,257 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen3.5-35B-A3B-AWQ-4bit A800 Day0上线测试报告</title><style>@page{size:A4;margin:16mm 14mm 17mm}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:#24212a;font:15px/1.7 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;background:#fff}h1{font-size:32px;color:#AF2E3D;line-height:1.35}h2{font-size:25px;color:#AF2E3D;margin-top:42px}h3{font-size:19px;margin-top:27px;color:#5c2435}p{margin:10px 0}a{color:#AF2E3D}.sidebar{position:fixed;left:0;top:0;bottom:0;width:252px;overflow:auto;border-right:1px solid #ddd;padding:22px 15px;background:#fff}.sidebar a{display:block;padding:5px 8px;text-decoration:none;color:#493b42;line-height:1.5}.sidebar a.sub{font-size:12px;padding-left:20px}.sidebar a.active{font-weight:700;color:#AF2E3D;border-left:3px solid #AF2E3D}.sidebar h2{font-size:18px;margin:0 0 12px}main{margin-left:282px;max-width:1050px;padding:36px 28px 80px}.meta{color:#6f6269}.tag{font-weight:bold;color:#AF2E3D}.report-toc a{display:block;border-bottom:1px dotted #ccc;padding:4px 52px 4px 0;text-decoration:none}.report-toc a.sub{padding-left:18px;font-size:13px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:14px 0 8px;font-size:13px;line-height:1.55}thead,thead tr,th{background:#fff!important}th{font-weight:700;color:#522432;text-align:left}th,td{border:1px solid #cfc5ca;padding:8px 9px;vertical-align:top}tbody tr{background:#fff}.table-conclusion{font-size:13px;margin:7px 0 20px}.pending{border:1px dashed #bca8b1;padding:12px 15px;margin:15px 0;color:#6d5660}.pending b{color:#AF2E3D}.pending p{margin:3px 0}section[id],h3[id]{scroll-margin-top:24px}.toggle{display:none}.performance{table-layout:fixed}.performance th,.performance td{font-size:11px;padding:6px 4px;text-align:center}.performance th:nth-child(1){width:9%}.performance th:nth-child(2){width:6%}@media(max-width:850px){.sidebar{display:none;z-index:10;width:270px;padding-top:60px}.sidebar.open{display:block}main{margin:0;padding:55px 16px}.toggle{display:block;position:fixed;top:12px;left:12px;z-index:11;background:#fff;border:1px solid #AF2E3D;color:#AF2E3D;padding:7px 12px}}@media print{#agent16{break-before:page}body{font-size:10.5pt;line-height:1.65}.sidebar,.toggle{display:none!important}main{margin:0;max-width:none;padding:0}h1{font-size:26pt}h2{font-size:19pt;margin:0 0 16px;break-after:avoid}h3{font-size:13pt;break-after:avoid}section.chapter{break-before:page}nav.report-toc{break-before:page;break-after:page}nav.report-toc h2{font-size:20pt}nav.report-toc a{font-size:10pt;line-height:1.4;padding-top:3px;padding-bottom:3px}nav.report-toc a.sub{font-size:9pt}table{font-size:9pt}th,td{padding:6px}thead{display:table-header-group}tr{break-inside:avoid}.table-wrap{overflow:visible}.performance th,.performance td{font-size:7.7pt;padding:5px 3px}.pending{break-inside:avoid}.cover{padding:35mm 0 25mm}.table-conclusion{font-size:9pt}a{color:inherit}}figure{margin:18px 0;break-inside:avoid}figure svg{display:block;width:100%;max-width:100%;height:auto}h4{font-size:17px;margin:24px 0 10px;color:#5c2435;break-after:avoid}.sidebar a.subdeep,.report-toc a.subdeep{padding-left:32px;font-size:12px}.startup-command{font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;border:1px solid #cfc5ca;padding:12px;background:#fff;color:#24212a}.startup-command code{font:inherit}@media print{h4{font-size:11pt}.startup-command{font-size:8pt;line-height:1.6;padding:8px}.report-toc a.subdeep{font-size:8.5pt}}main img{display:block;max-width:100%;height:auto}.table-scroll{max-width:100%;overflow-x:auto}h3{font-size:17px;color:#2c5468;scroll-margin-top:55px}[data-report-heading]{break-after:avoid}code{overflow-wrap:anywhere}.depth-2{padding-left:12px!important}.depth-3{padding-left:24px!important}table.small-table{break-inside:avoid}@media(max-width:760px){[data-report-heading]{scroll-margin-top:55px}}@media print{.table-scroll{overflow:visible}h3{font-size:12pt}table{font-size:8pt}pre{break-inside:avoid}}html{scroll-behavior:auto}[data-report-heading]{scroll-margin-top:64px}pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font-size:11px;border:1px solid #cfc5ca;padding:12px}@media(max-width:850px){body.open #report-sidebar{display:block}}#report-sidebar a{font-size:12px}.badge{color:#AF2E3D;border-left:3px solid #AF2E3D;padding-left:12px}table{table-layout:auto}td,th{overflow-wrap:anywhere}section{margin-bottom:14px}@media print{main>h1{margin-top:28mm}section{break-before:auto}h2{margin-top:18pt}.report-toc{break-after:page}table{font-size:7.5pt}td,th{padding:5px}img{max-height:235mm;object-fit:contain}}@media print{a.back{display:none}}.print-table-chunks{display:none}@media print{table.print-source{display:none!important}.print-table-chunks{display:block}.print-table-chunks table{break-inside:avoid;page-break-inside:avoid}}</style><button id="menu" class="toggle" aria-expanded="false" aria-controls="report-sidebar">章节导航</button><nav id="report-sidebar" class="sidebar" aria-label="章节导航"><a class="sidebar-link depth-1" href="#section-1">1. 测试说明</a><a class="sidebar-link depth-2" href="#section-2">1.1 基础元信息</a><a class="sidebar-link depth-2" href="#section-3">1.2 被测对象与启动方式</a><a class="sidebar-link depth-2" href="#section-4">1.3 推理性能数据说明</a><a class="sidebar-link depth-2" href="#section-5">1.4 稳定性及精度数据说明</a><a class="sidebar-link depth-1" href="#section-6">2. 核心结论</a><a class="sidebar-link depth-2" href="#section-7">2.1 当前结果</a><a class="sidebar-link depth-2" href="#section-8">2.2 API与稳定性进度</a><a class="sidebar-link depth-2" href="#section-9">2.2.1 原样网关与真实Claude客户端验收</a><a class="sidebar-link depth-2" href="#section-10">2.3 每日token产出</a><a class="sidebar-link depth-1" href="#section-11">3. 精度测试</a><a class="sidebar-link depth-1" href="#section-12">4. 推理性能测试</a><a class="sidebar-link depth-2" href="#section-13">4.1 指标与响应要求</a><a class="sidebar-link depth-2" href="#section-14">4.2 前缀目标0%</a><a class="sidebar-link depth-2" href="#section-15">4.3 前缀目标80%</a><a class="sidebar-link depth-2" href="#section-16">4.4 前缀目标95%</a><a class="sidebar-link depth-2" href="#section-17">4.5 长上下文曲线</a><a class="sidebar-link depth-2" href="#section-18">4.6 最终服务代表性复验</a><a class="sidebar-link depth-1" href="#section-19">5. 稳定性测试</a><a class="sidebar-link depth-2" href="#section-20">5.1 数据来源与方法</a><a class="sidebar-link depth-2" href="#section-21">5.2 测试结果</a><a class="sidebar-link depth-1" href="#section-22">6. 瓶颈分析</a><a class="sidebar-link depth-1" href="#section-23">7. 业务部署落地建议</a><a class="sidebar-link depth-2" href="#section-24">7.1 当前建议</a><a class="sidebar-link depth-2" href="#section-25">7.2 配置与复现说明</a></nav><main><h1>Qwen3.5-35B-A3B-AWQ-4bit A800 Day0上线测试报告</h1><p class="badge">真实测试结果 · 最终验收状态见正文</p><nav id="report-toc" class="report-toc" aria-label="目录"><a class="toc-link depth-1" href="#section-1">1. 测试说明</a><a class="toc-link depth-2" href="#section-2">1.1 基础元信息</a><a class="toc-link depth-2" href="#section-3">1.2 被测对象与启动方式</a><a class="toc-link depth-2" href="#section-4">1.3 推理性能数据说明</a><a class="toc-link depth-2" href="#section-5">1.4 稳定性及精度数据说明</a><a class="toc-link depth-1" href="#section-6">2. 核心结论</a><a class="toc-link depth-2" href="#section-7">2.1 当前结果</a><a class="toc-link depth-2" href="#section-8">2.2 API与稳定性进度</a><a class="toc-link depth-2" href="#section-9">2.2.1 原样网关与真实Claude客户端验收</a><a class="toc-link depth-2" href="#section-10">2.3 每日token产出</a><a class="toc-link depth-1" href="#section-11">3. 精度测试</a><a class="toc-link depth-1" href="#section-12">4. 推理性能测试</a><a class="toc-link depth-2" href="#section-13">4.1 指标与响应要求</a><a class="toc-link depth-2" href="#section-14">4.2 前缀目标0%</a><a class="toc-link depth-2" href="#section-15">4.3 前缀目标80%</a><a class="toc-link depth-2" href="#section-16">4.4 前缀目标95%</a><a class="toc-link depth-2" href="#section-17">4.5 长上下文曲线</a><a class="toc-link depth-2" href="#section-18">4.6 最终服务代表性复验</a><a class="toc-link depth-1" href="#section-19">5. 稳定性测试</a><a class="toc-link depth-2" href="#section-20">5.1 数据来源与方法</a><a class="toc-link depth-2" href="#section-21">5.2 测试结果</a><a class="toc-link depth-1" href="#section-22">6. 瓶颈分析</a><a class="toc-link depth-1" href="#section-23">7. 业务部署落地建议</a><a class="toc-link depth-2" href="#section-24">7.1 当前建议</a><a class="toc-link depth-2" href="#section-25">7.2 配置与复现说明</a></nav><p>更新时间：2026-11-26 12:02:35 CST。Day0流程技术验证已完成；报告审视和最终分支发布另行核验。既有TP2速度与新TP4服务功能/稳定性按实际来源分别说明。</p>
-<section><h2 id="section-1" data-report-heading="true">1. 测试说明</h2>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-2" data-report-heading="true">1.1 基础元信息</h3>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen3.5-35B-A3B-AWQ-4bit A800 Day0上线测试报告</title><style>@page{size:A4;margin:16mm 14mm 17mm}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:#24212a;font:15px/1.7 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;background:#fff}h1{font-size:32px;color:#AF2E3D;line-height:1.35}h2{font-size:25px;color:#AF2E3D;margin-top:42px}h3{font-size:19px;margin-top:27px;color:#5c2435}p{margin:10px 0}a{color:#AF2E3D}.sidebar{position:fixed;left:0;top:0;bottom:0;width:252px;overflow:auto;border-right:1px solid #ddd;padding:22px 15px;background:#fff}.sidebar a{display:block;padding:5px 8px;text-decoration:none;color:#493b42;line-height:1.5}.sidebar a.sub{font-size:12px;padding-left:20px}.sidebar a.active{font-weight:700;color:#AF2E3D;border-left:3px solid #AF2E3D}.sidebar h2{font-size:18px;margin:0 0 12px}main{margin-left:282px;max-width:1050px;padding:36px 28px 80px}.meta{color:#6f6269}.tag{font-weight:bold;color:#AF2E3D}.report-toc a{display:block;border-bottom:1px dotted #ccc;padding:4px 52px 4px 0;text-decoration:none}.report-toc a.sub{padding-left:18px;font-size:13px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:14px 0 8px;font-size:13px;line-height:1.55}thead,thead tr,th{background:#fff!important}th{font-weight:700;color:#522432;text-align:left}th,td{border:1px solid #cfc5ca;padding:8px 9px;vertical-align:top}tbody tr{background:#fff}.table-conclusion{font-size:13px;margin:7px 0 20px}.pending{border:1px dashed #bca8b1;padding:12px 15px;margin:15px 0;color:#6d5660}.pending b{color:#AF2E3D}.pending p{margin:3px 0}section[id],h3[id]{scroll-margin-top:24px}.toggle{display:none}.performance{table-layout:fixed}.performance th,.performance td{font-size:11px;padding:6px 4px;text-align:center}.performance th:nth-child(1){width:9%}.performance th:nth-child(2){width:6%}.meta-info{table-layout:fixed}.meta-info th:first-child,.meta-info td:first-child{width:20%}@media(max-width:850px){.sidebar{display:none;z-index:10;width:270px;padding-top:60px}.sidebar.open{display:block}main{margin:0;padding:55px 16px}.toggle{display:block;position:fixed;top:12px;left:12px;z-index:11;background:#fff;border:1px solid #AF2E3D;color:#AF2E3D;padding:7px 12px}}@media print{#agent16{break-before:page}body{font-size:10.5pt;line-height:1.65}.sidebar,.toggle{display:none!important}main{margin:0;max-width:none;padding:0}h1{font-size:26pt}h2{font-size:19pt;margin:0 0 16px;break-after:avoid}h3{font-size:13pt;break-after:avoid}section.chapter{break-before:page}nav.report-toc{break-before:page;break-after:page}nav.report-toc h2{font-size:20pt}nav.report-toc a{font-size:10pt;line-height:1.4;padding-top:3px;padding-bottom:3px}nav.report-toc a.sub{font-size:9pt}table{font-size:9pt}th,td{padding:6px}thead{display:table-header-group}tr{break-inside:avoid}.table-wrap{overflow:visible}.performance th,.performance td{font-size:7.7pt;padding:5px 3px}.pending{break-inside:avoid}.cover{padding:35mm 0 25mm}.table-conclusion{font-size:9pt}a{color:inherit}}figure{margin:18px 0;break-inside:avoid}figure svg{display:block;width:100%;max-width:100%;height:auto}h4{font-size:17px;margin:24px 0 10px;color:#5c2435;break-after:avoid}.sidebar a.subdeep,.report-toc a.subdeep{padding-left:32px;font-size:12px}.startup-command{font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;border:1px solid #cfc5ca;padding:12px;background:#fff;color:#24212a}.startup-command code{font:inherit}@media print{h4{font-size:11pt}.startup-command{font-size:8pt;line-height:1.6;padding:8px}.report-toc a.subdeep{font-size:8.5pt}}main img{display:block;max-width:100%;height:auto}.table-scroll{max-width:100%;overflow-x:auto}h3{font-size:17px;color:#2c5468;scroll-margin-top:55px}[data-report-heading]{break-after:avoid}code{overflow-wrap:anywhere}.depth-2{padding-left:12px!important}.depth-3{padding-left:24px!important}table.small-table{break-inside:avoid}@media(max-width:760px){[data-report-heading]{scroll-margin-top:55px}}@media print{.table-scroll{overflow:visible}h3{font-size:12pt}table{font-size:8pt}pre{break-inside:avoid}}html{scroll-behavior:auto}[data-report-heading]{scroll-margin-top:64px}pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font-size:11px;border:1px solid #cfc5ca;padding:12px}@media(max-width:850px){body.open #report-sidebar{display:block}}#report-sidebar a{font-size:12px}.badge{color:#AF2E3D;border-left:3px solid #AF2E3D;padding-left:12px}table{table-layout:auto}td,th{overflow-wrap:anywhere}section{margin-bottom:14px}@media print{main>h1{margin-top:28mm}section{break-before:auto}h2{margin-top:18pt}.report-toc{break-after:page}table{font-size:7.5pt}td,th{padding:5px}img{max-height:235mm;object-fit:contain}}@media print{a.back{display:none}}.print-table-chunks{display:none}@media print{table.print-source{display:none!important}.print-table-chunks{display:block}.print-table-chunks table{break-inside:avoid;page-break-inside:avoid}}@media screen and (max-width:850px){[data-report-heading]{scroll-margin-top:112px!important}.table-scroll table{min-width:800px}}</style><button id="menu" class="toggle" aria-expanded="false" aria-controls="report-sidebar">章节导航</button><nav id="report-sidebar" class="sidebar" aria-label="章节导航"><a class="sidebar-link depth-1" href="#section-1">0. 上线结论</a><a class="sidebar-link depth-2" href="#section-2">0.1 总体判断与交付范围</a><a class="sidebar-link depth-2" href="#section-3">0.2 逐项验收结论</a><a class="sidebar-link depth-2" href="#section-4">0.3 模型能力回归</a><a class="sidebar-link depth-2" href="#section-5">0.4 上线建议与复核</a><a class="sidebar-link depth-1" href="#section-6">1. 测试说明</a><a class="sidebar-link depth-2" href="#section-7">1.1 基础元信息</a><a class="sidebar-link depth-2" href="#section-8">1.2 被测对象与启动方式</a><a class="sidebar-link depth-2" href="#section-9">1.3 推理性能数据说明</a><a class="sidebar-link depth-2" href="#section-10">1.4 稳定性及精度数据说明</a><a class="sidebar-link depth-1" href="#section-11">2. 核心结论</a><a class="sidebar-link depth-2" href="#section-12">2.1 当前结果</a><a class="sidebar-link depth-2" href="#section-13">2.2 API与稳定性进度</a><a class="sidebar-link depth-2" href="#section-14">2.2.1 原样网关与真实Claude客户端验收</a><a class="sidebar-link depth-2" href="#section-15">2.3 每日token产出</a><a class="sidebar-link depth-1" href="#section-16">3. 精度测试</a><a class="sidebar-link depth-1" href="#section-17">4. 推理性能测试</a><a class="sidebar-link depth-2" href="#section-18">4.1 指标与响应要求</a><a class="sidebar-link depth-2" href="#section-19">4.2 前缀目标0%</a><a class="sidebar-link depth-2" href="#section-20">4.3 前缀目标80%</a><a class="sidebar-link depth-2" href="#section-21">4.4 前缀目标95%</a><a class="sidebar-link depth-2" href="#section-22">4.5 长上下文曲线</a><a class="sidebar-link depth-2" href="#section-23">4.6 最终服务代表性复验</a><a class="sidebar-link depth-1" href="#section-24">5. 稳定性测试</a><a class="sidebar-link depth-2" href="#section-25">5.1 数据来源与方法</a><a class="sidebar-link depth-2" href="#section-26">5.2 测试结果</a><a class="sidebar-link depth-1" href="#section-27">6. 瓶颈分析</a><a class="sidebar-link depth-1" href="#section-28">7. 业务部署落地建议</a><a class="sidebar-link depth-2" href="#section-29">7.1 当前建议</a><a class="sidebar-link depth-2" href="#section-30">7.2 配置与复现说明</a></nav><main><h1>Qwen3.5-35B-A3B-AWQ-4bit A800 Day0上线测试报告</h1><p class="badge">真实测试结果 · 最终验收状态见正文</p><nav id="report-toc" class="report-toc" aria-label="目录"><a class="toc-link depth-1" href="#section-1">0. 上线结论</a><a class="toc-link depth-2" href="#section-2">0.1 总体判断与交付范围</a><a class="toc-link depth-2" href="#section-3">0.2 逐项验收结论</a><a class="toc-link depth-2" href="#section-4">0.3 模型能力回归</a><a class="toc-link depth-2" href="#section-5">0.4 上线建议与复核</a><a class="toc-link depth-1" href="#section-6">1. 测试说明</a><a class="toc-link depth-2" href="#section-7">1.1 基础元信息</a><a class="toc-link depth-2" href="#section-8">1.2 被测对象与启动方式</a><a class="toc-link depth-2" href="#section-9">1.3 推理性能数据说明</a><a class="toc-link depth-2" href="#section-10">1.4 稳定性及精度数据说明</a><a class="toc-link depth-1" href="#section-11">2. 核心结论</a><a class="toc-link depth-2" href="#section-12">2.1 当前结果</a><a class="toc-link depth-2" href="#section-13">2.2 API与稳定性进度</a><a class="toc-link depth-2" href="#section-14">2.2.1 原样网关与真实Claude客户端验收</a><a class="toc-link depth-2" href="#section-15">2.3 每日token产出</a><a class="toc-link depth-1" href="#section-16">3. 精度测试</a><a class="toc-link depth-1" href="#section-17">4. 推理性能测试</a><a class="toc-link depth-2" href="#section-18">4.1 指标与响应要求</a><a class="toc-link depth-2" href="#section-19">4.2 前缀目标0%</a><a class="toc-link depth-2" href="#section-20">4.3 前缀目标80%</a><a class="toc-link depth-2" href="#section-21">4.4 前缀目标95%</a><a class="toc-link depth-2" href="#section-22">4.5 长上下文曲线</a><a class="toc-link depth-2" href="#section-23">4.6 最终服务代表性复验</a><a class="toc-link depth-1" href="#section-24">5. 稳定性测试</a><a class="toc-link depth-2" href="#section-25">5.1 数据来源与方法</a><a class="toc-link depth-2" href="#section-26">5.2 测试结果</a><a class="toc-link depth-1" href="#section-27">6. 瓶颈分析</a><a class="toc-link depth-1" href="#section-28">7. 业务部署落地建议</a><a class="toc-link depth-2" href="#section-29">7.1 当前建议</a><a class="toc-link depth-2" href="#section-30">7.2 配置与复现说明</a></nav><p>更新时间：2026-11-27 16:11:52 CST。Day0流程技术验证已完成；AI Coding平台组的业务上线判断见第0章。既有TP2速度与新TP4服务功能/稳定性按实际来源分别说明。</p>
+<section><h2 id="section-1" data-report-heading="true">0. 上线结论</h2>
+<p>本章面向AI Coding平台组，说明服务能否按业务要求上线。业务上线结论与Workflow技术验证分别记账；已有有效测量继续保留。未测数值留空，不以其他长度、并发、缓存或部署配置的结果替代。</p>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-2" data-report-heading="true">0.1 总体判断与交付范围</h3>
+<div class="table-scroll"><table class="small-table">
+<thead>
+<tr>
+<th>项目</th>
+<th>结论／范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>总体上线结论</td>
+<td>不通过</td>
+</tr>
+<tr>
+<td>性能验收</td>
+<td>不通过</td>
+</tr>
+<tr>
+<td>模型能力验收</td>
+<td>证据不足</td>
+</tr>
+<tr>
+<td>服务范围与版本</td>
+<td>cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit，AWQ 4bit，NVIDIA A800；模型上游提交3737ea66da23。</td>
+</tr>
+</tbody>
+</table></div>
+<p>按本章引用的上线要求，当前不能交付为已通过AI Coding生产验收的服务：现有最大上下文262144 token，未达到1048576 token，且目标并发21、99885／770 token、3小时线上回放与平台能力回归证据未齐。Day0 Workflow技术验证已经完成，126个合法速度case、19980条性能请求继续有效；最终官方vLLM 0.34.0多模态TP4服务的核心API、补充API、真实Claude Code五类任务和1200样本稳定性已通过。技术验证通过与本章业务上线不通过分别保留。</p>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-3" data-report-heading="true">0.2 逐项验收结论</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>验收项</th>
+<th>验收标准</th>
+<th>本版实测</th>
+<th>上一版本实测</th>
+<th>变化</th>
+<th>是否达标</th>
+<th>证据／测试方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最大上下文</td>
+<td>1048576 token（1M，输入＋输出）</td>
+<td>262144 token（含输入、模板与输出）</td>
+<td></td>
+<td></td>
+<td>不通过</td>
+<td>第1章配置；原生上限不满足1M，未通过截断或缩小输入伪装达标。</td>
+</tr>
+<tr>
+<td>测试长度</td>
+<td>输入99885 token，输出770 token；实际tokenizer计数</td>
+<td></td>
+<td></td>
+<td></td>
+<td>证据不足</td>
+<td>第1／4章现有矩阵按1K至128K及固定256输出测试，不是99885／770同一目标负载。</td>
+</tr>
+<tr>
+<td>并发</td>
+<td>目标21并发稳态，建议至少15分钟；成功率与延迟同时达标</td>
+<td></td>
+<td></td>
+<td></td>
+<td>证据不足</td>
+<td>目标21并发、99885／770 token稳态未测；第4章矩阵另列。</td>
+</tr>
+<tr>
+<td>成功率</td>
+<td>≥99.9%；目标并发稳态＋线上回放全程，分母为全部请求</td>
+<td></td>
+<td></td>
+<td></td>
+<td>证据不足</td>
+<td>目标21并发、99885／770 token稳态未测；第4章矩阵另列。</td>
+</tr>
+<tr>
+<td>TTFT 均值</td>
+<td>&lt;10s；目标21并发、99885／770 token</td>
+<td></td>
+<td></td>
+<td></td>
+<td>证据不足</td>
+<td>目标21并发、99885／770 token稳态未测；第4章矩阵另列。</td>
+</tr>
+<tr>
+<td>TTFT P50</td>
+<td>仅报告，不作门槛；同一目标负载</td>
+<td></td>
+<td></td>
+<td></td>
+<td>仅报告</td>
+<td>目标21并发、99885／770 token稳态未测；第4章矩阵另列。</td>
+</tr>
+<tr>
+<td>TTFT P90</td>
+<td>仅报告，不作门槛；同一目标负载</td>
+<td></td>
+<td></td>
+<td></td>
+<td>仅报告</td>
+<td>目标21并发、99885／770 token稳态未测；第4章矩阵另列。</td>
+</tr>
+<tr>
+<td>TTFT P99</td>
+<td>仅报告，不作门槛；同一目标负载</td>
+<td></td>
+<td></td>
+<td></td>
+<td>仅报告</td>
+<td>目标21并发、99885／770 token稳态未测；第4章矩阵另列。</td>
+</tr>
+<tr>
+<td>TPOT 均值</td>
+<td>&lt;50ms/token；同一目标负载、逐请求计算</td>
+<td></td>
+<td></td>
+<td></td>
+<td>证据不足</td>
+<td>目标21并发、99885／770 token稳态未测；第4章矩阵另列。</td>
+</tr>
+<tr>
+<td>TPOT P50</td>
+<td>仅报告，不作门槛；同一目标负载</td>
+<td></td>
+<td></td>
+<td></td>
+<td>仅报告</td>
+<td>目标21并发、99885／770 token稳态未测；第4章矩阵另列。</td>
+</tr>
+<tr>
+<td>TPOT P90</td>
+<td>仅报告，不作门槛；同一目标负载</td>
+<td></td>
+<td></td>
+<td></td>
+<td>仅报告</td>
+<td>目标21并发、99885／770 token稳态未测；第4章矩阵另列。</td>
+</tr>
+<tr>
+<td>TPOT P99</td>
+<td>仅报告，不作门槛；同一目标负载</td>
+<td></td>
+<td></td>
+<td></td>
+<td>仅报告</td>
+<td>目标21并发、99885／770 token稳态未测；第4章矩阵另列。</td>
+</tr>
+<tr>
+<td>稳定性</td>
+<td>现网最大并发3小时线上数据回放；无OOM／卡死／泄漏，成功率≥99.9%</td>
+<td>1200个互异样本测试通过；不是3小时现网回放</td>
+<td></td>
+<td></td>
+<td>证据不足</td>
+<td>第5章；现网最大并发3小时线上数据及泄漏专项证据未齐。</td>
+</tr>
+<tr>
+<td>协议</td>
+<td>Anthropic Messages；含流式、工具、thinking、usage、停止原因、取消、错误与长上下文</td>
+<td>核心11项、补充语义／schema及真实Claude五类通过；完整业务清单待补</td>
+<td></td>
+<td></td>
+<td>证据不足</td>
+<td>第2章；双metrics、Messages、实际缓存usage、TTFT／decode、取消、错误及五类客户端分别留证；不据局部通过宣称全部协议通过。</td>
+</tr>
+<tr>
+<td>模型能力回归</td>
+<td>同模型参考部署无能力退化；平台组冻结评测集、参数和阈值</td>
+<td></td>
+<td></td>
+<td></td>
+<td>证据不足</td>
+<td>第3章未做完整精度；两个平台Agent评测集与阈值尚未冻结。</td>
+</tr>
+</tbody>
+</table></div>
+<p>上一版本实测只引用同模型的已署名报告及日期；缺失留空，不能从候选搜索或跨配置数据推定改善。TTFT、TPOT均值按冻结业务合同验收，P50／P90／P99只报告；优化搜索使用的参考线另行说明。</p>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-4" data-report-heading="true">0.3 模型能力回归</h3>
+<div class="table-scroll"><table class="small-table">
+<thead>
+<tr>
+<th>评测集</th>
+<th>上一版本得分</th>
+<th>本版得分</th>
+<th>变化</th>
+<th>结论／证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>推理加速agent评测集</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>芯片开发agent评测集</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>评测集、推理参数与阈值由平台组冻结，核对同模型参考部署与候选部署；禁止截断上下文或降低推理预算换取性能。局部数值一致性和简单客户端任务不能替代能力回归。</p>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-5" data-report-heading="true">0.4 上线建议与复核</h3>
+<div class="table-scroll"><table class="small-table">
+<thead>
+<tr>
+<th>项目</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>推荐配置</td>
+<td>已验证服务功能与稳定性配置：官方vLLM 0.34.0、A800 TP4、原生多模态路径、最大262144 token、模型服务层HTTP协议转换、原样任务分发网关。历史全速度矩阵为vLLM 0.20.1／TP2；TP4仅有代表性速度复验，不宣称TP4全矩阵已测或更快。</td>
+</tr>
+<tr>
+<td>接入与限流</td>
+<td>生产接入与并发限额尚未获证据支持，不将测试并发8或配置max-num-seqs当作业务保证；待同一交付版本目标21并发稳态及超载／取消验证后填写。</td>
+</tr>
+<tr>
+<td>瓶颈／风险／待补项</td>
+<td>1M要求与当前262144上限不符；待补目标业务负载、目标21并发稳态、现网最大并发3小时回放、平台冻结能力评测及完整协议清单。B300、完整精度、MFU／Roofline未测；不把1200样本或简单Claude任务等同生产能力验收。</td>
+</tr>
+<tr>
+<td>上线后观测</td>
+<td>生产接入获准后，按同一范围持续统计在途并发、成功／错误／超时／取消、TTFT、TPOT、E2E、缓存总量命中率和逐请求分位；接入来源分开统计。当前没有生产上线时间或平台审批记录。</td>
+</tr>
+<tr>
+<td>部署负责人</td>
+<td></td>
+</tr>
+<tr>
+<td>平台组复核／审批</td>
+<td></td>
+</tr>
+<tr>
+<td>上线时间</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>TTFT从客户端发出请求计至首个内容token；逐请求TPOT＝（E2E−TTFT）÷（输出token−1），输出不足2 token时不计算TPOT并注明排除数。ITL按实际token时间间隔另报，不以SSE事件数代替token数。成功率按冻结范围的全部请求统计，成功、错误、超时、取消分别列明；超限拒绝单列并说明分母。缓存总量命中率＝缓存读取token总量÷输入token总量，与逐请求命中率分位数分开。</p>
+<a class="back" href="#report-toc">返回目录</a></section><section><h2 id="section-6" data-report-heading="true">1. 测试说明</h2>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-7" data-report-heading="true">1.1 基础元信息</h3>
 <div class="table-scroll"><table class="small-table">
 <thead>
 <tr>
@@ -30,16 +281,16 @@
 <td>基础镜像预装vLLM 0.20.1，Torch 2.11/cu130</td>
 </tr>
 <tr>
-<td>当前工作流源码摘要</td>
-<td>aa6d729dfde8c5187684f85e9e3c6933db86f93c48e087fc825cb591d95f6ce6</td>
+<td>当前工具执行源码基点</td>
+<td>82ab1dd7aeda2c3582a042bcd89362b59192f7b624accb9f8aa46c91587f1bdb</td>
 </tr>
 <tr>
 <td>速度结果版本</td>
 <td>各case保留原实测来源；v2完整矩阵与v3补测均有效</td>
 </tr>
 <tr>
-<td>GitLab提交</td>
-<td>b1cb8be5eb441a36d0e7002c59edcc7c21f23613</td>
+<td>当前工具分支提交</td>
+<td>d792ac63fb67e03dbd72f839b507c2a1060a4e30</td>
 </tr>
 <tr>
 <td>上下文上限</td>
@@ -55,8 +306,8 @@
 </tr>
 </tbody>
 </table></div>
-<p>表中为实际测试配置或明确的配置上限；没有B300实测结果。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-3" data-report-heading="true">1.2 被测对象与启动方式</h3>
+<p>工具源码基点与分支提交对应当前交付工具；各组服务的实际测量源码和负载分别列出，不把旧结果改称当前工具的新测量。其余字段为实测配置或明确上限；没有B300实测结果。</p>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-8" data-report-heading="true">1.2 被测对象与启动方式</h3>
 <p>本任务优先使用官方vLLM、Triton/FLA及原生connector，未修改Attention/MoE核心算子。工作流包含网关、API协议和独立验收。</p>
 <pre><code class="language-bash">vllm serve &lt;model_path&gt; --host 0.0.0.0 --port 18201 --served-model-name qwen35-awq --tensor-parallel-size 2 --max-model-len 262144 --max-num-seqs 64 --max-num-batched-tokens 8192 --max-cudagraph-capture-size 64 --gpu-memory-utilization 0.90 --language-model-only --enable-prefix-caching --mamba-cache-mode align --enable-prompt-tokens-details --reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser qwen3_coder
 </code></pre>
@@ -91,12 +342,12 @@
 </tr>
 </tbody>
 </table></div>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-4" data-report-heading="true">1.3 推理性能数据说明</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-9" data-report-heading="true">1.3 推理性能数据说明</h3>
 <p>1K=1024 token。设计输入1K/8K/32K/64K/96K/128K/256K，前缀目标0%/80%/95%，并发1/2/4/8/16/32/48，每case为10×并发请求，固定256输出token。256K正文加模板和输出超出原生上限，相应21点不支持。合法126点共19980请求。64K、128K为重点。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-5" data-report-heading="true">1.4 稳定性及精度数据说明</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-10" data-report-heading="true">1.4 稳定性及精度数据说明</h3>
 <p>正式稳定性为1200个互异样本：800个1K、300个8K、50个64K、50个128K，并发8，允许EOS。精度及16题未纳入本次要求，对应字段留空。局部60响应数值核验用于优化路径一致性，不能当完整精度。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h2 id="section-6" data-report-heading="true">2. 核心结论</h2>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-7" data-report-heading="true">2.1 当前结果</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h2 id="section-11" data-report-heading="true">2. 核心结论</h2>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-12" data-report-heading="true">2.1 当前结果</h3>
 <p>已有 126/126 个有效合法性能case、19980 条性能请求（每case展示最新已完成实测）。速度矩阵采用已独立核验的有效测量；API及稳定性按最终服务配置另外测试。最终服务补验稳定性已完成 1200 条；新服务核心API、补充API及真实Claude五类任务均已通过，干净安装包完成实际接口和代表case复验。</p>
 <div class="table-scroll"><table class="small-table">
 <thead>
@@ -119,7 +370,7 @@
 </tbody>
 </table></div>
 <p>速度矩阵测量日期为2026年11月25日至26日，各case采用最新独立核验记录，完整来源保留；不同源码测量不混算均值。历史API记录与最终服务API验收分别说明。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-8" data-report-heading="true">2.2 API与稳定性进度</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-13" data-report-heading="true">2.2 API与稳定性进度</h3>
 <p>以下为最终服务补验的核心API独立结果。</p>
 <div class="table-scroll"><table class="small-table">
 <thead>
@@ -176,7 +427,7 @@
 </tbody>
 </table></div>
 <p>当前核心API包含双metrics、Messages、缓存usage、TTFT/decode、准入、取消和错误可见性。工具往返、thinking正文和负载三阶段双metrics的最终补验状态：通过。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-9" data-report-heading="true">2.2.1 原样网关与真实Claude客户端验收</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-14" data-report-heading="true">2.2.1 原样网关与真实Claude客户端验收</h3>
 <p>任务分发网关的执行副本与原件SHA256一致（88429953b840…）。HTTP协议转换在vLLM模型服务层；前置准入层仅透传Messages，指标由独立组件采集。此前修改版网关的速度仍按用户要求有效，API能力按其实际版本解释，不据此声明新服务已验收。</p>
 <div class="table-scroll"><table class="small-table">
 <thead>
@@ -242,7 +493,7 @@
 </tbody>
 </table></div>
 <p>命中量来自模型实际usage，冷／热共享前缀与独有对照分别保留原始请求。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-10" data-report-heading="true">2.3 每日token产出</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-15" data-report-heading="true">2.3 每日token产出</h3>
 <div class="table-scroll"><table class="small-table">
 <thead>
 <tr>
@@ -259,7 +510,7 @@
 </tr>
 </tbody>
 </table></div>
-<a class="back" href="#report-toc">返回目录</a></section><section><h2 id="section-11" data-report-heading="true">3. 精度测试</h2>
+<a class="back" href="#report-toc">返回目录</a></section><section><h2 id="section-16" data-report-heading="true">3. 精度测试</h2>
 <div class="table-scroll"><table class="small-table">
 <thead>
 <tr>
@@ -278,10 +529,10 @@
 </tr>
 </tbody>
 </table></div>
-<a class="back" href="#report-toc">返回目录</a></section><section><h2 id="section-12" data-report-heading="true">4. 推理性能测试</h2>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-13" data-report-heading="true">4.1 指标与响应要求</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h2 id="section-17" data-report-heading="true">4. 推理性能测试</h2>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-18" data-report-heading="true">4.1 指标与响应要求</h3>
 <p>TTFT从客户端发请求到首个实际生成事件；TPOT=(末个生成事件时间−首个生成事件时间)/(实际输出token数−1)，包含实际生成的thinking token。Mean和P90均按请求统计，P90使用inclusive分位数。SSE事件数不当token数。后端ITL直方图与客户端TPOT区分，直方图P90为桶内估计。TTFT 10s、TPOT 50ms仅供参考，不参与通过、排名或停止。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-14" data-report-heading="true">4.2 前缀目标0%</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-19" data-report-heading="true">4.2 前缀目标0%</h3>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -1953,7 +2204,7 @@
 </tbody>
 </table></div>
 <p>请求、完成及固定256计数由原始记录核对；命中率取实际usage。总处理为输入（含缓存）加输出，每GPU总吞吐使用该配置实际GPU数。不同配置分别解释，不跨版本混算。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-15" data-report-heading="true">4.3 前缀目标80%</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-20" data-report-heading="true">4.3 前缀目标80%</h3>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -3625,7 +3876,7 @@
 </tbody>
 </table></div>
 <p>请求、完成及固定256计数由原始记录核对；命中率取实际usage。总处理为输入（含缓存）加输出，每GPU总吞吐使用该配置实际GPU数。不同配置分别解释，不跨版本混算。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-16" data-report-heading="true">4.4 前缀目标95%</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-21" data-report-heading="true">4.4 前缀目标95%</h3>
 <div class="table-scroll"><table>
 <thead>
 <tr>
@@ -5297,10 +5548,10 @@
 </tbody>
 </table></div>
 <p>请求、完成及固定256计数由原始记录核对；命中率取实际usage。总处理为输入（含缓存）加输出，每GPU总吞吐使用该配置实际GPU数。不同配置分别解释，不跨版本混算。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-17" data-report-heading="true">4.5 长上下文曲线</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-22" data-report-heading="true">4.5 长上下文曲线</h3>
 <p><img alt="64K与128K P90 TTFT/TPOT随并发变化" src="_process/assets/day0_long_context.svg" /></p>
 <p>曲线只包含当前轮已完成点，横轴为并发，纵轴和单位见各图；不同颜色代表前缀目标。输入长度和前缀条件分别比较，不由缺失点外推。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-18" data-report-heading="true">4.6 最终服务代表性复验</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-23" data-report-heading="true">4.6 最终服务代表性复验</h3>
 <p><strong>配置：dseo-api-claude-completion-v2；实际GPU：4；源码：aa6d729dfde8。</strong></p>
 <div class="table-scroll"><table class="small-table">
 <thead>
@@ -5566,10 +5817,10 @@
 </table></div>
 <p>请求、完成及固定256计数由原始记录核对；命中率取实际usage。总处理为输入（含缓存）加输出，每GPU总吞吐使用该配置实际GPU数。不同配置分别解释，不跨版本混算。</p>
 <p>以上代表case／基础兼容性诊断与正式完整矩阵分别记录；不能据短case外推完整性能或优化收益。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h2 id="section-19" data-report-heading="true">5. 稳定性测试</h2>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-20" data-report-heading="true">5.1 数据来源与方法</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h2 id="section-24" data-report-heading="true">5. 稳定性测试</h2>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-25" data-report-heading="true">5.1 数据来源与方法</h3>
 <p>使用冻结的1200互异样本，在最终服务配置上独立补验；已有速度与新服务补验保留各自实际环境，检测请求失败、超时、服务异常和资源释放。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-21" data-report-heading="true">5.2 测试结果</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-26" data-report-heading="true">5.2 测试结果</h3>
 <div class="table-scroll"><table class="small-table">
 <thead>
 <tr>
@@ -5589,7 +5840,7 @@
 </tbody>
 </table></div>
 <p>本表记录最终服务的补验结果，早期1200样本的历史记录另行保留，不伪称新配置实测。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h2 id="section-22" data-report-heading="true">6. 瓶颈分析</h2>
+<a class="back" href="#report-toc">返回目录</a></section><section><h2 id="section-27" data-report-heading="true">6. 瓶颈分析</h2>
 <div class="table-scroll"><table class="small-table">
 <thead>
 <tr>
@@ -5621,10 +5872,10 @@
 </tr>
 </tbody>
 </table></div>
-<a class="back" href="#report-toc">返回目录</a></section><section><h2 id="section-23" data-report-heading="true">7. 业务部署落地建议</h2>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-24" data-report-heading="true">7.1 当前建议</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h2 id="section-28" data-report-heading="true">7. 业务部署落地建议</h2>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-29" data-report-heading="true">7.1 当前建议</h3>
 <p>Day0部署与验收流程已经跑通。官方vLLM 0.34.0多模态TP4服务通过API、真实Claude五类及1200样本稳定性；既有TP2完整速度结果继续有效。TP4仅有代表性速度复验，本报告不据此声称TP4在全矩阵更快。历史模型没有新发布当天上线SLA证明，最佳部署由独立优化报告给出。</p>
-<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-25" data-report-heading="true">7.2 配置与复现说明</h3>
+<a class="back" href="#report-toc">返回目录</a></section><section><h3 id="section-30" data-report-heading="true">7.2 配置与复现说明</h3>
 <p>最大上下文262144 token。性能固定输出256 token；稳定性允许EOS。部署/模型/负载/源码身份均独立记录。共享池对照保持相同GPU和物理缓存预算；不同GPU规模的比较按完整部署解释。无完整精度、B300、MFU或Roofline实测结论。</p><a class="back" href="#report-toc">返回目录</a></section></main><script>const button=document.getElementById('menu');button.addEventListener('click',()=>{const opened=document.body.classList.toggle('open');button.setAttribute('aria-expanded',String(opened));});const headings=[...document.querySelectorAll('[data-report-heading]')];function updateActive(){let current=headings[0];for(const heading of headings){if(heading.getBoundingClientRect().top<=(parseFloat(getComputedStyle(heading).scrollMarginTop)||0)+4)current=heading;}if(innerHeight+scrollY>=document.documentElement.scrollHeight-2){const chosen=headings.find(h=>'#'+h.id===location.hash);current=chosen&&chosen.getBoundingClientRect().top>=0&&chosen.getBoundingClientRect().top<innerHeight?chosen:headings[headings.length-1];}document.querySelectorAll('.sidebar-link').forEach(a=>{const active=a.hash==='#'+current.id;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}for(const event of ['scroll','resize','hashchange'])addEventListener(event,updateActive);document.querySelectorAll('.sidebar-link').forEach(a=>a.addEventListener('click',()=>{if(matchMedia('(max-width:850px)').matches){document.body.classList.remove('open');button.setAttribute('aria-expanded','false');}}));updateActive();
 function preparePrintTables(){
   const proof=[];

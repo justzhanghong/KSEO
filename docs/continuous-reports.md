@@ -84,3 +84,8 @@ PDF 渲染失败时保留上次已交付文档及本次失败过程。当前转�
 外部验收记录须为 `kind=measured`、`status=COMPLETED`，全部 `acceptance_gates` 为真、`independent_audit.passed=true`，并给出与当前原始材料完全相等的 `report_measurements` 与 `api_binding_sha256`。这两个绑定值见生成过程的 `evidence.json`。报告程序仍独立检查完整合法矩阵、单个1200样本稳定性结果、11项核心 API 和同部署真实客户端五类，缺失或矛盾时保持未完成。外部通过标记不能填补缺失的实测结果。
 
 模型验收状态与报告排版检查分别记账。交付前应实际检查全部 PDF 页及目录跳转；历史视觉检查不能沿用到后续变化的版面。
+
+
+## 第0章：上线结论
+
+每份报告固定增加第0章，面向AI Coding平台组区分业务生产上线与Workflow技术验证。填写方法、逐项清单和JSON接入见[上线结论](launch-conclusion.md)；`launch_conclusion_file`与其他作者说明一样保存快照、摘要并触发增量更新，不改变原有原始测量和accepted绑定。未提供结论文件时仍显示完整第0章并保持证据不足。
