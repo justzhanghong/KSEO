@@ -177,3 +177,5 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 API错误验收须覆盖模型服务和统一入口的后端400／429／500、分词器失败、流内error及资源释放；CPU故障检查与真实部署结果分别记账，见[模型服务协议](docs/messages-model-service.md#错误路径与状态码)。
 
 最终配置还须执行[原生故障、Messages限流与恢复步骤](docs/native-failure-recovery.md)。其中实测摘要来自Day0 TP4服务，只能作为同代码的已测经验，不能移作本分支Best最终部署、稳定性或冷曲线通过证明。
+
+最终曲线的数据准备新增[Qwen显式ID配方与完整请求索引](data/final-curve-target-recipe-v1/README.md)：全部393条trace／98827个请求几何、5,717,185个不同块及365,899,840个目标ID通过独立CPU核验，数据README精确复现通过。超出原生预算及零输出仅标记；Agent依赖图、执行政策与所选端点资格尚待完成，不能作为正式曲线或模型实测结果。

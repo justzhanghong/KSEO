@@ -30,3 +30,5 @@ PYTHONPATH=src python3 -m kseo.serving_curve --input "$TASK_ROOT/contracts/curve
 参考口径来自本次指定的KV缓存报告，复用统计方法，不借用其模型、16GPU、数据子集、结果或冷缓存信用。
 
 完整源数据归档、逐请求画像、独立字节核验和恢复示例见[data/final-curve-source-frozen-v1](../data/final-curve-source-frozen-v1/README.md)。全部393条源trace保留，目标Qwen payload与拓扑／预算证明尚待生成；215条整trace的初步预算候选标签不是最终选取结论。
+
+目标[显式Qwen ID配方与完整请求描述](../data/final-curve-target-recipe-v1/README.md)已完成全源几何、普通ID域及可逆块身份的独立CPU核验，附全部98827请求索引及精确复现示例。源长度用作合成ID长度，未称为原正文的Qwen分词结果；原输出预算不裁剪。29832条原输入加输出超过原生上下文、41条零输出仅作标记（有重叠），不是已采用的过滤政策。完整Agent／子Agent DAG、原生预算／零输出执行政策、所选配置端点资格及1200秒adapter仍须冻结；CPU数据通过不表示正式曲线可运行或已实测。

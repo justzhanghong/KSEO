@@ -1,0 +1,52 @@
+{
+  "kind": "independent_cpu_recipe_validation",
+  "role": "evaluator",
+  "passed": true,
+  "checks": {
+    "all_source_requests_and_addresses": true,
+    "unchanged_source_input_and_output_budgets": true,
+    "all_source_geometry": true,
+    "all_distinct_blocks_exercised": true,
+    "official_target_vocab_and_no_special_ids": true,
+    "reversible_key_proves_full_block_injectivity": true,
+    "all_source_trace_namespaces_preserved": true,
+    "all_budget_flags_recomputed": true,
+    "no_silent_context_or_zero_output_clipping": true
+  },
+  "counts": {
+    "requests": 98827,
+    "traces": 393,
+    "subagent_markers": 1697,
+    "source_input_tokens": 21635381376,
+    "original_output_tokens": 106474498,
+    "source_hash_references": 338052834,
+    "distinct_local_blocks_exercised": 5717185,
+    "target_block_ids_checked": 365899840,
+    "over_native": 29832,
+    "zero_output": 41,
+    "one_output": 1,
+    "positive_native_budget_candidates": 68966
+  },
+  "recipe_sha256": "8f5c10f8b1780be70ad4791fe2071f34ff6e10718ed23ddf906a69f7a268d678",
+  "request_index_sha256": "05640716b55b4ce08227546c8031d39fe3b1b670f75acd5438f63889ae5d2736",
+  "source_manifest_sha256": "5efe3739810ef2cc0f1e8db2fa16ed0f10ac08bb34e3643ee9ea867fc4cf0962",
+  "token_pool_sha256": "ace05524ac883e2aa6e2253ffdfd73424bf169554537f4f0d776d6c050be2999",
+  "tokenizer_files": {
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+    "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+    "merges.txt": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+    "config.json": "d1142a190531baf2bf63bb3c9841b066e051782a354a011bc63deea669f3b3f2",
+    "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715"
+  },
+  "distinct_blocks_uint32_little_endian_sha256": "2053360668e52d5c4c3f8ce7d7eac8b1de6f9a4f2d0388b80bfaf5c6c1f7251b",
+  "auditor_sha256": "f4ff32613a320d54e366455200572adf9cfaa80c3bb84707429fa72ff692615e",
+  "elapsed_seconds": 382.3549670390785,
+  "model_requests_sent": 0,
+  "full_target_id_stream_materialized": false,
+  "topology_complete": false,
+  "source_selection_or_exclusion_policy_frozen": false,
+  "native_endpoint_qualification": false,
+  "curve_execution_ready": false,
+  "model_measurement_credit": false
+}

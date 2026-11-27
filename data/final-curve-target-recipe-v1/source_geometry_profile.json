@@ -1,0 +1,3185 @@
+{
+  "kind": "independent_cpu_source_geometry_only",
+  "role": "evaluator",
+  "passed": true,
+  "counts": {
+    "model_requests": 98827,
+    "input_tokens": 21635381376,
+    "output_tokens": 106474498,
+    "hash_references": 338052834,
+    "output_zero": 41,
+    "output_one": 1,
+    "source_budget_candidate": 68966,
+    "source_over_native_context": 29832,
+    "subagent_markers": 1697,
+    "distinct_local_hash_keys": 5717185
+  },
+  "scope_counts": {
+    "local": 393
+  },
+  "geometry_counts": [
+    {
+      "block_size": 64,
+      "length_difference": 0,
+      "requests": 98827
+    }
+  ],
+  "traces": [
+    {
+      "ordinal": 0,
+      "requests": 198,
+      "distinct_hash_ids": 11493,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 11492,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 1,
+      "requests": 33,
+      "distinct_hash_ids": 1888,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1887,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 2,
+      "requests": 35,
+      "distinct_hash_ids": 4585,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4584,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 3,
+      "requests": 233,
+      "distinct_hash_ids": 18282,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 18281,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 4,
+      "requests": 466,
+      "distinct_hash_ids": 49764,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 49763,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 5,
+      "requests": 107,
+      "distinct_hash_ids": 10164,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 10163,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 6,
+      "requests": 795,
+      "distinct_hash_ids": 43216,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 43215,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 7,
+      "requests": 25,
+      "distinct_hash_ids": 2944,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2943,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 8,
+      "requests": 36,
+      "distinct_hash_ids": 3357,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3356,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 9,
+      "requests": 52,
+      "distinct_hash_ids": 1977,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1976,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 10,
+      "requests": 73,
+      "distinct_hash_ids": 3015,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3014,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 11,
+      "requests": 352,
+      "distinct_hash_ids": 19822,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 19821,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 12,
+      "requests": 35,
+      "distinct_hash_ids": 1757,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1756,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 13,
+      "requests": 119,
+      "distinct_hash_ids": 5074,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5073,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 14,
+      "requests": 102,
+      "distinct_hash_ids": 11157,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 11156,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 15,
+      "requests": 1778,
+      "distinct_hash_ids": 82996,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 82995,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 16,
+      "requests": 150,
+      "distinct_hash_ids": 6421,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6420,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 17,
+      "requests": 31,
+      "distinct_hash_ids": 1926,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1925,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 18,
+      "requests": 172,
+      "distinct_hash_ids": 4766,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4765,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 19,
+      "requests": 102,
+      "distinct_hash_ids": 10960,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 10959,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 20,
+      "requests": 35,
+      "distinct_hash_ids": 3735,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3734,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 21,
+      "requests": 53,
+      "distinct_hash_ids": 3343,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3342,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 22,
+      "requests": 33,
+      "distinct_hash_ids": 2502,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2501,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 23,
+      "requests": 28,
+      "distinct_hash_ids": 2547,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2546,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 24,
+      "requests": 60,
+      "distinct_hash_ids": 6016,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6015,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 25,
+      "requests": 44,
+      "distinct_hash_ids": 3652,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3651,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 26,
+      "requests": 27,
+      "distinct_hash_ids": 2825,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2824,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 27,
+      "requests": 163,
+      "distinct_hash_ids": 8306,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 8305,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 28,
+      "requests": 49,
+      "distinct_hash_ids": 2036,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2035,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 29,
+      "requests": 133,
+      "distinct_hash_ids": 4463,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4462,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 30,
+      "requests": 1098,
+      "distinct_hash_ids": 40867,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 40866,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 31,
+      "requests": 282,
+      "distinct_hash_ids": 14617,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 14616,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 32,
+      "requests": 40,
+      "distinct_hash_ids": 3713,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3712,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 33,
+      "requests": 20,
+      "distinct_hash_ids": 1762,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1761,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 34,
+      "requests": 94,
+      "distinct_hash_ids": 4153,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4152,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 35,
+      "requests": 167,
+      "distinct_hash_ids": 14054,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 14053,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 36,
+      "requests": 241,
+      "distinct_hash_ids": 16738,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 16737,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 37,
+      "requests": 27,
+      "distinct_hash_ids": 1499,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1498,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 38,
+      "requests": 78,
+      "distinct_hash_ids": 7018,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7017,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 39,
+      "requests": 140,
+      "distinct_hash_ids": 7424,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7423,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 40,
+      "requests": 140,
+      "distinct_hash_ids": 4568,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4567,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 41,
+      "requests": 675,
+      "distinct_hash_ids": 29512,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 29511,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 42,
+      "requests": 615,
+      "distinct_hash_ids": 30415,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 30414,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 43,
+      "requests": 269,
+      "distinct_hash_ids": 17967,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 17966,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 44,
+      "requests": 427,
+      "distinct_hash_ids": 30406,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 30405,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 45,
+      "requests": 27,
+      "distinct_hash_ids": 1840,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1839,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 46,
+      "requests": 55,
+      "distinct_hash_ids": 5111,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5110,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 47,
+      "requests": 176,
+      "distinct_hash_ids": 5139,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5138,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 48,
+      "requests": 27,
+      "distinct_hash_ids": 1499,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1498,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 49,
+      "requests": 162,
+      "distinct_hash_ids": 7607,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7606,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 50,
+      "requests": 21,
+      "distinct_hash_ids": 2771,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2770,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 51,
+      "requests": 72,
+      "distinct_hash_ids": 3516,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3515,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 52,
+      "requests": 31,
+      "distinct_hash_ids": 4340,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4339,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 53,
+      "requests": 342,
+      "distinct_hash_ids": 26767,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 26766,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 54,
+      "requests": 119,
+      "distinct_hash_ids": 6186,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6185,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 55,
+      "requests": 849,
+      "distinct_hash_ids": 35419,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 35418,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 56,
+      "requests": 34,
+      "distinct_hash_ids": 1306,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1305,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 57,
+      "requests": 844,
+      "distinct_hash_ids": 56619,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 56618,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 58,
+      "requests": 68,
+      "distinct_hash_ids": 2509,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2508,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 59,
+      "requests": 910,
+      "distinct_hash_ids": 59502,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 59501,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 60,
+      "requests": 738,
+      "distinct_hash_ids": 58740,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 58739,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 61,
+      "requests": 90,
+      "distinct_hash_ids": 5374,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5373,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 62,
+      "requests": 22,
+      "distinct_hash_ids": 2039,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2038,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 63,
+      "requests": 67,
+      "distinct_hash_ids": 2130,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2129,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 64,
+      "requests": 20,
+      "distinct_hash_ids": 1792,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1791,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 65,
+      "requests": 29,
+      "distinct_hash_ids": 1588,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1587,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 66,
+      "requests": 34,
+      "distinct_hash_ids": 3353,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3352,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 67,
+      "requests": 47,
+      "distinct_hash_ids": 4315,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4314,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 68,
+      "requests": 282,
+      "distinct_hash_ids": 14737,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 14736,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 69,
+      "requests": 616,
+      "distinct_hash_ids": 42829,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 42828,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 70,
+      "requests": 287,
+      "distinct_hash_ids": 14794,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 14793,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 71,
+      "requests": 563,
+      "distinct_hash_ids": 28070,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 28069,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 72,
+      "requests": 31,
+      "distinct_hash_ids": 2996,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2995,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 73,
+      "requests": 30,
+      "distinct_hash_ids": 3237,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3236,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 74,
+      "requests": 49,
+      "distinct_hash_ids": 2612,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2611,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 75,
+      "requests": 57,
+      "distinct_hash_ids": 2996,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2995,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 76,
+      "requests": 31,
+      "distinct_hash_ids": 2370,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2369,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 77,
+      "requests": 35,
+      "distinct_hash_ids": 2638,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2637,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 78,
+      "requests": 114,
+      "distinct_hash_ids": 5683,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5682,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 79,
+      "requests": 55,
+      "distinct_hash_ids": 4586,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4585,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 80,
+      "requests": 436,
+      "distinct_hash_ids": 13515,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 13514,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 81,
+      "requests": 76,
+      "distinct_hash_ids": 3656,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3655,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 82,
+      "requests": 87,
+      "distinct_hash_ids": 15993,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 15992,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 83,
+      "requests": 22,
+      "distinct_hash_ids": 1457,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1456,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 84,
+      "requests": 60,
+      "distinct_hash_ids": 1202,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1201,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 85,
+      "requests": 27,
+      "distinct_hash_ids": 1107,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1106,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 86,
+      "requests": 34,
+      "distinct_hash_ids": 2037,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2036,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 87,
+      "requests": 381,
+      "distinct_hash_ids": 26808,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 26807,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 88,
+      "requests": 43,
+      "distinct_hash_ids": 2377,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2376,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 89,
+      "requests": 34,
+      "distinct_hash_ids": 2677,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2676,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 90,
+      "requests": 92,
+      "distinct_hash_ids": 6086,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6085,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 91,
+      "requests": 34,
+      "distinct_hash_ids": 1688,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1687,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 92,
+      "requests": 101,
+      "distinct_hash_ids": 5834,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5833,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 93,
+      "requests": 721,
+      "distinct_hash_ids": 39122,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 39121,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 94,
+      "requests": 23,
+      "distinct_hash_ids": 1642,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1641,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 95,
+      "requests": 253,
+      "distinct_hash_ids": 17368,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 17367,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 96,
+      "requests": 57,
+      "distinct_hash_ids": 4022,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4021,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 97,
+      "requests": 205,
+      "distinct_hash_ids": 8589,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 8588,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 98,
+      "requests": 39,
+      "distinct_hash_ids": 3459,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3458,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 99,
+      "requests": 59,
+      "distinct_hash_ids": 2175,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2174,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 100,
+      "requests": 1177,
+      "distinct_hash_ids": 50474,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 50473,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 101,
+      "requests": 641,
+      "distinct_hash_ids": 22542,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 22541,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 102,
+      "requests": 23,
+      "distinct_hash_ids": 2175,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2174,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 103,
+      "requests": 23,
+      "distinct_hash_ids": 1729,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1728,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 104,
+      "requests": 72,
+      "distinct_hash_ids": 4142,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4141,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 105,
+      "requests": 1109,
+      "distinct_hash_ids": 79509,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 79508,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 106,
+      "requests": 25,
+      "distinct_hash_ids": 1642,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1641,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 107,
+      "requests": 41,
+      "distinct_hash_ids": 3025,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3024,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 108,
+      "requests": 33,
+      "distinct_hash_ids": 2262,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2261,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 109,
+      "requests": 20,
+      "distinct_hash_ids": 1287,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1286,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 110,
+      "requests": 80,
+      "distinct_hash_ids": 7908,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7907,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 111,
+      "requests": 2185,
+      "distinct_hash_ids": 60063,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 60062,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 112,
+      "requests": 92,
+      "distinct_hash_ids": 6022,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6021,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 113,
+      "requests": 60,
+      "distinct_hash_ids": 8589,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 8588,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 114,
+      "requests": 680,
+      "distinct_hash_ids": 32439,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 32438,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 115,
+      "requests": 37,
+      "distinct_hash_ids": 2502,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2501,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 116,
+      "requests": 57,
+      "distinct_hash_ids": 5289,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5288,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 117,
+      "requests": 59,
+      "distinct_hash_ids": 2661,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2660,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 118,
+      "requests": 35,
+      "distinct_hash_ids": 2327,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2326,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 119,
+      "requests": 46,
+      "distinct_hash_ids": 2130,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2129,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 120,
+      "requests": 495,
+      "distinct_hash_ids": 23164,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 23163,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 121,
+      "requests": 594,
+      "distinct_hash_ids": 43498,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 43497,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 122,
+      "requests": 115,
+      "distinct_hash_ids": 6169,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6168,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 123,
+      "requests": 158,
+      "distinct_hash_ids": 5980,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5979,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 124,
+      "requests": 947,
+      "distinct_hash_ids": 63199,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 63198,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 125,
+      "requests": 25,
+      "distinct_hash_ids": 2753,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2752,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 126,
+      "requests": 56,
+      "distinct_hash_ids": 6393,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6392,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 127,
+      "requests": 39,
+      "distinct_hash_ids": 1569,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1568,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 128,
+      "requests": 24,
+      "distinct_hash_ids": 701,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 700,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 129,
+      "requests": 24,
+      "distinct_hash_ids": 2306,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2305,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 130,
+      "requests": 37,
+      "distinct_hash_ids": 4264,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4263,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 131,
+      "requests": 283,
+      "distinct_hash_ids": 9806,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 9805,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 132,
+      "requests": 107,
+      "distinct_hash_ids": 5396,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5395,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 133,
+      "requests": 20,
+      "distinct_hash_ids": 1802,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1801,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 134,
+      "requests": 39,
+      "distinct_hash_ids": 1971,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1970,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 135,
+      "requests": 75,
+      "distinct_hash_ids": 8052,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 8051,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 136,
+      "requests": 1102,
+      "distinct_hash_ids": 70421,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 70420,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 137,
+      "requests": 2145,
+      "distinct_hash_ids": 87315,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 90188,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 138,
+      "requests": 202,
+      "distinct_hash_ids": 7474,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7473,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 139,
+      "requests": 794,
+      "distinct_hash_ids": 73344,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 73343,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 140,
+      "requests": 4114,
+      "distinct_hash_ids": 234605,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 238450,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 141,
+      "requests": 174,
+      "distinct_hash_ids": 14029,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 14028,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 142,
+      "requests": 24,
+      "distinct_hash_ids": 1457,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1456,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 143,
+      "requests": 67,
+      "distinct_hash_ids": 3287,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3286,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 144,
+      "requests": 646,
+      "distinct_hash_ids": 63354,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 63353,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 145,
+      "requests": 137,
+      "distinct_hash_ids": 15249,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 15248,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 146,
+      "requests": 62,
+      "distinct_hash_ids": 3842,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3841,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 147,
+      "requests": 456,
+      "distinct_hash_ids": 16929,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 16928,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 148,
+      "requests": 26,
+      "distinct_hash_ids": 26753,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 26752,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 149,
+      "requests": 475,
+      "distinct_hash_ids": 32660,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 32659,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 150,
+      "requests": 829,
+      "distinct_hash_ids": 65904,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 65903,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 151,
+      "requests": 1379,
+      "distinct_hash_ids": 91702,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 91701,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 152,
+      "requests": 24,
+      "distinct_hash_ids": 3576,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3575,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 153,
+      "requests": 144,
+      "distinct_hash_ids": 8199,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 8198,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 154,
+      "requests": 1569,
+      "distinct_hash_ids": 82525,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 88889,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 155,
+      "requests": 133,
+      "distinct_hash_ids": 21473,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 21472,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 156,
+      "requests": 61,
+      "distinct_hash_ids": 1711,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1710,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 157,
+      "requests": 73,
+      "distinct_hash_ids": 5923,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5922,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 158,
+      "requests": 2466,
+      "distinct_hash_ids": 200686,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 200685,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 159,
+      "requests": 502,
+      "distinct_hash_ids": 30448,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 30447,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 160,
+      "requests": 135,
+      "distinct_hash_ids": 5034,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5033,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 161,
+      "requests": 432,
+      "distinct_hash_ids": 23338,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 23337,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 162,
+      "requests": 157,
+      "distinct_hash_ids": 14346,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 14345,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 163,
+      "requests": 233,
+      "distinct_hash_ids": 5473,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5472,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 164,
+      "requests": 218,
+      "distinct_hash_ids": 13890,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 13889,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 165,
+      "requests": 27,
+      "distinct_hash_ids": 3971,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3970,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 166,
+      "requests": 763,
+      "distinct_hash_ids": 32358,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 32357,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 167,
+      "requests": 110,
+      "distinct_hash_ids": 6330,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6329,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 168,
+      "requests": 190,
+      "distinct_hash_ids": 20040,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 20039,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 169,
+      "requests": 163,
+      "distinct_hash_ids": 7951,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7950,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 170,
+      "requests": 61,
+      "distinct_hash_ids": 3484,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3483,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 171,
+      "requests": 50,
+      "distinct_hash_ids": 3768,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3767,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 172,
+      "requests": 201,
+      "distinct_hash_ids": 16167,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 16166,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 173,
+      "requests": 36,
+      "distinct_hash_ids": 1542,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1541,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 174,
+      "requests": 316,
+      "distinct_hash_ids": 25431,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 25430,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 175,
+      "requests": 141,
+      "distinct_hash_ids": 6669,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6668,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 176,
+      "requests": 581,
+      "distinct_hash_ids": 55321,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 55320,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 177,
+      "requests": 73,
+      "distinct_hash_ids": 4359,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4358,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 178,
+      "requests": 281,
+      "distinct_hash_ids": 6762,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6761,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 179,
+      "requests": 61,
+      "distinct_hash_ids": 4551,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4550,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 180,
+      "requests": 33,
+      "distinct_hash_ids": 2576,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2575,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 181,
+      "requests": 21,
+      "distinct_hash_ids": 4524,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4523,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 182,
+      "requests": 1896,
+      "distinct_hash_ids": 81641,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 81640,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 183,
+      "requests": 441,
+      "distinct_hash_ids": 43620,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 43619,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 184,
+      "requests": 47,
+      "distinct_hash_ids": 4616,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4615,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 185,
+      "requests": 28,
+      "distinct_hash_ids": 1622,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1621,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 186,
+      "requests": 86,
+      "distinct_hash_ids": 8954,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 8953,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 187,
+      "requests": 25,
+      "distinct_hash_ids": 1618,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1617,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 188,
+      "requests": 65,
+      "distinct_hash_ids": 6047,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6046,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 189,
+      "requests": 70,
+      "distinct_hash_ids": 3201,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3200,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 190,
+      "requests": 61,
+      "distinct_hash_ids": 2668,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2667,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 191,
+      "requests": 69,
+      "distinct_hash_ids": 2497,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2496,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 192,
+      "requests": 282,
+      "distinct_hash_ids": 5914,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5913,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 193,
+      "requests": 192,
+      "distinct_hash_ids": 8038,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 8037,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 194,
+      "requests": 70,
+      "distinct_hash_ids": 2965,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2964,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 195,
+      "requests": 25,
+      "distinct_hash_ids": 1406,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1405,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 196,
+      "requests": 32,
+      "distinct_hash_ids": 1316,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1315,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 197,
+      "requests": 78,
+      "distinct_hash_ids": 9982,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 9981,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 198,
+      "requests": 100,
+      "distinct_hash_ids": 6284,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6283,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 199,
+      "requests": 445,
+      "distinct_hash_ids": 26533,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 26532,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 200,
+      "requests": 25,
+      "distinct_hash_ids": 1536,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1535,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 201,
+      "requests": 21,
+      "distinct_hash_ids": 1463,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1462,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 202,
+      "requests": 125,
+      "distinct_hash_ids": 7299,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7298,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 203,
+      "requests": 409,
+      "distinct_hash_ids": 40467,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 40466,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 204,
+      "requests": 499,
+      "distinct_hash_ids": 18960,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 18959,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 205,
+      "requests": 50,
+      "distinct_hash_ids": 7960,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7959,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 206,
+      "requests": 272,
+      "distinct_hash_ids": 36862,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 36861,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 207,
+      "requests": 447,
+      "distinct_hash_ids": 14289,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 14288,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 208,
+      "requests": 507,
+      "distinct_hash_ids": 16559,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 16558,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 209,
+      "requests": 352,
+      "distinct_hash_ids": 15470,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 15469,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 210,
+      "requests": 1089,
+      "distinct_hash_ids": 29426,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 29425,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 211,
+      "requests": 38,
+      "distinct_hash_ids": 4279,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4278,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 212,
+      "requests": 397,
+      "distinct_hash_ids": 10500,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 10499,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 213,
+      "requests": 65,
+      "distinct_hash_ids": 3927,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3926,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 214,
+      "requests": 154,
+      "distinct_hash_ids": 7285,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7284,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 215,
+      "requests": 202,
+      "distinct_hash_ids": 8356,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 8355,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 216,
+      "requests": 97,
+      "distinct_hash_ids": 11939,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 11938,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 217,
+      "requests": 101,
+      "distinct_hash_ids": 3397,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3396,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 218,
+      "requests": 245,
+      "distinct_hash_ids": 15303,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 15302,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 219,
+      "requests": 40,
+      "distinct_hash_ids": 2966,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2965,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 220,
+      "requests": 48,
+      "distinct_hash_ids": 4334,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4333,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 221,
+      "requests": 50,
+      "distinct_hash_ids": 4585,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4584,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 222,
+      "requests": 34,
+      "distinct_hash_ids": 1466,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1465,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 223,
+      "requests": 25,
+      "distinct_hash_ids": 1180,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1179,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 224,
+      "requests": 69,
+      "distinct_hash_ids": 4998,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4997,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 225,
+      "requests": 90,
+      "distinct_hash_ids": 3796,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3795,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 226,
+      "requests": 53,
+      "distinct_hash_ids": 3804,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3803,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 227,
+      "requests": 73,
+      "distinct_hash_ids": 3788,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3787,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 228,
+      "requests": 638,
+      "distinct_hash_ids": 46773,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 46772,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 229,
+      "requests": 80,
+      "distinct_hash_ids": 5178,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5177,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 230,
+      "requests": 1141,
+      "distinct_hash_ids": 61499,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 61498,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 231,
+      "requests": 177,
+      "distinct_hash_ids": 3320,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3319,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 232,
+      "requests": 29,
+      "distinct_hash_ids": 810,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 809,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 233,
+      "requests": 43,
+      "distinct_hash_ids": 5689,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5688,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 234,
+      "requests": 79,
+      "distinct_hash_ids": 3808,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3807,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 235,
+      "requests": 21,
+      "distinct_hash_ids": 4023,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4022,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 236,
+      "requests": 53,
+      "distinct_hash_ids": 5926,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5925,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 237,
+      "requests": 70,
+      "distinct_hash_ids": 4387,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4386,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 238,
+      "requests": 438,
+      "distinct_hash_ids": 41149,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 41148,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 239,
+      "requests": 58,
+      "distinct_hash_ids": 6012,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6011,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 240,
+      "requests": 86,
+      "distinct_hash_ids": 12454,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 12453,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 241,
+      "requests": 100,
+      "distinct_hash_ids": 5514,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5513,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 242,
+      "requests": 125,
+      "distinct_hash_ids": 4305,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4304,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 243,
+      "requests": 99,
+      "distinct_hash_ids": 3140,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3139,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 244,
+      "requests": 249,
+      "distinct_hash_ids": 11616,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 11615,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 245,
+      "requests": 118,
+      "distinct_hash_ids": 14006,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 14005,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 246,
+      "requests": 21,
+      "distinct_hash_ids": 1434,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1433,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 247,
+      "requests": 27,
+      "distinct_hash_ids": 2500,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2499,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 248,
+      "requests": 172,
+      "distinct_hash_ids": 5181,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5180,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 249,
+      "requests": 111,
+      "distinct_hash_ids": 8082,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 8081,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 250,
+      "requests": 242,
+      "distinct_hash_ids": 9823,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 9822,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 251,
+      "requests": 192,
+      "distinct_hash_ids": 10021,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 10020,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 252,
+      "requests": 261,
+      "distinct_hash_ids": 13951,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 13950,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 253,
+      "requests": 152,
+      "distinct_hash_ids": 20751,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 20750,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 254,
+      "requests": 386,
+      "distinct_hash_ids": 26849,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 26848,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 255,
+      "requests": 29,
+      "distinct_hash_ids": 8901,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 8900,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 256,
+      "requests": 200,
+      "distinct_hash_ids": 7666,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7665,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 257,
+      "requests": 86,
+      "distinct_hash_ids": 4918,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4917,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 258,
+      "requests": 213,
+      "distinct_hash_ids": 23658,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 23657,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 259,
+      "requests": 42,
+      "distinct_hash_ids": 5360,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5359,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 260,
+      "requests": 131,
+      "distinct_hash_ids": 22902,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 22901,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 261,
+      "requests": 37,
+      "distinct_hash_ids": 1808,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1807,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 262,
+      "requests": 25,
+      "distinct_hash_ids": 1803,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1802,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 263,
+      "requests": 475,
+      "distinct_hash_ids": 31199,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 31198,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 264,
+      "requests": 31,
+      "distinct_hash_ids": 3375,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3374,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 265,
+      "requests": 33,
+      "distinct_hash_ids": 3000,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2999,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 266,
+      "requests": 72,
+      "distinct_hash_ids": 4078,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4077,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 267,
+      "requests": 106,
+      "distinct_hash_ids": 4909,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4908,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 268,
+      "requests": 201,
+      "distinct_hash_ids": 10673,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 10672,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 269,
+      "requests": 121,
+      "distinct_hash_ids": 12120,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 12119,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 270,
+      "requests": 112,
+      "distinct_hash_ids": 5400,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5399,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 271,
+      "requests": 69,
+      "distinct_hash_ids": 1745,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1744,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 272,
+      "requests": 30,
+      "distinct_hash_ids": 5185,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5184,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 273,
+      "requests": 157,
+      "distinct_hash_ids": 13170,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 13169,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 274,
+      "requests": 291,
+      "distinct_hash_ids": 23502,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 23501,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 275,
+      "requests": 167,
+      "distinct_hash_ids": 6481,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6480,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 276,
+      "requests": 251,
+      "distinct_hash_ids": 11546,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 11545,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 277,
+      "requests": 142,
+      "distinct_hash_ids": 6485,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6484,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 278,
+      "requests": 54,
+      "distinct_hash_ids": 7859,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7858,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 279,
+      "requests": 257,
+      "distinct_hash_ids": 17747,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 17746,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 280,
+      "requests": 42,
+      "distinct_hash_ids": 2119,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2118,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 281,
+      "requests": 39,
+      "distinct_hash_ids": 3057,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3056,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 282,
+      "requests": 97,
+      "distinct_hash_ids": 6085,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6084,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 283,
+      "requests": 28,
+      "distinct_hash_ids": 1214,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1213,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 284,
+      "requests": 41,
+      "distinct_hash_ids": 3315,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3314,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 285,
+      "requests": 168,
+      "distinct_hash_ids": 18820,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 18819,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 286,
+      "requests": 47,
+      "distinct_hash_ids": 3460,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3459,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 287,
+      "requests": 133,
+      "distinct_hash_ids": 4963,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4962,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 288,
+      "requests": 1686,
+      "distinct_hash_ids": 130642,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 130641,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 289,
+      "requests": 81,
+      "distinct_hash_ids": 4394,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4393,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 290,
+      "requests": 2347,
+      "distinct_hash_ids": 76462,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 76461,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 291,
+      "requests": 81,
+      "distinct_hash_ids": 4881,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4880,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 292,
+      "requests": 103,
+      "distinct_hash_ids": 9915,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 9914,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 293,
+      "requests": 76,
+      "distinct_hash_ids": 5958,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5957,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 294,
+      "requests": 29,
+      "distinct_hash_ids": 2819,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2818,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 295,
+      "requests": 47,
+      "distinct_hash_ids": 3487,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3486,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 296,
+      "requests": 140,
+      "distinct_hash_ids": 7450,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7449,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 297,
+      "requests": 59,
+      "distinct_hash_ids": 3468,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3467,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 298,
+      "requests": 41,
+      "distinct_hash_ids": 2751,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2750,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 299,
+      "requests": 32,
+      "distinct_hash_ids": 1633,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1632,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 300,
+      "requests": 580,
+      "distinct_hash_ids": 22795,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 22794,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 301,
+      "requests": 470,
+      "distinct_hash_ids": 41642,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 41641,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 302,
+      "requests": 70,
+      "distinct_hash_ids": 1459,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1458,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 303,
+      "requests": 42,
+      "distinct_hash_ids": 2723,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2722,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 304,
+      "requests": 47,
+      "distinct_hash_ids": 4870,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4869,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 305,
+      "requests": 68,
+      "distinct_hash_ids": 7733,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7732,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 306,
+      "requests": 21,
+      "distinct_hash_ids": 1647,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1646,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 307,
+      "requests": 75,
+      "distinct_hash_ids": 3973,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3972,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 308,
+      "requests": 136,
+      "distinct_hash_ids": 6061,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6060,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 309,
+      "requests": 182,
+      "distinct_hash_ids": 34885,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 34884,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 310,
+      "requests": 47,
+      "distinct_hash_ids": 4576,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4575,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 311,
+      "requests": 73,
+      "distinct_hash_ids": 8201,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 8200,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 312,
+      "requests": 43,
+      "distinct_hash_ids": 3907,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3906,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 313,
+      "requests": 2866,
+      "distinct_hash_ids": 59157,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 59156,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 314,
+      "requests": 31,
+      "distinct_hash_ids": 847,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 846,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 315,
+      "requests": 26,
+      "distinct_hash_ids": 1348,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1347,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 316,
+      "requests": 2569,
+      "distinct_hash_ids": 124815,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 124814,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 317,
+      "requests": 23,
+      "distinct_hash_ids": 2691,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2690,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 318,
+      "requests": 65,
+      "distinct_hash_ids": 3670,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3669,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 319,
+      "requests": 99,
+      "distinct_hash_ids": 9889,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 9888,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 320,
+      "requests": 390,
+      "distinct_hash_ids": 31967,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 31966,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 321,
+      "requests": 27,
+      "distinct_hash_ids": 2429,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2428,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 322,
+      "requests": 130,
+      "distinct_hash_ids": 8154,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 8153,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 323,
+      "requests": 162,
+      "distinct_hash_ids": 18295,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 18294,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 324,
+      "requests": 31,
+      "distinct_hash_ids": 1542,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1541,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 325,
+      "requests": 111,
+      "distinct_hash_ids": 5764,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5763,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 326,
+      "requests": 58,
+      "distinct_hash_ids": 6668,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6667,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 327,
+      "requests": 210,
+      "distinct_hash_ids": 25698,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 25697,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 328,
+      "requests": 232,
+      "distinct_hash_ids": 26165,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 26164,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 329,
+      "requests": 66,
+      "distinct_hash_ids": 3292,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3291,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 330,
+      "requests": 120,
+      "distinct_hash_ids": 9381,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 9380,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 331,
+      "requests": 44,
+      "distinct_hash_ids": 2500,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2499,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 332,
+      "requests": 117,
+      "distinct_hash_ids": 7446,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7445,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 333,
+      "requests": 50,
+      "distinct_hash_ids": 5367,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5366,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 334,
+      "requests": 57,
+      "distinct_hash_ids": 2879,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2878,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 335,
+      "requests": 4095,
+      "distinct_hash_ids": 113197,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 113196,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 336,
+      "requests": 39,
+      "distinct_hash_ids": 3236,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3235,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 337,
+      "requests": 89,
+      "distinct_hash_ids": 7407,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7406,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 338,
+      "requests": 69,
+      "distinct_hash_ids": 5590,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5589,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 339,
+      "requests": 30,
+      "distinct_hash_ids": 2320,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2319,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 340,
+      "requests": 194,
+      "distinct_hash_ids": 13247,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 13246,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 341,
+      "requests": 22,
+      "distinct_hash_ids": 2391,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2390,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 342,
+      "requests": 116,
+      "distinct_hash_ids": 5729,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5728,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 343,
+      "requests": 40,
+      "distinct_hash_ids": 1665,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1664,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 344,
+      "requests": 697,
+      "distinct_hash_ids": 30237,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 30236,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 345,
+      "requests": 116,
+      "distinct_hash_ids": 7049,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7048,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 346,
+      "requests": 618,
+      "distinct_hash_ids": 25359,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 25358,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 347,
+      "requests": 40,
+      "distinct_hash_ids": 4024,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4023,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 348,
+      "requests": 47,
+      "distinct_hash_ids": 5523,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5522,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 349,
+      "requests": 68,
+      "distinct_hash_ids": 3394,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3393,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 350,
+      "requests": 315,
+      "distinct_hash_ids": 11546,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 11545,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 351,
+      "requests": 392,
+      "distinct_hash_ids": 19019,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 19018,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 352,
+      "requests": 45,
+      "distinct_hash_ids": 2926,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2925,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 353,
+      "requests": 1022,
+      "distinct_hash_ids": 53099,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 53098,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 354,
+      "requests": 21,
+      "distinct_hash_ids": 1614,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1613,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 355,
+      "requests": 296,
+      "distinct_hash_ids": 37533,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 37532,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 356,
+      "requests": 42,
+      "distinct_hash_ids": 3487,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3486,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 357,
+      "requests": 737,
+      "distinct_hash_ids": 23637,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 23636,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 358,
+      "requests": 20,
+      "distinct_hash_ids": 1086,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1085,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 359,
+      "requests": 197,
+      "distinct_hash_ids": 16106,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 16105,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 360,
+      "requests": 192,
+      "distinct_hash_ids": 16292,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 16291,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 361,
+      "requests": 28,
+      "distinct_hash_ids": 1244,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1243,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 362,
+      "requests": 266,
+      "distinct_hash_ids": 15138,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 15137,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 363,
+      "requests": 45,
+      "distinct_hash_ids": 8708,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 8707,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 364,
+      "requests": 157,
+      "distinct_hash_ids": 10942,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 10941,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 365,
+      "requests": 131,
+      "distinct_hash_ids": 5159,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5158,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 366,
+      "requests": 287,
+      "distinct_hash_ids": 13499,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 13498,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 367,
+      "requests": 65,
+      "distinct_hash_ids": 5743,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5742,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 368,
+      "requests": 20,
+      "distinct_hash_ids": 1778,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1777,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 369,
+      "requests": 36,
+      "distinct_hash_ids": 3945,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3944,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 370,
+      "requests": 164,
+      "distinct_hash_ids": 7236,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 7235,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 371,
+      "requests": 106,
+      "distinct_hash_ids": 4484,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 4483,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 372,
+      "requests": 30,
+      "distinct_hash_ids": 2230,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2229,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 373,
+      "requests": 90,
+      "distinct_hash_ids": 3683,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3682,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 374,
+      "requests": 769,
+      "distinct_hash_ids": 41288,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 41287,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 375,
+      "requests": 886,
+      "distinct_hash_ids": 54108,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 54107,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 376,
+      "requests": 260,
+      "distinct_hash_ids": 15087,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 15086,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 377,
+      "requests": 28,
+      "distinct_hash_ids": 3735,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3734,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 378,
+      "requests": 431,
+      "distinct_hash_ids": 22094,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 22093,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 379,
+      "requests": 293,
+      "distinct_hash_ids": 20808,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 20807,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 380,
+      "requests": 95,
+      "distinct_hash_ids": 5308,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5307,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 381,
+      "requests": 35,
+      "distinct_hash_ids": 3945,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 3944,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 382,
+      "requests": 33,
+      "distinct_hash_ids": 1195,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1194,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 383,
+      "requests": 26,
+      "distinct_hash_ids": 2137,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2136,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 384,
+      "requests": 579,
+      "distinct_hash_ids": 32386,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 32385,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 385,
+      "requests": 264,
+      "distinct_hash_ids": 23397,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 23396,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 386,
+      "requests": 26,
+      "distinct_hash_ids": 1699,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1698,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 387,
+      "requests": 40,
+      "distinct_hash_ids": 1459,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 1458,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 388,
+      "requests": 36,
+      "distinct_hash_ids": 2441,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 2440,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 389,
+      "requests": 61,
+      "distinct_hash_ids": 6588,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 6587,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 390,
+      "requests": 42,
+      "distinct_hash_ids": 9088,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 9087,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 391,
+      "requests": 75,
+      "distinct_hash_ids": 5792,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 5791,
+      "geometry_issues": 0
+    },
+    {
+      "ordinal": 392,
+      "requests": 150,
+      "distinct_hash_ids": 9975,
+      "minimum_hash_id": 0,
+      "maximum_hash_id": 9974,
+      "geometry_issues": 0
+    }
+  ],
+  "issues": [],
+  "source_manifest_sha256": "5efe3739810ef2cc0f1e8db2fa16ed0f10ac08bb34e3643ee9ea867fc4cf0962",
+  "token_pool_sha256": "ace05524ac883e2aa6e2253ffdfd73424bf169554537f4f0d776d6c050be2999",
+  "source_sha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+  "generator_sha256": "19fdd8666ae8c1b0a1cfa10649f38dffb3f3b6b6db695b9f4bf1808d0a05b93d",
+  "index_sha256": "05640716b55b4ce08227546c8031d39fe3b1b670f75acd5438f63889ae5d2736",
+  "elapsed_seconds": 183.78777300938964,
+  "model_requests_sent": 0,
+  "target_tokenizer_counts_verified": false,
+  "target_payloads_materialized": false,
+  "topology_complete": false,
+  "model_measurement_credit": false
+}
