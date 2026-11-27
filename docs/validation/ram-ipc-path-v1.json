@@ -1,0 +1,20 @@
+{
+  "kind": "synthetic",
+  "scope": "CPU IPC qualification only; no model speed or accuracy credit",
+  "passed": true,
+  "file_store_world_size": 8,
+  "all_eight_keys_verified_each_rank": true,
+  "official_vllm_zmq_address_generator": true,
+  "actual_zmq_roundtrips": 8,
+  "longest_generated_path_bytes": 98,
+  "zmq_ipc_path_max_len": 107,
+  "gpu_compute_processes_before": 0,
+  "gpu_compute_processes_after": 0,
+  "official_network_source_sha256": "ff0d8853a93c57f34fe30e0765ecb182331f45c12aa0ade17beaa504520cb2cb",
+  "official_envs_source_sha256": "c0adcef9664b3777ca9f76888f6dfcf842cdab8e63e47a8f4f8f200800087b47",
+  "python_source_unchanged": true,
+  "prior_full_cpu_tests": 574,
+  "three_readme_demos_passed": true,
+  "exact_python_cpu_check_reused": true,
+  "mermaid892_source_byte_identical": true
+}
