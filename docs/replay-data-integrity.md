@@ -45,3 +45,5 @@ PYTHONPATH=src python3 -m kseo.serving_replay_index --dataset-manifest /absolute
 该画像不是最终曲线结果。最佳配置稳定后再按原[曲线合同](tpgs-final-curve.md)执行，每点固定20分钟、全层冷缓存、一个有效点一轮，粗到细最小步长4。
 
 SQLite索引的只读校验、执行前数据绑定和官方tokenizer adapter均在成功／异常路径显式关闭连接；写入测试也显式关闭。SQLite连接的事务context不等于关闭连接，NFS上保留打开句柄会让临时目录清理失败。此修复不改变数据、预算、统计或独立验收门槛，已冻结运行的旧审计源码保持原样。
+
+完整目标payload现已交付data/business-replay-target-complete-v1，原manifest保留独立审计pending；238分片覆盖46848条，独立全量证书完成后另行附加。旧9条pilot仍只证明原选择范围，不扩充其信用。

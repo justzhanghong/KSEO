@@ -16,7 +16,7 @@ import threading
 import time
 import zlib
 
-from . import serving_messages,serving_messages_measure,serving_replay_scheduler,serving_replay_request_audit,serving_replay_data_audit
+from . import serving_messages,serving_messages_measure,serving_replay_scheduler,serving_replay_request_audit,serving_replay_data_audit,serving_replay_drain
 from .serving_business import validate_contract as validate_business
 from .serving_business_load import MailboxObserver,capture_metrics,process_live
 from .util import KSEOError,digest,file_digest,read_json,write_json
@@ -169,6 +169,13 @@ def verify(config):
         if set(certificate.get('tokenizer_files',{}))!={'tokenizer.json','tokenizer_config.json','chat_template.jinja','config.json'} or any(model_files.get(name)!=sha for name,sha in certificate['tokenizer_files'].items()):raise KSEOError('目标tokenizer证书与实际模型revision不符')
         if certificate.get('messages_conversion_sha256')!=config['files']['messages_conversion_source']['sha256']:raise KSEOError('tokenizer审计与当前Messages模板转换不一致')
         parent=parent_binding(config,identity)
+        if config.get('cache_profile') not in ('vllm_automatic_prefix_cache_v1','vllm_prefix_creation_v1'):raise KSEOError('真实回放必须冻结实际缓存计量profile')
+        if config['files'].get('drain_source',{}).get('sha256')!=file_digest(Path(serving_replay_drain.__file__)):raise KSEOError('实际排空工具源码未冻结')
+        serving_replay_drain.validate(config['drain_policy'],config,read_json(Path(config['files']['parent_task']['path'])))
+        scope=read_json(Path(config['files']['resource_contract']['path']))
+        if ({scope['host']+':'+gpu for gpu in scope['gpu_uuids']}!=set(identity['gpu_uuids'])
+                or scope['owner']!=config['observer']['owner'] or scope['observer_source_sha256']!=config['files']['observer_source']['sha256']
+                or any(scope['identity'].get(key)!=identity.get(key) for key in ('deployment_id','model_revision','source_sha256','image','effective_config_sha256','gpu_uuids'))):raise KSEOError('资源合同未覆盖当前完整部署；多机需逐节点聚合审计')
     return identity,business,binding,plan,parent
 
 
@@ -220,7 +227,12 @@ def run(config_path,out):
             if completed%100==0:write_json(out/'progress.json',dict(completed=completed,planned=len(plan),elapsed_seconds=time.perf_counter()-origin))
     error=None;before={};after={}
     try:
-        if observer:result['observer_start']=observer.start()
+        if observer:
+            result['observer_start']=observer.start();result['observer_start']['controller_ready_monotonic']=time.perf_counter()
+            write_json(out/'observation/controller_start.json',result['observer_start'])
+            if config['mode']=='measured':
+                from .serving_replay_resource_audit import audit_initial
+                result['initial_resource_verification']=audit_initial(config,out/'observation')
         for name,url in config.get('metrics_urls',{}).items():before[name]=capture_metrics(url,out/(name+'_before.prom'))
         result.update(status='RUNNING',started_wall=time.time(),http_request_phase_started=True);write_json(out/'result.json',result)
         schedule=serving_replay_scheduler.run(plan,concurrency=config['concurrency'],duration_seconds=config['duration_seconds'],load_payload=load,post=post,emit_event=event,emit_result=terminal)
@@ -228,12 +240,15 @@ def run(config_path,out):
         with (out/'unsent.jsonl').open('x') as stream:
             for row in schedule['unsent']:stream.write(json.dumps(row,sort_keys=True,separators=(',',':'))+'\n')
         result.update(schedule={key:value for key,value in schedule.items() if key!='unsent'},coverage_complete=schedule['coverage_complete'],unattempted_requests=len(schedule['unsent']))
+        if config.get('drain_policy'):result['drain']=serving_replay_drain.capture(config['drain_policy'],out/'drain')
         for name,url in config.get('metrics_urls',{}).items():after[name]=capture_metrics(url,out/(name+'_after.prom'))
     except BaseException as exc:error=exc;result.update(error_type=type(exc).__name__,error=str(exc))
     finally:
         for db in connections:db.close()
         if observer:
-            try:result['observation']=observer.stop()
+            try:
+                stop_requested=time.perf_counter();result['observation']=observer.stop()
+                write_json(out/'observation/controller_stop.json',dict(command=observer.key,controller_stop_requested_monotonic=stop_requested,summary_sha256=file_digest(out/'observation/summary.json')))
             except BaseException as exc:
                 result['observer_stop_error']=type(exc).__name__
                 if error is None:error=exc

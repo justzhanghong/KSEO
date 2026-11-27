@@ -1,0 +1,10 @@
+{
+  "kind": "synthetic_full_payload_data_not_model_measurement",
+  "requests": 46848,
+  "sessions": 22495,
+  "source_manifest": "data/business-replay-v3/manifest.json",
+  "dataset_manifest_sha256": "3f0e69f6034ede15c88945051023a99760733c46c579ce999222fc85eb084c5e",
+  "all_payload_shards_present": true,
+  "independent_full_tokenizer_audit": "running_not_yet_certified",
+  "real_3hour_replay": "not_yet_measured"
+}
