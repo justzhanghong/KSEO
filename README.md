@@ -223,3 +223,5 @@ PYTHONPATH=src python3 -m kseo knowledge --context docs/day0-context.json --extr
 2026-11-27新增交付标准实测：官方vLLM 0.34.0、TP4/4张A800、完整输入100000、输出768、并发21，稳态900秒，210/210请求成功且长度正确，实际缓存读取为0。Mean/P90 TTFT为32.30/47.76秒，Mean/P90 TPOT为80.74/105.44毫秒；该配置此负载的性能结论为“不通过”。这不撤销旧技术验收或126个TP2有效速度case，不代表1200样本或三小时回放已经补测。详见[增量标准负载证据摘要](docs/reports/day0/standard-load-20261127.json)。
 
 回放数据生成、可重建索引与独立全量tokenizer审计见[数据流程](docs/replay-data-integrity.md)。已附6个完整会话/9条目标payload的独立CPU审计和最终曲线指定trace的全量源画像；完整46848条及3小时实机回放尚未验收。
+
+三小时回放按[逐小时验收口径](docs/business-acceptance.md#回放逐小时成功率和上下文拒绝)核对最差小时及冻结成功率分母；上下文豁免必须有真实typed错误体和完整预算超限证明，普通400不豁免。
