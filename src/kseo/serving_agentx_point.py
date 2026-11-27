@@ -22,6 +22,9 @@ def verify(config):
             asset=config[name];assert sha(asset['path'])==asset['sha256']
         cold=read(config['cold_start_evidence']['path']);assert cold['passed'] and cold['case_id']==config['case_id'] and cold['native_idle_counters_zero'] and cold['epoch']==config['cache_epoch']
         assert config['max_http_inflight']>=config['concurrency']
+        from .serving_agentx_auditor import audit_policy
+        assert 'dataset_policy' in config['assets']
+        audit_policy(config)
     else:assert 0<duration<=5,'CPU synthetic HTTP fixture is limited to five seconds'
     url=urllib.parse.urlsplit(config['endpoint']);assert url.scheme in ['http','https'] and url.path.endswith('/v1/completions') and not(url.username or url.password or url.query or url.fragment)
     if config.get('api_key_env'):assert os.environ.get(config['api_key_env'])

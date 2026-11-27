@@ -1,0 +1,52 @@
+{
+  "kind": "cpu_and_readonly_probe_validation",
+  "role": "evaluator",
+  "passed": true,
+  "full_cpu_tests": 451,
+  "python_source_sha256": "31de58e3098a2d9a3435336586a446bae9f0643eb7b550a2dc32ce319611a484",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "readme_help_passed": true,
+  "business_contract_example_passed": true,
+  "raw_socket_and_protocol_mutation_checks_passed": true,
+  "predeclared_validator_code_and_policy_checks_passed": true,
+  "readonly_actual_backend_probe": {
+    "passed": true,
+    "kind": "measured_readonly_backend_identity_snapshot",
+    "role": "evaluator",
+    "probe_sha256": "fe8e89974bef68feff7b2d4357e22280f89a6fa01b66925c5b42f5de84c41b04",
+    "auditor_sha256": "546e4739ed8d6ed24b190587e03e94b874f50c3597dab79017e64fee1550e44e",
+    "raw_sha256": "361e10caed1e997d9d1c2acb0b7199a1b05e414ac6c867d4e638fdd72cea27e0",
+    "gpus": 4,
+    "critical_processes": 9,
+    "raw_pid_start_ticks_argv_ancestry_recomputed": true,
+    "compute_pids_all_owned": true,
+    "actual_probe_exit_code": 0,
+    "owned_probe_process_group_released": true,
+    "model_requests_sent": 0,
+    "cache_resets": 0,
+    "curve_measurement_verified": false,
+    "scope": "One actual readonly Day0 backend snapshot only; not final Best or full point validation"
+  },
+  "mermaid892_bodies_unchanged": true,
+  "full_measured_1200s_point_qualified": false,
+  "curve_measurement_verified": false,
+  "continuous_curve_controller_pending": true,
+  "model_requests_sent_in_this_qualification": 0,
+  "final_workflow_or_production_acceptance": false
+}

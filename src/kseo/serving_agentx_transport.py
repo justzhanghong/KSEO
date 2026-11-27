@@ -78,6 +78,9 @@ def capture(work,workload,config,directory):
                 try:candidate.shutdown(socket.SHUT_RDWR)
                 except OSError:pass
         timer=threading.Timer(config['request_timeout_seconds'],abort_own_connection);timer.daemon=True;timer.start()
+        record['dispatch_monotonic']=time.monotonic()
+        if record['dispatch_monotonic']>=deadline:
+            record.update(status='not_sent_window',dispatch_not_started=True);return record
         record['posted']=True;connection.request('POST',url.path,wire,headers);response=connection.getresponse();record['http_status']=response.status
         record['response_headers']={k:v for k,v in response.headers.items() if k.lower() in ['content-type','x-request-id','request-id','retry-after','server','date','content-length']}
         with (directory/'response_lines.jsonl.gz').open('xb') as raw:
