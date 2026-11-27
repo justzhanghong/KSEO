@@ -52,6 +52,22 @@ def inspect(directory, contract):
                 blocks=blocks, stamps=stamps, responses=responses, stdout=rows)
 
 
+def cache_checks(values,case,names):
+    checks={};usage={}
+    for name,value in values.items():
+        for delta in reversed(value['deltas']):
+            native=delta.get('kseo_backend_usage',{});partition=delta.get('usage',{})
+            cached=partition.get('cache_read_input_tokens');prompt=native.get('prompt_tokens')
+            if cached is not None and prompt is not None:
+                usage[name]=dict(cached=cached,prompt=prompt,profile=delta.get('kseo_cache_profile'));break
+        checks[name+':answer_correct']=value['answer'].strip().strip('`"')==case['expected']
+    checks['actual_cache_usage_all']=len(usage)==len(names) and all(row['profile']=='vllm_prefix_creation_v1' for row in usage.values())
+    checks['warm_reuses_shared_prefix']=len(usage)==len(names) and usage['warm']['cached']-max(usage['cold']['cached'],usage['control']['cached'])>=512
+    systems={name:value['requests'][0].get('system') for name,value in values.items() if value['requests']}
+    checks['same_cold_warm_prefix']=len(systems)==len(names) and all(systems[name]==systems['cold'] for name in names if name!='control') and systems['cold']!=systems['control']
+    return checks,usage
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--contract', type=Path, required=True)
@@ -62,7 +78,8 @@ def main():
     contract = read(args.contract)
     case = next(row for row in contract['cases'] if row['id'] == args.case)
     root = args.out / case['id']
-    names = ['cold', 'warm', 'control'] if case['kind'] == 'cache' else ['actual']
+    from kseo.serving_cache_probe import cache_phases
+    names = [*cache_phases(contract),'control'] if case['kind'] == 'cache' else ['actual']
     values = {name: inspect(root / name, contract) for name in names}
     checks = {name + ':' + key: value for name, result in values.items() for key, value in result['checks'].items()}
     actual = values[names[0]]
@@ -85,22 +102,7 @@ def main():
         checks['hidden_fixture_answer'] = case['expected'] in actual['answer']
         checks['answer_not_in_prompt'] = case['expected'] not in case['prompt']
     elif case['kind'] == 'cache':
-        usage = {}
-        for name, value in values.items():
-            for delta in reversed(value['deltas']):
-                native = delta.get('kseo_backend_usage', {})
-                partition = delta.get('usage', {})
-                cached = partition.get('cache_read_input_tokens')
-                prompt = native.get('prompt_tokens')
-                if cached is not None and prompt is not None:
-                    usage[name] = dict(cached=cached, prompt=prompt, profile=delta.get('kseo_cache_profile'))
-                    break
-            checks[name + ':answer_correct'] = value['answer'].strip().strip('`"') == case['expected']
-        checks['actual_cache_usage_all'] = len(usage) == 3 and all(row['profile'] == 'vllm_prefix_creation_v1' for row in usage.values())
-        checks['warm_reuses_shared_prefix'] = len(usage) == 3 and usage['warm']['cached'] - max(usage['cold']['cached'], usage['control']['cached']) >= 512
-        # 比较实际发出的system，防止把客户端变化导致的不同前缀误称冷／热对照。
-        systems = {name: value['requests'][0].get('system') for name, value in values.items() if value['requests']}
-        checks['same_cold_warm_prefix'] = len(systems) == 3 and systems['cold'] == systems['warm'] and systems['cold'] != systems['control']
+        cache,usage=cache_checks(values,case,names);checks.update(cache)
     elif case['kind'] == 'stream':
         checks['ordered_complete_answer'] = [int(value) for value in re.findall(r'\d+', actual['answer'])] == list(range(1, 21))
         text = [row for row in actual['blocks'] if row.get('delta', {}).get('type') == 'text_delta' and row['delta'].get('text')]

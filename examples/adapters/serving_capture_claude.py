@@ -181,7 +181,8 @@ def main():
         subruns = []
         root = args.out / definition['id']
         root.mkdir()
-        for suffix in (['cold', 'warm', 'control'] if definition['kind'] == 'cache' else ['actual']):
+        from kseo.serving_cache_probe import cache_phases
+        for suffix in ([*cache_phases(contract),'control'] if definition['kind'] == 'cache' else ['actual']):
             system = contract['system_prompt']
             if definition['kind'] == 'cache':
                 system += '\n' + (contract['cache_nonce_control'] if suffix == 'control' else contract['cache_nonce_shared'])
