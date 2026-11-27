@@ -35,14 +35,17 @@ class HTTPIntegration(unittest.TestCase):
         except urllib.error.HTTPError as e:r=e
         with r:return r.status,r.read()
     def test_actual_http_messages_stream_metrics_and_reservation(self):
-        status,body=self.request('/v1/messages',dict(model='synthetic',max_tokens=30,messages=[dict(role='user',content='text')]))
+        status,body=self.request('/v1/messages',dict(model='synthetic',max_tokens=2,messages=[dict(role='user',content='text')]))
         self.assertEqual(status,200);self.assertEqual(json.loads(body)['usage'],dict(input_tokens=4,output_tokens=2,cache_creation_input_tokens=0,cache_read_input_tokens=6))
-        status,body=self.request('/v1/messages',dict(model='synthetic',max_tokens=30,stream=True,messages=[dict(role='user',content='text')]))
+        status,body=self.request('/v1/messages',dict(model='synthetic',max_tokens=2,stream=True,messages=[dict(role='user',content='text')]))
         self.assertEqual(status,200);self.assertIn(b'"thinking_delta"',body);self.assertIn(b'"cache_read_input_tokens": 6',body);self.assertIn(b'event: message_stop',body)
         self.assertEqual(self.request('/metrics'),self.request('/v1/metrics'))
         admission=json.loads(self.request('/admission')[1]);self.assertEqual(admission['active_requests'],0);self.assertEqual(admission['acquired_total'],admission['released_total'])
         events=[json.loads(line) for line in (Path(self.temp.name)/'requests.jsonl').read_text().splitlines()]
-        self.assertEqual(events[0]['effective_output_tokens'],2);self.assertEqual(events[0]['reservation_order'],'tokenize,clip,reserve,upstream')
+        self.assertEqual((events[0]['requested_output_tokens'],events[0]['effective_output_tokens']),(2,2));self.assertEqual(events[0]['reservation_order'],'tokenize,validate_budget,reserve,upstream')
+        status,body=self.request('/v1/messages',dict(model='synthetic',max_tokens=30,messages=[dict(role='user',content='text')]))
+        self.assertEqual(status,400);self.assertEqual(json.loads(body)['error']['code'],'context_length_exceeded')
+        self.assertEqual(self.service.admission.snapshot()['acquired_total'],admission['acquired_total'])
     def test_real_http_rejects_context_before_reservation(self):
         status,_=self.request('/v1/completions',dict(model='synthetic',prompt=[1]*12,max_tokens=1));self.assertEqual(status,400);self.assertEqual(self.service.admission.snapshot()['acquired_total'],0)
         self.service.config['upstream']='http://127.0.0.1:1'

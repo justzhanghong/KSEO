@@ -16,7 +16,7 @@ kseo best "$TASK_ROOT/contracts/best.json" --run-dir "$TASK_ROOT/runs/best"
 
 `kseo.serving_platform`提供已明确归属的AIHub分配的preflight、部署、暂停后的健康与身份核验、重新部署复现以及清理。计算服务通过 `kseo.serving_allocation` 的argv队列启动，日志保留于任务目录。清理只处理当前运行登记的服务；保留平台分配必须显式配置并说明后续交接原因。
 
-`kseo.serving_api`提供双metrics、Messages兼容和全局请求／token admission。缓存计数来自后端实际usage。已知零值和未知值区分处理，缓存语义需显式选择profile。上下文计数和输出裁剪先于reservation；取消与断连关闭上游后释放额度。
+`kseo.serving_api`提供双metrics、Messages兼容和全局请求／token admission。缓存计数来自后端实际usage。已知零值和未知值区分处理，缓存语义需显式选择profile。完整上下文计数和原始输出预算校验先于reservation；越界明确拒绝，合法预算不裁剪。取消与断连关闭上游后释放额度。详见[预算门禁](output-budget.md)。
 
 `kseo.serving_acceptance`记录真实HTTP响应，验收缓存冷／热／控制、流式和非流式Messages、metrics增量、Running／Waiting、上下文、两类额度、取消和错误传播。独立审计从原始响应重算，不能用developer提供的PASS字段替代。
 

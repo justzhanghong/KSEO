@@ -49,12 +49,18 @@ class Admission:
                         rejected_total=self.rejected)
 
 
+class ContextBudgetError(ValueError):
+    """完整输入与调用方预算不能在原生上下文内满足。"""
+
+
 def output_budget(prompt_tokens, requested, context):
     if type(prompt_tokens) is not int or prompt_tokens < 0 or type(requested) is not int or requested <= 0:
         raise ValueError('invalid token count or output budget')
     if prompt_tokens >= context:
-        raise ValueError('input exceeds context or leaves no generation space')
-    return min(requested, context - prompt_tokens)
+        raise ContextBudgetError('input exceeds context or leaves no generation space')
+    if requested > context - prompt_tokens:
+        raise ContextBudgetError('requested output budget exceeds remaining context length')
+    return requested
 
 
 APC_PROFILE='vllm_automatic_prefix_cache_v1'
@@ -190,8 +196,14 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status); self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
 
-    def error(self, status, message):
-        self.send_json(status, dict(type='error', error=dict(type='serving_error', message=message)))
+    def error(self, status, message, *, code=None):
+        kind = {400: 'invalid_request_error', 401: 'authentication_error',
+                403: 'permission_error', 404: 'not_found_error', 413: 'invalid_request_error',
+                429: 'rate_limit_error', 529: 'overloaded_error'}.get(status, 'api_error')
+        error = dict(type=kind, message=message)
+        if code is not None:
+            error['code'] = code
+        self.send_json(status, dict(type='error', error=error))
 
     def upstream(self, method, path, value=None):
         connection = self.server.connection()
@@ -359,7 +371,7 @@ class Handler(BaseHTTPRequestHandler):
             requested = payload.get('max_completion_tokens', payload.get('max_tokens', 256))
             effective = output_budget(prompt_tokens, requested, self.server.config['context_length'])
             payload['max_tokens'] = effective; payload.pop('max_completion_tokens', None)
-            record.update(prompt_tokens=prompt_tokens, requested_output_tokens=requested, effective_output_tokens=effective, reservation_order='tokenize,clip,reserve,upstream')
+            record.update(prompt_tokens=prompt_tokens, requested_output_tokens=requested, effective_output_tokens=effective, reservation_order='tokenize,validate_budget,reserve,upstream')
             if payload.get('stream') and not passthrough_messages: payload['stream_options'] = dict(include_usage=True)
             with self.server.admission.reserve(self.request_id, prompt_tokens + effective), contextlib.ExitStack() as connections:
                 connection, response = self.upstream('POST', path, payload)
@@ -403,7 +415,7 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, KeyError, TypeError) as exc:
             record['error'] = str(exc)
             if streaming_started: self.event('error', dict(error=dict(type='api_error',message='invalid backend stream/usage')))
-            else: self.error(400, str(exc))
+            else: self.error(400, str(exc), code='context_length_exceeded' if isinstance(exc, ContextBudgetError) else None)
         except (OSError, http.client.HTTPException) as exc:
             record['error_type'] = type(exc).__name__
             if not streaming_started:

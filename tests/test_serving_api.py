@@ -24,10 +24,11 @@ class ServingAPITest(unittest.TestCase):
         for creation in (0,None):
             self.assertEqual(cache_usage(dict(prompt_tokens=10,completion_tokens=2,prompt_tokens_details=dict(cached_tokens=0,created_cache_tokens=creation)))['cache_creation_input_tokens'],0)
 
-    def test_context_clipped_before_reserve(self):
-        self.assertEqual(output_budget(90,30,100),10)
-        for n in (100,101):
-            with self.assertRaises(ValueError):output_budget(n,1,100)
+    def test_requested_budget_is_preserved_or_rejected_before_reserve(self):
+        self.assertEqual(output_budget(90,10,100),10)
+        self.assertEqual(output_budget(90,9,100),9)
+        for n, budget in [(90,30), (99,2), (100,1), (101,1)]:
+            with self.assertRaises(ValueError):output_budget(n,budget,100)
     def test_native_creation_is_partitioned_and_independently_audited(self):
         native=dict(prompt_tokens=100,completion_tokens=5,prompt_tokens_details=dict(cached_tokens=20,created_cache_tokens=60))
         expected=dict(input_tokens=20,output_tokens=5,cache_creation_input_tokens=60,cache_read_input_tokens=20)

@@ -3,10 +3,12 @@ import copy
 import gzip
 import hashlib
 import itertools
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 from kseo.serving_measure import measure,run_case
@@ -63,6 +65,21 @@ class MessagesMeasureTests(unittest.TestCase):
         self.assertEqual(audit_messages_record(row,'fixture-model'),[])
         expected=row['sse_lines'][2]['receive_monotonic']
         self.assertEqual(row['first_output_monotonic'],expected)
+
+    def test_failed_http_body_read_is_retained_without_retry_or_false_completion(self):
+        class BrokenBody(io.BytesIO):
+            def read(self, *args):
+                raise TimeoutError('CPU fixture')
+        body = BrokenBody()
+        error = urllib.error.HTTPError('http://controlled.invalid/v1/messages', 400, 'fixture',
+                                      {'Content-Type': 'application/json'}, body)
+        with patch('kseo.serving_messages_measure.urllib.request.urlopen', side_effect=error) as opened:
+            row = measure_messages(payload(), 'http://controlled.invalid/v1/messages')
+        self.assertEqual(opened.call_count, 1)
+        self.assertEqual(row['status'], 'failed')
+        self.assertEqual(row['http_error_body_read_error'], 'TimeoutError')
+        self.assertNotIn('http_error_body_base64', row)
+        self.assertTrue(body.closed)
 
     def test_raw_timing_cannot_be_changed_to_first_visible_text(self):
         row=self.capture();row['first_output_monotonic']=row['output_events'][-1];row['output_events']=row['output_events'][-1:]

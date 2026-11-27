@@ -97,7 +97,7 @@ class GatewayRecoveryTests(unittest.TestCase):
             with gzip.open(payload_file, 'wt') as stream:
                 stream.write(json.dumps(dict(payload=dict(prompt=[1, 2]))) + '\n')
             collector.config.update(short_payload_file=str(payload_file), long_payload_file=str(payload_file),
-                                    load_probe_prefix_ids=[3], max_requests=2)
+                                    load_probe_prefix_ids=[3], max_requests=2, context_length=100)
             collector.cancelled_cohort = Mock(return_value=([], []))
             collector.drain = Mock(return_value=({}, {}))
             collector.call = Mock()
@@ -113,12 +113,14 @@ class GatewayRecoveryTests(unittest.TestCase):
         raw = directory / 'api_raw'
         raw.mkdir()
         contract = dict(cache_profile='vllm_automatic_prefix_cache_v1', context_length=100,
+                        context_budget_policy='reject_without_clipping_v1',
                         max_requests=2, max_reserved_tokens=100, gateway_recovery_required=True)
         (directory / 'api_contract.json').write_text(json.dumps(contract))
         def put(name, value, status=200):
             body = value.encode() if isinstance(value, str) else json.dumps(value).encode()
             (raw / (name + '.response')).write_bytes(body)
-            (raw / (name + '.meta.json')).write_text(json.dumps(dict(status=status, wall_time=100)))
+            (raw / (name + '.meta.json')).write_text(json.dumps(dict(status=status, wall_time=100,
+                path='/v1/completions' if name.startswith('context-') else '/admission', content_type='application/json')))
         timing = ['time_to_first_token_seconds_count', 'time_to_first_token_seconds_sum',
                   'inter_token_latency_seconds_count', 'inter_token_latency_seconds_sum']
         idle = '\n'.join('vllm:' + name + ' 1' for name in timing)
@@ -141,10 +143,15 @@ class GatewayRecoveryTests(unittest.TestCase):
             put(name, 'vllm:num_requests_running 0\nvllm:num_requests_waiting 0\n')
         put('after-token-limit-admission', dict(active_requests=0, reserved_tokens=0, acquired_total=2, released_total=2))
         for name in ['before-context-admission', 'after-context-reject-admission']:
-            put(name, dict(acquired_total=2))
-        for name in ['context-full', 'context-over']:
-            put(name, {}, 400)
-        put('context-clipped', dict(usage=dict(prompt_tokens=98, completion_tokens=2)))
+            put(name, dict(acquired_total=2, active_requests=0, reserved_tokens=0))
+        for name, incoming, budget in [('context-full',100,1),('context-over',101,1),
+                                      ('context-budget-over',98,64),('context-exact-budget',98,2)]:
+            (raw / (name+'.request.json')).write_text(json.dumps(dict(prompt=[7]*incoming,max_tokens=budget)))
+            if name=='context-exact-budget':
+                put(name, dict(usage=dict(prompt_tokens=98, completion_tokens=2),choices=[dict(finish_reason='length')]))
+            else:
+                put(name, dict(type='error',error=dict(type='invalid_request_error',code='context_length_exceeded',message='requested output budget exceeds context')),400)
+        put('after-context-exact-admission',dict(acquired_total=3,released_total=3,active_requests=0,reserved_tokens=0))
         for name in ['fault-register', 'fault-recovery']:
             put(name, {})
         for name in ['fault-metrics', 'fault-v1metrics']:
@@ -168,12 +175,26 @@ class GatewayRecoveryTests(unittest.TestCase):
             self.assertFalse(result['checks']['cancel_release'])
             self.assertTrue(result['checks']['context_budget'])
 
-    def test_original_context_assertions_still_reject_wrong_output_budget(self):
+    def test_original_requested_budget_cannot_be_reduced_to_force_acceptance(self):
         with tempfile.TemporaryDirectory() as name:
             directory = Path(name)
             put = self.make_audit_fixture(directory)
-            put('context-clipped', dict(usage=dict(prompt_tokens=98, completion_tokens=3)))
+            put('context-budget-over', dict(usage=dict(prompt_tokens=98, completion_tokens=2)))
             self.assertFalse(audit_api(directory)['checks']['context_budget'])
+
+    def test_independent_context_audit_rejects_changed_request_or_normal_400(self):
+        for mutation in ['smaller_budget','unrelated_error','wrong_boundary','reservation_leak']:
+            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as name:
+                directory=Path(name);put=self.make_audit_fixture(directory)
+                if mutation=='smaller_budget':
+                    p=directory/'api_raw/context-budget-over.request.json';request=json.loads(p.read_text());request['max_tokens']=2;p.write_text(json.dumps(request))
+                elif mutation=='unrelated_error':
+                    put('context-budget-over',dict(type='error',error=dict(type='invalid_request_error',message='invalid thinking')),400)
+                elif mutation=='wrong_boundary':
+                    put('context-exact-budget',dict(usage=dict(prompt_tokens=98,completion_tokens=1),choices=[dict(finish_reason='length')]))
+                else:
+                    put('after-context-reject-admission',dict(acquired_total=3,active_requests=0,reserved_tokens=0))
+                self.assertFalse(audit_api(directory)['checks']['context_budget'])
 
 
 if __name__ == '__main__':
