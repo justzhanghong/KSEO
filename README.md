@@ -175,3 +175,5 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 模型启动与清理须核验整个自有进程组，并另查全部GPU是否释放，详见[分配与通信临时目录](docs/allocation-lifecycle.md)。父进程退出0不能单独作为清理成功依据。
 
 API错误验收须覆盖模型服务和统一入口的后端400／429／500、分词器失败、流内error及资源释放；CPU故障检查与真实部署结果分别记账，见[模型服务协议](docs/messages-model-service.md#错误路径与状态码)。
+
+最终配置还须执行[原生故障、Messages限流与恢复步骤](docs/native-failure-recovery.md)。其中实测摘要来自Day0 TP4服务，只能作为同代码的已测经验，不能移作本分支Best最终部署、稳定性或冷曲线通过证明。

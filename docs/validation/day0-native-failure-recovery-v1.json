@@ -1,0 +1,133 @@
+{
+  "kind": "measured_partial_qualification",
+  "origin_workflow": "day0",
+  "completed_scope_passed": true,
+  "full_workflow_or_production_accepted": false,
+  "best_final_deployment_qualified": false,
+  "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "model_files_manifest_sha256": "63a179cb2ec4daa7f4669fd25efe78936348d770df5805155944b30961ba86d3",
+  "gpu_model": "A800",
+  "active_gpus": 4,
+  "tensor_parallel_size": 4,
+  "native_context_tokens": 262144,
+  "supports_1m_context": false,
+  "public_runtime_code_commit": "04c9312c996eaa719d4fa8581350a29a571e7987",
+  "runtime_export_source_sha256": "dc9e7bf3d9f00864f2c3ecbb7d63d68473f03ea68b7d123533df7c323f51fbb8",
+  "serving_api_module_sha256": "6427c35dab1e1768dba121f536bc2e0b4eb74d10402a299803cf56bfac669c53",
+  "source_and_effective_config_unchanged_during_recovery": true,
+  "effective_config_sha256": "82d8079964b14e9b21ff386c186993eab33dc5e0c0557e714c3b66812b96449e",
+  "old_deployment_id": "3ce29a2a163648d1892b8c38dfa19a90",
+  "recovery_deployment_id": "cb91f69a3d81451db12e1f0d0e5265d5",
+  "native_failure": {
+    "intentional": true,
+    "after_pre_fault_1200_completed": true,
+    "signals_sent": 1,
+    "signal": "SIGTERM",
+    "target": "one_owned_TP_worker",
+    "cases": 6,
+    "checks": {
+      "exact_owned_target": true,
+      "all_requests_in_flight_before_signal": true,
+      "genuine_native_http500": true,
+      "all_six_originals_valid": true,
+      "gpu_release_raw": true,
+      "owned_group_released": true,
+      "intentional_failure_log": true
+    },
+    "http_statuses": {
+      "model_service-nonstream": 500,
+      "model_service-stream": 200,
+      "gateway_entry-nonstream": 500,
+      "gateway_entry-stream": 200,
+      "native-nonstream": 500,
+      "native-stream": 200
+    },
+    "anthropic_nonstream_preserves_500": true,
+    "anthropic_stream_single_error_no_message_stop": true,
+    "all_owned_gpu_and_processes_released": true,
+    "independent_receipt_sha256": "866bf6e9db30413ff05b3beb762f0396fe79e3bd6a35ea10f32848b69757d043"
+  },
+  "recovery": {
+    "fresh_full_sha_checks": {
+      "model": 21,
+      "patch": 2,
+      "runtime": 97103
+    },
+    "full_api_checks": {
+      "dual_metrics": true,
+      "messages_nonstream": true,
+      "messages_stream": true,
+      "cache_usage": true,
+      "cache_hit_control": true,
+      "ttft_decode_metrics": true,
+      "running_waiting": true,
+      "global_admission": true,
+      "cancel_release": true,
+      "context_budget": true,
+      "error_visibility": true
+    },
+    "real_claude_classes_passed": 5,
+    "real_claude_classes": [
+      "text",
+      "image",
+      "tool",
+      "cache",
+      "stream"
+    ],
+    "messages_quota": {
+      "model-service": {
+        "actual_requests": 40,
+        "generated_then_intentionally_cancelled": 32,
+        "typed_rate_limit_errors": 8,
+        "peak_active_requests": {
+          "model_admission": 32,
+          "frontend_admission": 0
+        },
+        "all_reservations_released": true,
+        "native_running_waiting_zero": true,
+        "independent_receipt_sha256": "a540fc42ebe124739e800cc4b158917d853513cf3dfe7ff85f41bf31035af9c9"
+      },
+      "gateway-entry": {
+        "actual_requests": 40,
+        "generated_then_intentionally_cancelled": 32,
+        "typed_rate_limit_errors": 8,
+        "peak_active_requests": {
+          "model_admission": 32,
+          "frontend_admission": 32
+        },
+        "all_reservations_released": true,
+        "native_running_waiting_zero": true,
+        "independent_receipt_sha256": "46febd61c469d3a688f6f899e2cfbb6d47bab1dba0f099efac539e9b9a6fc4e9"
+      }
+    },
+    "completed_case_receipt_sha256": {
+      "claude-text": "f99fe1d698ee4c0270eec41774f4256a65dcbd67479b5e4b64e484f3c6713400",
+      "claude-image": "d9eff97ae246f9c7ea2110f72314662fab8df408bf999762c210235a2da4b6a0",
+      "claude-tool": "e9559f6979a990a458bc7f94da838fe1db5e6422407368c87342a8ba9397663d",
+      "claude-cache": "b1323f21a8accf4641b88d633316580b8a77c4dd1752fd7166386e6d874a38b6",
+      "claude-stream": "0c2946335845d7ec976935f8cc08a87e88a9500bb90027deba668c9455c8016d",
+      "messages-quota-model-service": "a540fc42ebe124739e800cc4b158917d853513cf3dfe7ff85f41bf31035af9c9",
+      "messages-quota-gateway-entry": "46febd61c469d3a688f6f899e2cfbb6d47bab1dba0f099efac539e9b9a6fc4e9"
+    },
+    "new_1200_or_three_hour_measurement": false
+  },
+  "independent_reader_revision": {
+    "original_failure": "NVML release audit could not parse explicit MiB unit; raw measurements and original failed audit retained",
+    "revision": "Separate versioned reader validates the explicit MiB unit; original acceptance criteria unchanged",
+    "measurement_or_injection_repeated": false
+  },
+  "pending_or_separate": [
+    "remaining full protocol and platform capability regression",
+    "versioned three-hour replay and production verdict",
+    "Best final deployment, stability and cold20minute curve"
+  ],
+  "gateway_and_official_attention_moe_modified": false,
+  "cpu_regression": {
+    "full_test_count": 581,
+    "python_source_sha256": "ca46b0a70b63bfe6fb979098e6bb39f4a5f3b6359bce59788bea940b60db9b25",
+    "source_identical_prior_complete_suite_reused": true,
+    "three_root_readme_demos_passed": true,
+    "readme_help_and_business_contract_passed": true,
+    "mermaid892_bodies_unchanged": true
+  }
+}
