@@ -1,0 +1,37 @@
+{
+  "kind": "synthetic_cpu_validation",
+  "role": "evaluator",
+  "passed": true,
+  "full_cpu_tests": 627,
+  "python_source_sha256": "3945847c159f042e6a4b3fd384de9d02111ffa63377f65ef28e5b03d35dc62e9",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "readme_help_passed": true,
+  "business_contract_example_passed": true,
+  "actual_local_http_two_engine_cache_tests_passed": true,
+  "final_warm_real_usage_and_same_budget_required": true,
+  "predeclared_functional_fill_sequence": true,
+  "primary_numerical_thresholds_not_diluted": true,
+  "priming_phases_separately_gated": true,
+  "claude_cpu_evidence_mutation_tests_passed": true,
+  "model_or_claude_requests_in_this_qualification": 0,
+  "measured_native_dp_or_ep_compatibility_proven": false,
+  "new_claude_multiengine_measured_qualified": false,
+  "final_20minute_curve_verified": false,
+  "final_goal_accepted": false
+}

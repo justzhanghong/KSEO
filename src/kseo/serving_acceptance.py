@@ -91,18 +91,21 @@ def gateway_recovered(snapshot, wall_time):
     return True
 
 
+from .serving_cache_probe import cache_engine_count,cache_phases
+
 class Acceptance:
     def __init__(self,config,out):
         self.config=config;self.out=out;self.raw=out/'api_raw';self.raw.mkdir(parents=True,exist_ok=True)
         write_json(out/'api_input_config.json',config)
         self.lock=threading.Lock();self.checks={};self.namespace='api-'+uuid.uuid4().hex
         self.identity=read_json(Path(os.environ['KSEO_IDENTITY_PATH'])) if os.environ.get('KSEO_IDENTITY_PATH') else dict(scope='standalone_live_api_diagnostic',namespace=self.namespace)
+        self.cache_engines=cache_engine_count(config)
         self.profile=config.get('cache_usage_profile','vllm_automatic_prefix_cache_v1')
         if self.profile not in ('vllm_automatic_prefix_cache_v1',CREATION_PROFILE):raise ValueError('unknown API cache accounting contract')
         self.input_scope=config.get('input_scope','full')
         if self.input_scope not in ('full','optimization'):raise ValueError('未知API输入范围')
         if self.input_scope=='optimization' and config.get('max_generation_input_tokens')!=100000:raise ValueError('优化API输入上限必须为100000')
-        write_json(out/'api_contract.json',dict(input_scope=self.input_scope,max_generation_input_tokens=100000 if self.input_scope=='optimization' else None,native_input_boundary_deferred=self.input_scope=='optimization',required=list(REQUIRED_API),cache_profile=self.profile,require_backend_usage_evidence=config.get('require_backend_usage_evidence',self.profile==CREATION_PROFILE),cache_formula='server_prompt_tokens=input_tokens+cache_creation_input_tokens+cache_read_input_tokens' if self.profile==CREATION_PROFILE else 'server_prompt_tokens=input_tokens+cache_read_input_tokens; no separately metered creation operation',timing='backend histograms preserved; client timing observes output events, not token ITL',context_length=config['context_length'],max_requests=config['max_requests'],max_reserved_tokens=config['max_reserved_tokens'],gateway_recovery_required=True,context_budget_policy='reject_without_clipping_v1'))
+        write_json(out/'api_contract.json',dict(cache_engine_count=self.cache_engines,input_scope=self.input_scope,max_generation_input_tokens=100000 if self.input_scope=='optimization' else None,native_input_boundary_deferred=self.input_scope=='optimization',required=list(REQUIRED_API),cache_profile=self.profile,require_backend_usage_evidence=config.get('require_backend_usage_evidence',self.profile==CREATION_PROFILE),cache_formula='server_prompt_tokens=input_tokens+cache_creation_input_tokens+cache_read_input_tokens' if self.profile==CREATION_PROFILE else 'server_prompt_tokens=input_tokens+cache_read_input_tokens; no separately metered creation operation',timing='backend histograms preserved; client timing observes output events, not token ITL',context_length=config['context_length'],max_requests=config['max_requests'],max_reserved_tokens=config['max_reserved_tokens'],gateway_recovery_required=True,context_budget_policy='reject_without_clipping_v1'))
 
     def guard_generation_input(self,name,path,payload):
         if self.config.get('input_scope','full')!='optimization':return
@@ -158,11 +161,13 @@ class Acceptance:
         tokenmeta,tokenbody=self.call('cache-tokenize','/tokenize',dict(model=self.config['model'],messages=payload['messages'],add_generation_prompt=True))
         count=json.loads(tokenbody).get('count') if tokenmeta['status']==200 else None
         usages=[];nonstream=[];answers=[]
-        for name,request in [('cold',payload),('warm',payload),('control',{**payload,'messages':[dict(role='user',content=self.namespace+' independent '+uuid.uuid4().hex+'\n'+fixture[:100000])]} )]:
+        probe_names=list(cache_phases(self.config))+['control']
+        requests=[(name,payload) for name in probe_names[:-1]]+ [('control',{**payload,'messages':[dict(role='user',content=self.namespace+' independent '+uuid.uuid4().hex+'\n'+fixture[:100000])]} )]
+        for name,request in requests:
             meta,raw=self.call(name,'/v1/messages',request,timeout=600)
             data=json.loads(raw) if raw else {};usage=data.get('usage',{});usages.append(usage);answers.append(data)
             nonstream.append(meta['status']==200 and data.get('type')=='message' and bool(data.get('content')) and data.get('stop_reason') is not None)
-        self.check('messages_nonstream',all(nonstream),['cold','warm','control'])
+        self.check('messages_nonstream',all(nonstream),probe_names)
         meta,raw=self.call('stream','/v1/messages',{**payload,'stream':True},timeout=600)
         try:
             rows=events(raw);final=next(row for row in rows if row['type']=='message_delta');stream_usage=final['usage']
@@ -170,12 +175,12 @@ class Acceptance:
         except (ValueError,KeyError,StopIteration):stream_usage={};stream_ok=False
         self.check('messages_stream',stream_ok,['stream'])
         correct=all(all(type(u.get(k)) is int and u[k]>=0 for k in FIELDS) for u in usages+[stream_usage])
-        correct &= count is not None and all(prompt_total(u,self.profile)==count for u in usages[:2]+[stream_usage])
+        correct &= count is not None and all(prompt_total(u,self.profile)==count for u in usages[:-1]+[stream_usage])
         required=read_json(self.out/'api_contract.json')['require_backend_usage_evidence']
         correct &= all(audit_backend_usage(answer,self.profile,required) for answer in answers+[final if stream_ok else {}])
-        self.check('cache_usage',correct,['cache-tokenize','cold','warm','control','stream'],dict(profile=self.profile,formula=read_json(self.out/'api_contract.json')['cache_formula'],creation_basis='Actual native creation counts where present; absence allowed only by the explicit legacy APC convention'))
-        hit=correct and usages[0]['cache_read_input_tokens']==0 and usages[1]['cache_read_input_tokens']>0 and usages[2]['cache_read_input_tokens']==0
-        self.check('cache_hit_control',hit,['cold','warm','control'],dict(measured_usage=usages))
+        self.check('cache_usage',correct,['cache-tokenize',*probe_names,'stream'],dict(profile=self.profile,formula=read_json(self.out/'api_contract.json')['cache_formula'],creation_basis='Actual native creation counts where present; absence allowed only by the explicit legacy APC convention'))
+        hit=correct and usages[0]['cache_read_input_tokens']==0 and usages[-2]['cache_read_input_tokens']>0 and usages[-1]['cache_read_input_tokens']==0
+        self.check('cache_hit_control',hit,probe_names,dict(measured_usage=usages,cache_engine_count=self.cache_engines,ordered_probe_names=probe_names))
         completed,body=self.call('after-core-metrics','/metrics');self.after_core=metrics(body.decode(errors='replace'))
         keys=['vllm:time_to_first_token_seconds_count','vllm:time_to_first_token_seconds_sum','vllm:inter_token_latency_seconds_count','vllm:inter_token_latency_seconds_sum']
         measured=completed['status']==200 and all(k in self.idle and k in self.after_core and self.after_core[k]>self.idle[k] for k in keys)
@@ -423,7 +428,7 @@ def audit_input_scope(directory,expected_scope=None):
                 if (token_meta.get('path')!='/v1/messages/count_tokens' or token_meta.get('status')!=200
                         or token_request!={**request,'model':config['model']}
                         or type(count) is not int or not 0<count<=100000):return False
-                if name in ('cold','warm','control') and prompt_total(read_json(raw/(name+'.response'))['usage'],contract['cache_profile'])!=count:return False
+                if (name in ('cold','warm','control') or name.startswith('warm-prime-')) and prompt_total(read_json(raw/(name+'.response'))['usage'],contract['cache_profile'])!=count:return False
                 if name=='stream':
                     final=next(row for row in events((raw/(name+'.response')).read_bytes()) if row.get('type')=='message_delta')
                     if prompt_total(final['usage'],contract['cache_profile'])!=count:return False
@@ -441,13 +446,19 @@ def audit_api(directory):
     idle=metrics(body('idle-metrics').decode());other=metrics(body('idle-v1metrics').decode());after=metrics(body('after-core-metrics').decode())
     result={}
     result['dual_metrics']=status('idle-metrics')==status('idle-v1metrics')==200 and set(idle)==set(other) and any(k.startswith('vllm:') for k in idle)
-    answers=[data(k) for k in ('cold','warm','control')];usages=[a.get('usage',{}) for a in answers]
-    result['messages_nonstream']=all(status(k)==200 and a.get('type')=='message' and bool(a.get('content')) and a.get('stop_reason') is not None for k,a in zip(('cold','warm','control'),answers))
+    engines=cache_engine_count(contract);probe_names=[*cache_phases(contract),'control']
+    input_path=directory/'api_input_config.json';input_config=read_json(input_path) if input_path.is_file() else {}
+    topology_matches=(cache_engine_count(input_config)==engines and (engines==1 or input_path.is_file()))
+    if engines>1:
+        original=read_json(raw/'cold.request.json')
+        topology_matches &= all(read_json(raw/(name+'.request.json'))==original for name in probe_names[1:-1])
+    answers=[data(k) for k in probe_names];usages=[a.get('usage',{}) for a in answers]
+    result['messages_nonstream']=all(status(k)==200 and a.get('type')=='message' and bool(a.get('content')) and a.get('stop_reason') is not None for k,a in zip(probe_names,answers))
     stream=events(body('stream'));final=next((r for r in stream if r.get('type')=='message_delta'),{});u=final.get('usage',{});count=data('cache-tokenize').get('count')
     result['messages_stream']=status('stream')==200 and bool(stream) and stream[-1].get('type')=='message_stop' and any(r.get('type')=='content_block_delta' for r in stream) and bool(final.get('kseo_timing'))
     profile=contract['cache_profile'];required=contract.get('require_backend_usage_evidence',False)
-    result['cache_usage']=all(all(type(v.get(k)) is int and v[k]>=0 for k in FIELDS) for v in usages+[u]) and count is not None and all(prompt_total(v,profile)==count for v in usages[:2]+[u]) and all(audit_backend_usage(answer,profile,required) for answer in answers+[final])
-    result['cache_hit_control']=result['cache_usage'] and usages[0]['cache_read_input_tokens']==0 and usages[1]['cache_read_input_tokens']>0 and usages[2]['cache_read_input_tokens']==0
+    result['cache_usage']=topology_matches and all(all(type(v.get(k)) is int and v[k]>=0 for k in FIELDS) for v in usages+[u]) and count is not None and all(prompt_total(v,profile)==count for v in usages[:-1]+[u]) and all(audit_backend_usage(answer,profile,required) for answer in answers+[final])
+    result['cache_hit_control']=result['cache_usage'] and usages[0]['cache_read_input_tokens']==0 and usages[-2]['cache_read_input_tokens']>0 and usages[-1]['cache_read_input_tokens']==0
     keys=['vllm:time_to_first_token_seconds_count','vllm:time_to_first_token_seconds_sum','vllm:inter_token_latency_seconds_count','vllm:inter_token_latency_seconds_sum']
     result['ttft_decode_metrics']=status('after-core-metrics')==200 and all(k in idle and k in after and after[k]>idle[k] for k in keys)
     request=data('request-limit');token=data('token-limit');drained=metrics(body('after-request-limit-metrics').decode());admission=data('after-token-limit-admission')

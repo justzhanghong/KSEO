@@ -18,6 +18,8 @@ import uuid
 from .util import file_digest,read_json,write_json
 
 
+from .serving_cache_probe import cache_engine_count,cache_phases
+
 def observation(body,input_tokens):
     value=json.loads(body);usage=value['usage'];choice=value['choices'][0];probs=choice['logprobs'];tokens=probs['tokens'];scores=probs['token_logprobs'];top=probs['top_logprobs']
     cached=(usage.get('prompt_tokens_details') or {}).get('cached_tokens',usage.get('prompt_cache_hit_tokens'))
@@ -26,7 +28,7 @@ def observation(body,input_tokens):
     return dict(token=tokens[0],logprob=scores[0],top=top[0],cache_read_tokens=cached,input_tokens=input_tokens)
 
 
-def compare(samples,controls,contract):
+def _compare(samples,controls,contract):
     if set(samples)!=set(controls):return dict(passed=False,reason='sample_coverage')
     differences=[];mismatches=0;issues=[]
     for key,sample in samples.items():
@@ -39,7 +41,25 @@ def compare(samples,controls,contract):
     return dict(passed=passed,issues=issues,samples=len(samples),mean_abs_logprob_delta=mean,max_abs_logprob_delta=maximum,top1_mismatches=mismatches,top1_mismatch_fraction=mismatch_rate,basis='local first-token distribution sanity; not full accuracy evaluation')
 
 
-def functional_check(samples,dataset,contract,control=False):
+def compare(samples,controls,contract):
+    phases=cache_phases(contract)
+    if len(phases)==2:return _compare(samples,controls,contract)
+    expected=set(controls)
+    for phase in phases[1:-1]:
+        expected.update(key.removesuffix('-cold')+'-'+phase for key in controls if key.endswith('-cold'))
+    if set(samples)!=expected:return dict(passed=False,reason='sample_coverage')
+    result=_compare({key:samples[key] for key in controls},controls,contract)
+    result['priming']=[]
+    reference={key:value for key,value in controls.items() if key.endswith('-cold')}
+    for phase in phases[1:-1]:
+        values={key:samples[key.removesuffix('-cold')+'-'+phase] for key in reference}
+        result['priming'].append(dict(phase=phase,**_compare(values,reference,contract)))
+    result['passed']=result['passed'] and all(item['passed'] for item in result['priming'])
+    result['captured_samples']=len(samples)
+    return result
+
+
+def _functional_check(samples,dataset,contract,control=False):
     """Optional frozen retrieval canaries prevent a constant-token false oracle."""
     if 'min_expected_fraction' not in contract:return dict(passed=True,scope='not_requested')
     expected={}
@@ -53,13 +73,29 @@ def functional_check(samples,dataset,contract,control=False):
     return dict(passed=passed,expected_fraction=fraction,unique_first_tokens=variety,scope='local archive retrieval canary; not full accuracy')
 
 
-def capture(dataset,out,endpoint):
+def functional_check(samples,dataset,contract,control=False):
+    phases=cache_phases(contract)
+    if control or len(phases)==2:return _functional_check(samples,dataset,contract,control)
+    primary={key:value for key,value in samples.items() if key.endswith(('-cold','-warm'))}
+    result=_functional_check(primary,dataset,contract,False);result['priming']=[]
+    for phase in phases[1:-1]:
+        values={}
+        for key,value in samples.items():
+            if key.endswith('-'+phase):
+                stem=key.removesuffix('-'+phase)
+                for suffix in ('cold','warm'):values[stem+'-'+suffix]=value
+        result['priming'].append(dict(phase=phase,**_functional_check(values,dataset,contract,False)))
+    result['passed']=result['passed'] and all(item['passed'] for item in result['priming'])
+    return result
+
+
+def capture(dataset,out,endpoint,*,engine_count=1):
     out.mkdir(exist_ok=True,parents=True);samples={};evidence=[];records=[]
     identity=read_json(Path(os.environ['KSEO_IDENTITY_PATH'])) if os.environ.get('KSEO_IDENTITY_PATH') else {}
     with gzip.open(dataset,'rt') as stream:
         for line in stream:
             item=json.loads(line);payload=item['payload'];input_tokens=len(payload['prompt'])
-            for phase in ('cold','warm'):
+            for phase in cache_phases(dict(cache_engine_count=engine_count)):
                 key=item['request_id']+'-'+phase;raw_path=out/(key+'.json');meta_path=out/(key+'.meta.json')
                 if raw_path.exists() or meta_path.exists():raise ValueError('oracle refuses to overwrite raw evidence')
                 http_id=key+'-'+uuid.uuid4().hex
@@ -84,7 +120,7 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--contract',type=Path,required=True);parser.add_argument('--endpoint',required=True);parser.add_argument('--out',type=Path);parser.add_argument('--capture-control',action='store_true');args=parser.parse_args()
     out=args.out or Path(os.environ['KSEO_RESULT_PATH']).parent;contract=read_json(args.contract);dataset=Path(contract['dataset'])
     if file_digest(dataset)!=contract['dataset_sha256']:raise ValueError('oracle dataset changed')
-    samples,records,evidence=capture(dataset,out,args.endpoint)
+    samples,records,evidence=capture(dataset,out,args.endpoint,engine_count=cache_engine_count(contract))
     functional=functional_check(samples,dataset,contract,args.capture_control)
     if args.capture_control:
         result=dict(protocol='next-token-distribution-v1',kind='measured',passed=functional['passed'],samples=samples,records=records,raw_evidence=evidence,accuracy_status='not_evaluated',functional=functional)

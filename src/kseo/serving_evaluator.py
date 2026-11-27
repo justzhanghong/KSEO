@@ -100,25 +100,29 @@ def matches_report(recomputed,reported):
 
 def audit_next_token_oracle(result_path,contract_path,expected_identity=None):
     """Re-read both HTTP response sets, ignoring all developer comparison flags."""
-    contract=json.loads(contract_path.read_text());dataset=Path(contract['dataset'])
+    from .serving_cache_probe import cache_engine_count,cache_phases,validate_response_counts
+    contract=json.loads(contract_path.read_text());phases=cache_phases(contract);dataset=Path(contract['dataset'])
     if hashlib.sha256(dataset.read_bytes()).hexdigest()!=contract['dataset_sha256']:raise ValueError('oracle data drift')
     expected={};expected_tokens={}
     for row in _rows(dataset):
         encoded=json.dumps(row['payload'],sort_keys=True,separators=(',',':')).encode()
-        for phase in ('cold','warm'):
+        for phase in phases:
             key=row['request_id']+'-'+phase
             expected[key]=(len(row['payload']['prompt']),hashlib.sha256(encoded).hexdigest(),phase)
             if 'expected_first_token' in row:expected_tokens[key]=row['expected_first_token']
+    if cache_engine_count(contract)>1:validate_response_counts(contract,len(expected)//len(phases))
+    control_expected={key:value for key,value in expected.items() if value[2] in ('cold','warm')}
     control_path=Path(contract['control'])
     if hashlib.sha256(control_path.read_bytes()).hexdigest()!=contract['control_sha256']:raise ValueError('oracle control drift')
     def load(path,is_control=False):
+        target_expected=control_expected if is_control else expected
         result=json.loads(path.read_text());issues=[];observed={};evidence={e['path']:e['sha256'] for e in result['raw_evidence']}
         if result.get('protocol')!='next-token-distribution-v1':issues.append('oracle_protocol')
         if not is_control and expected_identity and result.get('identity')!=expected_identity:issues.append('oracle_trial_identity')
         for record in result['records']:
             key=record['request_id']
-            if key in observed or key not in expected:issues.append('oracle_coverage');continue
-            incoming,payload_sha,phase=expected[key];files={}
+            if key in observed or key not in target_expected:issues.append('oracle_coverage');continue
+            incoming,payload_sha,phase=target_expected[key];files={}
             for field in ('response','metadata'):
                 raw=(path.parent/record[field]).resolve()
                 if not raw.is_relative_to(path.parent.resolve()) or hashlib.sha256(raw.read_bytes()).hexdigest()!=evidence.get(record[field]):raise ValueError('oracle raw integrity')
@@ -131,14 +135,19 @@ def audit_next_token_oracle(result_path,contract_path,expected_identity=None):
             tokens=probs['tokens'];scores=probs['token_logprobs'];tops=probs['top_logprobs']
             if len(tokens)!=1 or len(scores)!=1 or len(tops)!=1 or not all(type(x) in (float,int) and math.isfinite(x) for x in [scores[0],*tops[0].values()]):raise ValueError('oracle logprob schema')
             observed[key]=(tokens[0],scores[0],tops[0])
-        if set(observed)!=set(expected):issues.append('oracle_sample_coverage')
+        if set(observed)!=set(target_expected):issues.append('oracle_sample_coverage')
         return observed,issues
     control,issues=load(control_path,True);observed,more=load(result_path);issues+=more;differences=[];mismatches=0
     if 'min_expected_fraction' in contract:
         if set(expected_tokens)!=set(expected):issues.append('oracle_functional_dataset_coverage')
+        primary_expected={key:expected_tokens[key] for key in control_expected if key in expected_tokens}
         for values in (control,observed):
-            fraction=sum(key in values and values[key][0]==token for key,token in expected_tokens.items())/len(expected)
+            fraction=sum(key in values and values[key][0]==token for key,token in primary_expected.items())/len(control_expected)
             if fraction<contract['min_expected_fraction']:issues.append('oracle_retrieval_failure')
+        for phase in phases[1:-1]:
+            subset={key:token for key,token in expected_tokens.items() if expected[key][2]==phase}
+            fraction=sum(key in observed and observed[key][0]==token for key,token in subset.items())/len(subset)
+            if fraction<contract['min_expected_fraction']:issues.append('oracle_priming_retrieval_failure')
         if len({value[0] for value in control.values()})<contract['min_unique_control_tokens']:issues.append('oracle_constant_control')
     for key,(token,score,_) in control.items():
         if key not in observed:continue
@@ -147,8 +156,18 @@ def audit_next_token_oracle(result_path,contract_path,expected_identity=None):
         differences.append(abs(top[token]-score));mismatches+=actual!=token
     if not differences:issues.append('no_oracle_observations')
     else:
-        if max(differences)>contract['max_abs_logprob_delta'] or math.fsum(differences)/len(differences)>contract['mean_abs_logprob_delta'] or mismatches/len(expected)>contract['max_top1_mismatch_fraction']:issues.append('oracle_distribution_regression')
-    return dict(passed=not issues,issues=sorted(set(issues)),samples=len(observed),role='evaluator',basis='independent HTTP/logprob/cache recomputation; accuracy not evaluated')
+        if max(differences)>contract['max_abs_logprob_delta'] or math.fsum(differences)/len(differences)>contract['mean_abs_logprob_delta'] or mismatches/len(control_expected)>contract['max_top1_mismatch_fraction']:issues.append('oracle_distribution_regression')
+    for phase in phases[1:-1]:
+        extra=[];different=0;reference={key:value for key,value in control.items() if key.endswith('-cold')}
+        for key,(token,score,_) in reference.items():
+            prime=observed.get(key.removesuffix('-cold')+'-'+phase)
+            if prime is None or token not in prime[2]:issues.append('oracle_priming_topk_miss');continue
+            extra.append(abs(prime[2][token]-score));different+=prime[0]!=token
+        if (len(extra)!=len(reference) or not extra or max(extra)>contract['max_abs_logprob_delta']
+                or math.fsum(extra)/len(extra)>contract['mean_abs_logprob_delta']
+                or different/len(reference)>contract['max_top1_mismatch_fraction']):
+            issues.append('oracle_priming_distribution_regression')
+    return dict(passed=not issues,issues=sorted(set(issues)),samples=len(observed),primary_samples=len(control_expected),priming_samples=len(expected)-len(control_expected),role='evaluator',basis='independent HTTP/logprob/cache recomputation; primary gates unchanged, each priming phase separately gated; accuracy not evaluated')
 
 
 def audit_search_point(root,profile,runtime,case_id,record,identity,*,profile_sha256):
@@ -220,6 +239,8 @@ def audit_optimization_oracle_inputs(config):
             if (not rows or len(rows) != contract['samples']
                     or 2 * len(rows) != contract['cold_warm_responses']):
                 raise ValueError('oracle coverage')
+            from .serving_cache_probe import validate_response_counts
+            validate_response_counts(contract,len(rows))
             identifiers = set()
             for row in rows:
                 key, tokens = row['request_id'], row['payload']['prompt']

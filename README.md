@@ -185,3 +185,5 @@ API错误验收须覆盖模型服务和统一入口的后端400／429／500、�
 [正式点独立审计步骤](docs/agentx-point-auditor.md)补充了点前代码／门槛冻结、原HTTP/SSE与源预算重算、同组进程和全GPU窗口核对。采集器不能自行给measurement_verified，完整实机20分钟及连续曲线尚待完成。
 
 [连续粗到细扫描](docs/agentx-continuous-scan.md)已提供 `serving_agentx_scan` 和 `serving_agentx_platform`：每点冷启动、1200秒采集、独立审计、报告确认后再进入下一并发；报告可单独恢复，禁止重复已核验有效点。完整实机曲线仍待最终配置验证。
+
+API与真实Claude缓存复用按[实际缓存引擎拓扑](docs/cache-engine-functional-validation.md)预先冻结固定功能请求序列；最终暖请求仍须真实命中。功能填充结束后，性能点重新清空全部KV；不作为性能预热。

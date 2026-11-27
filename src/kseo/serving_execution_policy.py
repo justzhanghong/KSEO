@@ -32,10 +32,15 @@ def validate_optimization_oracles(config):
         if (not identifiers or contract.get('samples') != len(identifiers)
                 or contract.get('cold_warm_responses') != 2 * len(identifiers)):
             raise KSEOError('优化oracle样本数及冷暖响应数须与冻结负载一致')
+        from .serving_cache_probe import validate_response_counts
+        try:validate_response_counts(contract,len(identifiers))
+        except ValueError as exc:raise KSEOError(str(exc)) from None
 
 
 def validate_api_input_scope(acceptance,expected_scope):
     """部署前验证优化API完整ID文件；原生context_length不在此处缩小。"""
+    from .serving_cache_probe import cache_engine_count
+    cache_engine_count(acceptance)
     if acceptance.get('input_scope','full')!=expected_scope:raise KSEOError('API输入范围与执行阶段不符')
     if expected_scope=='full':return
     if expected_scope!='optimization' or acceptance.get('max_generation_input_tokens')!=100000:raise KSEOError('优化API上限必须明确冻结100000')
