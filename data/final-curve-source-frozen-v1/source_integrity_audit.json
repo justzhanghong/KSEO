@@ -1,0 +1,32 @@
+{
+  "schema": "agentx_source_integrity_audit_v1",
+  "kind": "independent_full_source_byte_and_metadata_audit_only",
+  "passed": true,
+  "source_sha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+  "manifest_sha256": "5efe3739810ef2cc0f1e8db2fa16ed0f10ac08bb34e3643ee9ea867fc4cf0962",
+  "request_metadata_sha256": "ca7c5d04a039ff33a34b59fb57ef411eaadde0ce516ee31bff8318c074e32b8a",
+  "counts": {
+    "model_requests": 98827,
+    "source_input_tokens": 21635381376,
+    "source_recorded_output_tokens": 106474498,
+    "output_zero": 41,
+    "output_one": 1,
+    "subagent_markers": 1697,
+    "traces": 393,
+    "whole_trace_source_budget_candidates": 215,
+    "requests_in_whole_trace_candidates": 14436
+  },
+  "request_types": {
+    "s": 56432,
+    "n": 42395
+  },
+  "source_budget_profile": {
+    "source_native_budget_candidates": 68966,
+    "source_budget_exclusions": 29861
+  },
+  "auditor_sha256": "8e3c5975f9480e5bdf53ac4c7e461da1d9f4d808155d2c08056a67ba0bb6ae19",
+  "elapsed_seconds": 129.32612943649292,
+  "target_tokenizer_counts_verified": false,
+  "model_measurement_credit": false,
+  "scope": "All393 exact source traces and98827 request metadata independently re-read; source-native-budget candidates remain provisional until Qwen payload compilation and complete independent token/count/topology validation"
+}

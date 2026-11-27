@@ -1,0 +1,22 @@
+{
+  "kind": "source_data_integrity_and_cpu_reconstruction_only",
+  "source_traces": 393,
+  "model_request_metadata": 98827,
+  "explicit_subagent_markers": 1697,
+  "source_sha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+  "full_source_byte_and_metadata_audit_passed": true,
+  "source_reconstruction_example_passed": true,
+  "reconstructed_bytes": 1847151435,
+  "source_budget_candidates_provisional": true,
+  "whole_trace_candidates": 215,
+  "whole_trace_candidate_requests": 14436,
+  "target_qwen_tokenizer_mapping": "pending",
+  "actual_final_curve": "pending final stable configuration",
+  "cpu_python_source_unchanged": true,
+  "prior_full_cpu_tests": 570,
+  "prior_three_readme_demos_passed": true,
+  "cpu_suite_reused_for_exact_python_source": true,
+  "mermaid892_graphs_byte_identical_to_prior_actual_parse_render": true,
+  "gateway_or_official_attention_moe_modified": false,
+  "model_measurement_credit": false
+}
