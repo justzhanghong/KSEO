@@ -1,0 +1,19 @@
+{
+  "schema": "replay_index_v1",
+  "kind": "synthetic_payload_index_not_model_measurement",
+  "requests": 46848,
+  "sessions": 22495,
+  "native_context_length": 262144,
+  "dataset_manifest_sha256": "3f0e69f6034ede15c88945051023a99760733c46c579ce999222fc85eb084c5e",
+  "source_manifest_sha256": "44f4f29fc58d47c23af6bcb98230550b7deb60d4c3f549f531ff890715a25666",
+  "source_profile_sha256": "9d7904649234acd18a15c8d87a3e9c02f8fd2f548b615296f8b967a2c53dbd68",
+  "logical_identity_sha256": "9896d6ce348e48fff207b708b2702e3fd40b1268b3ba6f4180262144b37941b0",
+  "complete_rows_sha256": "328bf6e3bed43b694a5a19fbc2e84940926277bea6de0a213d95ed44cc6ede67",
+  "expected_context_rejections": 4873,
+  "tokenizer_audit_status": "pending_independent_full_audit",
+  "builder_sha256": "9b75ed98abafde32077bcccbee8984e5fb6236df40eca6c286c994181bef77fe",
+  "index_sha256": "8fe30787e8eb83593af0e8b18a195d2cb383d749d266d2ef95231b7a83d5d98e",
+  "index_file": "requests.sqlite",
+  "elapsed_seconds": 319.483877658844,
+  "structural_integrity_passed": true
+}

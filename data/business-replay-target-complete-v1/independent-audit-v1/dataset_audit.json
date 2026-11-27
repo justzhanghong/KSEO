@@ -1,0 +1,33 @@
+{
+  "requests": 46848,
+  "sessions": 22495,
+  "index_sha256": "8fe30787e8eb83593af0e8b18a195d2cb383d749d266d2ef95231b7a83d5d98e",
+  "dataset_manifest_sha256": "3f0e69f6034ede15c88945051023a99760733c46c579ce999222fc85eb084c5e",
+  "source_manifest_sha256": "44f4f29fc58d47c23af6bcb98230550b7deb60d4c3f549f531ff890715a25666",
+  "source_profile_sha256": "9d7904649234acd18a15c8d87a3e9c02f8fd2f548b615296f8b967a2c53dbd68",
+  "logical_identity_sha256": "9896d6ce348e48fff207b708b2702e3fd40b1268b3ba6f4180262144b37941b0",
+  "complete_rows_sha256": "328bf6e3bed43b694a5a19fbc2e84940926277bea6de0a213d95ed44cc6ede67",
+  "tokenizer_files": {
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+    "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "config.json": "d1142a190531baf2bf63bb3c9841b066e051782a354a011bc63deea669f3b3f2"
+  },
+  "adapter_sha256": "2cf2fa733c243c7d433ea5422ddb4de2b53e9c04962e21b840f79bf6a484fe0b",
+  "independent_auditor_sha256": "d370a9c709af866329e5acdb9c7d5450dfb490e6f7d98069b353a2f7ffe9c132",
+  "messages_conversion_sha256": "88ab64a23004a193a1321bda437b777fd3235246f6e5db4089a5708fd9d7b2a8",
+  "environment": {
+    "python": "3.12.13 (main, Aug  7 2026, 02:25:39) [Clang 22.1.3 ]",
+    "transformers": "5.22.2",
+    "tokenizers": "0.23.3",
+    "cuda_visible_devices": "",
+    "workers": 16
+  },
+  "kind": "independent_full_cpu_tokenizer_audit_not_model_measurement",
+  "passed": true,
+  "verified_requests": 46848,
+  "per_request_audit_file": "per_request_token_audit.jsonl",
+  "per_request_audit_sha256": "e4ae3f5eafb3bc24f52c144ff03eabf2b4eb10f9d8532cfa694032f3a965e3fa",
+  "elapsed_seconds": 3254.2011816501617,
+  "model_performance_or_api_credit": false
+}
