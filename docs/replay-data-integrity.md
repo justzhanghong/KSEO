@@ -36,7 +36,7 @@ PYTHONPATH=src python3 -m kseo.serving_replay_index --dataset-manifest /absolute
 
 审计器不导入生成器或索引器。首先逐行重读全部源画像、shards及SQLite原始字节，再按完整会话重新套官方模板并tokenize；独立计算填补、原预算、thinking、effort和LCP。每个worker只保留当前会话上一次token序列，避免把所有会话大输入常驻内存。仅在全部请求、所有token摘要与预算均一致，且审计前后文件和代码身份未变时输出dataset_audit.json与逐请求证明。不得手改源manifest中的pending字段冒充独立通过。
 
-这些入口当前针对Qwen3.5 AWQ、262144原生上下文及本schema；换模型需冻结新的模板、预算与上下文合同。通过后仍须接入10800秒、并发52真实SSE回放执行器、逐小时成功率、原生计数和独立资源审计；数据索引或CPU审计不提供模型性能/稳定性信用。当前源画像回放调度适配器尚待接入。
+这些入口当前针对Qwen3.5 AWQ、262144原生上下文及本schema；换模型需冻结新的模板、预算与上下文合同。通过后仍须接入10800秒、并发52真实SSE回放执行器、逐小时成功率、原生计数和独立资源审计；数据索引或CPU审计不提供模型性能/稳定性信用。当前源画像回放[采集入口](replay-load.md)已接入，完整whole-run业务收据尚待补齐。
 
 ## 最终TPGS曲线数据
 
