@@ -61,6 +61,14 @@ def validate_contract(config):
         if not config.get('baseline_bundle') or not config.get('search_contract'):raise KSEOError('BSEO 需要 DSEO baseline_bundle 和独立冻结的 search_contract')
         for path in (config['baseline_bundle'],config['search_contract']):
             if path not in {v['path'] for v in config['assets'].values()}:raise KSEOError('BSEO 基线与搜索合同必须由父合同冻结')
+    if config.get('business_contract_asset'):
+        name=config['business_contract_asset']
+        if name not in config['assets'] or 'business_acceptance' not in config['adapters']:
+            raise KSEOError('业务交付需要冻结合同资产及business_acceptance adapter')
+        from ..serving_business import validate_contract as validate_business
+        asset=config['assets'][name]
+        if file_digest(Path(asset['path']))!=asset['sha256']:raise KSEOError('业务合同资产摘要不符')
+        validate_business(read_json(Path(asset['path'])))
     return config
 
 
@@ -154,6 +162,14 @@ class ServingRunner(Runner):
             api_reproduction=audit_api(directory/reproduction['api_directory'])
             if not api_reproduction['passed']:raise KSEOError('独立新部署的API复查失败')
             if not recomputed['passed'] or recomputed['raw_sha256']!=reproduction.get('raw_sha256'):raise KSEOError('复现 case 原始记录无效')
+        if name=='business_acceptance':
+            from ..serving_business import audit_bundle
+            contract=read_json(Path(self.config['assets'][self.config['business_contract_asset']]['path']))
+            bundle=(directory/result['bundle']).resolve()
+            if not bundle.is_relative_to(directory.resolve()):raise KSEOError('业务证据必须位于本阶段目录')
+            audited=audit_bundle(contract,read_json(bundle),bundle.parent,expected_identity={**{k:self.state['results']['deploy']['runtime'][k] for k in ['deployment_id','image','effective_config_sha256','gpu_uuids']}, **{k:self.config['inputs'][k] for k in ['model_revision','source_sha256']}})
+            write_json(directory/'independent_business_audit.json',audited)
+            result['business_audit']=audited
         self.state['results'][stage]=result;self.save();self.event('stage_finish',stage=stage,result_sha256=file_digest(directory/'result.json'))
         return result
 
@@ -280,6 +296,18 @@ class ServingRunner(Runner):
             for record in check['evidence']:
                 if file_digest(self.root/'steps/api'/record['path'])!=record['sha256']:raise KSEOError('API evidence changed after acceptance')
         checks.append(dict(name='api_raw_recomputation',passed=api['passed'],details=api))
+        if self.config.get('business_contract_asset'):
+            from ..serving_business import audit_bundle
+            directory=self.root/'steps/business_acceptance'
+            result=self.state.get('results',{}).get('business_acceptance')
+            if not result:
+                checks.append(dict(name='business_evidence_integrity',passed=False))
+            else:
+                contract=read_json(Path(self.config['assets'][self.config['business_contract_asset']]['path']))
+                bundle=(directory/result['bundle']).resolve()
+                if not bundle.is_relative_to(directory.resolve()):raise KSEOError('业务证据目录越界')
+                fresh=audit_bundle(contract,read_json(bundle),bundle.parent,expected_identity={**{k:self.state['results']['deploy']['runtime'][k] for k in ['deployment_id','image','effective_config_sha256','gpu_uuids']}, **{k:self.config['inputs'][k] for k in ['model_revision','source_sha256']}})
+                checks.append(dict(name='business_evidence_integrity',passed=fresh==result['business_audit'],details=fresh))
         if self.config['workflow']=='best':
             from ..serving_evaluator import audit_search
             search=audit_search(self.root,read_json(Path(self.config['search_contract'])),self.config,self.state['results']['search'])
@@ -296,8 +324,10 @@ class ServingRunner(Runner):
                     elapsed_seconds=state['elapsed_seconds'],gpu_hours=state['elapsed_seconds']*self.config['resources']['gpu_count']/3600,
                     identity=self.config['inputs'],reference_policy='仅解释，不参与硬门禁与候选选择',results=state.get('results',{}),
                     independent_audit=state.get('independent_audit'),best=state.get('best'),case_results=state.get('case_results',{}))
+        report['business_acceptance']=state.get('results',{}).get('business_acceptance',{}).get('business_audit',dict(production_verdict='证据不足',scope='仅技术验证；业务交付证据未齐'))
         write_json(self.root/'summary.json',report)
         content='# '+self.config['workflow'].upper()+' 工作流报告\n\n状态：'+state['status']+'。精度：not_evaluated。\n\n'+f'已完成覆盖：{coverage}。累计执行时间：{state["elapsed_seconds"]:.1f}s。\n\n所有结论来自本运行目录中的 measured 原始记录。参考线不决定验收。\n\n'
+        content+='## 0. 上线结论\n\n业务上线：'+report['business_acceptance']['production_verdict']+'。性能、能力及平台复核完整前不得声明生产上线通过；完整逐项清单见正式报告第0章。\n\n'
         content+='| Case | PASS | Mean TTFT ms | P90 TTFT ms | Mean TPOT ms | P90 TPOT ms | 输出 token/s |\n|---|---|---|---|---|---|---|\n'
         for record in state.get('case_results',{}).get('benchmark',{}).values():
             s=record['summary'];content+=f'| {s["case_id"]} | {s["passed"]} | {s["ttft_ms"]["mean"]} | {s["ttft_ms"]["p90"]} | {s["tpot_ms"]["mean"]} | {s["tpot_ms"]["p90"]} | {s["output_tokens_per_second"]} |\n'
@@ -335,6 +365,8 @@ class ServingRunner(Runner):
                     if 'api' not in self.state['results']:self._adapter('api',extra={'KSEO_SERVICE_ENDPOINT':endpoint})
                     for kind in ('benchmark','stability'):
                         if not self._cases(kind,endpoint):return self.state
+                    if self.config.get('business_contract_asset') and 'business_acceptance' not in self.state['results']:
+                        self._adapter('business_acceptance',extra={'KSEO_SERVICE_ENDPOINT':endpoint, 'KSEO_BUSINESS_CONTRACT':self.config['assets'][self.config['business_contract_asset']]['path']})
                     if 'independent_audit' not in self.state:
                         # A fresh interpreter reads frozen contract/state/raw independently.
                         out=self.root/'evaluator';out.mkdir(exist_ok=True)

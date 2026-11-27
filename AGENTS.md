@@ -9,3 +9,5 @@
 - credentials 只通过环境或外部配置注入，不提交内部地址、账号、原始运维日志或模型权重。
 - 提交前运行 `PYTHONPATH=src python3 -m unittest discover -s tests -v` 和 README 中的 CPU 示例。
 - 不为测试启动真实模型或占用 GPU；真实运行需要明确提供 adapter 和任务合同。
+
+- 后续Workflow按交付要求逐项落实执行步骤、冻结合同、证据、报告字段和验收状态；新交付接入business_contract_asset与独立业务验收。优先完成Day0，资源独立可用时并行Best。已有有效速度保持来源，新增要求补对应验证；技术完成、生产验收和平台审批分别记账。

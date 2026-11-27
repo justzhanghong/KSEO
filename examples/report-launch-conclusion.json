@@ -15,7 +15,7 @@
   "criteria": [
     {
       "item": "最大上下文",
-      "standard": "1048576 token（1M，输入＋输出）",
+      "standard": "262144 token（256K，含模板、输入与输出；本模型不支持1M）",
       "current": null,
       "previous": null,
       "change": null,
@@ -24,7 +24,7 @@
     },
     {
       "item": "测试长度",
-      "standard": "输入99885 token，输出770 token；实际tokenizer计数",
+      "standard": "输入100000 token，输出768 token；实际tokenizer计数",
       "current": null,
       "previous": null,
       "change": null,
@@ -51,7 +51,7 @@
     },
     {
       "item": "TTFT 均值",
-      "standard": "<10s；目标21并发、99885／770 token",
+      "standard": "<10s；目标21并发、100000／768 token",
       "current": null,
       "previous": null,
       "change": null,
@@ -123,7 +123,7 @@
     },
     {
       "item": "稳定性",
-      "standard": "现网最大并发3小时线上数据回放；无OOM／卡死／泄漏，成功率≥99.9%",
+      "standard": "并发52、3小时线上数据回放；无OOM／卡死／泄漏，成功率≥99.9%",
       "current": null,
       "previous": null,
       "change": null,

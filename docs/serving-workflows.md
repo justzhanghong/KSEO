@@ -79,3 +79,14 @@ PD／KV共享／kernel候选必须提供冻结的局部oracle与raw证据。`kse
 BSEO最终性能／TPGS测量在每点前调用必需的`cache_start` adapter，重启全部自有易失缓存后端组并独立确认空KV。每点独立epoch和原始证据绑定正式请求，禁止跨并发继承缓存；[接入及边界](tpgs-cold-start.md)。此规则优先于参考材料的跨批次不flush旧约定，既有有效速度按原口径保留。
 
 `tools/serving_audit_routes.py`按当前部署ID、完整runtime和运行身份核对生命周期收据，唯一定位`deploy`或`benchmark_deploy`中的原始网关日志，再按正式请求ID关联。无局部oracle的候选直接使用初部署；有oracle的候选使用验证后同配置新部署。缺失、身份不符或冲突收据保持失败，不按文件存在猜测。每次审计保留新的输出和收据SHA，旧记录及原始速度保持原身份；此工具只读证据，不修改网关或重新发送模型请求。
+
+
+## 业务交付阶段
+
+新交付按[完整验收要求](business-acceptance.md)冻结业务合同。serving_v1旧合同只记录技术验证；新增business_contract_asset引用assets中的业务JSON路径与SHA256，且必须提供business_acceptance adapter。控制器在benchmark/stability后调用该adapter，并注入KSEO_BUSINESS_CONTRACT及KSEO_SERVICE_ENDPOINT；阶段结果保留常规kind=measured、identity、passed（执行有效性）及bundle相对路径。
+
+bundle使用service_acceptance_evidence_v1、contract_sha256（规范JSON摘要）、固定交付identity及areas。每个area引用evaluator出具的收据path/sha256，收据含role=evaluator、kind=measured、相同identity、status及原始附件evidence。标准负载与回放还引用requests逐请求JSONL（字段见serving_business.py），记录load_window_seconds、concurrency_target_verified、monitoring_covered；回放含oom/process_restarts/hangs/leaks、source_manifest_verified、all_trace_requests_accounted。未知、未测保留证据不足，adapter执行有效不等于production_verdict通过。审计器会从raw重算长度/均值/分位/TPOT/成功率/缓存/并发/每小时统计，检查独立收据与身份；协议语义、资源、回归仍需外部冻结evaluator实际检查原证据，不能仅填写通过。
+
+协议收据cases须覆盖合同全部清单；能力收据需平台冻结合同和两个评测集。缺失area默认业务证据不足，不修改既有技术accepted。原始请求不得重试覆盖，失败修复用新合同/轮次；本模块不替平台签署上线审批。使用python3 -m kseo.serving_business --contract <contract> --bundle <bundle> --identity <parent-deployment-identity> --out <audit>可独立复核。完整业务结论由报告第0章和平台复核共同交付。
+
+业务bundle和逐请求记录必须与父Workflow当前deploy步骤的部署ID、模型revision、源码、镜像、有效配置和GPU身份一致；不能借用另一部署的结果。独立CLI须另传--identity，由父部署记录提供，不由候选bundle自证。

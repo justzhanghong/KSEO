@@ -1,0 +1,73 @@
+{
+  "schema": "service_acceptance_v1",
+  "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "standard": {
+    "context_tokens": 262144,
+    "input_tokens": 100000,
+    "output_tokens": 768,
+    "concurrency": 21,
+    "steady_seconds": 900
+  },
+  "replay": {
+    "concurrency": 52,
+    "seconds": 10800,
+    "source_workdays": 15,
+    "source_peak_hours": 8,
+    "timezone": "Asia/Shanghai",
+    "workday_definition": "Monday-Friday; current day through frozen cutoff",
+    "source_stage": "client_request",
+    "model_filter": null,
+    "arrival_scale": 0.375,
+    "source_span_seconds": 28800,
+    "raw_source_uri_env": "KSEO_REPLAY_MONGO_URI",
+    "payload_kind": "must_be_declared_in_manifest"
+  },
+  "thresholds": {
+    "ttft_seconds": 10,
+    "tpot_ms": 50,
+    "success_rate": 0.999
+  },
+  "percentiles_are_gates": false,
+  "rate_denominator": "eligible_sent",
+  "required_areas": [
+    "deployment",
+    "standard_load",
+    "input_buckets",
+    "concurrency_ladder",
+    "replay",
+    "protocol",
+    "long_context",
+    "multimodal",
+    "capability",
+    "attachments",
+    "rollout"
+  ],
+  "protocol_cases": [
+    "messages_nonstream",
+    "messages_sse",
+    "tool_roundtrip",
+    "thinking",
+    "usage",
+    "stop_reason",
+    "cancel_release",
+    "context_error",
+    "rate_limit_error",
+    "internal_error",
+    "dual_metrics",
+    "native_timing",
+    "cache_reuse",
+    "claude_text",
+    "claude_image",
+    "claude_tool",
+    "claude_cache",
+    "claude_stream"
+  ],
+  "capability_datasets": [
+    "推理加速agent评测集",
+    "芯片开发agent评测集"
+  ],
+  "best_selection": "threshold_free_pareto_with_per_point_all_layer_cold_start",
+  "platform_approval_required": true,
+  "raw_schema": "service_request_v1",
+  "image_capacity_requirement": "declare supported limit; 300+ requires actual evidence; never infer from one image"
+}

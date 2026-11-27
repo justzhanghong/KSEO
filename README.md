@@ -8,6 +8,19 @@ Budgeted Serving Efficiency Optimizer，在给定硬件、模型和负载下研�
 
 > 当前同步状态：工具实现与兼容性诊断正在真实A800验证中，尚未通过最终最佳部署验收；Claude Code五类真实客户端验收已列为新增必验项。
 
+## 服务交付验收（后续Workflow通用规则）
+
+本工具按[完整交付要求](docs/business-acceptance.md)逐项执行，覆盖02资料的配置、总体性能、分桶、并发阶梯、3小时回放、完整协议/上下文/图片边界、平台能力回归、附件和上线后观测。第0章面向AI Coding平台组，分别给出性能、能力和总体结论。后续Workflow也沿用这套原则，未知项保持证据不足。
+
+本次Qwen原生最大256K（262144，含模板、输入和输出），不支持1M；标准测试输入**100000**、输出**768**、并发**21**稳态至少15分钟；3小时回放并发**52**。回放数据从外部MongoDB最近15个工作日选请求最多的8个小时冻结；收集或合成数据及其manifest/生成器随分支更新，准确标注数据类型，用Qwen tokenizer重新核对。1200样本与3小时回放分别验收，已有速度不重跑。300图能力按实际配置和测试结果声明。
+
+新交付合同在assets中冻结[业务合同](examples/service-acceptance.json)，将business_contract_asset设为该资产名称，并提供business_acceptance adapter。控制器在性能/稳定性之后执行该阶段，独立复算业务证据，记录生产结论；旧技术合同不自动变成生产验收通过。接口及逐步执行方法见完整说明。
+
+```bash
+# 仅检查合同，不启动GPU或声称实测；实际任务必须另外提供adapter和独立证据bundle
+PYTHONPATH=src python3 -m kseo.serving_business --contract examples/service-acceptance.json --out "$TASK_ROOT/reports/business-contract-check.json"
+```
+
 ## 安装与运行
 
 本分支包含完整工具，可独立安装和使用，无需检出主分支或同时安装Day0分支。要求Linux、Python 3.10及以上和Git；推理运行时、GPU与平台权限由部署环境提供。基线通过标准文件包输入。
@@ -136,3 +149,5 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 流程图按GitLab使用的Mermaid 8.9.2实测兼容；[查看静态流程图](docs/diagrams/best-workflow.svg)或[兼容性记录](docs/mermaid-8.9.2-validation.json)。
 
 统一API adapter可在服务运行期间自动完成核心HTTP、真实Claude五类、补充语义/schema并绑定当前部署；[配置与调用](docs/api-clients-workflow.md)。
+
+已收集并随本分支交付[46,848条回放源画像](data/business-replay-v1/README.md)及15工作日/8高峰小时排名、manifest；尚需生成并验证Qwen payload，不能据此声明3小时实测通过。
