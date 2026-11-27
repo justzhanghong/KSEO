@@ -1,0 +1,26 @@
+{
+  "kind": "synthetic_virtual_clock_scheduler_qualification",
+  "passed": true,
+  "checks": {
+    "all_selected_requests_once": true,
+    "all_selected_trees_complete": true,
+    "source_dispatch_times_reproduced": true,
+    "all_original_budgets_unchanged": true,
+    "no_client_cap_binding": true,
+    "uncapped_recorded_idle_gaps": true
+  },
+  "trees": 215,
+  "requests": 14436,
+  "iterations": 29021,
+  "max_dispatch_error_seconds": 2.9103830456733704e-11,
+  "peak_simultaneous_source_requests": 369,
+  "source_virtual_duration_seconds": 592287.565,
+  "wall_seconds": 0.23444173485040665,
+  "engine_sha256": "45c4267218d5bc83b661963648085ce9852182793347cb4b8b616dcdf4cc986a",
+  "dataset_manifest_sha256": "3bcc3c752042ec9a2d12fb3648d05440f5fd17ec669f574acb6d8931745cf157",
+  "dataset_audit_sha256": "a95ab84da4436bd95dec914521438ca33aa8baf201dc72def0e6cee9a27f12bc",
+  "model_requests_sent": 0,
+  "http_requests_sent": 0,
+  "model_measurement_credit": false,
+  "fixed_20minute_native_execution_qualified": false
+}

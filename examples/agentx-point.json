@@ -1,0 +1,71 @@
+{
+  "schema": "agentx_curve_point_v1",
+  "mode": "measured",
+  "phase": "best_final_curve",
+  "case_id": "agentx-c64",
+  "duration_seconds": 1200,
+  "concurrency": 64,
+  "gpu_count": 8,
+  "max_http_inflight": 4096,
+  "seed": 20261128,
+  "request_timeout_seconds": 3600,
+  "model": "<served-model-alias>",
+  "endpoint": "http://<owned-endpoint>/v1/completions",
+  "cache_epoch": "<new-verified-cold-epoch>",
+  "parent_process": {
+    "pid": 0,
+    "start_ticks": "<owned-parent-start-ticks>"
+  },
+  "identity": {
+    "workflow": "best",
+    "deployment_id": "<selected-final-deployment-id>",
+    "source_sha256": "<frozen-runtime-source-sha256>",
+    "effective_config_sha256": "<frozen-config-sha256>",
+    "endpoint": "http://<owned-endpoint>/v1/completions",
+    "active_gpu_count": 8,
+    "gpu_uuids": [
+      "<owned-gpu-uuid-0>",
+      "<owned-gpu-uuid-1>",
+      "<owned-gpu-uuid-2>",
+      "<owned-gpu-uuid-3>",
+      "<owned-gpu-uuid-4>",
+      "<owned-gpu-uuid-5>",
+      "<owned-gpu-uuid-6>",
+      "<owned-gpu-uuid-7>"
+    ]
+  },
+  "assets": {
+    "graph_manifest": {
+      "path": "<external-absolute-graph_manifest-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "graph_audit": {
+      "path": "<external-absolute-graph_audit-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "source_manifest": {
+      "path": "<external-absolute-source_manifest-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "token_pool": {
+      "path": "<external-absolute-token_pool-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "target_recipe": {
+      "path": "<external-absolute-target_recipe-path>",
+      "sha256": "<frozen-file-sha256>"
+    }
+  },
+  "cold_start_evidence": {
+    "path": "<independent-cold-start-receipt>",
+    "sha256": "<frozen-file-sha256>"
+  },
+  "observer_ready": {
+    "path": "<all-gpu-observer-ready-receipt>",
+    "sha256": "<frozen-file-sha256>"
+  },
+  "selection_evidence": {
+    "path": "<selected-config-receipt>",
+    "sha256": "<frozen-file-sha256>"
+  }
+}

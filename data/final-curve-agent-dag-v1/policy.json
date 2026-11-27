@@ -1,0 +1,21 @@
+{
+  "schema": "agentx_curve_workload_policy_v1",
+  "selection": "all_complete_traces_whose_every_request_has_positive_original_output_and_input_plus_output_within262144",
+  "selection_based_on_performance": false,
+  "input_or_output_clipping": false,
+  "zero_output_flooring": false,
+  "native_context_tokens": 262144,
+  "graph": "recorded maximal completion frontier including same stream; equal-start requests unordered, observed overlaps retained",
+  "context_ownership": "true detector index resolved to source-address stream; ownership alone is not a completion dependency",
+  "explicit_spawn": "latest completed main request before recorded spawn; otherwise root-start anchor",
+  "explicit_join": "all child sink completions plus recorded residual tool delay; join first subsequent main request at/after max(declared marker end,last child interval end)",
+  "readiness": "each edge waits actual predecessor completion plus recorded nonnegative end-to-start lag; no absolute-source-time throttle for later requests",
+  "idle_gap_cap_seconds": null,
+  "source_api_duration": "defines recorded idle gaps only; replaced by actual model duration",
+  "root_concurrency": "active complete Agent trees including background descendants; HTTP concurrency measured separately",
+  "root_replacement": "work-conserving cyclic deterministic template order; new instance IDs, same template IDs within point allow ordinary natural reuse",
+  "cold_start": "all owned KV layers cleared before T0; no business POST before window",
+  "window_seconds": 1200,
+  "post_window": "stop all new requests and tree starts at deadline; let existing HTTP requests drain; record every unposted node",
+  "payload": "explicit Qwen token IDs from separately frozen recipe; original out is fixed generation budget with ignore_eos=true; synthetic anonymous workload, not semantic task replay"
+}

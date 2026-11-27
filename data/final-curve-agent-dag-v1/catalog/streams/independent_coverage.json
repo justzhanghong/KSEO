@@ -1,0 +1,2392 @@
+{
+  "kind": "independent_cpu_stream_coverage_and_timing",
+  "role": "evaluator",
+  "passed": true,
+  "counts": {
+    "streams_root": 393,
+    "requests": 98827,
+    "input_tokens": 21635381376,
+    "original_output_tokens": 106474498,
+    "streams_explicit_subagent": 8028,
+    "streams_flattened_agent": 1422,
+    "traces": 393,
+    "source_subagent_markers": 1697
+  },
+  "traces": [
+    {
+      "ordinal": 0,
+      "requests": 198,
+      "streams": 6,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 1,
+      "requests": 33,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 2,
+      "requests": 35,
+      "streams": 4,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 3,
+      "requests": 233,
+      "streams": 8,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 4,
+      "requests": 466,
+      "streams": 24,
+      "source_markers": 7
+    },
+    {
+      "ordinal": 5,
+      "requests": 107,
+      "streams": 9,
+      "source_markers": 7
+    },
+    {
+      "ordinal": 6,
+      "requests": 795,
+      "streams": 24,
+      "source_markers": 7
+    },
+    {
+      "ordinal": 7,
+      "requests": 25,
+      "streams": 15,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 8,
+      "requests": 36,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 9,
+      "requests": 52,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 10,
+      "requests": 73,
+      "streams": 4,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 11,
+      "requests": 352,
+      "streams": 11,
+      "source_markers": 8
+    },
+    {
+      "ordinal": 12,
+      "requests": 35,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 13,
+      "requests": 119,
+      "streams": 5,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 14,
+      "requests": 102,
+      "streams": 5,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 15,
+      "requests": 1778,
+      "streams": 30,
+      "source_markers": 15
+    },
+    {
+      "ordinal": 16,
+      "requests": 150,
+      "streams": 6,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 17,
+      "requests": 31,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 18,
+      "requests": 172,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 19,
+      "requests": 102,
+      "streams": 6,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 20,
+      "requests": 35,
+      "streams": 4,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 21,
+      "requests": 53,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 22,
+      "requests": 33,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 23,
+      "requests": 28,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 24,
+      "requests": 60,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 25,
+      "requests": 44,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 26,
+      "requests": 27,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 27,
+      "requests": 163,
+      "streams": 7,
+      "source_markers": 6
+    },
+    {
+      "ordinal": 28,
+      "requests": 49,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 29,
+      "requests": 133,
+      "streams": 3,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 30,
+      "requests": 1098,
+      "streams": 15,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 31,
+      "requests": 282,
+      "streams": 22,
+      "source_markers": 16
+    },
+    {
+      "ordinal": 32,
+      "requests": 40,
+      "streams": 4,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 33,
+      "requests": 20,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 34,
+      "requests": 94,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 35,
+      "requests": 167,
+      "streams": 4,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 36,
+      "requests": 241,
+      "streams": 10,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 37,
+      "requests": 27,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 38,
+      "requests": 78,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 39,
+      "requests": 140,
+      "streams": 8,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 40,
+      "requests": 140,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 41,
+      "requests": 675,
+      "streams": 20,
+      "source_markers": 5
+    },
+    {
+      "ordinal": 42,
+      "requests": 615,
+      "streams": 7,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 43,
+      "requests": 269,
+      "streams": 17,
+      "source_markers": 12
+    },
+    {
+      "ordinal": 44,
+      "requests": 427,
+      "streams": 5,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 45,
+      "requests": 27,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 46,
+      "requests": 55,
+      "streams": 6,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 47,
+      "requests": 176,
+      "streams": 5,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 48,
+      "requests": 27,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 49,
+      "requests": 162,
+      "streams": 14,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 50,
+      "requests": 21,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 51,
+      "requests": 72,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 52,
+      "requests": 31,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 53,
+      "requests": 342,
+      "streams": 4,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 54,
+      "requests": 119,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 55,
+      "requests": 849,
+      "streams": 18,
+      "source_markers": 5
+    },
+    {
+      "ordinal": 56,
+      "requests": 34,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 57,
+      "requests": 844,
+      "streams": 129,
+      "source_markers": 22
+    },
+    {
+      "ordinal": 58,
+      "requests": 68,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 59,
+      "requests": 910,
+      "streams": 226,
+      "source_markers": 23
+    },
+    {
+      "ordinal": 60,
+      "requests": 738,
+      "streams": 111,
+      "source_markers": 88
+    },
+    {
+      "ordinal": 61,
+      "requests": 90,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 62,
+      "requests": 22,
+      "streams": 6,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 63,
+      "requests": 67,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 64,
+      "requests": 20,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 65,
+      "requests": 29,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 66,
+      "requests": 34,
+      "streams": 6,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 67,
+      "requests": 47,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 68,
+      "requests": 282,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 69,
+      "requests": 616,
+      "streams": 175,
+      "source_markers": 9
+    },
+    {
+      "ordinal": 70,
+      "requests": 287,
+      "streams": 15,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 71,
+      "requests": 563,
+      "streams": 22,
+      "source_markers": 7
+    },
+    {
+      "ordinal": 72,
+      "requests": 31,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 73,
+      "requests": 30,
+      "streams": 8,
+      "source_markers": 6
+    },
+    {
+      "ordinal": 74,
+      "requests": 49,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 75,
+      "requests": 57,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 76,
+      "requests": 31,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 77,
+      "requests": 35,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 78,
+      "requests": 114,
+      "streams": 13,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 79,
+      "requests": 55,
+      "streams": 5,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 80,
+      "requests": 436,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 81,
+      "requests": 76,
+      "streams": 5,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 82,
+      "requests": 87,
+      "streams": 25,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 83,
+      "requests": 22,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 84,
+      "requests": 60,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 85,
+      "requests": 27,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 86,
+      "requests": 34,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 87,
+      "requests": 381,
+      "streams": 9,
+      "source_markers": 5
+    },
+    {
+      "ordinal": 88,
+      "requests": 43,
+      "streams": 2,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 89,
+      "requests": 34,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 90,
+      "requests": 92,
+      "streams": 4,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 91,
+      "requests": 34,
+      "streams": 5,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 92,
+      "requests": 101,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 93,
+      "requests": 721,
+      "streams": 144,
+      "source_markers": 60
+    },
+    {
+      "ordinal": 94,
+      "requests": 23,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 95,
+      "requests": 253,
+      "streams": 10,
+      "source_markers": 5
+    },
+    {
+      "ordinal": 96,
+      "requests": 57,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 97,
+      "requests": 205,
+      "streams": 8,
+      "source_markers": 7
+    },
+    {
+      "ordinal": 98,
+      "requests": 39,
+      "streams": 20,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 99,
+      "requests": 59,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 100,
+      "requests": 1177,
+      "streams": 333,
+      "source_markers": 100
+    },
+    {
+      "ordinal": 101,
+      "requests": 641,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 102,
+      "requests": 23,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 103,
+      "requests": 23,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 104,
+      "requests": 72,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 105,
+      "requests": 1109,
+      "streams": 554,
+      "source_markers": 30
+    },
+    {
+      "ordinal": 106,
+      "requests": 25,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 107,
+      "requests": 41,
+      "streams": 3,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 108,
+      "requests": 33,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 109,
+      "requests": 20,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 110,
+      "requests": 80,
+      "streams": 7,
+      "source_markers": 5
+    },
+    {
+      "ordinal": 111,
+      "requests": 2185,
+      "streams": 56,
+      "source_markers": 19
+    },
+    {
+      "ordinal": 112,
+      "requests": 92,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 113,
+      "requests": 60,
+      "streams": 5,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 114,
+      "requests": 680,
+      "streams": 14,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 115,
+      "requests": 37,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 116,
+      "requests": 57,
+      "streams": 17,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 117,
+      "requests": 59,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 118,
+      "requests": 35,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 119,
+      "requests": 46,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 120,
+      "requests": 495,
+      "streams": 62,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 121,
+      "requests": 594,
+      "streams": 11,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 122,
+      "requests": 115,
+      "streams": 13,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 123,
+      "requests": 158,
+      "streams": 5,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 124,
+      "requests": 947,
+      "streams": 379,
+      "source_markers": 29
+    },
+    {
+      "ordinal": 125,
+      "requests": 25,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 126,
+      "requests": 56,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 127,
+      "requests": 39,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 128,
+      "requests": 24,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 129,
+      "requests": 24,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 130,
+      "requests": 37,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 131,
+      "requests": 283,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 132,
+      "requests": 107,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 133,
+      "requests": 20,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 134,
+      "requests": 39,
+      "streams": 12,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 135,
+      "requests": 75,
+      "streams": 5,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 136,
+      "requests": 1102,
+      "streams": 327,
+      "source_markers": 27
+    },
+    {
+      "ordinal": 137,
+      "requests": 2145,
+      "streams": 41,
+      "source_markers": 28
+    },
+    {
+      "ordinal": 138,
+      "requests": 202,
+      "streams": 3,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 139,
+      "requests": 794,
+      "streams": 15,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 140,
+      "requests": 4114,
+      "streams": 237,
+      "source_markers": 75
+    },
+    {
+      "ordinal": 141,
+      "requests": 174,
+      "streams": 6,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 142,
+      "requests": 24,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 143,
+      "requests": 67,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 144,
+      "requests": 646,
+      "streams": 335,
+      "source_markers": 24
+    },
+    {
+      "ordinal": 145,
+      "requests": 137,
+      "streams": 7,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 146,
+      "requests": 62,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 147,
+      "requests": 456,
+      "streams": 16,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 148,
+      "requests": 26,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 149,
+      "requests": 475,
+      "streams": 224,
+      "source_markers": 13
+    },
+    {
+      "ordinal": 150,
+      "requests": 829,
+      "streams": 535,
+      "source_markers": 21
+    },
+    {
+      "ordinal": 151,
+      "requests": 1379,
+      "streams": 478,
+      "source_markers": 26
+    },
+    {
+      "ordinal": 152,
+      "requests": 24,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 153,
+      "requests": 144,
+      "streams": 9,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 154,
+      "requests": 1569,
+      "streams": 37,
+      "source_markers": 8
+    },
+    {
+      "ordinal": 155,
+      "requests": 133,
+      "streams": 13,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 156,
+      "requests": 61,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 157,
+      "requests": 73,
+      "streams": 5,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 158,
+      "requests": 2466,
+      "streams": 668,
+      "source_markers": 139
+    },
+    {
+      "ordinal": 159,
+      "requests": 502,
+      "streams": 6,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 160,
+      "requests": 135,
+      "streams": 18,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 161,
+      "requests": 432,
+      "streams": 92,
+      "source_markers": 6
+    },
+    {
+      "ordinal": 162,
+      "requests": 157,
+      "streams": 7,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 163,
+      "requests": 233,
+      "streams": 10,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 164,
+      "requests": 218,
+      "streams": 102,
+      "source_markers": 5
+    },
+    {
+      "ordinal": 165,
+      "requests": 27,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 166,
+      "requests": 763,
+      "streams": 13,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 167,
+      "requests": 110,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 168,
+      "requests": 190,
+      "streams": 5,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 169,
+      "requests": 163,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 170,
+      "requests": 61,
+      "streams": 5,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 171,
+      "requests": 50,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 172,
+      "requests": 201,
+      "streams": 7,
+      "source_markers": 5
+    },
+    {
+      "ordinal": 173,
+      "requests": 36,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 174,
+      "requests": 316,
+      "streams": 21,
+      "source_markers": 12
+    },
+    {
+      "ordinal": 175,
+      "requests": 141,
+      "streams": 12,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 176,
+      "requests": 581,
+      "streams": 11,
+      "source_markers": 6
+    },
+    {
+      "ordinal": 177,
+      "requests": 73,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 178,
+      "requests": 281,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 179,
+      "requests": 61,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 180,
+      "requests": 33,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 181,
+      "requests": 21,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 182,
+      "requests": 1896,
+      "streams": 29,
+      "source_markers": 15
+    },
+    {
+      "ordinal": 183,
+      "requests": 441,
+      "streams": 19,
+      "source_markers": 6
+    },
+    {
+      "ordinal": 184,
+      "requests": 47,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 185,
+      "requests": 28,
+      "streams": 10,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 186,
+      "requests": 86,
+      "streams": 6,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 187,
+      "requests": 25,
+      "streams": 5,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 188,
+      "requests": 65,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 189,
+      "requests": 70,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 190,
+      "requests": 61,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 191,
+      "requests": 69,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 192,
+      "requests": 282,
+      "streams": 3,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 193,
+      "requests": 192,
+      "streams": 63,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 194,
+      "requests": 70,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 195,
+      "requests": 25,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 196,
+      "requests": 32,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 197,
+      "requests": 78,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 198,
+      "requests": 100,
+      "streams": 5,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 199,
+      "requests": 445,
+      "streams": 10,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 200,
+      "requests": 25,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 201,
+      "requests": 21,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 202,
+      "requests": 125,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 203,
+      "requests": 409,
+      "streams": 77,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 204,
+      "requests": 499,
+      "streams": 13,
+      "source_markers": 7
+    },
+    {
+      "ordinal": 205,
+      "requests": 50,
+      "streams": 8,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 206,
+      "requests": 272,
+      "streams": 8,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 207,
+      "requests": 447,
+      "streams": 5,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 208,
+      "requests": 507,
+      "streams": 16,
+      "source_markers": 7
+    },
+    {
+      "ordinal": 209,
+      "requests": 352,
+      "streams": 5,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 210,
+      "requests": 1089,
+      "streams": 19,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 211,
+      "requests": 38,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 212,
+      "requests": 397,
+      "streams": 10,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 213,
+      "requests": 65,
+      "streams": 6,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 214,
+      "requests": 154,
+      "streams": 17,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 215,
+      "requests": 202,
+      "streams": 17,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 216,
+      "requests": 97,
+      "streams": 7,
+      "source_markers": 5
+    },
+    {
+      "ordinal": 217,
+      "requests": 101,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 218,
+      "requests": 245,
+      "streams": 17,
+      "source_markers": 16
+    },
+    {
+      "ordinal": 219,
+      "requests": 40,
+      "streams": 5,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 220,
+      "requests": 48,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 221,
+      "requests": 50,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 222,
+      "requests": 34,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 223,
+      "requests": 25,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 224,
+      "requests": 69,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 225,
+      "requests": 90,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 226,
+      "requests": 53,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 227,
+      "requests": 73,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 228,
+      "requests": 638,
+      "streams": 133,
+      "source_markers": 22
+    },
+    {
+      "ordinal": 229,
+      "requests": 80,
+      "streams": 28,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 230,
+      "requests": 1141,
+      "streams": 223,
+      "source_markers": 32
+    },
+    {
+      "ordinal": 231,
+      "requests": 177,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 232,
+      "requests": 29,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 233,
+      "requests": 43,
+      "streams": 6,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 234,
+      "requests": 79,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 235,
+      "requests": 21,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 236,
+      "requests": 53,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 237,
+      "requests": 70,
+      "streams": 3,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 238,
+      "requests": 438,
+      "streams": 26,
+      "source_markers": 18
+    },
+    {
+      "ordinal": 239,
+      "requests": 58,
+      "streams": 3,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 240,
+      "requests": 86,
+      "streams": 8,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 241,
+      "requests": 100,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 242,
+      "requests": 125,
+      "streams": 5,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 243,
+      "requests": 99,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 244,
+      "requests": 249,
+      "streams": 15,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 245,
+      "requests": 118,
+      "streams": 7,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 246,
+      "requests": 21,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 247,
+      "requests": 27,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 248,
+      "requests": 172,
+      "streams": 6,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 249,
+      "requests": 111,
+      "streams": 4,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 250,
+      "requests": 242,
+      "streams": 6,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 251,
+      "requests": 192,
+      "streams": 9,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 252,
+      "requests": 261,
+      "streams": 52,
+      "source_markers": 6
+    },
+    {
+      "ordinal": 253,
+      "requests": 152,
+      "streams": 7,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 254,
+      "requests": 386,
+      "streams": 18,
+      "source_markers": 13
+    },
+    {
+      "ordinal": 255,
+      "requests": 29,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 256,
+      "requests": 200,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 257,
+      "requests": 86,
+      "streams": 6,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 258,
+      "requests": 213,
+      "streams": 9,
+      "source_markers": 5
+    },
+    {
+      "ordinal": 259,
+      "requests": 42,
+      "streams": 14,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 260,
+      "requests": 131,
+      "streams": 7,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 261,
+      "requests": 37,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 262,
+      "requests": 25,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 263,
+      "requests": 475,
+      "streams": 6,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 264,
+      "requests": 31,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 265,
+      "requests": 33,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 266,
+      "requests": 72,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 267,
+      "requests": 106,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 268,
+      "requests": 201,
+      "streams": 8,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 269,
+      "requests": 121,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 270,
+      "requests": 112,
+      "streams": 5,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 271,
+      "requests": 69,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 272,
+      "requests": 30,
+      "streams": 3,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 273,
+      "requests": 157,
+      "streams": 15,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 274,
+      "requests": 291,
+      "streams": 6,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 275,
+      "requests": 167,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 276,
+      "requests": 251,
+      "streams": 7,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 277,
+      "requests": 142,
+      "streams": 5,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 278,
+      "requests": 54,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 279,
+      "requests": 257,
+      "streams": 9,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 280,
+      "requests": 42,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 281,
+      "requests": 39,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 282,
+      "requests": 97,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 283,
+      "requests": 28,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 284,
+      "requests": 41,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 285,
+      "requests": 168,
+      "streams": 11,
+      "source_markers": 10
+    },
+    {
+      "ordinal": 286,
+      "requests": 47,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 287,
+      "requests": 133,
+      "streams": 4,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 288,
+      "requests": 1686,
+      "streams": 511,
+      "source_markers": 33
+    },
+    {
+      "ordinal": 289,
+      "requests": 81,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 290,
+      "requests": 2347,
+      "streams": 100,
+      "source_markers": 9
+    },
+    {
+      "ordinal": 291,
+      "requests": 81,
+      "streams": 10,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 292,
+      "requests": 103,
+      "streams": 8,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 293,
+      "requests": 76,
+      "streams": 8,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 294,
+      "requests": 29,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 295,
+      "requests": 47,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 296,
+      "requests": 140,
+      "streams": 12,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 297,
+      "requests": 59,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 298,
+      "requests": 41,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 299,
+      "requests": 32,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 300,
+      "requests": 580,
+      "streams": 15,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 301,
+      "requests": 470,
+      "streams": 13,
+      "source_markers": 7
+    },
+    {
+      "ordinal": 302,
+      "requests": 70,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 303,
+      "requests": 42,
+      "streams": 16,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 304,
+      "requests": 47,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 305,
+      "requests": 68,
+      "streams": 5,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 306,
+      "requests": 21,
+      "streams": 2,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 307,
+      "requests": 75,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 308,
+      "requests": 136,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 309,
+      "requests": 182,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 310,
+      "requests": 47,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 311,
+      "requests": 73,
+      "streams": 5,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 312,
+      "requests": 43,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 313,
+      "requests": 2866,
+      "streams": 27,
+      "source_markers": 8
+    },
+    {
+      "ordinal": 314,
+      "requests": 31,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 315,
+      "requests": 26,
+      "streams": 10,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 316,
+      "requests": 2569,
+      "streams": 737,
+      "source_markers": 153
+    },
+    {
+      "ordinal": 317,
+      "requests": 23,
+      "streams": 9,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 318,
+      "requests": 65,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 319,
+      "requests": 99,
+      "streams": 9,
+      "source_markers": 7
+    },
+    {
+      "ordinal": 320,
+      "requests": 390,
+      "streams": 29,
+      "source_markers": 14
+    },
+    {
+      "ordinal": 321,
+      "requests": 27,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 322,
+      "requests": 130,
+      "streams": 7,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 323,
+      "requests": 162,
+      "streams": 31,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 324,
+      "requests": 31,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 325,
+      "requests": 111,
+      "streams": 4,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 326,
+      "requests": 58,
+      "streams": 8,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 327,
+      "requests": 210,
+      "streams": 13,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 328,
+      "requests": 232,
+      "streams": 16,
+      "source_markers": 6
+    },
+    {
+      "ordinal": 329,
+      "requests": 66,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 330,
+      "requests": 120,
+      "streams": 3,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 331,
+      "requests": 44,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 332,
+      "requests": 117,
+      "streams": 4,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 333,
+      "requests": 50,
+      "streams": 8,
+      "source_markers": 6
+    },
+    {
+      "ordinal": 334,
+      "requests": 57,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 335,
+      "requests": 4095,
+      "streams": 54,
+      "source_markers": 39
+    },
+    {
+      "ordinal": 336,
+      "requests": 39,
+      "streams": 4,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 337,
+      "requests": 89,
+      "streams": 13,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 338,
+      "requests": 69,
+      "streams": 6,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 339,
+      "requests": 30,
+      "streams": 4,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 340,
+      "requests": 194,
+      "streams": 13,
+      "source_markers": 9
+    },
+    {
+      "ordinal": 341,
+      "requests": 22,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 342,
+      "requests": 116,
+      "streams": 10,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 343,
+      "requests": 40,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 344,
+      "requests": 697,
+      "streams": 4,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 345,
+      "requests": 116,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 346,
+      "requests": 618,
+      "streams": 8,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 347,
+      "requests": 40,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 348,
+      "requests": 47,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 349,
+      "requests": 68,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 350,
+      "requests": 315,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 351,
+      "requests": 392,
+      "streams": 10,
+      "source_markers": 7
+    },
+    {
+      "ordinal": 352,
+      "requests": 45,
+      "streams": 3,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 353,
+      "requests": 1022,
+      "streams": 244,
+      "source_markers": 19
+    },
+    {
+      "ordinal": 354,
+      "requests": 21,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 355,
+      "requests": 296,
+      "streams": 40,
+      "source_markers": 8
+    },
+    {
+      "ordinal": 356,
+      "requests": 42,
+      "streams": 2,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 357,
+      "requests": 737,
+      "streams": 12,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 358,
+      "requests": 20,
+      "streams": 5,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 359,
+      "requests": 197,
+      "streams": 43,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 360,
+      "requests": 192,
+      "streams": 9,
+      "source_markers": 3
+    },
+    {
+      "ordinal": 361,
+      "requests": 28,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 362,
+      "requests": 266,
+      "streams": 6,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 363,
+      "requests": 45,
+      "streams": 7,
+      "source_markers": 2
+    },
+    {
+      "ordinal": 364,
+      "requests": 157,
+      "streams": 9,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 365,
+      "requests": 131,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 366,
+      "requests": 287,
+      "streams": 13,
+      "source_markers": 4
+    },
+    {
+      "ordinal": 367,
+      "requests": 65,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 368,
+      "requests": 20,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 369,
+      "requests": 36,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 370,
+      "requests": 164,
+      "streams": 8,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 371,
+      "requests": 106,
+      "streams": 4,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 372,
+      "requests": 30,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 373,
+      "requests": 90,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 374,
+      "requests": 769,
+      "streams": 103,
+      "source_markers": 13
+    },
+    {
+      "ordinal": 375,
+      "requests": 886,
+      "streams": 25,
+      "source_markers": 19
+    },
+    {
+      "ordinal": 376,
+      "requests": 260,
+      "streams": 32,
+      "source_markers": 11
+    },
+    {
+      "ordinal": 377,
+      "requests": 28,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 378,
+      "requests": 431,
+      "streams": 86,
+      "source_markers": 5
+    },
+    {
+      "ordinal": 379,
+      "requests": 293,
+      "streams": 5,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 380,
+      "requests": 95,
+      "streams": 3,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 381,
+      "requests": 35,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 382,
+      "requests": 33,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 383,
+      "requests": 26,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 384,
+      "requests": 579,
+      "streams": 4,
+      "source_markers": 1
+    },
+    {
+      "ordinal": 385,
+      "requests": 264,
+      "streams": 12,
+      "source_markers": 7
+    },
+    {
+      "ordinal": 386,
+      "requests": 26,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 387,
+      "requests": 40,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 388,
+      "requests": 36,
+      "streams": 1,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 389,
+      "requests": 61,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 390,
+      "requests": 42,
+      "streams": 8,
+      "source_markers": 5
+    },
+    {
+      "ordinal": 391,
+      "requests": 75,
+      "streams": 2,
+      "source_markers": 0
+    },
+    {
+      "ordinal": 392,
+      "requests": 150,
+      "streams": 4,
+      "source_markers": 1
+    }
+  ],
+  "checks": {
+    "all_source_requests_once": true,
+    "all_explicit_markers_preserved": true,
+    "unique_stream_ids": true,
+    "original_input_output_budgets_unchanged": true,
+    "source_model_and_times_preserved": true,
+    "subagent_absolute_time_normalization": true,
+    "monotonic_within_stream": true
+  },
+  "manifest_sha256": "11504e0a3f0033b6081e71fdb229c9dd2fb61e117ef9844a62f9a39663095c14",
+  "streams_sha256": "9ad1d61b04041e4b31f4d611f04a499407ab6b58d775b889eecb968d2ae136df",
+  "auditor_sha256": "03261a32d8ddba928d529b581a526e0b202426385eb561495a628b37ecd2f441",
+  "scope": "Coverage and recorded timing only; canonical chain detection is upstream identified code, nested fork/interval/spawn/join graph and runtime scheduler still pending",
+  "complete_replay_dag": false,
+  "model_requests_sent": 0,
+  "curve_execution_ready": false,
+  "elapsed_seconds": 72.43258290737867
+}

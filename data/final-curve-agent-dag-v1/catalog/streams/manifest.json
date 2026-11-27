@@ -1,0 +1,2406 @@
+{
+  "kind": "cpu_canonical_stream_partition_not_complete_dag",
+  "passed": true,
+  "counts": {
+    "streams_root": 393,
+    "streams_explicit_subagent": 8028,
+    "streams_flattened_agent": 1422,
+    "traces": 393,
+    "requests": 98827,
+    "source_subagent_markers": 1697,
+    "flat_seams_merged": 2977
+  },
+  "traces": [
+    {
+      "ordinal": 0,
+      "streams": 6,
+      "model_requests": 198,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 1,
+      "streams": 1,
+      "model_requests": 33,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 2,
+      "streams": 4,
+      "model_requests": 35,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 3,
+      "streams": 8,
+      "model_requests": 233,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 4,
+      "streams": 24,
+      "model_requests": 466,
+      "source_subagent_markers": 7
+    },
+    {
+      "ordinal": 5,
+      "streams": 9,
+      "model_requests": 107,
+      "source_subagent_markers": 7
+    },
+    {
+      "ordinal": 6,
+      "streams": 24,
+      "model_requests": 795,
+      "source_subagent_markers": 7
+    },
+    {
+      "ordinal": 7,
+      "streams": 15,
+      "model_requests": 25,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 8,
+      "streams": 3,
+      "model_requests": 36,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 9,
+      "streams": 1,
+      "model_requests": 52,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 10,
+      "streams": 4,
+      "model_requests": 73,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 11,
+      "streams": 11,
+      "model_requests": 352,
+      "source_subagent_markers": 8
+    },
+    {
+      "ordinal": 12,
+      "streams": 2,
+      "model_requests": 35,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 13,
+      "streams": 5,
+      "model_requests": 119,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 14,
+      "streams": 5,
+      "model_requests": 102,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 15,
+      "streams": 30,
+      "model_requests": 1778,
+      "source_subagent_markers": 15
+    },
+    {
+      "ordinal": 16,
+      "streams": 6,
+      "model_requests": 150,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 17,
+      "streams": 1,
+      "model_requests": 31,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 18,
+      "streams": 3,
+      "model_requests": 172,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 19,
+      "streams": 6,
+      "model_requests": 102,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 20,
+      "streams": 4,
+      "model_requests": 35,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 21,
+      "streams": 4,
+      "model_requests": 53,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 22,
+      "streams": 2,
+      "model_requests": 33,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 23,
+      "streams": 1,
+      "model_requests": 28,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 24,
+      "streams": 2,
+      "model_requests": 60,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 25,
+      "streams": 2,
+      "model_requests": 44,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 26,
+      "streams": 2,
+      "model_requests": 27,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 27,
+      "streams": 7,
+      "model_requests": 163,
+      "source_subagent_markers": 6
+    },
+    {
+      "ordinal": 28,
+      "streams": 2,
+      "model_requests": 49,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 29,
+      "streams": 3,
+      "model_requests": 133,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 30,
+      "streams": 15,
+      "model_requests": 1098,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 31,
+      "streams": 22,
+      "model_requests": 282,
+      "source_subagent_markers": 16
+    },
+    {
+      "ordinal": 32,
+      "streams": 4,
+      "model_requests": 40,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 33,
+      "streams": 1,
+      "model_requests": 20,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 34,
+      "streams": 2,
+      "model_requests": 94,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 35,
+      "streams": 4,
+      "model_requests": 167,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 36,
+      "streams": 10,
+      "model_requests": 241,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 37,
+      "streams": 1,
+      "model_requests": 27,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 38,
+      "streams": 3,
+      "model_requests": 78,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 39,
+      "streams": 8,
+      "model_requests": 140,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 40,
+      "streams": 2,
+      "model_requests": 140,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 41,
+      "streams": 20,
+      "model_requests": 675,
+      "source_subagent_markers": 5
+    },
+    {
+      "ordinal": 42,
+      "streams": 7,
+      "model_requests": 615,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 43,
+      "streams": 17,
+      "model_requests": 269,
+      "source_subagent_markers": 12
+    },
+    {
+      "ordinal": 44,
+      "streams": 5,
+      "model_requests": 427,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 45,
+      "streams": 1,
+      "model_requests": 27,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 46,
+      "streams": 6,
+      "model_requests": 55,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 47,
+      "streams": 5,
+      "model_requests": 176,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 48,
+      "streams": 1,
+      "model_requests": 27,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 49,
+      "streams": 14,
+      "model_requests": 162,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 50,
+      "streams": 1,
+      "model_requests": 21,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 51,
+      "streams": 3,
+      "model_requests": 72,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 52,
+      "streams": 3,
+      "model_requests": 31,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 53,
+      "streams": 4,
+      "model_requests": 342,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 54,
+      "streams": 3,
+      "model_requests": 119,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 55,
+      "streams": 18,
+      "model_requests": 849,
+      "source_subagent_markers": 5
+    },
+    {
+      "ordinal": 56,
+      "streams": 1,
+      "model_requests": 34,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 57,
+      "streams": 129,
+      "model_requests": 844,
+      "source_subagent_markers": 22
+    },
+    {
+      "ordinal": 58,
+      "streams": 3,
+      "model_requests": 68,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 59,
+      "streams": 226,
+      "model_requests": 910,
+      "source_subagent_markers": 23
+    },
+    {
+      "ordinal": 60,
+      "streams": 111,
+      "model_requests": 738,
+      "source_subagent_markers": 88
+    },
+    {
+      "ordinal": 61,
+      "streams": 2,
+      "model_requests": 90,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 62,
+      "streams": 6,
+      "model_requests": 22,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 63,
+      "streams": 1,
+      "model_requests": 67,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 64,
+      "streams": 2,
+      "model_requests": 20,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 65,
+      "streams": 1,
+      "model_requests": 29,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 66,
+      "streams": 6,
+      "model_requests": 34,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 67,
+      "streams": 1,
+      "model_requests": 47,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 68,
+      "streams": 1,
+      "model_requests": 282,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 69,
+      "streams": 175,
+      "model_requests": 616,
+      "source_subagent_markers": 9
+    },
+    {
+      "ordinal": 70,
+      "streams": 15,
+      "model_requests": 287,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 71,
+      "streams": 22,
+      "model_requests": 563,
+      "source_subagent_markers": 7
+    },
+    {
+      "ordinal": 72,
+      "streams": 2,
+      "model_requests": 31,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 73,
+      "streams": 8,
+      "model_requests": 30,
+      "source_subagent_markers": 6
+    },
+    {
+      "ordinal": 74,
+      "streams": 1,
+      "model_requests": 49,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 75,
+      "streams": 1,
+      "model_requests": 57,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 76,
+      "streams": 1,
+      "model_requests": 31,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 77,
+      "streams": 2,
+      "model_requests": 35,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 78,
+      "streams": 13,
+      "model_requests": 114,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 79,
+      "streams": 5,
+      "model_requests": 55,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 80,
+      "streams": 4,
+      "model_requests": 436,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 81,
+      "streams": 5,
+      "model_requests": 76,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 82,
+      "streams": 25,
+      "model_requests": 87,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 83,
+      "streams": 3,
+      "model_requests": 22,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 84,
+      "streams": 1,
+      "model_requests": 60,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 85,
+      "streams": 1,
+      "model_requests": 27,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 86,
+      "streams": 1,
+      "model_requests": 34,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 87,
+      "streams": 9,
+      "model_requests": 381,
+      "source_subagent_markers": 5
+    },
+    {
+      "ordinal": 88,
+      "streams": 2,
+      "model_requests": 43,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 89,
+      "streams": 2,
+      "model_requests": 34,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 90,
+      "streams": 4,
+      "model_requests": 92,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 91,
+      "streams": 5,
+      "model_requests": 34,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 92,
+      "streams": 2,
+      "model_requests": 101,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 93,
+      "streams": 144,
+      "model_requests": 721,
+      "source_subagent_markers": 60
+    },
+    {
+      "ordinal": 94,
+      "streams": 1,
+      "model_requests": 23,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 95,
+      "streams": 10,
+      "model_requests": 253,
+      "source_subagent_markers": 5
+    },
+    {
+      "ordinal": 96,
+      "streams": 1,
+      "model_requests": 57,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 97,
+      "streams": 8,
+      "model_requests": 205,
+      "source_subagent_markers": 7
+    },
+    {
+      "ordinal": 98,
+      "streams": 20,
+      "model_requests": 39,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 99,
+      "streams": 1,
+      "model_requests": 59,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 100,
+      "streams": 333,
+      "model_requests": 1177,
+      "source_subagent_markers": 100
+    },
+    {
+      "ordinal": 101,
+      "streams": 3,
+      "model_requests": 641,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 102,
+      "streams": 1,
+      "model_requests": 23,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 103,
+      "streams": 1,
+      "model_requests": 23,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 104,
+      "streams": 1,
+      "model_requests": 72,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 105,
+      "streams": 554,
+      "model_requests": 1109,
+      "source_subagent_markers": 30
+    },
+    {
+      "ordinal": 106,
+      "streams": 1,
+      "model_requests": 25,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 107,
+      "streams": 3,
+      "model_requests": 41,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 108,
+      "streams": 1,
+      "model_requests": 33,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 109,
+      "streams": 1,
+      "model_requests": 20,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 110,
+      "streams": 7,
+      "model_requests": 80,
+      "source_subagent_markers": 5
+    },
+    {
+      "ordinal": 111,
+      "streams": 56,
+      "model_requests": 2185,
+      "source_subagent_markers": 19
+    },
+    {
+      "ordinal": 112,
+      "streams": 1,
+      "model_requests": 92,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 113,
+      "streams": 5,
+      "model_requests": 60,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 114,
+      "streams": 14,
+      "model_requests": 680,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 115,
+      "streams": 3,
+      "model_requests": 37,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 116,
+      "streams": 17,
+      "model_requests": 57,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 117,
+      "streams": 1,
+      "model_requests": 59,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 118,
+      "streams": 1,
+      "model_requests": 35,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 119,
+      "streams": 1,
+      "model_requests": 46,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 120,
+      "streams": 62,
+      "model_requests": 495,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 121,
+      "streams": 11,
+      "model_requests": 594,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 122,
+      "streams": 13,
+      "model_requests": 115,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 123,
+      "streams": 5,
+      "model_requests": 158,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 124,
+      "streams": 379,
+      "model_requests": 947,
+      "source_subagent_markers": 29
+    },
+    {
+      "ordinal": 125,
+      "streams": 1,
+      "model_requests": 25,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 126,
+      "streams": 2,
+      "model_requests": 56,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 127,
+      "streams": 2,
+      "model_requests": 39,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 128,
+      "streams": 2,
+      "model_requests": 24,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 129,
+      "streams": 1,
+      "model_requests": 24,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 130,
+      "streams": 2,
+      "model_requests": 37,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 131,
+      "streams": 3,
+      "model_requests": 283,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 132,
+      "streams": 4,
+      "model_requests": 107,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 133,
+      "streams": 1,
+      "model_requests": 20,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 134,
+      "streams": 12,
+      "model_requests": 39,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 135,
+      "streams": 5,
+      "model_requests": 75,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 136,
+      "streams": 327,
+      "model_requests": 1102,
+      "source_subagent_markers": 27
+    },
+    {
+      "ordinal": 137,
+      "streams": 41,
+      "model_requests": 2145,
+      "source_subagent_markers": 28
+    },
+    {
+      "ordinal": 138,
+      "streams": 3,
+      "model_requests": 202,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 139,
+      "streams": 15,
+      "model_requests": 794,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 140,
+      "streams": 237,
+      "model_requests": 4114,
+      "source_subagent_markers": 75
+    },
+    {
+      "ordinal": 141,
+      "streams": 6,
+      "model_requests": 174,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 142,
+      "streams": 1,
+      "model_requests": 24,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 143,
+      "streams": 1,
+      "model_requests": 67,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 144,
+      "streams": 335,
+      "model_requests": 646,
+      "source_subagent_markers": 24
+    },
+    {
+      "ordinal": 145,
+      "streams": 7,
+      "model_requests": 137,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 146,
+      "streams": 1,
+      "model_requests": 62,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 147,
+      "streams": 16,
+      "model_requests": 456,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 148,
+      "streams": 4,
+      "model_requests": 26,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 149,
+      "streams": 224,
+      "model_requests": 475,
+      "source_subagent_markers": 13
+    },
+    {
+      "ordinal": 150,
+      "streams": 535,
+      "model_requests": 829,
+      "source_subagent_markers": 21
+    },
+    {
+      "ordinal": 151,
+      "streams": 478,
+      "model_requests": 1379,
+      "source_subagent_markers": 26
+    },
+    {
+      "ordinal": 152,
+      "streams": 1,
+      "model_requests": 24,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 153,
+      "streams": 9,
+      "model_requests": 144,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 154,
+      "streams": 37,
+      "model_requests": 1569,
+      "source_subagent_markers": 8
+    },
+    {
+      "ordinal": 155,
+      "streams": 13,
+      "model_requests": 133,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 156,
+      "streams": 1,
+      "model_requests": 61,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 157,
+      "streams": 5,
+      "model_requests": 73,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 158,
+      "streams": 668,
+      "model_requests": 2466,
+      "source_subagent_markers": 139
+    },
+    {
+      "ordinal": 159,
+      "streams": 6,
+      "model_requests": 502,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 160,
+      "streams": 18,
+      "model_requests": 135,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 161,
+      "streams": 92,
+      "model_requests": 432,
+      "source_subagent_markers": 6
+    },
+    {
+      "ordinal": 162,
+      "streams": 7,
+      "model_requests": 157,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 163,
+      "streams": 10,
+      "model_requests": 233,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 164,
+      "streams": 102,
+      "model_requests": 218,
+      "source_subagent_markers": 5
+    },
+    {
+      "ordinal": 165,
+      "streams": 2,
+      "model_requests": 27,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 166,
+      "streams": 13,
+      "model_requests": 763,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 167,
+      "streams": 2,
+      "model_requests": 110,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 168,
+      "streams": 5,
+      "model_requests": 190,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 169,
+      "streams": 2,
+      "model_requests": 163,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 170,
+      "streams": 5,
+      "model_requests": 61,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 171,
+      "streams": 1,
+      "model_requests": 50,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 172,
+      "streams": 7,
+      "model_requests": 201,
+      "source_subagent_markers": 5
+    },
+    {
+      "ordinal": 173,
+      "streams": 1,
+      "model_requests": 36,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 174,
+      "streams": 21,
+      "model_requests": 316,
+      "source_subagent_markers": 12
+    },
+    {
+      "ordinal": 175,
+      "streams": 12,
+      "model_requests": 141,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 176,
+      "streams": 11,
+      "model_requests": 581,
+      "source_subagent_markers": 6
+    },
+    {
+      "ordinal": 177,
+      "streams": 1,
+      "model_requests": 73,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 178,
+      "streams": 2,
+      "model_requests": 281,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 179,
+      "streams": 2,
+      "model_requests": 61,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 180,
+      "streams": 2,
+      "model_requests": 33,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 181,
+      "streams": 4,
+      "model_requests": 21,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 182,
+      "streams": 29,
+      "model_requests": 1896,
+      "source_subagent_markers": 15
+    },
+    {
+      "ordinal": 183,
+      "streams": 19,
+      "model_requests": 441,
+      "source_subagent_markers": 6
+    },
+    {
+      "ordinal": 184,
+      "streams": 2,
+      "model_requests": 47,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 185,
+      "streams": 10,
+      "model_requests": 28,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 186,
+      "streams": 6,
+      "model_requests": 86,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 187,
+      "streams": 5,
+      "model_requests": 25,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 188,
+      "streams": 2,
+      "model_requests": 65,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 189,
+      "streams": 4,
+      "model_requests": 70,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 190,
+      "streams": 2,
+      "model_requests": 61,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 191,
+      "streams": 1,
+      "model_requests": 69,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 192,
+      "streams": 3,
+      "model_requests": 282,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 193,
+      "streams": 63,
+      "model_requests": 192,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 194,
+      "streams": 2,
+      "model_requests": 70,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 195,
+      "streams": 1,
+      "model_requests": 25,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 196,
+      "streams": 1,
+      "model_requests": 32,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 197,
+      "streams": 4,
+      "model_requests": 78,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 198,
+      "streams": 5,
+      "model_requests": 100,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 199,
+      "streams": 10,
+      "model_requests": 445,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 200,
+      "streams": 2,
+      "model_requests": 25,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 201,
+      "streams": 1,
+      "model_requests": 21,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 202,
+      "streams": 4,
+      "model_requests": 125,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 203,
+      "streams": 77,
+      "model_requests": 409,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 204,
+      "streams": 13,
+      "model_requests": 499,
+      "source_subagent_markers": 7
+    },
+    {
+      "ordinal": 205,
+      "streams": 8,
+      "model_requests": 50,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 206,
+      "streams": 8,
+      "model_requests": 272,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 207,
+      "streams": 5,
+      "model_requests": 447,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 208,
+      "streams": 16,
+      "model_requests": 507,
+      "source_subagent_markers": 7
+    },
+    {
+      "ordinal": 209,
+      "streams": 5,
+      "model_requests": 352,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 210,
+      "streams": 19,
+      "model_requests": 1089,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 211,
+      "streams": 2,
+      "model_requests": 38,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 212,
+      "streams": 10,
+      "model_requests": 397,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 213,
+      "streams": 6,
+      "model_requests": 65,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 214,
+      "streams": 17,
+      "model_requests": 154,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 215,
+      "streams": 17,
+      "model_requests": 202,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 216,
+      "streams": 7,
+      "model_requests": 97,
+      "source_subagent_markers": 5
+    },
+    {
+      "ordinal": 217,
+      "streams": 2,
+      "model_requests": 101,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 218,
+      "streams": 17,
+      "model_requests": 245,
+      "source_subagent_markers": 16
+    },
+    {
+      "ordinal": 219,
+      "streams": 5,
+      "model_requests": 40,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 220,
+      "streams": 4,
+      "model_requests": 48,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 221,
+      "streams": 4,
+      "model_requests": 50,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 222,
+      "streams": 3,
+      "model_requests": 34,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 223,
+      "streams": 2,
+      "model_requests": 25,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 224,
+      "streams": 2,
+      "model_requests": 69,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 225,
+      "streams": 4,
+      "model_requests": 90,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 226,
+      "streams": 3,
+      "model_requests": 53,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 227,
+      "streams": 2,
+      "model_requests": 73,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 228,
+      "streams": 133,
+      "model_requests": 638,
+      "source_subagent_markers": 22
+    },
+    {
+      "ordinal": 229,
+      "streams": 28,
+      "model_requests": 80,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 230,
+      "streams": 223,
+      "model_requests": 1141,
+      "source_subagent_markers": 32
+    },
+    {
+      "ordinal": 231,
+      "streams": 3,
+      "model_requests": 177,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 232,
+      "streams": 2,
+      "model_requests": 29,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 233,
+      "streams": 6,
+      "model_requests": 43,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 234,
+      "streams": 1,
+      "model_requests": 79,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 235,
+      "streams": 2,
+      "model_requests": 21,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 236,
+      "streams": 1,
+      "model_requests": 53,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 237,
+      "streams": 3,
+      "model_requests": 70,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 238,
+      "streams": 26,
+      "model_requests": 438,
+      "source_subagent_markers": 18
+    },
+    {
+      "ordinal": 239,
+      "streams": 3,
+      "model_requests": 58,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 240,
+      "streams": 8,
+      "model_requests": 86,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 241,
+      "streams": 4,
+      "model_requests": 100,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 242,
+      "streams": 5,
+      "model_requests": 125,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 243,
+      "streams": 1,
+      "model_requests": 99,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 244,
+      "streams": 15,
+      "model_requests": 249,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 245,
+      "streams": 7,
+      "model_requests": 118,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 246,
+      "streams": 1,
+      "model_requests": 21,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 247,
+      "streams": 1,
+      "model_requests": 27,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 248,
+      "streams": 6,
+      "model_requests": 172,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 249,
+      "streams": 4,
+      "model_requests": 111,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 250,
+      "streams": 6,
+      "model_requests": 242,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 251,
+      "streams": 9,
+      "model_requests": 192,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 252,
+      "streams": 52,
+      "model_requests": 261,
+      "source_subagent_markers": 6
+    },
+    {
+      "ordinal": 253,
+      "streams": 7,
+      "model_requests": 152,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 254,
+      "streams": 18,
+      "model_requests": 386,
+      "source_subagent_markers": 13
+    },
+    {
+      "ordinal": 255,
+      "streams": 3,
+      "model_requests": 29,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 256,
+      "streams": 3,
+      "model_requests": 200,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 257,
+      "streams": 6,
+      "model_requests": 86,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 258,
+      "streams": 9,
+      "model_requests": 213,
+      "source_subagent_markers": 5
+    },
+    {
+      "ordinal": 259,
+      "streams": 14,
+      "model_requests": 42,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 260,
+      "streams": 7,
+      "model_requests": 131,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 261,
+      "streams": 2,
+      "model_requests": 37,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 262,
+      "streams": 2,
+      "model_requests": 25,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 263,
+      "streams": 6,
+      "model_requests": 475,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 264,
+      "streams": 1,
+      "model_requests": 31,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 265,
+      "streams": 3,
+      "model_requests": 33,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 266,
+      "streams": 3,
+      "model_requests": 72,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 267,
+      "streams": 2,
+      "model_requests": 106,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 268,
+      "streams": 8,
+      "model_requests": 201,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 269,
+      "streams": 2,
+      "model_requests": 121,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 270,
+      "streams": 5,
+      "model_requests": 112,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 271,
+      "streams": 2,
+      "model_requests": 69,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 272,
+      "streams": 3,
+      "model_requests": 30,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 273,
+      "streams": 15,
+      "model_requests": 157,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 274,
+      "streams": 6,
+      "model_requests": 291,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 275,
+      "streams": 3,
+      "model_requests": 167,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 276,
+      "streams": 7,
+      "model_requests": 251,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 277,
+      "streams": 5,
+      "model_requests": 142,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 278,
+      "streams": 2,
+      "model_requests": 54,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 279,
+      "streams": 9,
+      "model_requests": 257,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 280,
+      "streams": 2,
+      "model_requests": 42,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 281,
+      "streams": 2,
+      "model_requests": 39,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 282,
+      "streams": 4,
+      "model_requests": 97,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 283,
+      "streams": 2,
+      "model_requests": 28,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 284,
+      "streams": 1,
+      "model_requests": 41,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 285,
+      "streams": 11,
+      "model_requests": 168,
+      "source_subagent_markers": 10
+    },
+    {
+      "ordinal": 286,
+      "streams": 2,
+      "model_requests": 47,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 287,
+      "streams": 4,
+      "model_requests": 133,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 288,
+      "streams": 511,
+      "model_requests": 1686,
+      "source_subagent_markers": 33
+    },
+    {
+      "ordinal": 289,
+      "streams": 1,
+      "model_requests": 81,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 290,
+      "streams": 100,
+      "model_requests": 2347,
+      "source_subagent_markers": 9
+    },
+    {
+      "ordinal": 291,
+      "streams": 10,
+      "model_requests": 81,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 292,
+      "streams": 8,
+      "model_requests": 103,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 293,
+      "streams": 8,
+      "model_requests": 76,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 294,
+      "streams": 1,
+      "model_requests": 29,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 295,
+      "streams": 2,
+      "model_requests": 47,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 296,
+      "streams": 12,
+      "model_requests": 140,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 297,
+      "streams": 2,
+      "model_requests": 59,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 298,
+      "streams": 2,
+      "model_requests": 41,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 299,
+      "streams": 2,
+      "model_requests": 32,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 300,
+      "streams": 15,
+      "model_requests": 580,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 301,
+      "streams": 13,
+      "model_requests": 470,
+      "source_subagent_markers": 7
+    },
+    {
+      "ordinal": 302,
+      "streams": 1,
+      "model_requests": 70,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 303,
+      "streams": 16,
+      "model_requests": 42,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 304,
+      "streams": 3,
+      "model_requests": 47,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 305,
+      "streams": 5,
+      "model_requests": 68,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 306,
+      "streams": 2,
+      "model_requests": 21,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 307,
+      "streams": 3,
+      "model_requests": 75,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 308,
+      "streams": 1,
+      "model_requests": 136,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 309,
+      "streams": 2,
+      "model_requests": 182,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 310,
+      "streams": 4,
+      "model_requests": 47,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 311,
+      "streams": 5,
+      "model_requests": 73,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 312,
+      "streams": 1,
+      "model_requests": 43,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 313,
+      "streams": 27,
+      "model_requests": 2866,
+      "source_subagent_markers": 8
+    },
+    {
+      "ordinal": 314,
+      "streams": 1,
+      "model_requests": 31,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 315,
+      "streams": 10,
+      "model_requests": 26,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 316,
+      "streams": 737,
+      "model_requests": 2569,
+      "source_subagent_markers": 153
+    },
+    {
+      "ordinal": 317,
+      "streams": 9,
+      "model_requests": 23,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 318,
+      "streams": 1,
+      "model_requests": 65,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 319,
+      "streams": 9,
+      "model_requests": 99,
+      "source_subagent_markers": 7
+    },
+    {
+      "ordinal": 320,
+      "streams": 29,
+      "model_requests": 390,
+      "source_subagent_markers": 14
+    },
+    {
+      "ordinal": 321,
+      "streams": 1,
+      "model_requests": 27,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 322,
+      "streams": 7,
+      "model_requests": 130,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 323,
+      "streams": 31,
+      "model_requests": 162,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 324,
+      "streams": 2,
+      "model_requests": 31,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 325,
+      "streams": 4,
+      "model_requests": 111,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 326,
+      "streams": 8,
+      "model_requests": 58,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 327,
+      "streams": 13,
+      "model_requests": 210,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 328,
+      "streams": 16,
+      "model_requests": 232,
+      "source_subagent_markers": 6
+    },
+    {
+      "ordinal": 329,
+      "streams": 2,
+      "model_requests": 66,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 330,
+      "streams": 3,
+      "model_requests": 120,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 331,
+      "streams": 2,
+      "model_requests": 44,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 332,
+      "streams": 4,
+      "model_requests": 117,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 333,
+      "streams": 8,
+      "model_requests": 50,
+      "source_subagent_markers": 6
+    },
+    {
+      "ordinal": 334,
+      "streams": 4,
+      "model_requests": 57,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 335,
+      "streams": 54,
+      "model_requests": 4095,
+      "source_subagent_markers": 39
+    },
+    {
+      "ordinal": 336,
+      "streams": 4,
+      "model_requests": 39,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 337,
+      "streams": 13,
+      "model_requests": 89,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 338,
+      "streams": 6,
+      "model_requests": 69,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 339,
+      "streams": 4,
+      "model_requests": 30,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 340,
+      "streams": 13,
+      "model_requests": 194,
+      "source_subagent_markers": 9
+    },
+    {
+      "ordinal": 341,
+      "streams": 1,
+      "model_requests": 22,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 342,
+      "streams": 10,
+      "model_requests": 116,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 343,
+      "streams": 1,
+      "model_requests": 40,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 344,
+      "streams": 4,
+      "model_requests": 697,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 345,
+      "streams": 3,
+      "model_requests": 116,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 346,
+      "streams": 8,
+      "model_requests": 618,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 347,
+      "streams": 1,
+      "model_requests": 40,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 348,
+      "streams": 2,
+      "model_requests": 47,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 349,
+      "streams": 4,
+      "model_requests": 68,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 350,
+      "streams": 4,
+      "model_requests": 315,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 351,
+      "streams": 10,
+      "model_requests": 392,
+      "source_subagent_markers": 7
+    },
+    {
+      "ordinal": 352,
+      "streams": 3,
+      "model_requests": 45,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 353,
+      "streams": 244,
+      "model_requests": 1022,
+      "source_subagent_markers": 19
+    },
+    {
+      "ordinal": 354,
+      "streams": 2,
+      "model_requests": 21,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 355,
+      "streams": 40,
+      "model_requests": 296,
+      "source_subagent_markers": 8
+    },
+    {
+      "ordinal": 356,
+      "streams": 2,
+      "model_requests": 42,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 357,
+      "streams": 12,
+      "model_requests": 737,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 358,
+      "streams": 5,
+      "model_requests": 20,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 359,
+      "streams": 43,
+      "model_requests": 197,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 360,
+      "streams": 9,
+      "model_requests": 192,
+      "source_subagent_markers": 3
+    },
+    {
+      "ordinal": 361,
+      "streams": 2,
+      "model_requests": 28,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 362,
+      "streams": 6,
+      "model_requests": 266,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 363,
+      "streams": 7,
+      "model_requests": 45,
+      "source_subagent_markers": 2
+    },
+    {
+      "ordinal": 364,
+      "streams": 9,
+      "model_requests": 157,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 365,
+      "streams": 1,
+      "model_requests": 131,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 366,
+      "streams": 13,
+      "model_requests": 287,
+      "source_subagent_markers": 4
+    },
+    {
+      "ordinal": 367,
+      "streams": 4,
+      "model_requests": 65,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 368,
+      "streams": 1,
+      "model_requests": 20,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 369,
+      "streams": 1,
+      "model_requests": 36,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 370,
+      "streams": 8,
+      "model_requests": 164,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 371,
+      "streams": 4,
+      "model_requests": 106,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 372,
+      "streams": 1,
+      "model_requests": 30,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 373,
+      "streams": 1,
+      "model_requests": 90,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 374,
+      "streams": 103,
+      "model_requests": 769,
+      "source_subagent_markers": 13
+    },
+    {
+      "ordinal": 375,
+      "streams": 25,
+      "model_requests": 886,
+      "source_subagent_markers": 19
+    },
+    {
+      "ordinal": 376,
+      "streams": 32,
+      "model_requests": 260,
+      "source_subagent_markers": 11
+    },
+    {
+      "ordinal": 377,
+      "streams": 2,
+      "model_requests": 28,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 378,
+      "streams": 86,
+      "model_requests": 431,
+      "source_subagent_markers": 5
+    },
+    {
+      "ordinal": 379,
+      "streams": 5,
+      "model_requests": 293,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 380,
+      "streams": 3,
+      "model_requests": 95,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 381,
+      "streams": 1,
+      "model_requests": 35,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 382,
+      "streams": 2,
+      "model_requests": 33,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 383,
+      "streams": 1,
+      "model_requests": 26,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 384,
+      "streams": 4,
+      "model_requests": 579,
+      "source_subagent_markers": 1
+    },
+    {
+      "ordinal": 385,
+      "streams": 12,
+      "model_requests": 264,
+      "source_subagent_markers": 7
+    },
+    {
+      "ordinal": 386,
+      "streams": 1,
+      "model_requests": 26,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 387,
+      "streams": 2,
+      "model_requests": 40,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 388,
+      "streams": 1,
+      "model_requests": 36,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 389,
+      "streams": 2,
+      "model_requests": 61,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 390,
+      "streams": 8,
+      "model_requests": 42,
+      "source_subagent_markers": 5
+    },
+    {
+      "ordinal": 391,
+      "streams": 2,
+      "model_requests": 75,
+      "source_subagent_markers": 0
+    },
+    {
+      "ordinal": 392,
+      "streams": 4,
+      "model_requests": 150,
+      "source_subagent_markers": 1
+    }
+  ],
+  "upstream_files": {
+    "aiperf/dataset/loader/weka_trace.py": "f32aa1a823203ec006d63a4d6508fedd3bc1bd886e233127cca9b4b29f9db6ef",
+    "aiperf/dataset/loader/weka_agent_chains.py": "2476c52ec0b371172bed68a91d4983588a1b6d08e6b47d223a1435cc4200384a",
+    "aiperf/dataset/loader/weka_trace_models.py": "e64c1474f9148c8a53a1a54ab5f99af5b9718908ab975ebda887d19f672d19d0",
+    "aiperf/timing/replay_dependencies.py": "acabb96d12f674934e12300560b01b8efff021627a15cb4c37e67e410f01f3da"
+  },
+  "upstream_settings": {
+    "WEKA_AUX_CROSS_MODEL": true,
+    "WEKA_AUX_ISL_FLOOR": 16384,
+    "WEKA_AUX_ISL_RATIO": 0.1,
+    "WEKA_AUX_MAX_REQUESTS": 1,
+    "WEKA_AUX_REDUCTION_OSL_MAX": 4000,
+    "WEKA_AUX_REDUCTION_RATIO": 20.0,
+    "WEKA_PARALLEL_THRESHOLD": 8,
+    "WEKA_PARALLEL_WORKERS": 0,
+    "WEKA_SEAM_MAX_GAP_SECONDS": 3600.0,
+    "WEKA_SEAM_MIN_OVERLAP_RATIO": 0.5,
+    "WEKA_SPLIT_FLATTENED_AGENTS": true,
+    "WEKA_TOOL_SHAPED_MESSAGES": false,
+    "WEKA_WORKER_GROUP_MIN": 3
+  },
+  "source_manifest_sha256": "5efe3739810ef2cc0f1e8db2fa16ed0f10ac08bb34e3643ee9ea867fc4cf0962",
+  "streams_sha256": "9ad1d61b04041e4b31f4d611f04a499407ab6b58d775b889eecb968d2ae136df",
+  "generator_sha256": "7b50f1cf1f7e06e020f7d51e6035cf0b0f29809a69a4d793d27c2bcbf1321307",
+  "all_requests_preserved_once": true,
+  "output_budget_clipped": false,
+  "complete_replay_dag": false,
+  "nested_spawn_execution_implemented": false,
+  "upstream_v1_flattens_spawn_execution_to_root": true,
+  "source_selection_or_exclusion_policy_frozen": false,
+  "model_requests_sent": 0,
+  "curve_execution_ready": false,
+  "elapsed_seconds": 69.08498954999959
+}

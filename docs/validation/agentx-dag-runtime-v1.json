@@ -1,0 +1,53 @@
+{
+  "kind": "synthetic_cpu_dag_runtime_validation",
+  "passed": true,
+  "scope": "CPU source data, DAG scheduler and socket fixture only; no model/20-minute/cold-cache validation credit",
+  "full_cpu_tests": 595,
+  "python_source_sha256": "bd740449830173e72405f5da1fd612d278378b4df315fd4690ede66485d8127e",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "readme_help_passed": true,
+  "readme_business_contract_passed": true,
+  "counts": {
+    "traces": 393,
+    "requests": 98827,
+    "nodes": 110760,
+    "edges": 122612,
+    "selected_traces": 215,
+    "selected_requests": 14436,
+    "positive_native_requests_excluded_with_whole_trace": 54530,
+    "context_parent_edges": 692
+  },
+  "graph_manifest_sha256": "3bcc3c752042ec9a2d12fb3648d05440f5fd17ec669f574acb6d8931745cf157",
+  "independent_data_audit_sha256": "85187e0d417fa1bd6e085f8b70038abfc71ebce66caae775303d05f7d53c44f8",
+  "public_cpu_reproduction": {
+    "passed": true,
+    "graphs": 393,
+    "all_graph_bytes_match": true,
+    "policy_sha256": "ba152c7d477cae85feefa9a9fae17775da9faa7bf14c5304f559c58225bf3fc3",
+    "original_manifest_sha256": "3bcc3c752042ec9a2d12fb3648d05440f5fd17ec669f574acb6d8931745cf157",
+    "regenerated_manifest_differs_only_in_compiler_provenance_and_elapsed": true,
+    "model_requests_sent": 0
+  },
+  "virtual_replay_proof_sha256": "ed46842f8b37a85b7230b2602323f9e266d874c5ec383dff7fd0de856265e54e",
+  "measurement_verified": false,
+  "model_requests_sent": 0,
+  "formal_point_independent_evaluator_pending": true,
+  "continuous_real_curve_controller_pending": true,
+  "mermaid892_bodies_unchanged": true
+}

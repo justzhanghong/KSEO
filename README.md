@@ -178,4 +178,4 @@ API错误验收须覆盖模型服务和统一入口的后端400／429／500、�
 
 最终配置还须执行[原生故障、Messages限流与恢复步骤](docs/native-failure-recovery.md)。其中实测摘要来自Day0 TP4服务，只能作为同代码的已测经验，不能移作本分支Best最终部署、稳定性或冷曲线通过证明。
 
-最终曲线的数据准备新增[Qwen显式ID配方与完整请求索引](data/final-curve-target-recipe-v1/README.md)：全部393条trace／98827个请求几何、5,717,185个不同块及365,899,840个目标ID通过独立CPU核验，数据README精确复现通过。超出原生预算及零输出仅标记；Agent依赖图、执行政策与所选端点资格尚待完成，不能作为正式曲线或模型实测结果。
+最终曲线已有[完整Agent DAG与明确范围的数据资产](data/final-curve-agent-dag-v1/README.md)，保留全部393条源trace，正式选择215条完整合法流程／14436请求；[Qwen ID配方](data/final-curve-target-recipe-v1/README.md)保留原预算。[执行步骤与采集入口](docs/agentx-curve-execution.md)覆盖逐点全层冷缓存、固定1200秒、自然排空及独立审计顺序；DAG／调度／HTTP组件已做CPU验证，实机点evaluator与连续曲线控制仍待接入，不作为已测曲线或生产容量证明。

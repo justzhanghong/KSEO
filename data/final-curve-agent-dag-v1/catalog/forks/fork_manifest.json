@@ -1,0 +1,26 @@
+{
+  "kind": "cpu_full_context_fork_catalog",
+  "passed": true,
+  "counts": {
+    "streams": 9843,
+    "context_parent_edges": 692,
+    "fresh_context_workers": 7061,
+    "scopes": 2090,
+    "traces": 393
+  },
+  "source_manifest_sha256": "5efe3739810ef2cc0f1e8db2fa16ed0f10ac08bb34e3643ee9ea867fc4cf0962",
+  "stream_manifest_sha256": "11504e0a3f0033b6081e71fdb229c9dd2fb61e117ef9844a62f9a39663095c14",
+  "streams_sha256": "9ad1d61b04041e4b31f4d611f04a499407ab6b58d775b889eecb968d2ae136df",
+  "forks_sha256": "e75bd7db672b5291b918d16db482d9e0e02c49001ca76e95a55afb20ac10b4f1",
+  "upstream_files": {
+    "aiperf/dataset/loader/weka_trace.py": "f32aa1a823203ec006d63a4d6508fedd3bc1bd886e233127cca9b4b29f9db6ef",
+    "aiperf/dataset/loader/weka_agent_chains.py": "2476c52ec0b371172bed68a91d4983588a1b6d08e6b47d223a1435cc4200384a",
+    "aiperf/dataset/loader/weka_trace_models.py": "e64c1474f9148c8a53a1a54ab5f99af5b9718908ab975ebda887d19f672d19d0",
+    "aiperf/timing/replay_dependencies.py": "acabb96d12f674934e12300560b01b8efff021627a15cb4c37e67e410f01f3da"
+  },
+  "generator_sha256": "d971be764fb2501f1e5878ec81d0a5f497ad874e75e2682dea078cf6ce1b5d90",
+  "scope": "Context ownership recovered by exact detector chain to source-address mapping; completion edges require separate recorded interval and spawn/join construction",
+  "model_requests_sent": 0,
+  "complete_replay_dag": false,
+  "elapsed_seconds": 63.91540883103153
+}
