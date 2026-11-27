@@ -27,3 +27,12 @@ kseo best "$TASK_ROOT/contracts/best.json" --run-dir "$TASK_ROOT/runs/best"
 模型环境中的数据adapter位于 `examples/adapters/`，它们可使用该模型的实际tokenizer。核心控制器仅使用Python标准库。显式token prompt采用实际chat template包裹正文，并保留默认thinking前缀；不重新解释历史模型的token计数。所有设计行、能力边界、来源、种子和摘要都进入manifest。
 
 CPU单测和README示例用于协议与恢复验证，不能证明真实模型上线。完整交付还需在真实资源上完成两阶段性能、各1200稳定性、独立复现、恢复演练及指定经验分支交付。
+
+
+## 业务交付阶段
+
+新交付按[完整验收要求](business-acceptance.md)冻结业务合同。serving_v1旧合同只记录技术验证；新增business_contract_asset引用assets中的业务JSON路径与SHA256，且必须提供business_acceptance adapter。控制器在benchmark/stability后调用该adapter，并注入KSEO_BUSINESS_CONTRACT及KSEO_SERVICE_ENDPOINT；阶段结果保留常规kind=measured、identity、passed（执行有效性）及bundle相对路径。
+
+bundle使用service_acceptance_evidence_v1、contract_sha256（规范JSON摘要）、固定交付identity及areas。每个area引用evaluator出具的收据path/sha256，收据含role=evaluator、kind=measured、相同identity、status及原始附件evidence。标准负载与回放还引用requests逐请求JSONL（字段见serving_business.py），记录load_window_seconds、concurrency_target_verified、monitoring_covered；回放含oom/process_restarts/hangs/leaks、source_manifest_verified、all_trace_requests_accounted。未知、未测保留证据不足，adapter执行有效不等于production_verdict通过。审计器会从raw重算长度/均值/分位/TPOT/成功率/缓存/并发/每小时统计，检查独立收据与身份；协议语义、资源、回归仍需外部冻结evaluator实际检查原证据，不能仅填写通过。
+
+协议收据cases须覆盖合同全部清单；能力收据需平台冻结合同和两个评测集。缺失area默认业务证据不足，不修改既有技术accepted。原始请求不得重试覆盖，失败修复用新合同/轮次；本模块不替平台签署上线审批。使用python3 -m kseo.serving_business --contract <contract> --bundle <bundle> --out <audit>可独立复核。完整业务结论由报告第0章和平台复核共同交付。

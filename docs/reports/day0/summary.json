@@ -76,5 +76,16 @@
     "performance": "不通过",
     "capability": "证据不足",
     "requirement_scope": "本次提供的AI Coding平台上线清单；1M上限与当前262144不符，目标21并发及99885／770、3小时回放和能力回归证据未齐。"
-  }
+  },
+  "business_launch_status": "证据不足",
+  "business_standard": {
+    "input_tokens": 100000,
+    "output_tokens": 768,
+    "concurrency": 21,
+    "replay_concurrency": 52
+  },
+  "native_max_context_tokens": 262144,
+  "one_million_supported": false,
+  "technical_acceptance_retained": true,
+  "new_standard_and_replay_measured": false
 }

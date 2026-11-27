@@ -46,6 +46,8 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
   - TTFT Mean/P90≤10s、TPOT Mean/P90≤50ms 仅作参考，不用参考线代替技术验收或停止依据。
   - 可用 KSEO 的 72K 基础材料合成数据；使用本模型实际 tokenizer/模板重新核对长度及共享前缀，不继承历史 token 计数。
   - 同一交付配置完成 1200 个互异样本的稳定性测试，保留每条请求和服务异常记录。
+  - 按 docs/business-acceptance.md 完成100000/768、并发21、至少15分钟稳态，输入分桶和并发阶梯；从外部MongoDB最近15工作日挑请求最多8小时，冻结数据并以并发52回放至少3小时；保留背压和未发送数。
+  - 补齐thinking、usage、停止原因、取消、错误、256K边界与图片上限；平台冻结能力集后完成同模型参考/候选回归，否则生产结论保持证据不足。
   - 独立 Validator 从 raw 复算，完成新部署的 API 与代表性能 case 复现，以及受控暂停/恢复演练。
   - 用户已确认有效的既有速度结果继续使用，标明实际版本；新增 API 或客户端要求只做必要代表复验，不触发全量重跑。
 
@@ -56,6 +58,19 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
   - 报告第0章为面向AI Coding平台组的“上线结论”，按冻结业务合同逐项填写性能与能力门槛、上一版本对比、证据和适用范围；缺失数值留空，证据不足不能判生产上线通过。其后包括环境、方法、速度、API/Claude、稳定性、限制及建议；HTML 有章节导航，PDF 有可点击目录、真实页码和书签。
   - 每次 workflow 更新，完成 CPU 检查及 Mermaid 8.9.2 实际解析/渲染后，普通提交并 push 到 day0_deploy，禁止 force。
   - 交付可复现部署包、配置、原始证据索引和可供 BSEO 使用的冻结基线；仅在真实验证完成后登记已验收经验，并按归属释放本任务资源。
+```
+
+## 服务交付验收（后续Workflow通用规则）
+
+本工具按[完整交付要求](docs/business-acceptance.md)逐项执行，覆盖02资料的配置、总体性能、分桶、并发阶梯、3小时回放、完整协议/上下文/图片边界、平台能力回归、附件和上线后观测。第0章面向AI Coding平台组，分别给出性能、能力和总体结论。后续Workflow也沿用这套原则，未知项保持证据不足。
+
+本次Qwen原生最大256K（262144，含模板、输入和输出），不支持1M；标准测试输入**100000**、输出**768**、并发**21**稳态至少15分钟；3小时回放并发**52**。回放数据从外部MongoDB最近15个工作日选请求最多的8个小时冻结；收集或合成数据及其manifest/生成器随分支更新，准确标注数据类型，用Qwen tokenizer重新核对。1200样本与3小时回放分别验收，已有速度不重跑。300图能力按实际配置和测试结果声明。
+
+新交付合同在assets中冻结[业务合同](examples/service-acceptance.json)，将business_contract_asset设为该资产名称，并提供business_acceptance adapter。控制器在性能/稳定性之后执行该阶段，独立复算业务证据，记录生产结论；旧技术合同不自动变成生产验收通过。接口及逐步执行方法见完整说明。
+
+```bash
+# 仅检查合同，不启动GPU或声称实测；实际任务必须另外提供adapter和独立证据bundle
+PYTHONPATH=src python3 -m kseo.serving_business --contract examples/service-acceptance.json --out "$TASK_ROOT/reports/business-contract-check.json"
 ```
 
 ## 安装与运行
@@ -80,9 +95,9 @@ kseo serving-report "$TASK_ROOT/runs/day0"
 
 输入包括固定模型revision与文件清单、官方部署recipe、源码／镜像／依赖身份、可用GPU与归属、启动配置、API合同、测试负载和独立validator。平台权限仅从外部文件或环境注入。
 
-流程为：预检与模型校验 → 官方方式部署 → API验收 → 性能矩阵 → 1200互异样本稳定性 → 独立raw复算与新部署复现 → 上线报告与部署包。优先官方vLLM、Triton及原生connector，尽量不改Attention/MoE核心算子。
+流程为：预检与模型校验 → 官方方式部署 → API验收 → 性能矩阵 → 1200互异样本稳定性 → 业务标准负载/分桶/阶梯/3小时回放及能力验收 → 独立raw复算与新部署复现 → 上线结论与部署包。优先官方vLLM、Triton及原生connector，尽量不改Attention/MoE核心算子。
 
-性能覆盖不同输入长度、缓存前缀与并发；重点64K、128K，分别记录Mean／P90 TTFT和TPOT。输入超出原生上下文时明确不支持，不缩短输入伪装完成。TTFT 10s、TPOT 50ms仅供参考，不决定验收或终止。完整精度可后续补充。
+性能覆盖不同输入长度、缓存前缀与并发；重点64K、128K，分别记录Mean／P90 TTFT和TPOT。输入超出原生上下文时明确不支持，不缩短输入伪装完成。TTFT 10s、TPOT 50ms在优化搜索中仅供参考，不决定搜索终止；业务上线另按冻结交付合同判定。完整精度可后续补充，平台能力证据不足时不能声明生产验收通过。
 
 在运行目录创建`pause.request`后于case边界暂停；确认原服务身份与健康后移除文件并执行`kseo serving-resume <run_dir>`。`kseo serving-cleanup <run_dir>`仅清理该运行登记的服务。失败与中断记录保留，修复后使用新合同／新轮次。
 
@@ -187,3 +202,5 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 ```bash
 PYTHONPATH=src python3 -m kseo knowledge --context docs/day0-context.json --extra docs/day0-experience.json --limit 20
 ```
+
+已收集并随本分支交付[46,848条回放源画像](data/business-replay-v1/README.md)及15工作日/8高峰小时排名、manifest；尚需生成并验证Qwen payload，不能据此声明3小时实测通过。
