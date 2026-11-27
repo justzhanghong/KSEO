@@ -1,0 +1,91 @@
+{
+  "kind": "measured_representative_cache_isolation_qualification",
+  "tested_public_code_commit": "42e57843b48b813c41de3987d7174bc00164dfb7",
+  "tested_source_sha256": "140e72f1ca3ed6cd5c60242e1851f1078ae01c7bf22bf7419233592e7cc35ef1",
+  "hardware": "4 x A800",
+  "runtime": "vLLM 0.34.0",
+  "layout": "two TP2 instances, non-PD",
+  "kv_tiers": [
+    "GPU KVCache",
+    "two LMCache L1 servers",
+    "one shared Mooncake L2 pool"
+  ],
+  "input_body_tokens": 8192,
+  "prefix_target_ratio": 0.95,
+  "distinct_payloads": 10,
+  "overlap": "Same ten tokenized payloads across both points; C2 repeats them twice. Each point resets every owned KV tier.",
+  "preconditioning_requests": 2,
+  "preconditioning_warm_cache_read_tokens": 7616,
+  "points": [
+    {
+      "concurrency": 1,
+      "requests": 10,
+      "success": 10,
+      "output_tokens": 2560,
+      "first_request_cache_read_tokens": 0,
+      "within_point_cache_read_tokens": [
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616
+      ],
+      "native_counts_before_zero": true,
+      "native_counter_deltas": {
+        "vllm:time_to_first_token_seconds_count": 10,
+        "vllm:inter_token_latency_seconds_count": 2550,
+        "vllm:generation_tokens_total": 2560
+      },
+      "all_backend_components_restarted": 7,
+      "reset_seconds": 378.0989572927356
+    },
+    {
+      "concurrency": 2,
+      "requests": 20,
+      "success": 20,
+      "output_tokens": 5120,
+      "first_request_cache_read_tokens": 0,
+      "within_point_cache_read_tokens": [
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616,
+        7616
+      ],
+      "native_counts_before_zero": true,
+      "native_counter_deltas": {
+        "vllm:time_to_first_token_seconds_count": 20,
+        "vllm:inter_token_latency_seconds_count": 5100,
+        "vllm:generation_tokens_total": 5120
+      },
+      "all_backend_components_restarted": 7,
+      "reset_seconds": 363.29383808374405
+    }
+  ],
+  "gateway_source_and_config_changed": false,
+  "gateway_same_process_verified": true,
+  "reset_time_excluded_from_request_window": true,
+  "cleanup_compute_processes": 0,
+  "full_64k_128k_curve_qualification": false,
+  "full_matrix": false,
+  "stability_1200": false,
+  "final_best_acceptance": false
+}

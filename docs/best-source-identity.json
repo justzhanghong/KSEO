@@ -397,22 +397,32 @@
     {
       "path": "docs/tpgs-cold-start.md",
       "sha256": "99b7bdb96f64ecd7e145ee01930851b5c4336fa592b7378a0a6187d6340519c4",
-      "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
+      "scope": "逐点清KV控制与独立验收；四A800非PD共享池8K C1/C2实机资格已通过，最终Best全量验收另行记录。"
     },
     {
       "path": "src/kseo/serving_cache_start.py",
       "sha256": "214f3bb6667e18ffb4d27937c39c97fb77eb5a096be5a701d885c8d78048de7e",
-      "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
+      "scope": "逐点清KV控制与独立验收；四A800非PD共享池8K C1/C2实机资格已通过，最终Best全量验收另行记录。"
     },
     {
       "path": "src/kseo/serving_cache_evaluator.py",
       "sha256": "22e196774d17bf727241e347343f23260359fb2b45bb92214c4c443a0b783eba",
-      "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
+      "scope": "逐点清KV控制与独立验收；四A800非PD共享池8K C1/C2实机资格已通过，最终Best全量验收另行记录。"
     },
     {
       "path": "tests/test_serving_cache_start.py",
       "sha256": "88a5ed5425a25cf0a512c9260d466e8b07daa70885eb705c504f9ec23ccfe510",
-      "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
+      "scope": "逐点清KV控制与独立验收；四A800非PD共享池8K C1/C2实机资格已通过，最终Best全量验收另行记录。"
+    },
+    {
+      "path": "docs/cold-point-qualification.json",
+      "sha256": "9160386cb15d074426d89966795f423b9cfe8f61113aef26c5c7c597dbc1ed37",
+      "scope": "仅已绑定原始数据的代表性实机资格；无新模型运行或最终验收宣称。"
+    },
+    {
+      "path": "docs/cold-point-qualification.md",
+      "sha256": "dfcaa631985658be88d5545a58aa54a61ad73137c8b549c5d9ce2f44bac7f980",
+      "scope": "仅已绑定原始数据的代表性实机资格；无新模型运行或最终验收宣称。"
     }
   ],
   "historical_accepted_execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f",
@@ -483,12 +493,103 @@
       "src/kseo/serving_cache_start.py",
       "src/kseo/serving_cache_evaluator.py"
     ],
-    "scope": "每个最终性能/TPGS点重启全部自有易失KV组并独立验证；固定网关/官方vLLM核心不改，既有实测不重标为新冷曲线。",
+    "scope": "每个最终性能/TPGS点清空全部自有易失KV组；固定网关源码配置/官方核心算子。四A800非PD共享池8K C1/C2代表性资格已通过；完整长上下文曲线与最终Best仍待。",
     "gpu_qualification": "pending",
     "full_best_acceptance": false,
     "positional_vllm_cli": true,
     "controlled_cancel_nonzero_exit": "Require previous RUNNING, matching worker process and explicit cancel/exit/start time chain; real qualification pending.",
     "owned_gateway_quiescence": "At point boundaries suspend/resume only the owned test gateway with same PID/start ticks/argv; freeze gateway source/config; original native counters still zero; actual GPU qualification pending.",
-    "interrupted_quiescence_cleanup": "Identity-checked cleanup resumes own gateway before terminating it."
+    "interrupted_quiescence_cleanup": "Identity-checked cleanup resumes own gateway before terminating it.",
+    "representative_real_gpu_qualification": {
+      "kind": "measured_representative_cache_isolation_qualification",
+      "tested_public_code_commit": "42e57843b48b813c41de3987d7174bc00164dfb7",
+      "tested_source_sha256": "140e72f1ca3ed6cd5c60242e1851f1078ae01c7bf22bf7419233592e7cc35ef1",
+      "hardware": "4 x A800",
+      "runtime": "vLLM 0.34.0",
+      "layout": "two TP2 instances, non-PD",
+      "kv_tiers": [
+        "GPU KVCache",
+        "two LMCache L1 servers",
+        "one shared Mooncake L2 pool"
+      ],
+      "input_body_tokens": 8192,
+      "prefix_target_ratio": 0.95,
+      "distinct_payloads": 10,
+      "overlap": "Same ten tokenized payloads across both points; C2 repeats them twice. Each point resets every owned KV tier.",
+      "preconditioning_requests": 2,
+      "preconditioning_warm_cache_read_tokens": 7616,
+      "points": [
+        {
+          "concurrency": 1,
+          "requests": 10,
+          "success": 10,
+          "output_tokens": 2560,
+          "first_request_cache_read_tokens": 0,
+          "within_point_cache_read_tokens": [
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616
+          ],
+          "native_counts_before_zero": true,
+          "native_counter_deltas": {
+            "vllm:time_to_first_token_seconds_count": 10,
+            "vllm:inter_token_latency_seconds_count": 2550,
+            "vllm:generation_tokens_total": 2560
+          },
+          "all_backend_components_restarted": 7,
+          "reset_seconds": 378.0989572927356
+        },
+        {
+          "concurrency": 2,
+          "requests": 20,
+          "success": 20,
+          "output_tokens": 5120,
+          "first_request_cache_read_tokens": 0,
+          "within_point_cache_read_tokens": [
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616,
+            7616
+          ],
+          "native_counts_before_zero": true,
+          "native_counter_deltas": {
+            "vllm:time_to_first_token_seconds_count": 20,
+            "vllm:inter_token_latency_seconds_count": 5100,
+            "vllm:generation_tokens_total": 5120
+          },
+          "all_backend_components_restarted": 7,
+          "reset_seconds": 363.29383808374405
+        }
+      ],
+      "gateway_source_and_config_changed": false,
+      "gateway_same_process_verified": true,
+      "reset_time_excluded_from_request_window": true,
+      "cleanup_compute_processes": 0,
+      "full_64k_128k_curve_qualification": false,
+      "full_matrix": false,
+      "stability_1200": false,
+      "final_best_acceptance": false
+    }
   }
 }
