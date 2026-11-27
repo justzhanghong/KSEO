@@ -1,0 +1,4720 @@
+{
+  "schema": "agentx_complete_recorded_dag_dataset_v1",
+  "kind": "synthetic_anonymous_target_workload_with_complete_source_dags",
+  "counts": {
+    "traces": 393,
+    "requests": 98827,
+    "nodes": 110760,
+    "edges": 122612,
+    "selected_traces": 215,
+    "selected_requests": 14436
+  },
+  "traces": [
+    {
+      "ordinal": 0,
+      "id": "002001296e8a8c38ad9d7cc436d691afc602",
+      "file": "graphs/trace-0000.json.gz",
+      "sha256": "5af054c82e54ab7fc878decd472cf5f9b72592fe93262faccb79e9102757c1d6",
+      "requests": 198,
+      "nodes": 209,
+      "edges": 214,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 64,
+        "nonpositive_original_output": 1
+      }
+    },
+    {
+      "ordinal": 1,
+      "id": "006c98de37d819e95b0840e25426bb7ca99d",
+      "file": "graphs/trace-0001.json.gz",
+      "sha256": "6f5c1b4d18b5795caf39ed861d41f5525371e8212037d2f97474a9c478ab51bc",
+      "requests": 33,
+      "nodes": 35,
+      "edges": 35,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 2,
+      "id": "00ca01c4aaeccee751ae6285beb54dea262f",
+      "file": "graphs/trace-0002.json.gz",
+      "sha256": "05ef55da06f1202190c4706ff0414c13b64d18a53759d576f330cb3e9f1fdd93",
+      "requests": 35,
+      "nodes": 43,
+      "edges": 46,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 3,
+      "id": "0196085d85d2075a50b74cd8795ffbdcea9a",
+      "file": "graphs/trace-0003.json.gz",
+      "sha256": "04bc37270b9076cb824c2f867e79484af05186cb344ac13a2b45936d4de4f5b2",
+      "requests": 233,
+      "nodes": 245,
+      "edges": 251,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 175,
+        "nonpositive_original_output": 1
+      }
+    },
+    {
+      "ordinal": 4,
+      "id": "02bc0afb13f7a2d9efa86c28511261d85c0e",
+      "file": "graphs/trace-0004.json.gz",
+      "sha256": "8f09e8794e34b4cac93c7e707cc9e7de1e87aebf5e28d60cad2db5a51deeb74e",
+      "requests": 466,
+      "nodes": 498,
+      "edges": 514,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 151
+      }
+    },
+    {
+      "ordinal": 5,
+      "id": "03e110ac6921c2fe9ac7772a9654314a2beb",
+      "file": "graphs/trace-0005.json.gz",
+      "sha256": "86bf745ef4b7dfa6f7fd0355bb4d88ff8822213dae6cee7cd3b9f8dee7452667",
+      "requests": 107,
+      "nodes": 124,
+      "edges": 131,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 11
+      }
+    },
+    {
+      "ordinal": 6,
+      "id": "0470d446a4514dfe0c6ad0be92853bd13287",
+      "file": "graphs/trace-0006.json.gz",
+      "sha256": "a7bc8dd453447bec5970161b03d618bd59bd24b1b271262c213d593a59c295cd",
+      "requests": 795,
+      "nodes": 827,
+      "edges": 842,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 249
+      }
+    },
+    {
+      "ordinal": 7,
+      "id": "04dba6fe621301a1d01fd63b8d02c9645c48",
+      "file": "graphs/trace-0007.json.gz",
+      "sha256": "6a1f90e6ce97f7733a3ff8767af7513113f9afe5b01a3d5344c98e483ab59f2a",
+      "requests": 25,
+      "nodes": 42,
+      "edges": 77,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 8,
+      "id": "05c249572509162371b7b82339674db64b5d",
+      "file": "graphs/trace-0008.json.gz",
+      "sha256": "9583c9c0a2ae50a8bbeabda578d41cbb1288cdaf43e9f56011c6004be032d324",
+      "requests": 36,
+      "nodes": 40,
+      "edges": 41,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 9,
+      "id": "05f72f78a037cfa5cd4e4541960a574701d9",
+      "file": "graphs/trace-0009.json.gz",
+      "sha256": "0d280f819632f4840e2b73de26b5d545b7a7ed26d3ccbf6bdd626a16be6e02d0",
+      "requests": 52,
+      "nodes": 54,
+      "edges": 54,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 10,
+      "id": "063179eb93f4337a662e859c5a2c5638e03f",
+      "file": "graphs/trace-0010.json.gz",
+      "sha256": "d0a8c1727ba5d4b0b729fdcae2c595a0df402547e1b67168642a094e95d2e9c1",
+      "requests": 73,
+      "nodes": 79,
+      "edges": 81,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 11,
+      "id": "069d7bf5f1efb4e76e3c84510367e6af78a5",
+      "file": "graphs/trace-0011.json.gz",
+      "sha256": "8f7b2ef490127ca7f9afa78b1a526fe14820df21c4d7e75ffc61ef16b4321251",
+      "requests": 352,
+      "nodes": 372,
+      "edges": 382,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 177
+      }
+    },
+    {
+      "ordinal": 12,
+      "id": "077ea9e6554f45bbad9c24a8462bae9a8512",
+      "file": "graphs/trace-0012.json.gz",
+      "sha256": "2986aae335dbe1f8d982d77354c6a655b1f6974f2b2094cf1573bf13b77b6d9c",
+      "requests": 35,
+      "nodes": 38,
+      "edges": 37,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 13,
+      "id": "07dd40536557a1d6440a923557c3129dc929",
+      "file": "graphs/trace-0013.json.gz",
+      "sha256": "461ce347d9ebab7f90b08dd28c429b94c86efff6193c680b94857c89a315772f",
+      "requests": 119,
+      "nodes": 128,
+      "edges": 131,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 14,
+      "id": "085411a4cc4b15108dd9b50007261a2efb65",
+      "file": "graphs/trace-0014.json.gz",
+      "sha256": "f4a5d56d1db6a34e9b45182ab7fd1bbba1e7b92cee03a73bf859ba7a0f9d59f7",
+      "requests": 102,
+      "nodes": 111,
+      "edges": 114,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 15,
+      "id": "085aacf44ac5428ad3c6b4f6cd431e083832",
+      "file": "graphs/trace-0015.json.gz",
+      "sha256": "ad258354598d72910f219cbd98188c0448489560b2e7cbc81cca858480cd4a6e",
+      "requests": 1778,
+      "nodes": 1824,
+      "edges": 1848,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 887,
+        "nonpositive_original_output": 2
+      }
+    },
+    {
+      "ordinal": 16,
+      "id": "0a279af1bec84c6ab033bb03f5d8bfd6b08d",
+      "file": "graphs/trace-0016.json.gz",
+      "sha256": "e8b64f4183c846edad72f66eac8a339c7ddf5667e62e025fff80feaf6257fa7e",
+      "requests": 150,
+      "nodes": 157,
+      "edges": 162,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 80
+      }
+    },
+    {
+      "ordinal": 17,
+      "id": "0a688303b1ae62a97607af8021f2130c2caf",
+      "file": "graphs/trace-0017.json.gz",
+      "sha256": "822ae765e5fe71e61039acece56da08e4d404bc153d6256a29c7da3e99118a57",
+      "requests": 31,
+      "nodes": 33,
+      "edges": 33,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 18,
+      "id": "0b7f3ca692f15ae2651a310d9411d70794aa",
+      "file": "graphs/trace-0018.json.gz",
+      "sha256": "4a2657e9661bdf92bf8447f897bc3a1a557d0f1062fce38cefa77c603da32bb2",
+      "requests": 172,
+      "nodes": 176,
+      "edges": 178,
+      "eligible": false,
+      "exclusion_counts": {
+        "nonpositive_original_output": 1
+      }
+    },
+    {
+      "ordinal": 19,
+      "id": "0bc9c4f798d321286bf39f2543c0c4e4c059",
+      "file": "graphs/trace-0019.json.gz",
+      "sha256": "231a50f5af7ec3d8dacf37dcf539f5298a70698bf65318ebc0676b6d7c4d8f7f",
+      "requests": 102,
+      "nodes": 112,
+      "edges": 116,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 20,
+      "id": "0bcd99353218b9a386b1c4aec13d77abecdb",
+      "file": "graphs/trace-0020.json.gz",
+      "sha256": "0c56ac739ef892b84bad23abe116d330e3890e4e7ce515895b32bceea597603c",
+      "requests": 35,
+      "nodes": 41,
+      "edges": 43,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 21,
+      "id": "0bed163ac9566086e14ffd85c7481096d49d",
+      "file": "graphs/trace-0021.json.gz",
+      "sha256": "3831a947c324a4ccf54cff0b264d3fabb45ebae196b349a3c3fc9cb2a220997b",
+      "requests": 53,
+      "nodes": 58,
+      "edges": 60,
+      "eligible": false,
+      "exclusion_counts": {
+        "nonpositive_original_output": 1
+      }
+    },
+    {
+      "ordinal": 22,
+      "id": "0d41be2aa98333f3662682210647e5971c7b",
+      "file": "graphs/trace-0022.json.gz",
+      "sha256": "6ca820e19204ba68c623c4d0fd6d5e24df3a5c5f74b51a84e298848aa174b414",
+      "requests": 33,
+      "nodes": 36,
+      "edges": 37,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 23,
+      "id": "0d8a816e4819b765d81ff748da94d463f3b2",
+      "file": "graphs/trace-0023.json.gz",
+      "sha256": "7d781796a55fe9afab5651a3d6abcfabdcf09c2bd7a95b404ec9201da6de1e07",
+      "requests": 28,
+      "nodes": 30,
+      "edges": 30,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 24,
+      "id": "0db32e2f852a2ea24ed616b31975a84da5e4",
+      "file": "graphs/trace-0024.json.gz",
+      "sha256": "d7a614542e336cf6842db192cae6ebc5d2166fb0a314bd9e3f8317129ec534d9",
+      "requests": 60,
+      "nodes": 63,
+      "edges": 63,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 3
+      }
+    },
+    {
+      "ordinal": 25,
+      "id": "0dedb07b5e4362b028db9d8ab90fff7fd4ad",
+      "file": "graphs/trace-0025.json.gz",
+      "sha256": "23f28a2699883d67e8730afbd5f3d0bc171271e61b0d3313af747408479c75eb",
+      "requests": 44,
+      "nodes": 47,
+      "edges": 47,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 26,
+      "id": "0e4206535a79f980e2b1091181202ea987fe",
+      "file": "graphs/trace-0026.json.gz",
+      "sha256": "a23e77e753b0844fc4cb98890e59a22e9f7c1663b2969a345dff83e7a4e8347e",
+      "requests": 27,
+      "nodes": 30,
+      "edges": 30,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 27,
+      "id": "0ede42538334da8586bc60008762abfc0ab7",
+      "file": "graphs/trace-0027.json.gz",
+      "sha256": "abfc0d0b6c283139fcd1ccbc526c13a5f9d643f2d10844d77a0daca5ece97d26",
+      "requests": 163,
+      "nodes": 177,
+      "edges": 182,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 28,
+      "id": "0f909e7d63c0d5e1f060d727ada25d910d89",
+      "file": "graphs/trace-0028.json.gz",
+      "sha256": "45095a0ff3fb0b7d6021f140bd6d589c97c3f3f4ff395925a72082d3938ba597",
+      "requests": 49,
+      "nodes": 52,
+      "edges": 53,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 29,
+      "id": "1007f04d2c64580308858bb42f292992929d",
+      "file": "graphs/trace-0029.json.gz",
+      "sha256": "8ce211232ff81f9976088d6092bdab19338b04d6340aee423f7e8600d81de72c",
+      "requests": 133,
+      "nodes": 139,
+      "edges": 141,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 30,
+      "id": "11310dce936f02050cadaeae295bcdd1ce7f",
+      "file": "graphs/trace-0030.json.gz",
+      "sha256": "586a772730d86a98070062e060b1e7966ca5d3ab90a1733ff52058aeb5e6f60a",
+      "requests": 1098,
+      "nodes": 1118,
+      "edges": 1126,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 818
+      }
+    },
+    {
+      "ordinal": 31,
+      "id": "117ebe75819d050f308a0a81647893abd02d",
+      "file": "graphs/trace-0031.json.gz",
+      "sha256": "6fa0ef684d6bb55e3645b481d251d27ea729606943ff3c9f5366410a07473534",
+      "requests": 282,
+      "nodes": 321,
+      "edges": 339,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 27
+      }
+    },
+    {
+      "ordinal": 32,
+      "id": "12bd4c7c82ae413b035253cb800fc5312111",
+      "file": "graphs/trace-0032.json.gz",
+      "sha256": "31a2e17ce1c364bfe86a2a9d819ad95a2a1651cbbb39fcb701469e04f3f6db5a",
+      "requests": 40,
+      "nodes": 47,
+      "edges": 51,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 33,
+      "id": "12cfecf98c158ab54fb65980602421f00d69",
+      "file": "graphs/trace-0033.json.gz",
+      "sha256": "420cc239be382d862107db7a4504069c1196a474d7862272020264d67ed9c83a",
+      "requests": 20,
+      "nodes": 22,
+      "edges": 22,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 34,
+      "id": "12e6fd87f4d3d1f93f96bd7bb6a520043805",
+      "file": "graphs/trace-0034.json.gz",
+      "sha256": "285949e44b6c88f8bc922aef0000c3e88dc57b71aa76c744d975b5d557364b33",
+      "requests": 94,
+      "nodes": 97,
+      "edges": 97,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 35,
+      "id": "13b532ee3aaa0a52b05c3bcc472355ab62b4",
+      "file": "graphs/trace-0035.json.gz",
+      "sha256": "f6171809e2d6dc59892a7651b2f4e623df98129342202f1ddcfe8d864aa3a2ad",
+      "requests": 167,
+      "nodes": 173,
+      "edges": 176,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 57
+      }
+    },
+    {
+      "ordinal": 36,
+      "id": "13e0b7038bafff59abfdc31aad12dbcd4a2f",
+      "file": "graphs/trace-0036.json.gz",
+      "sha256": "4591701c2e93fa6b698f00907e49453643f2349995b5f89ccad534d6b8f50600",
+      "requests": 241,
+      "nodes": 256,
+      "edges": 263,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 121
+      }
+    },
+    {
+      "ordinal": 37,
+      "id": "14129d470e508b236be22188aa78548ef805",
+      "file": "graphs/trace-0037.json.gz",
+      "sha256": "f2498a6aaad7453ec1e32be68c5e60a6c60be3c8f30d739037be088aa727086e",
+      "requests": 27,
+      "nodes": 29,
+      "edges": 29,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 38,
+      "id": "1493faffdc8942e99daa22277f44871a40b8",
+      "file": "graphs/trace-0038.json.gz",
+      "sha256": "a7c9c054c85332f0f8b4e9ebf8a66775d55ad9201a0bb35148d16bd7e2d8e22d",
+      "requests": 78,
+      "nodes": 82,
+      "edges": 83,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 71
+      }
+    },
+    {
+      "ordinal": 39,
+      "id": "1499c406c828e8fe6b6af697e7799c6a715b",
+      "file": "graphs/trace-0039.json.gz",
+      "sha256": "6e780cf7d045ba274f272ca95a865875c4003ab388c70ccb77e3f42c29036794",
+      "requests": 140,
+      "nodes": 153,
+      "edges": 158,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 40,
+      "id": "15ab8fdb8831965bb01e45ac51829cb4e3e3",
+      "file": "graphs/trace-0040.json.gz",
+      "sha256": "06b43729cea38efbd69afa11aa213b1674396603c3cbd3a4af393abed68c3bbc",
+      "requests": 140,
+      "nodes": 143,
+      "edges": 144,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 23
+      }
+    },
+    {
+      "ordinal": 41,
+      "id": "162d6f4f741a1cf3ce98acb5e3718c3bc0c7",
+      "file": "graphs/trace-0041.json.gz",
+      "sha256": "bfb2d1fb12f4144fa14940759e48866cac038ccf36fc31c333c58931e641c05a",
+      "requests": 675,
+      "nodes": 701,
+      "edges": 719,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 422
+      }
+    },
+    {
+      "ordinal": 42,
+      "id": "16b968359e79eda8a61415fa7ad536f6cda5",
+      "file": "graphs/trace-0042.json.gz",
+      "sha256": "9cfe2012a7b3cbf42566688e7a7068f87664a62a59f5c1879d23693b224efe7c",
+      "requests": 615,
+      "nodes": 623,
+      "edges": 629,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 449
+      }
+    },
+    {
+      "ordinal": 43,
+      "id": "16c18d979235980e8021cfb0a0b3b386305a",
+      "file": "graphs/trace-0043.json.gz",
+      "sha256": "e201b6edace359225e75aea14a11e39592a0cdb1c6e58071f37cdfc8aeca75ad",
+      "requests": 269,
+      "nodes": 299,
+      "edges": 313,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 29
+      }
+    },
+    {
+      "ordinal": 44,
+      "id": "16e46bc4d9e121ffbd67ada51cb3f965342f",
+      "file": "graphs/trace-0044.json.gz",
+      "sha256": "431ae149df731ba6549c6795cd20ef64ae3102ba9cf37651e9b73c27210334b7",
+      "requests": 427,
+      "nodes": 434,
+      "edges": 436,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 319,
+        "nonpositive_original_output": 1
+      }
+    },
+    {
+      "ordinal": 45,
+      "id": "17808bf55e26681520f3f11f47b5e1260108",
+      "file": "graphs/trace-0045.json.gz",
+      "sha256": "6776923f238db618a9763bdea0922c05e46f370c3f50f6e5a4b9ab2624680a4c",
+      "requests": 27,
+      "nodes": 29,
+      "edges": 29,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 46,
+      "id": "18bf3ef42c109a28326d8384f1bcc8dfae37",
+      "file": "graphs/trace-0046.json.gz",
+      "sha256": "e0a03435bf44eedc763e368b455f60bc54c74ec176224ccfed2dac247ed546fe",
+      "requests": 55,
+      "nodes": 62,
+      "edges": 66,
+      "eligible": false,
+      "exclusion_counts": {
+        "nonpositive_original_output": 1
+      }
+    },
+    {
+      "ordinal": 47,
+      "id": "1a271af3dedd40be2efd413ef35fe7f0f53b",
+      "file": "graphs/trace-0047.json.gz",
+      "sha256": "c6976d69ebcf238dfe4065111ddb6d35f227ee950c07a01c7650f65f9c2334d0",
+      "requests": 176,
+      "nodes": 182,
+      "edges": 187,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 60
+      }
+    },
+    {
+      "ordinal": 48,
+      "id": "1b5229e3aa8893ca2f4d07d248f9cd9752fb",
+      "file": "graphs/trace-0048.json.gz",
+      "sha256": "f9fd0c70dcf00e9797032ad948ad504be5c44703b7708de0d09f7e2a110a7dc7",
+      "requests": 27,
+      "nodes": 29,
+      "edges": 29,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 49,
+      "id": "1b577bfa02cd2c421c0b59c5cac702b3c287",
+      "file": "graphs/trace-0049.json.gz",
+      "sha256": "bb7c2eca71ae4ef811302f82cc3a9a7d5b65d2386d1e864716805cdddf68e592",
+      "requests": 162,
+      "nodes": 180,
+      "edges": 188,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 50,
+      "id": "1b57efe98ed202c35114d97e01ec25e8420b",
+      "file": "graphs/trace-0050.json.gz",
+      "sha256": "840a41e69558de8030e60a8c29061a4dd19d096e5abbf2ca5151165c94c486e6",
+      "requests": 21,
+      "nodes": 23,
+      "edges": 22,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 51,
+      "id": "1c4f3018d336b1bf78434d328001bc7bbe49",
+      "file": "graphs/trace-0051.json.gz",
+      "sha256": "22caef96fdf9901b8d118dc22b6d397a50cc97e2eed23130e00ab04f90d47781",
+      "requests": 72,
+      "nodes": 76,
+      "edges": 78,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 52,
+      "id": "1cdb6c60ce49f7b74ab6cf59051bab7591e6",
+      "file": "graphs/trace-0052.json.gz",
+      "sha256": "56827fc9f2c2ec76a56728ac1ce819c23214138eb013a21b8a714d25805107c8",
+      "requests": 31,
+      "nodes": 35,
+      "edges": 37,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 53,
+      "id": "1d8a2c1d4dc1f585337036c6ad60e1ce5eb3",
+      "file": "graphs/trace-0053.json.gz",
+      "sha256": "bc4fe60cc0b96939c37f3bc98c2c0028cc730b9cc1f929232231dddf545899c1",
+      "requests": 342,
+      "nodes": 349,
+      "edges": 352,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 217
+      }
+    },
+    {
+      "ordinal": 54,
+      "id": "1f5f21559e4b79c6d2480796c7218206047f",
+      "file": "graphs/trace-0054.json.gz",
+      "sha256": "094e1577b4ead8c9ba2bbabac34c47d55bbe3b03fbd2836b8a075732b06dc127",
+      "requests": 119,
+      "nodes": 123,
+      "edges": 123,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 32
+      }
+    },
+    {
+      "ordinal": 55,
+      "id": "1fc68c514c7fb89dbc498ae9da77d5476cec",
+      "file": "graphs/trace-0055.json.gz",
+      "sha256": "eeba7e4a0cbc4db1d3c96cc5576bd198e6d6c1eed96c412e179d724c20d41b51",
+      "requests": 849,
+      "nodes": 873,
+      "edges": 892,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 602
+      }
+    },
+    {
+      "ordinal": 56,
+      "id": "203147a7ad6c355f99290d8ac7811e6de5be",
+      "file": "graphs/trace-0056.json.gz",
+      "sha256": "0f9889a1df5c5561d1df4dbba8ecb6312aa16f0243c575c23768d90e18b4cc77",
+      "requests": 34,
+      "nodes": 36,
+      "edges": 36,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 57,
+      "id": "208d6e28928b0b3d3b33db3c690173d15be3",
+      "file": "graphs/trace-0057.json.gz",
+      "sha256": "55efa727b4c91be881eeb0d878ef296f23b9d7826d693f159d66927bfcb722dd",
+      "requests": 844,
+      "nodes": 996,
+      "edges": 1121,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 356
+      }
+    },
+    {
+      "ordinal": 58,
+      "id": "20c87b0b00ac5895cc4528c971b71cce3960",
+      "file": "graphs/trace-0058.json.gz",
+      "sha256": "540c8a8144a4b5a2f63a8c3a0fca0efef31aed7c164c466ea9e990eb7ec24a11",
+      "requests": 68,
+      "nodes": 72,
+      "edges": 73,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 59,
+      "id": "212e46e294bd09113e425ebc8a430cc528a6",
+      "file": "graphs/trace-0059.json.gz",
+      "sha256": "614ae7ce57a70e109cc8c8e4cb7b8cda32e55803e8886f7044ca8532da17b69b",
+      "requests": 910,
+      "nodes": 1160,
+      "edges": 1344,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 64
+      }
+    },
+    {
+      "ordinal": 60,
+      "id": "21cde366f5bd2f0ff2031b0538496c7e2a05",
+      "file": "graphs/trace-0060.json.gz",
+      "sha256": "c257389ec77e34d03f1bc927da06581a1964acf58baabef2ca1b564bfcbb9302",
+      "requests": 738,
+      "nodes": 938,
+      "edges": 1039,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 179
+      }
+    },
+    {
+      "ordinal": 61,
+      "id": "22a380be2e4f6293f24e32fd637ccc876d73",
+      "file": "graphs/trace-0061.json.gz",
+      "sha256": "b8086f1bf87160dee193638d7d2ab4e7250f1cb2d04979f3cd675eff7572ba5f",
+      "requests": 90,
+      "nodes": 93,
+      "edges": 93,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 17
+      }
+    },
+    {
+      "ordinal": 62,
+      "id": "23074f92872cd4f8212d04cd87e71a2ced7b",
+      "file": "graphs/trace-0062.json.gz",
+      "sha256": "f3da5db753ac8dc2f17a37c19a048bea524b7cf28be4088822428fa615116358",
+      "requests": 22,
+      "nodes": 29,
+      "edges": 30,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 63,
+      "id": "23a576b18cd4bacef3d1aa138b060b9407ce",
+      "file": "graphs/trace-0063.json.gz",
+      "sha256": "d5b20c81646218d5c6af306aab092cadad11dccdc95b42d1b6dd08bc7031d5f0",
+      "requests": 67,
+      "nodes": 69,
+      "edges": 69,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 64,
+      "id": "240cd2e1b10e5b738ac6fee166b2aca7eff2",
+      "file": "graphs/trace-0064.json.gz",
+      "sha256": "3d5a91bcf02d69153964f07a91cdf1fc86d739c786191ab32b391b499e4e36e8",
+      "requests": 20,
+      "nodes": 23,
+      "edges": 22,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 65,
+      "id": "24f457bf9e42d6ffb1cc4bbd279c650bb8b6",
+      "file": "graphs/trace-0065.json.gz",
+      "sha256": "cd4220860e1cc5b7286f9dd35cef77d1f0931f99929a3e9d6bcd151b9d4e878b",
+      "requests": 29,
+      "nodes": 31,
+      "edges": 31,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 66,
+      "id": "259d1cc35e11b72660b8d6a33867cbb93759",
+      "file": "graphs/trace-0066.json.gz",
+      "sha256": "97064c99e1acf90e68022060e11f991588727549fe59c9393578eed11cb2b1e9",
+      "requests": 34,
+      "nodes": 41,
+      "edges": 41,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 67,
+      "id": "2617aab5bca86e337183bf3bfed8812d1acf",
+      "file": "graphs/trace-0067.json.gz",
+      "sha256": "a3462589f105d2d19a569f91cf0b4699fb2d7890e9f0987e71a16cc8d81ca094",
+      "requests": 47,
+      "nodes": 49,
+      "edges": 49,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 9
+      }
+    },
+    {
+      "ordinal": 68,
+      "id": "264478eebbb2068593da2293ea8b67b31d4e",
+      "file": "graphs/trace-0068.json.gz",
+      "sha256": "1f1ee9bd3509a4d867491e99aae25d8f53c84b76948e135c962aecb03b45fa46",
+      "requests": 282,
+      "nodes": 284,
+      "edges": 284,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 172
+      }
+    },
+    {
+      "ordinal": 69,
+      "id": "2654d8b687d9c22001c25155ff2a69840acc",
+      "file": "graphs/trace-0069.json.gz",
+      "sha256": "e94d567c25d8e80b6ac3b5aa8fbe96db752e0bca2a9bbbecb71384b98c644b8d",
+      "requests": 616,
+      "nodes": 801,
+      "edges": 976,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 142
+      }
+    },
+    {
+      "ordinal": 70,
+      "id": "279424d0e53192cde462be8d39c23b52b977",
+      "file": "graphs/trace-0070.json.gz",
+      "sha256": "8c73b7543a3ece68fbe62c2397b58c5e432e96daf40798cb72d92e98c10f29e0",
+      "requests": 287,
+      "nodes": 305,
+      "edges": 311,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 183
+      }
+    },
+    {
+      "ordinal": 71,
+      "id": "27de9ca964aa7905c2f5438db8bdd72d8b02",
+      "file": "graphs/trace-0071.json.gz",
+      "sha256": "7302a30760b1def3b8544b5177fddfb322a8c727f4ab99726f804746761e377c",
+      "requests": 563,
+      "nodes": 593,
+      "edges": 611,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 301
+      }
+    },
+    {
+      "ordinal": 72,
+      "id": "2954a6a9181ba856596885f176e08404f2d6",
+      "file": "graphs/trace-0072.json.gz",
+      "sha256": "0786973e0c67fbeed352aa75118c724c3e08cae8cb5629e73513b351976c4d3b",
+      "requests": 31,
+      "nodes": 34,
+      "edges": 34,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 73,
+      "id": "2a2da059b7425d9dc1f999fca1177bc1cdb9",
+      "file": "graphs/trace-0073.json.gz",
+      "sha256": "f9029226a1bb3e14148b8ebb9cbb171ecb22e433954bfe1a6b815149e00cc13a",
+      "requests": 30,
+      "nodes": 45,
+      "edges": 50,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 74,
+      "id": "2a4f3506ac5efa421d361390686f34c038e7",
+      "file": "graphs/trace-0074.json.gz",
+      "sha256": "a6308a0f725aab5766c345b694a33b99cf2364876b7a4f4225323ff6d904c7be",
+      "requests": 49,
+      "nodes": 51,
+      "edges": 51,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 75,
+      "id": "2af7f718cc9974b522a7e4864aac085e5288",
+      "file": "graphs/trace-0075.json.gz",
+      "sha256": "23874f97d3c6ac2a0e4667eefe24c66b8ab891e9dd141fd087f91e65955cf67c",
+      "requests": 57,
+      "nodes": 59,
+      "edges": 59,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 76,
+      "id": "2b7f327fac593e81c0cf38cedd90b744b753",
+      "file": "graphs/trace-0076.json.gz",
+      "sha256": "cd710b6643af246021e81f236ef6ba8b5844066a8a0036c62b8573213f1d6dfe",
+      "requests": 31,
+      "nodes": 33,
+      "edges": 33,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 77,
+      "id": "2d5f050bf77e34d6650e4af92c61bb82a1c9",
+      "file": "graphs/trace-0077.json.gz",
+      "sha256": "501a7fe07e56496bbe45141071dd02fb87cb586e53dcccbad29fc0eb3a15d2c3",
+      "requests": 35,
+      "nodes": 38,
+      "edges": 38,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 78,
+      "id": "30aa41167f1a7700bef4c286e83a9f517abb",
+      "file": "graphs/trace-0078.json.gz",
+      "sha256": "c3d52f0b5d0afc8f3d6847f2c746ca6c9b690f7878d17c8cc86a9ccc3a8f475c",
+      "requests": 114,
+      "nodes": 129,
+      "edges": 135,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 79,
+      "id": "3107040f1d498b9c8b61bd74f2da2a514e37",
+      "file": "graphs/trace-0079.json.gz",
+      "sha256": "a5619a3245fd86c2ca3df365e4161013c3a9ddb2d4bf666812d5a5949f0feae9",
+      "requests": 55,
+      "nodes": 61,
+      "edges": 61,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 80,
+      "id": "31dd54e63bd3605ad9ab96003ab1ae8f39f3",
+      "file": "graphs/trace-0080.json.gz",
+      "sha256": "8fe68f31cf106a1a85f423538acbd8277e2e1d43e9bffae31403e6c6b8d3762d",
+      "requests": 436,
+      "nodes": 441,
+      "edges": 445,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 199
+      }
+    },
+    {
+      "ordinal": 81,
+      "id": "3317a925c2a7f40e9eafe5f5532793a23c67",
+      "file": "graphs/trace-0081.json.gz",
+      "sha256": "cf58690dfacdb5722c8b9b1ccb474b89a0901f902f1ce9b7603efa65f1d9d7f4",
+      "requests": 76,
+      "nodes": 83,
+      "edges": 84,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 82,
+      "id": "33c12a75f9b49c1983a8d4d1dacb21ff90fe",
+      "file": "graphs/trace-0082.json.gz",
+      "sha256": "d49629172691e16b1958cca3f508a0e9c7763c81ca8e0a0f72f5758263e19d3a",
+      "requests": 87,
+      "nodes": 113,
+      "edges": 129,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 1
+      }
+    },
+    {
+      "ordinal": 83,
+      "id": "3531533f1f293048fc9691b112feafc44e62",
+      "file": "graphs/trace-0083.json.gz",
+      "sha256": "414a3eb640660f7c488841a30fa078324e0ae962fd4b9ef0cfd476b3c9066f6d",
+      "requests": 22,
+      "nodes": 26,
+      "edges": 26,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 84,
+      "id": "35de830dbe1dbe90e6eaa36bc4814c7410ec",
+      "file": "graphs/trace-0084.json.gz",
+      "sha256": "cbf3b522a47bd10288b6f44788c480e768d65077da43fdf7e545b3ed80054005",
+      "requests": 60,
+      "nodes": 62,
+      "edges": 61,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 85,
+      "id": "3735de09df4f9ac454aee913e2a00633ad0d",
+      "file": "graphs/trace-0085.json.gz",
+      "sha256": "45815f0ad4157819d6a922e47fa01195256860ef003c7dd7b44167641ff19a5f",
+      "requests": 27,
+      "nodes": 29,
+      "edges": 29,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 86,
+      "id": "37c8d244d81e01d3b70c9f7fe619d9392a24",
+      "file": "graphs/trace-0086.json.gz",
+      "sha256": "a746984038cea0bd264575937d6018c9eeaeff9c1cc15d8bf3a3a5f0b64cb3b8",
+      "requests": 34,
+      "nodes": 36,
+      "edges": 36,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 87,
+      "id": "38f9148d19708a1c29ed7c8505f1b82083aa",
+      "file": "graphs/trace-0087.json.gz",
+      "sha256": "6ac8d9599cd73e2bb387e99d48d866c5350d8f6c5a79261747fe515e2e6ab1e6",
+      "requests": 381,
+      "nodes": 396,
+      "edges": 402,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 215
+      }
+    },
+    {
+      "ordinal": 88,
+      "id": "3a066e6ad705e8792dec8c84610bbee401cb",
+      "file": "graphs/trace-0088.json.gz",
+      "sha256": "0f60612b21b2768e35a553d4143c2e0ca25d6c63702ebe87de204eb6720fbb68",
+      "requests": 43,
+      "nodes": 47,
+      "edges": 47,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 89,
+      "id": "3a67ec0b534b4e3e386c7e018b4b99ef06c2",
+      "file": "graphs/trace-0089.json.gz",
+      "sha256": "399c095bcd571ca1af1812bc075dc545019effba491875d1c7456aa4938dcc87",
+      "requests": 34,
+      "nodes": 37,
+      "edges": 38,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 90,
+      "id": "3b1ee678c29a1a23e4a74d67354731cc27f3",
+      "file": "graphs/trace-0090.json.gz",
+      "sha256": "807d83857d5304408676201e5fe26fd80685ad49b4cf3548bc8b2cce405c08d8",
+      "requests": 92,
+      "nodes": 98,
+      "edges": 101,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 11
+      }
+    },
+    {
+      "ordinal": 91,
+      "id": "3c1fbf5cf98484c7f9ef07f2d4b00e65d829",
+      "file": "graphs/trace-0091.json.gz",
+      "sha256": "9d83eb38573101bd24bea1e60bc50e86473f882ae0c29f6bcaf284e5dfc4bd66",
+      "requests": 34,
+      "nodes": 40,
+      "edges": 45,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 92,
+      "id": "3c49da29dedf8ccfa4ee310634b4b8af275a",
+      "file": "graphs/trace-0092.json.gz",
+      "sha256": "9cccbd35bb6209f3ab3995b5277ab05fb01b3a2608c08c48a637d7c3933c33a0",
+      "requests": 101,
+      "nodes": 104,
+      "edges": 105,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 52
+      }
+    },
+    {
+      "ordinal": 93,
+      "id": "3cb1c6dc71a21714587287306ebe52748568",
+      "file": "graphs/trace-0093.json.gz",
+      "sha256": "3a56bb4ea18adf6e39b9bf68db4c7b6b84b9241d31aa44eb91b786570ed88917",
+      "requests": 721,
+      "nodes": 926,
+      "edges": 1048,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 119,
+        "nonpositive_original_output": 4
+      }
+    },
+    {
+      "ordinal": 94,
+      "id": "3d8fcda6a4decdb4d4f56839db6eba041e60",
+      "file": "graphs/trace-0094.json.gz",
+      "sha256": "47501c170d322944b73be9c335f3b4c736c647413bd6c8a9efd0b91b968bbcaf",
+      "requests": 23,
+      "nodes": 25,
+      "edges": 25,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 95,
+      "id": "3e119fc3136975fe98cfc7fa73500d6574a0",
+      "file": "graphs/trace-0095.json.gz",
+      "sha256": "0328b8a7c11c6dabdc0cba2036c5bd19c3b51f2e3fe0b2131d207fc3233f0130",
+      "requests": 253,
+      "nodes": 269,
+      "edges": 277,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 110
+      }
+    },
+    {
+      "ordinal": 96,
+      "id": "3e38b72653e23622c6b15d8ca43aeb167917",
+      "file": "graphs/trace-0096.json.gz",
+      "sha256": "855f03d25b543c6f75337c6736c4b38c32f4c476f02944376f1774cc47050ca4",
+      "requests": 57,
+      "nodes": 59,
+      "edges": 59,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 97,
+      "id": "3e573575f7a9f0d647460e769c0a64e71d59",
+      "file": "graphs/trace-0097.json.gz",
+      "sha256": "13eb21a62060c5b9ab0b54facb39609936ef32a5a5089a385cbdb80af57464b8",
+      "requests": 205,
+      "nodes": 221,
+      "edges": 226,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 98,
+      "id": "3e8b931fd474375ea08ae58872aea7a8e0f5",
+      "file": "graphs/trace-0098.json.gz",
+      "sha256": "6f1485cde2ed070c13d6e6578d865066b8dbddfa98b5ff3fa6cbb795aac8bbbd",
+      "requests": 39,
+      "nodes": 61,
+      "edges": 77,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 99,
+      "id": "421c59c8640de974ad4d7644b9ea88738998",
+      "file": "graphs/trace-0099.json.gz",
+      "sha256": "b39860e832d1dffed4bd26b2b0c7fc15b58d58065c4ae19df7839137e55452ab",
+      "requests": 59,
+      "nodes": 61,
+      "edges": 61,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 100,
+      "id": "439e5f9ed3159bd826529d8ae5bd1536903f",
+      "file": "graphs/trace-0100.json.gz",
+      "sha256": "8031bc4930d1be48599456380b5575ceb30e0234fa0c5e0db245e4f3b2ed3fa3",
+      "requests": 1177,
+      "nodes": 1611,
+      "edges": 1755,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 101,
+      "id": "43d1f727aec4d8b3f2aec42f816e7fabe193",
+      "file": "graphs/trace-0101.json.gz",
+      "sha256": "36e3f032c3e399ba625159ae54feb6ef0dba45c02d39002b12b600f37a446b86",
+      "requests": 641,
+      "nodes": 645,
+      "edges": 646,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 473
+      }
+    },
+    {
+      "ordinal": 102,
+      "id": "43eb23b676fb4a9f9bccbc568dbca0d6b352",
+      "file": "graphs/trace-0102.json.gz",
+      "sha256": "d018f736d0715992063ab01549731e61f577af6126862957ff3da6bfe0990169",
+      "requests": 23,
+      "nodes": 25,
+      "edges": 25,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 103,
+      "id": "457a7bf22f9e6961870d5b356ab2bd780fff",
+      "file": "graphs/trace-0103.json.gz",
+      "sha256": "bc850fcec5b67b23ec6b5cfa4ab36c72921d07b7793a5671f0e6e3b1539d8483",
+      "requests": 23,
+      "nodes": 25,
+      "edges": 25,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 104,
+      "id": "458bc16a2a50e993cc97c108d4d19cb9f453",
+      "file": "graphs/trace-0104.json.gz",
+      "sha256": "20231dd7165404ccc3a9b606434767f1d1eab7298c059f035e3534a265e4b713",
+      "requests": 72,
+      "nodes": 74,
+      "edges": 74,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 105,
+      "id": "46350c0355fa3f1922abb20cf7f5724bd7cd",
+      "file": "graphs/trace-0105.json.gz",
+      "sha256": "b5241b98d2f96045b120165cec2a4b4d81ee554539d15334e48902ff4f581170",
+      "requests": 1109,
+      "nodes": 1694,
+      "edges": 2569,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 21
+      }
+    },
+    {
+      "ordinal": 106,
+      "id": "46c7f09048fc482e94f4552b0a99a4ca5e30",
+      "file": "graphs/trace-0106.json.gz",
+      "sha256": "981229f59cfdeb225532086cd228580d597dce13e279f703dd23ba07460be619",
+      "requests": 25,
+      "nodes": 27,
+      "edges": 27,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 107,
+      "id": "471e3ed9d7e44080765f4950172ec9443476",
+      "file": "graphs/trace-0107.json.gz",
+      "sha256": "20a142068b2f3eb95ea63223f660f9e83075a948407cc13ef12eeba6442302ee",
+      "requests": 41,
+      "nodes": 46,
+      "edges": 48,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 108,
+      "id": "476c26ca73449a2c6bf284d0082765620665",
+      "file": "graphs/trace-0108.json.gz",
+      "sha256": "4533bc5f5bf4e459a219960e61f95a8ac143f06131d2ebc35cfa9b1da0a8d9ee",
+      "requests": 33,
+      "nodes": 35,
+      "edges": 35,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 109,
+      "id": "47a89e30bcdf1bc8002a026ad7ebfc914766",
+      "file": "graphs/trace-0109.json.gz",
+      "sha256": "de3a569cc965fd29a3f6c2084cb8c915eb35bf8b1dc0bd6e0963872198693cc7",
+      "requests": 20,
+      "nodes": 22,
+      "edges": 22,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 110,
+      "id": "48f9644a9b17cade09142b3d8f964bea35be",
+      "file": "graphs/trace-0110.json.gz",
+      "sha256": "1919d4dee3e19bbb93add0385eed68ff4b5d209e03255787460c4fd66b96c791",
+      "requests": 80,
+      "nodes": 93,
+      "edges": 98,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 111,
+      "id": "4b433e21f63822412e0f27d5473da9ea1322",
+      "file": "graphs/trace-0111.json.gz",
+      "sha256": "3e8d6fe042df36e9f4cdd663d40752d52493264f79a425cb2b981048ef6ca451",
+      "requests": 2185,
+      "nodes": 2261,
+      "edges": 2300,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 41,
+        "nonpositive_original_output": 2
+      }
+    },
+    {
+      "ordinal": 112,
+      "id": "4b5b64c7c1aa215a5177db1a78083cccce9d",
+      "file": "graphs/trace-0112.json.gz",
+      "sha256": "88977733d144b4e36ae51d8869620a4dad5148ad734ddd1102111b4331e1c556",
+      "requests": 92,
+      "nodes": 94,
+      "edges": 93,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 28
+      }
+    },
+    {
+      "ordinal": 113,
+      "id": "4b88101f5ed7507b73138a73dfbf55f972de",
+      "file": "graphs/trace-0113.json.gz",
+      "sha256": "ba5c8b28cab06200e34b296a036e9dbe571973497f03266f05dfe3bb7e79d393",
+      "requests": 60,
+      "nodes": 66,
+      "edges": 68,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 17
+      }
+    },
+    {
+      "ordinal": 114,
+      "id": "4ba38d0b213f0aeab695e16da9c91635a817",
+      "file": "graphs/trace-0114.json.gz",
+      "sha256": "be99fd2d2d75304f19dc50e24b7eb1a64fb224fd6b91ff57693ef76ef7f23c12",
+      "requests": 680,
+      "nodes": 697,
+      "edges": 710,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 503
+      }
+    },
+    {
+      "ordinal": 115,
+      "id": "4c7288cfa9373e0a49308bb974b43d422ab5",
+      "file": "graphs/trace-0115.json.gz",
+      "sha256": "1dc5b5df7ab54fe2f569a62440367b1d4a54dfa7f73e2bdeb1b89ae19adec306",
+      "requests": 37,
+      "nodes": 41,
+      "edges": 42,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 116,
+      "id": "4cb074e3cbf03d1709e2b44cbe575807813b",
+      "file": "graphs/trace-0116.json.gz",
+      "sha256": "b49434a4c3fc895999284aa76b5d14285ae85af754d12e5bb3ff9131a4484306",
+      "requests": 57,
+      "nodes": 77,
+      "edges": 87,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 117,
+      "id": "4cccee1943ddca3e762d4425fd9fbd3a858a",
+      "file": "graphs/trace-0117.json.gz",
+      "sha256": "ac2af1a301de1d202b92597e572d000adb4c71ed4260de7bca19ee5f4040731b",
+      "requests": 59,
+      "nodes": 61,
+      "edges": 61,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 118,
+      "id": "4dbd24a9e3ac2103166bac86017ffb696394",
+      "file": "graphs/trace-0118.json.gz",
+      "sha256": "52b77aa59cc77d37cdb083c9b65253c4613c3d379d210c957ae6012e48a75aed",
+      "requests": 35,
+      "nodes": 37,
+      "edges": 37,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 119,
+      "id": "4dcd9742e24aa2939887e7b24aaa58e4215a",
+      "file": "graphs/trace-0119.json.gz",
+      "sha256": "7438f3e4058eb7ae82abb945df204cab00f75a8a57d216ae5143be669d02cb31",
+      "requests": 46,
+      "nodes": 48,
+      "edges": 47,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 120,
+      "id": "4dcf5b2627786f87d5f1badf0ccd6e0f6848",
+      "file": "graphs/trace-0120.json.gz",
+      "sha256": "ac0f21e9df7c4a57d64a0560f831ef3143628d092223730f173b6f372afb9646",
+      "requests": 495,
+      "nodes": 561,
+      "edges": 641,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 310
+      }
+    },
+    {
+      "ordinal": 121,
+      "id": "4e687509d3c9c0afa7cc8b884d120eeb0d79",
+      "file": "graphs/trace-0121.json.gz",
+      "sha256": "4346eb310128d272d5456298730c2d65db9a631e04a849c453624e6bff53c4c4",
+      "requests": 594,
+      "nodes": 610,
+      "edges": 618,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 340
+      }
+    },
+    {
+      "ordinal": 122,
+      "id": "4f6988943c04756b546e21ca5be6bed67991",
+      "file": "graphs/trace-0122.json.gz",
+      "sha256": "40d439f3e3f4b059548fe7ce93ac37f4695c14d763b34ef5d0b721a2f6434c83",
+      "requests": 115,
+      "nodes": 129,
+      "edges": 133,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 26
+      }
+    },
+    {
+      "ordinal": 123,
+      "id": "4f982e145c75a42e31f669f1b91a4617ee50",
+      "file": "graphs/trace-0123.json.gz",
+      "sha256": "b8a1a1d1fb1baf39c823018f077cb9e07ec58826e4375810a868954fdd6516f7",
+      "requests": 158,
+      "nodes": 164,
+      "edges": 168,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 27
+      }
+    },
+    {
+      "ordinal": 124,
+      "id": "509ad65c576a007df9c0cf1e9863874da21d",
+      "file": "graphs/trace-0124.json.gz",
+      "sha256": "6f00300c7420c00364eef17fe2a610d152fc48d2055243129b4863e6ed05eb1b",
+      "requests": 947,
+      "nodes": 1356,
+      "edges": 1704,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 71
+      }
+    },
+    {
+      "ordinal": 125,
+      "id": "515e43cbf9a646bb3e6489bd78f1bf1b361a",
+      "file": "graphs/trace-0125.json.gz",
+      "sha256": "76910f2a8311167bae6720953ea0998f7476fc07866b8bab1f748804a09f2923",
+      "requests": 25,
+      "nodes": 27,
+      "edges": 27,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 126,
+      "id": "524727c36b5459a9c58418e4db0ce22c2661",
+      "file": "graphs/trace-0126.json.gz",
+      "sha256": "ed8d5d7f8f41266fe5b0c0b0d0760f55c6bd1ef2b6a20f22a6143f5136a50842",
+      "requests": 56,
+      "nodes": 59,
+      "edges": 59,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 36
+      }
+    },
+    {
+      "ordinal": 127,
+      "id": "526f242b0f14fa34da24eb7346123c5025cd",
+      "file": "graphs/trace-0127.json.gz",
+      "sha256": "49978649ebf962b036a5250eb07a7db3e885964e2afa19360051ed85d5351a5b",
+      "requests": 39,
+      "nodes": 42,
+      "edges": 43,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 128,
+      "id": "528995cdde1ebf15ccf0b79aec42dba31ce2",
+      "file": "graphs/trace-0128.json.gz",
+      "sha256": "dc32826d7d4397c85d77232e15925bfe5397c44387bf3c6872381f13e07e0961",
+      "requests": 24,
+      "nodes": 27,
+      "edges": 28,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 129,
+      "id": "5362c8854cfcd4e9b8a816230195741db50b",
+      "file": "graphs/trace-0129.json.gz",
+      "sha256": "60147b05bdd04eab5325b8098e3961e6b0689ac752cbcbee545972d0025b989d",
+      "requests": 24,
+      "nodes": 26,
+      "edges": 26,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 130,
+      "id": "53caf6ae9c459b2fd1933358f4e418bde61b",
+      "file": "graphs/trace-0130.json.gz",
+      "sha256": "c00edf9d6393fa22422e583c69ea49d0868b9f0fb2ab7bbe58d3b1c5063cd363",
+      "requests": 37,
+      "nodes": 40,
+      "edges": 40,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 131,
+      "id": "55585e80d717eb04ce0a145395cbcaa15f27",
+      "file": "graphs/trace-0131.json.gz",
+      "sha256": "e626af7683007905ca4589749b4ecd499f9b79eee5a52e7f7750df8b4e6e31eb",
+      "requests": 283,
+      "nodes": 287,
+      "edges": 288,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 190
+      }
+    },
+    {
+      "ordinal": 132,
+      "id": "5574c0b4f3781f347f747d6d0a85441d51ba",
+      "file": "graphs/trace-0132.json.gz",
+      "sha256": "88b70ed635b2455286174ba7df09157a80dea212732c45cb210878106e312da9",
+      "requests": 107,
+      "nodes": 112,
+      "edges": 113,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 27
+      }
+    },
+    {
+      "ordinal": 133,
+      "id": "557810b129b9cb3e7402235470567c4e4dc0",
+      "file": "graphs/trace-0133.json.gz",
+      "sha256": "e2a965ea947503b9a86899e7897da8a20a38ea17e11e4bc5689a45abca48117f",
+      "requests": 20,
+      "nodes": 22,
+      "edges": 22,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 134,
+      "id": "557f96e1c557baa7724b7bdfd13c48cce434",
+      "file": "graphs/trace-0134.json.gz",
+      "sha256": "44c860fd6ee89ef88682eb5fca5418519cf25d5709d1ce4cdb04e20dad488c54",
+      "requests": 39,
+      "nodes": 52,
+      "edges": 58,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 135,
+      "id": "55a0906aeb5c8d3b40e7ddc4c61999d1eac4",
+      "file": "graphs/trace-0135.json.gz",
+      "sha256": "4f315c06a752a63453bb3e93420aafc93778fc5a233eced0d79b0a883a5330e4",
+      "requests": 75,
+      "nodes": 83,
+      "edges": 87,
+      "eligible": false,
+      "exclusion_counts": {
+        "nonpositive_original_output": 4,
+        "input_plus_original_output_over_native": 12
+      }
+    },
+    {
+      "ordinal": 136,
+      "id": "578354185933aedcdc6c17fbfbfcfb48876b",
+      "file": "graphs/trace-0136.json.gz",
+      "sha256": "fbf0187e822992b401503b34f09309da1e4c8fd55734d675b4e59b3f778bbe71",
+      "requests": 1102,
+      "nodes": 1457,
+      "edges": 1732,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 86
+      }
+    },
+    {
+      "ordinal": 137,
+      "id": "57f2a77e2d331c0bd73b6fcf3157d48b4190",
+      "file": "graphs/trace-0137.json.gz",
+      "sha256": "fe9f1dd5a9ec29ca3209c12952ef9e4c9d6370dab4ad120c770df4393428eef0",
+      "requests": 2145,
+      "nodes": 2215,
+      "edges": 2245,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 751
+      }
+    },
+    {
+      "ordinal": 138,
+      "id": "58df1d60a757e733f6a572d720e17dabd505",
+      "file": "graphs/trace-0138.json.gz",
+      "sha256": "a9bd1d52c8224e6887e4961efe254ee5a2caa25845427677dfdd727b62406d0e",
+      "requests": 202,
+      "nodes": 208,
+      "edges": 210,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 139,
+      "id": "5a9a76f59fdf426aa787299972bd5241209e",
+      "file": "graphs/trace-0139.json.gz",
+      "sha256": "a9d322500aeece7100941a83ad842e6b2cd53b358f26b10bdd50eb00e818c4f8",
+      "requests": 794,
+      "nodes": 810,
+      "edges": 824,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 635
+      }
+    },
+    {
+      "ordinal": 140,
+      "id": "5b6e131844fbcb4a57f8cf516831dc679004",
+      "file": "graphs/trace-0140.json.gz",
+      "sha256": "9ecf15a7a0140ca139991f5ec333381c9e7270a0a37551d7335611f710200a5c",
+      "requests": 4114,
+      "nodes": 4427,
+      "edges": 5082,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 2314,
+        "nonpositive_original_output": 1
+      }
+    },
+    {
+      "ordinal": 141,
+      "id": "5bb55882afb8a5ef18dea87812024f0cf441",
+      "file": "graphs/trace-0141.json.gz",
+      "sha256": "5c74d5c8f9b57c8d0913e304db8d8ec626753fc40f63ac7106cb47d7305c339a",
+      "requests": 174,
+      "nodes": 182,
+      "edges": 184,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 69
+      }
+    },
+    {
+      "ordinal": 142,
+      "id": "5c5e408b76e5e22747853915f67be3c491a4",
+      "file": "graphs/trace-0142.json.gz",
+      "sha256": "8a63675b1096edf5282ff869d4f24adaaaabfb76428709a883e79f7ad802f5fb",
+      "requests": 24,
+      "nodes": 26,
+      "edges": 25,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 143,
+      "id": "5ca97cc975a39a898d775b63881b22fe178e",
+      "file": "graphs/trace-0143.json.gz",
+      "sha256": "b48cde5df72c5373d07c149f1f15c1ee4dac109988b178efb0027a28b0fe0afa",
+      "requests": 67,
+      "nodes": 69,
+      "edges": 69,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 144,
+      "id": "5cbd632dae8626a5743d4a3ce38bd74ff9dc",
+      "file": "graphs/trace-0144.json.gz",
+      "sha256": "807de9c648f7400c0ad0824915398ed2b02faeed6d42b84c3e46f5ec8cfe5261",
+      "requests": 646,
+      "nodes": 1006,
+      "edges": 1279,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 25
+      }
+    },
+    {
+      "ordinal": 145,
+      "id": "5d0050ea4e9604db7d3244237a8065e15def",
+      "file": "graphs/trace-0145.json.gz",
+      "sha256": "cceb918f4da08adce740621cd4e6b4be2a0e9ad0d52865725affece7138a82fc",
+      "requests": 137,
+      "nodes": 148,
+      "edges": 151,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 62
+      }
+    },
+    {
+      "ordinal": 146,
+      "id": "5d69b5bc9f47a348d1bcea4e584466876ba1",
+      "file": "graphs/trace-0146.json.gz",
+      "sha256": "17231caacca879284abf9c37514cf0534d67d03e3b944883a427c3d94421d1b3",
+      "requests": 62,
+      "nodes": 64,
+      "edges": 63,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 147,
+      "id": "5d7e313e1d6839e48cc1f27d00f3ce9bae96",
+      "file": "graphs/trace-0147.json.gz",
+      "sha256": "22554aa3eed75bc867a10cb226163bc537ac0d9b0c05ace89aaa2a6b5b6d3e67",
+      "requests": 456,
+      "nodes": 477,
+      "edges": 486,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 71
+      }
+    },
+    {
+      "ordinal": 148,
+      "id": "5df1df5ca50cef4a3c01d7b3e281e2c852f1",
+      "file": "graphs/trace-0148.json.gz",
+      "sha256": "56e4950e35172bf0314d90e6edfe80a315603bf4e6f199532a5c20741fba57f5",
+      "requests": 26,
+      "nodes": 31,
+      "edges": 30,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 18
+      }
+    },
+    {
+      "ordinal": 149,
+      "id": "5ed3de2b572d237576f034af300c1a1f65d3",
+      "file": "graphs/trace-0149.json.gz",
+      "sha256": "ed51d0d54611664712e6f9980cee479136a6e8cb1044b05fb16984d4df89626e",
+      "requests": 475,
+      "nodes": 713,
+      "edges": 884,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 6
+      }
+    },
+    {
+      "ordinal": 150,
+      "id": "5fc70a9165e6a1fd4bfd1add7ef5452205b2",
+      "file": "graphs/trace-0150.json.gz",
+      "sha256": "22a0fc63cd3c0ae8038360f342f57d18911dd9f718d0d4005b75bba6f3660b1d",
+      "requests": 829,
+      "nodes": 1386,
+      "edges": 1773,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 86
+      }
+    },
+    {
+      "ordinal": 151,
+      "id": "5fc8495d01a2ad301e8ca7879579f2529029",
+      "file": "graphs/trace-0151.json.gz",
+      "sha256": "5bca3ff8e117c88bceb7a75b02aab1b807f72dc9eefd38e66cc828eaa5b6e4de",
+      "requests": 1379,
+      "nodes": 1884,
+      "edges": 2413,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 363
+      }
+    },
+    {
+      "ordinal": 152,
+      "id": "61234a522253a302eb1df61c3a128797693a",
+      "file": "graphs/trace-0152.json.gz",
+      "sha256": "25eb28e8381ca52871946218ae0960c8b1eb0bc8e942bf5818ef6a10d67b4eba",
+      "requests": 24,
+      "nodes": 26,
+      "edges": 25,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 153,
+      "id": "61962299108912449a53f411ed3cf2d1c013",
+      "file": "graphs/trace-0153.json.gz",
+      "sha256": "2007d03e55286d92eff5dc5e13d3edcb83740042bc3cf020f034fa2abc54a17b",
+      "requests": 144,
+      "nodes": 158,
+      "edges": 165,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 154,
+      "id": "61c4d4d16f2ff84b31dc5970560c55d07dc7",
+      "file": "graphs/trace-0154.json.gz",
+      "sha256": "aaea5bce24a33d45511bd5c4a10edd5089c48af79b5be254a9c6cdc7c36b82b8",
+      "requests": 1569,
+      "nodes": 1615,
+      "edges": 1664,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 1133
+      }
+    },
+    {
+      "ordinal": 155,
+      "id": "61e3eb63c3a5bb497d6857c036d11e1d225d",
+      "file": "graphs/trace-0155.json.gz",
+      "sha256": "7f85fc7aad3f010d93f10cef2ab9f0eadce4c9077d9cbef6f26c12afaf01b298",
+      "requests": 133,
+      "nodes": 151,
+      "edges": 159,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 53
+      }
+    },
+    {
+      "ordinal": 156,
+      "id": "62378a8a0d0bdde1ebd85f5dd60a43cd8110",
+      "file": "graphs/trace-0156.json.gz",
+      "sha256": "6ad88f8da98490db3ce788d94137977e61114f3d0bf4f1bbca40b1f7f55803df",
+      "requests": 61,
+      "nodes": 63,
+      "edges": 63,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 157,
+      "id": "6290f01dc7b4d93637bbb1da2a7130a9efd2",
+      "file": "graphs/trace-0157.json.gz",
+      "sha256": "5a0e32d0cf57b1ecd80afb95ed27867917bb0b6d8a021c295058d4fbc8125c36",
+      "requests": 73,
+      "nodes": 80,
+      "edges": 82,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 158,
+      "id": "631738ac31321409f3a8de750fd5cd0ea334",
+      "file": "graphs/trace-0158.json.gz",
+      "sha256": "41ca01948b270428332da87f41bdbbc258b48c284eee91d8e3293c7f79a2257e",
+      "requests": 2466,
+      "nodes": 3274,
+      "edges": 3834,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 430,
+        "nonpositive_original_output": 1
+      }
+    },
+    {
+      "ordinal": 159,
+      "id": "6359dd402eb0e2361bf439699c52f5cfea38",
+      "file": "graphs/trace-0159.json.gz",
+      "sha256": "d7fd58581cb06e4fd5504574788de79e55a219b3056eedc6f652ef3d844fecaa",
+      "requests": 502,
+      "nodes": 511,
+      "edges": 514,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 313
+      }
+    },
+    {
+      "ordinal": 160,
+      "id": "63d3960fcc384388d5e7e4df8287cd1be081",
+      "file": "graphs/trace-0160.json.gz",
+      "sha256": "84f86baf6af968c3b5162c1178d3540cab5861adc10855dca005b48b5eec8d8d",
+      "requests": 135,
+      "nodes": 154,
+      "edges": 168,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 161,
+      "id": "6461675d6680680544f3a15eff53f5de2fdb",
+      "file": "graphs/trace-0161.json.gz",
+      "sha256": "a559ec23f348488d5ebece5c3bc00db01051c3778a2b96ee79b6e8dfe8f9f777",
+      "requests": 432,
+      "nodes": 531,
+      "edges": 595,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 251
+      }
+    },
+    {
+      "ordinal": 162,
+      "id": "650af4de4067473b06ccc7b612b6e46d0251",
+      "file": "graphs/trace-0162.json.gz",
+      "sha256": "4b4bde69d9f3c550639a243b94e81c80ba1b405d611bf8fcbc1c54096bc94a9c",
+      "requests": 157,
+      "nodes": 165,
+      "edges": 170,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 74
+      }
+    },
+    {
+      "ordinal": 163,
+      "id": "65c7b96990e2e7f206a2c01ed90474f56c57",
+      "file": "graphs/trace-0163.json.gz",
+      "sha256": "d9940e80158ae173a197a8bf2a0963f0c8df83103fbf604923641408a59862f4",
+      "requests": 233,
+      "nodes": 244,
+      "edges": 255,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 38
+      }
+    },
+    {
+      "ordinal": 164,
+      "id": "65e68541af1a7d2427b660ff82d4e100583d",
+      "file": "graphs/trace-0164.json.gz",
+      "sha256": "43837fbb8074ae08777e279f651774b71361dde68bd3d73482d761bc22af87b7",
+      "requests": 218,
+      "nodes": 326,
+      "edges": 393,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 165,
+      "id": "6657d5450178b53a85dc1ce60641bc6a289d",
+      "file": "graphs/trace-0165.json.gz",
+      "sha256": "20c2aa0d08abb4d8f87edf85794ed8c6809138445e341fb63fb4b2f9423ad965",
+      "requests": 27,
+      "nodes": 30,
+      "edges": 30,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 166,
+      "id": "68156cf21f13cdb9f9caef5fbb95cafef6c5",
+      "file": "graphs/trace-0166.json.gz",
+      "sha256": "e537a582988d335412a1c94941dadf9d8736429868d1605a644de9cab671213c",
+      "requests": 763,
+      "nodes": 778,
+      "edges": 791,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 590
+      }
+    },
+    {
+      "ordinal": 167,
+      "id": "68264e5ae56c9fc98128957cc5905b525b02",
+      "file": "graphs/trace-0167.json.gz",
+      "sha256": "8460ff95acee6c775cc3b92e0bec386c77c17fdf4a4436d272514b5a5ee102c2",
+      "requests": 110,
+      "nodes": 113,
+      "edges": 114,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 14
+      }
+    },
+    {
+      "ordinal": 168,
+      "id": "68309c98b493f2ec4584da82f72709bc4f4e",
+      "file": "graphs/trace-0168.json.gz",
+      "sha256": "e7eeea8eeb8b0506c93039352b528d86b50559f6b4a8bedab24af6adffef48b6",
+      "requests": 190,
+      "nodes": 196,
+      "edges": 196,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 118
+      }
+    },
+    {
+      "ordinal": 169,
+      "id": "6a24d0277a28e652b9e10c05478a314fa2c2",
+      "file": "graphs/trace-0169.json.gz",
+      "sha256": "12400688d8367fb83c87a7513a29e861170a506321e404d672dfc83112c5de30",
+      "requests": 163,
+      "nodes": 166,
+      "edges": 167,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 91
+      }
+    },
+    {
+      "ordinal": 170,
+      "id": "6a66ece7b14e61912eb266be794a6bf62faf",
+      "file": "graphs/trace-0170.json.gz",
+      "sha256": "5735840217383bc42ebac89b461c8af31f274d81cc9e6b332c06d06f93a31d74",
+      "requests": 61,
+      "nodes": 70,
+      "edges": 73,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 171,
+      "id": "6aebbf9d43cbcbc83ed16e1959c7cc16bff4",
+      "file": "graphs/trace-0171.json.gz",
+      "sha256": "3b15025a365fa314ab4e00ec9ffcb75c3dd769e5f894558d3bc441569a0ffbcb",
+      "requests": 50,
+      "nodes": 52,
+      "edges": 52,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 172,
+      "id": "6c6be4bc5a49a5d1062b8becdbf188480843",
+      "file": "graphs/trace-0172.json.gz",
+      "sha256": "f4cabbd4c55ce281ac64c3fb2eccb65e7a938aa441328d471f450cbe0158e72c",
+      "requests": 201,
+      "nodes": 214,
+      "edges": 220,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 14
+      }
+    },
+    {
+      "ordinal": 173,
+      "id": "6d5c6b957d5f634a7f820ddff7389e161def",
+      "file": "graphs/trace-0173.json.gz",
+      "sha256": "3a0db2c82ded52cf3adba63eb8b71bb809f61337953fc5edac31b65c881a5db8",
+      "requests": 36,
+      "nodes": 38,
+      "edges": 37,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 174,
+      "id": "6ec3296ff5a1f4f0ed4507093863aa53a4cc",
+      "file": "graphs/trace-0174.json.gz",
+      "sha256": "4221008368c7510c39f2d9ae0d7dbb7ffaa6417c9e266a35e9319e690ac306d5",
+      "requests": 316,
+      "nodes": 350,
+      "edges": 366,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 51
+      }
+    },
+    {
+      "ordinal": 175,
+      "id": "6ec364366536cd218cfa078d299cf8846a18",
+      "file": "graphs/trace-0175.json.gz",
+      "sha256": "bfadf6b6736c7a54cdc39cd12729824bfb6fda1ee5695c8e280e83356929c84b",
+      "requests": 141,
+      "nodes": 157,
+      "edges": 168,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 176,
+      "id": "6ee1a1c04de8195b46317d1c135db805ce1f",
+      "file": "graphs/trace-0176.json.gz",
+      "sha256": "79df64854d00af61de93449366ae55489c1dc19cdd0c6a23478cb33e1cf93170",
+      "requests": 581,
+      "nodes": 599,
+      "edges": 605,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 268
+      }
+    },
+    {
+      "ordinal": 177,
+      "id": "6f1e16774e85dcceb24661f4767c28659a78",
+      "file": "graphs/trace-0177.json.gz",
+      "sha256": "b5a6e29dcc0d38e753f2eed400a22af12769836e32aa4b02b3ba58ac5c1b9752",
+      "requests": 73,
+      "nodes": 75,
+      "edges": 75,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 11
+      }
+    },
+    {
+      "ordinal": 178,
+      "id": "706c0abaae61a8e9c2b182672a4527222b02",
+      "file": "graphs/trace-0178.json.gz",
+      "sha256": "4071a7163e456072be021bbd8724b3521c4ccf6c4e256ed9d7f8648bc1f5fde2",
+      "requests": 281,
+      "nodes": 284,
+      "edges": 284,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 138
+      }
+    },
+    {
+      "ordinal": 179,
+      "id": "716b713429c25abc906c9fe185ebb4a7d60c",
+      "file": "graphs/trace-0179.json.gz",
+      "sha256": "fc95e6f21bd0537bbcecdb97cc39f0c7d103fa80a6556931064b64b4ce93920c",
+      "requests": 61,
+      "nodes": 64,
+      "edges": 64,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 180,
+      "id": "719e271b50ec1443c53027511e386dc068dc",
+      "file": "graphs/trace-0180.json.gz",
+      "sha256": "170cdc3a8c0bc204feecbfd6c4c1ce7c0d92ed9ea73740f25ef5f6498cd16b28",
+      "requests": 33,
+      "nodes": 36,
+      "edges": 37,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 181,
+      "id": "72d021d543c045e303c44b3c478f626cd21b",
+      "file": "graphs/trace-0181.json.gz",
+      "sha256": "4853866490cb094c839406b98b834de71825dbe865f4ea4c6a90310b627ddd2a",
+      "requests": 21,
+      "nodes": 26,
+      "edges": 25,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 182,
+      "id": "748b75ff61b2e460c3a0da7db15be271afa0",
+      "file": "graphs/trace-0182.json.gz",
+      "sha256": "8b8cdd35c02becccf0bb5abbae672edb4c9188dd38f034fd2b771bdd878b961e",
+      "requests": 1896,
+      "nodes": 1941,
+      "edges": 1973,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 1136
+      }
+    },
+    {
+      "ordinal": 183,
+      "id": "7498029bdea4c18e5572e1e616fa9dff6068",
+      "file": "graphs/trace-0183.json.gz",
+      "sha256": "0c770e48361082496aced716faff621526116e93c8466522fd23ae190c8bba7e",
+      "requests": 441,
+      "nodes": 467,
+      "edges": 480,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 148
+      }
+    },
+    {
+      "ordinal": 184,
+      "id": "751372c9b44c0c709e564dc0c77c7942b841",
+      "file": "graphs/trace-0184.json.gz",
+      "sha256": "dd77d3c4fcf9b0c1769c76b31613c5bbdd3e2a83a3f322f89eedb7198423e03a",
+      "requests": 47,
+      "nodes": 50,
+      "edges": 50,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 185,
+      "id": "751fbb2089c7c4303f3ed241f3a7a27a3f2c",
+      "file": "graphs/trace-0185.json.gz",
+      "sha256": "de8d3d4f65cf7842e549db563961a64f58aab70cd063b5203f4c95ac5474f981",
+      "requests": 28,
+      "nodes": 39,
+      "edges": 52,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 186,
+      "id": "7577f2dd2a138934eb22250db3db75dfd622",
+      "file": "graphs/trace-0186.json.gz",
+      "sha256": "1b2af8cf5e67621c854147502be368027745e7a505d65a3e55e94b1de7d72ef3",
+      "requests": 86,
+      "nodes": 97,
+      "edges": 101,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 10
+      }
+    },
+    {
+      "ordinal": 187,
+      "id": "768086c44de172b3719b40f29aec56303892",
+      "file": "graphs/trace-0187.json.gz",
+      "sha256": "c44ad24279271950a7b24753bdb61e651ff71a7e67638c894194048ba5b4e0f6",
+      "requests": 25,
+      "nodes": 31,
+      "edges": 34,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 188,
+      "id": "7754cd1191c469354df23c7d4e9de242f7cb",
+      "file": "graphs/trace-0188.json.gz",
+      "sha256": "47473b8beb81d8e81064c468af899225087eb0457b9374d9416a8a0d771ef52f",
+      "requests": 65,
+      "nodes": 68,
+      "edges": 69,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 30
+      }
+    },
+    {
+      "ordinal": 189,
+      "id": "77cfef0760bda37fb6f8829cebd9a7871aa5",
+      "file": "graphs/trace-0189.json.gz",
+      "sha256": "ea41fb10d8025d19de179b892448b02ea0c84b14b69f642f3c16dea0972175f1",
+      "requests": 70,
+      "nodes": 75,
+      "edges": 76,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 190,
+      "id": "785073384dac6cfe57bb3c8338f6c6b9a534",
+      "file": "graphs/trace-0190.json.gz",
+      "sha256": "ddf728a17c7a6c2608228bbbf99461cd37a771d9e61c26c52e6d9e6aa441e419",
+      "requests": 61,
+      "nodes": 64,
+      "edges": 65,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 191,
+      "id": "786fc2864e590a1a8f57c01636868c677919",
+      "file": "graphs/trace-0191.json.gz",
+      "sha256": "08c6871450c35132729f1fa1491216c32500055f901c4416b29cf682f7074674",
+      "requests": 69,
+      "nodes": 71,
+      "edges": 71,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 192,
+      "id": "7876a142592adb1fa7263e9fb602cd0705ff",
+      "file": "graphs/trace-0192.json.gz",
+      "sha256": "99edbe3bb19cf987d9a3de39c93b06d591a9f25e824713ce663e0fcac2ee9c3b",
+      "requests": 282,
+      "nodes": 287,
+      "edges": 287,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 193,
+      "id": "788b53058348a00baa750991d084e2cfad40",
+      "file": "graphs/trace-0193.json.gz",
+      "sha256": "0c66a3fe6e7aadd263e2d0100e0130b6cba84d1a7986b1e5ca988ce84b735714",
+      "requests": 192,
+      "nodes": 257,
+      "edges": 366,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 194,
+      "id": "78a2592ce5ae01ebdd14aa13e1a4ae7bf620",
+      "file": "graphs/trace-0194.json.gz",
+      "sha256": "f4dd2e539019510092d682bf822840c1c253dfdde5677a0ab53c60501e185127",
+      "requests": 70,
+      "nodes": 73,
+      "edges": 74,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 195,
+      "id": "79ea3049f1c4977e9457ffc2feeae309e24b",
+      "file": "graphs/trace-0195.json.gz",
+      "sha256": "65a3c13b25b43694dbed4a5316af5503de7167eb042c9f19e7bb2c410789d7d2",
+      "requests": 25,
+      "nodes": 27,
+      "edges": 27,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 196,
+      "id": "7b962f1dde638a046d1ce381c550fd26e664",
+      "file": "graphs/trace-0196.json.gz",
+      "sha256": "c2b80e02b918cdab6ba038cfab3da675ce3aa8df6954f02a9948f806c1b84ace",
+      "requests": 32,
+      "nodes": 34,
+      "edges": 34,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 197,
+      "id": "7c3ee75e6c6f002866274113bf220386fecb",
+      "file": "graphs/trace-0197.json.gz",
+      "sha256": "b700b67594f3b0cfbd98dd9cbc40a6804b373a472f515b92dcd4cb8e5589f590",
+      "requests": 78,
+      "nodes": 83,
+      "edges": 85,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 27
+      }
+    },
+    {
+      "ordinal": 198,
+      "id": "7cd243f492d78f2957b1f8d41e68a82b03bf",
+      "file": "graphs/trace-0198.json.gz",
+      "sha256": "bb86c09ed74e6fccc0189167fcf459ef91b15cb43fe24c24566ef9b5efdf713a",
+      "requests": 100,
+      "nodes": 110,
+      "edges": 114,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 199,
+      "id": "7e1d737e310877f906f911238c378c39fd0e",
+      "file": "graphs/trace-0199.json.gz",
+      "sha256": "a62316a42d76ecdf3dfeb18ba22dc4d1b18ecc5f44e557e3d54759746384e51a",
+      "requests": 445,
+      "nodes": 457,
+      "edges": 464,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 202,
+        "nonpositive_original_output": 1
+      }
+    },
+    {
+      "ordinal": 200,
+      "id": "7e370a371b3de565f62dd133bd9e496947ac",
+      "file": "graphs/trace-0200.json.gz",
+      "sha256": "5d1311d2653fa9d7c5093bd39f31bb3e25b4b6ab1d3b85243c0cc29656b1e043",
+      "requests": 25,
+      "nodes": 28,
+      "edges": 29,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 201,
+      "id": "7e6f3a869f85c4774c84d9ee8b6137a758cc",
+      "file": "graphs/trace-0201.json.gz",
+      "sha256": "49a02ae17b9eb2bab9280a18ace2e407a79a4c3e04f1efa2b474dbde3a262c01",
+      "requests": 21,
+      "nodes": 23,
+      "edges": 23,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 202,
+      "id": "7f37c31038bfac2d3330fdc6a820a0c81f2e",
+      "file": "graphs/trace-0202.json.gz",
+      "sha256": "2729acedc9bbb20a59142172877a4d6616837880381f56cda22e949495bbbd9d",
+      "requests": 125,
+      "nodes": 130,
+      "edges": 131,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 72
+      }
+    },
+    {
+      "ordinal": 203,
+      "id": "7faf6e11ec2769f1f15ea43625155f9547a8",
+      "file": "graphs/trace-0203.json.gz",
+      "sha256": "3388feef36c1ae80e0e22536e7c564dfab36e0094ccda2ed2a5ec1e79f1bd166",
+      "requests": 409,
+      "nodes": 491,
+      "edges": 581,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 99
+      }
+    },
+    {
+      "ordinal": 204,
+      "id": "7ff48bb238572dba164f441fc274d0cb6e52",
+      "file": "graphs/trace-0204.json.gz",
+      "sha256": "aa08ccb7ae6e8ae10335afee2ee736f55347bcafab4c1484ffa8e56cfb8ddf88",
+      "requests": 499,
+      "nodes": 520,
+      "edges": 541,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 288
+      }
+    },
+    {
+      "ordinal": 205,
+      "id": "806f8753ed1ccc4149dd99aeaacc67bc5f40",
+      "file": "graphs/trace-0205.json.gz",
+      "sha256": "cd748906da099cf86f1c7cd5e1e4cd6ef021a79d62cb0d2c5400fe168046d765",
+      "requests": 50,
+      "nodes": 59,
+      "edges": 66,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 206,
+      "id": "813ad2defd2919427d44530b29d11d89e2fa",
+      "file": "graphs/trace-0206.json.gz",
+      "sha256": "9214a4a4f8fa6ac4308aae11d7321d5f75084e17732ae69cd2eb2c50f2e13c4d",
+      "requests": 272,
+      "nodes": 284,
+      "edges": 289,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 189
+      }
+    },
+    {
+      "ordinal": 207,
+      "id": "81f59ffc999a333192d441f1a1d8ec21096a",
+      "file": "graphs/trace-0207.json.gz",
+      "sha256": "8c7e2a73bd2a240138dcd238848ad6252bc08831de3827151a2e9bfc1c85eb28",
+      "requests": 447,
+      "nodes": 456,
+      "edges": 459,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 250
+      }
+    },
+    {
+      "ordinal": 208,
+      "id": "81fad784ca8c3f4136179dc73184409d21a2",
+      "file": "graphs/trace-0208.json.gz",
+      "sha256": "17b5a581e7fb006e0a7e4c5190bede0465f6c884cb81219b4183c31c344c0838",
+      "requests": 507,
+      "nodes": 531,
+      "edges": 542,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 266
+      }
+    },
+    {
+      "ordinal": 209,
+      "id": "8261fd8e44cd9d3fa44dca2efb198d7ff6c2",
+      "file": "graphs/trace-0209.json.gz",
+      "sha256": "5c9d15b58d533e382b77eeb459a23ab23bc03faf2613767e18aba30db47999c0",
+      "requests": 352,
+      "nodes": 361,
+      "edges": 365,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 172
+      }
+    },
+    {
+      "ordinal": 210,
+      "id": "82cba15c64ba6bf065188e845a44f3a0815d",
+      "file": "graphs/trace-0210.json.gz",
+      "sha256": "8c9ecf881126d09f5e76a1724fe1069b29d6b7480d548b2b1291ca0461c164b1",
+      "requests": 1089,
+      "nodes": 1111,
+      "edges": 1123,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 40
+      }
+    },
+    {
+      "ordinal": 211,
+      "id": "846f3b1d41d0bc5a85253fe29e3a22a3f8e8",
+      "file": "graphs/trace-0211.json.gz",
+      "sha256": "df0dabeac77fec725433423d8fd4f8951a3f8b7b4285f53262d0559dbb304534",
+      "requests": 38,
+      "nodes": 41,
+      "edges": 41,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 212,
+      "id": "851f59cb13c11ea3ed019b0fa39a8721a9ab",
+      "file": "graphs/trace-0212.json.gz",
+      "sha256": "a1e19339f10cb8d09bc8c0357cd6f67717019645806ff81a3366fd1c971cbd6f",
+      "requests": 397,
+      "nodes": 408,
+      "edges": 414,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 250
+      }
+    },
+    {
+      "ordinal": 213,
+      "id": "85d465fa1569228dc4a7c8bddc8f9326123d",
+      "file": "graphs/trace-0213.json.gz",
+      "sha256": "9317d3a349ac38cac40372d3e385d38af497840ca64b67f325f3881978bff2f2",
+      "requests": 65,
+      "nodes": 72,
+      "edges": 74,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 214,
+      "id": "873df670bb4cc874c04b79732390b76504b7",
+      "file": "graphs/trace-0214.json.gz",
+      "sha256": "4afc2f3bcc3921d90e4cda09012cf517362330c8c7de8a7a0e60a1f8856664b0",
+      "requests": 154,
+      "nodes": 172,
+      "edges": 182,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 75
+      }
+    },
+    {
+      "ordinal": 215,
+      "id": "89629bb87e4c39185e192ade167a8ff4092b",
+      "file": "graphs/trace-0215.json.gz",
+      "sha256": "80301118aed6992c0a919eb42fd7fabd94601e88c0efb66b16b5891add5ab3c4",
+      "requests": 202,
+      "nodes": 224,
+      "edges": 228,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 216,
+      "id": "8ab0a0892b0035b681a85c71d603caeb9e0f",
+      "file": "graphs/trace-0216.json.gz",
+      "sha256": "75cb3943422b96ec174b705f36e63c8c1d4442654e06382d0ab8d3792f63955e",
+      "requests": 97,
+      "nodes": 110,
+      "edges": 114,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 217,
+      "id": "8b4fa919eeed70e24f88f378ad22b98d2d0d",
+      "file": "graphs/trace-0217.json.gz",
+      "sha256": "9bf37d61e1606b2d97c50088f1b6e516029d401ec103f3af05048dcf7d1c50f5",
+      "requests": 101,
+      "nodes": 104,
+      "edges": 105,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 218,
+      "id": "8c0579868fbd7cd6004d92174ae9bbecc938",
+      "file": "graphs/trace-0218.json.gz",
+      "sha256": "c0410a8bb7cc8075589dfb3b285e3ed1d538c9d05b19374bd1543f19334e35a5",
+      "requests": 245,
+      "nodes": 279,
+      "edges": 295,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 18
+      }
+    },
+    {
+      "ordinal": 219,
+      "id": "8c099fe8073c296bc1f0d744fe98e3cc96b3",
+      "file": "graphs/trace-0219.json.gz",
+      "sha256": "a8cf9df3a9a75466f25ae0d32cf2ad735927b66e9de0148d3d4aa5d69b0786ca",
+      "requests": 40,
+      "nodes": 46,
+      "edges": 46,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 220,
+      "id": "8cf4650d18343401d3e292608afdcbb57926",
+      "file": "graphs/trace-0220.json.gz",
+      "sha256": "7a8c7f5338c9d9797a853097c4bccb2e2ac65b9baaf2df500536fee163f4ee2f",
+      "requests": 48,
+      "nodes": 53,
+      "edges": 54,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 2
+      }
+    },
+    {
+      "ordinal": 221,
+      "id": "8e2301f72609826ad0eb34ad324cb9ac7adc",
+      "file": "graphs/trace-0221.json.gz",
+      "sha256": "35196dae2e77c156fb554979f7b5dffd878cb17b28234ae8ce45d0882ed4be75",
+      "requests": 50,
+      "nodes": 55,
+      "edges": 57,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 12
+      }
+    },
+    {
+      "ordinal": 222,
+      "id": "8e9656e01451be8f2bfcad65595a5d48fd7a",
+      "file": "graphs/trace-0222.json.gz",
+      "sha256": "d3b40836cca7231d16cd27a3a23f5090ce99257ab12172a5e633e0a40e739fbc",
+      "requests": 34,
+      "nodes": 38,
+      "edges": 39,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 223,
+      "id": "91237fb5e1b97fcdf9c1e3b2dd60bfdde1c0",
+      "file": "graphs/trace-0223.json.gz",
+      "sha256": "a8fb44a0645af14b8855b1d9e44a1c18a8bd52277b29653ba65b9f6449060db1",
+      "requests": 25,
+      "nodes": 28,
+      "edges": 29,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 224,
+      "id": "9169b64ef67aa48f4c693d054e5872bc1eb8",
+      "file": "graphs/trace-0224.json.gz",
+      "sha256": "0c162ab0e9c28a9ee5333282b2024fcead46c047e9a3e30e9763ee784559e159",
+      "requests": 69,
+      "nodes": 72,
+      "edges": 71,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 10
+      }
+    },
+    {
+      "ordinal": 225,
+      "id": "92e0638cb6f1c2438e8b9587408c5f9ed67b",
+      "file": "graphs/trace-0225.json.gz",
+      "sha256": "6f894e458603f86c2167f339a6aaebaab868230debc69e031f6968496d9cb319",
+      "requests": 90,
+      "nodes": 95,
+      "edges": 97,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 226,
+      "id": "934f19c4ece534be577a6d43454f09e4723e",
+      "file": "graphs/trace-0226.json.gz",
+      "sha256": "293c9597a60eb389155e8aa82961ed2115776eb2bf21cb1368011f24e0c43508",
+      "requests": 53,
+      "nodes": 57,
+      "edges": 58,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 227,
+      "id": "939cd9c29484a21128e9fa58188cf85919dd",
+      "file": "graphs/trace-0227.json.gz",
+      "sha256": "e691016ae7dc83299601cfb017c736ee83b4a99eeddabdbf0aa6395f8bb812e0",
+      "requests": 73,
+      "nodes": 76,
+      "edges": 77,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 228,
+      "id": "94055207ca7ba1e62a4bdaf29652e35fdf14",
+      "file": "graphs/trace-0228.json.gz",
+      "sha256": "a4b51dec8aedf72539c959f7dd4e53665e66306c34e5e2ff151dfc3eea500c18",
+      "requests": 638,
+      "nodes": 794,
+      "edges": 936,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 132
+      }
+    },
+    {
+      "ordinal": 229,
+      "id": "94fa70f6a3f08f4260afe7713d2de2808f54",
+      "file": "graphs/trace-0229.json.gz",
+      "sha256": "dc7367d9eaf4b056ff66ef796d7a1f6440157381e9538253bc8f9c093a8153e4",
+      "requests": 80,
+      "nodes": 111,
+      "edges": 157,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 230,
+      "id": "957c75a1ea644fa66deeb8f9ca184612d3c0",
+      "file": "graphs/trace-0230.json.gz",
+      "sha256": "a2cc9f5377353502747b9b5336720df09ffdc086a11eadf712c9478974d5e33d",
+      "requests": 1141,
+      "nodes": 1397,
+      "edges": 1554,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 91
+      }
+    },
+    {
+      "ordinal": 231,
+      "id": "9709e5e7e6397448a359dcbc99c917e0e40d",
+      "file": "graphs/trace-0231.json.gz",
+      "sha256": "8256fa11c5f4e87a6bde6ff1e33399f944d6f692e8dd1268f96634316039aee1",
+      "requests": 177,
+      "nodes": 181,
+      "edges": 184,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 232,
+      "id": "979ae6377c88be0e93531cdb9632795b6a7a",
+      "file": "graphs/trace-0232.json.gz",
+      "sha256": "803f17b93d39b714c2cd17cc95e9112c954141e9040123ae846184cc7a7fc589",
+      "requests": 29,
+      "nodes": 32,
+      "edges": 33,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 233,
+      "id": "97f2984c856cec78df6e584fbc3d6d4c805a",
+      "file": "graphs/trace-0233.json.gz",
+      "sha256": "ca61d452345145f773b0edd63c26d75057193e18a25a4bb5d3f2691a3f446046",
+      "requests": 43,
+      "nodes": 51,
+      "edges": 53,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 234,
+      "id": "9806eba7c1edc2b9150138f8aad21c3d9be4",
+      "file": "graphs/trace-0234.json.gz",
+      "sha256": "32a5f0444bdcc7e83065980307c9e368247a9f071e9ca5e772cec8942e6d7e8b",
+      "requests": 79,
+      "nodes": 81,
+      "edges": 81,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 235,
+      "id": "9818ececb3adfe6094838a102661d831b228",
+      "file": "graphs/trace-0235.json.gz",
+      "sha256": "539b909e17a5d1e5b104212fa91acb30c9afaeb677397f927915990d300632b2",
+      "requests": 21,
+      "nodes": 24,
+      "edges": 24,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 236,
+      "id": "999e2abed66eaaa35d853b01bfa5c14318b5",
+      "file": "graphs/trace-0236.json.gz",
+      "sha256": "78d84ee17b72147f8fa90f03205a1683200d7ea48cefb739e4f9bafba6ed933a",
+      "requests": 53,
+      "nodes": 55,
+      "edges": 55,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 237,
+      "id": "99a5cdafdd06dc0465b165f1214f183a1129",
+      "file": "graphs/trace-0237.json.gz",
+      "sha256": "11a2a97ef4043b7ad909858bbffdaa4be38ce525d4835cf1824b1e454198c006",
+      "requests": 70,
+      "nodes": 75,
+      "edges": 76,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 238,
+      "id": "9a5417ec7f3ac6ac6581cca49055c7e52abc",
+      "file": "graphs/trace-0238.json.gz",
+      "sha256": "d8daad80e3c74b51c7d8c91bc45aed9322e6926a2124e91fbca6e3a67a4dd234",
+      "requests": 438,
+      "nodes": 483,
+      "edges": 506,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 72
+      }
+    },
+    {
+      "ordinal": 239,
+      "id": "9a7043c3f0a1f0d5c8a570523ddee7ae0b34",
+      "file": "graphs/trace-0239.json.gz",
+      "sha256": "41fb5348d974c2fa5f4e457c5365e187aac6617de4ef074eec5048e6d5f933ad",
+      "requests": 58,
+      "nodes": 64,
+      "edges": 66,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 240,
+      "id": "9a8866b8e358841abe12986b970e1ffce1ec",
+      "file": "graphs/trace-0240.json.gz",
+      "sha256": "816eb6cf998b219bca9f91e336cc622d3d0a6cc5f343bbe28bdd48dab6559745",
+      "requests": 86,
+      "nodes": 96,
+      "edges": 99,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 241,
+      "id": "9b4c7d4f454ed602b394dfd8fb1e1d06d552",
+      "file": "graphs/trace-0241.json.gz",
+      "sha256": "55eaff7e2b3ea870c9850591fa779fe337aee5d3ac6948f9c5efb8263fc8a56d",
+      "requests": 100,
+      "nodes": 105,
+      "edges": 105,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 2
+      }
+    },
+    {
+      "ordinal": 242,
+      "id": "9c5d5610e5219b7a32ccf1caddf248c181c4",
+      "file": "graphs/trace-0242.json.gz",
+      "sha256": "8af9b3558cc40eb2f943ba159655bf4397afaa78e13871c25b814d78c2ea4cb7",
+      "requests": 125,
+      "nodes": 134,
+      "edges": 138,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 243,
+      "id": "9c9b7923cb968897aba0e1168140c0c690f8",
+      "file": "graphs/trace-0243.json.gz",
+      "sha256": "59e6e28e04478ecb4c0bc5befc08d5e5d483b7ae8ada3e57cc468a85682ae252",
+      "requests": 99,
+      "nodes": 101,
+      "edges": 101,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 244,
+      "id": "9d20c96e47e16cb73b565cfc4d64e416c6ae",
+      "file": "graphs/trace-0244.json.gz",
+      "sha256": "13dc94bd261fc72601eb32cb1e07247a043d7eeaef5bb4046791b940eee39b11",
+      "requests": 249,
+      "nodes": 269,
+      "edges": 292,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 245,
+      "id": "9d511bd67ef86e954290ef5269e43903ef31",
+      "file": "graphs/trace-0245.json.gz",
+      "sha256": "76a96c170349bc46073d006ac9aad7c38fbc5d276d15e49fd82a329cc72b74c3",
+      "requests": 118,
+      "nodes": 129,
+      "edges": 132,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 4
+      }
+    },
+    {
+      "ordinal": 246,
+      "id": "9ec047754f4ddd94a59fcd0d85213d5f3b1b",
+      "file": "graphs/trace-0246.json.gz",
+      "sha256": "212967a0865211e6a50cf749b44f242850b61c28bf27905714cc86e3c561844a",
+      "requests": 21,
+      "nodes": 23,
+      "edges": 23,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 247,
+      "id": "9ffdb10e2e20a213d33882f5a5894b8e5ede",
+      "file": "graphs/trace-0247.json.gz",
+      "sha256": "55116b3a6e956fc1deacf4b59084ece0af136808d5bb44dcaae353f3b53ffdb1",
+      "requests": 27,
+      "nodes": 29,
+      "edges": 29,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 248,
+      "id": "a056a538bde9830937a99d153a52b1244ffe",
+      "file": "graphs/trace-0248.json.gz",
+      "sha256": "b0d31d9e28ad7b2d8f237cb2d541c23710ee5ef1fe7450ef875baf20d55a408c",
+      "requests": 172,
+      "nodes": 179,
+      "edges": 184,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 62
+      }
+    },
+    {
+      "ordinal": 249,
+      "id": "a0af9328a7801764f2d85204236221540430",
+      "file": "graphs/trace-0249.json.gz",
+      "sha256": "4b7703eb29ee1f8f398a0bdf113ec9b8c7a46f6c91863096fb71bcc4db715750",
+      "requests": 111,
+      "nodes": 119,
+      "edges": 120,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 250,
+      "id": "a195ca82a76d6c63b5683d5becb7097345a7",
+      "file": "graphs/trace-0250.json.gz",
+      "sha256": "f4f954a7fa1d6f6f4294052e2087ba53676786c0e84d3d7602696fad6aa0ab75",
+      "requests": 242,
+      "nodes": 249,
+      "edges": 254,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 172
+      }
+    },
+    {
+      "ordinal": 251,
+      "id": "a1c8f806f868f22e423cd1016130ef83b740",
+      "file": "graphs/trace-0251.json.gz",
+      "sha256": "4dd68659798645ec0ee010ae2441c730808861290c4a2d877a316a533393df9b",
+      "requests": 192,
+      "nodes": 205,
+      "edges": 209,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 29
+      }
+    },
+    {
+      "ordinal": 252,
+      "id": "a26302776b9ed6524bac18bdf9a9430f4170",
+      "file": "graphs/trace-0252.json.gz",
+      "sha256": "905ae3d40a443e5e79abd3c5e21388b72939dd311138ea9dddcfc9961040ffb9",
+      "requests": 261,
+      "nodes": 320,
+      "edges": 356,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 253,
+      "id": "a292f0fd4fc68448e6c7248505b80bd73d51",
+      "file": "graphs/trace-0253.json.gz",
+      "sha256": "054697d28b8ece82750dd865386cbf0b05bb894f8d4a7a34087071d7dfc32700",
+      "requests": 152,
+      "nodes": 164,
+      "edges": 169,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 70
+      }
+    },
+    {
+      "ordinal": 254,
+      "id": "a2a25745b7f9a00c8b32552b4cb4367bf3e0",
+      "file": "graphs/trace-0254.json.gz",
+      "sha256": "5b30f9dddc5a5dbf78e1dd6629f29f03900bc14e95d14e9ff0db5cf59fb0001d",
+      "requests": 386,
+      "nodes": 418,
+      "edges": 432,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 82
+      }
+    },
+    {
+      "ordinal": 255,
+      "id": "a3344328ef1674cda1018e0791fb85a839a8",
+      "file": "graphs/trace-0255.json.gz",
+      "sha256": "8891c0ff3c6fbfe0110c12f50cb660919617ae52db47c63021bcbf0d767079b6",
+      "requests": 29,
+      "nodes": 33,
+      "edges": 34,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 8
+      }
+    },
+    {
+      "ordinal": 256,
+      "id": "a3acb7e89fb41af79510cf1ecf36a703490f",
+      "file": "graphs/trace-0256.json.gz",
+      "sha256": "e6699c9c067c6d90b204e1fe04a9bb131c5e2554228e4823e107d9c4f33792ad",
+      "requests": 200,
+      "nodes": 204,
+      "edges": 205,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 88
+      }
+    },
+    {
+      "ordinal": 257,
+      "id": "a3c4ae7f231019916719b8a51ffe8935741d",
+      "file": "graphs/trace-0257.json.gz",
+      "sha256": "baae859d4e85df25f376f46f80a8b3fe0652d8c1668a6c6a8428abbf82313da0",
+      "requests": 86,
+      "nodes": 93,
+      "edges": 94,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 11
+      }
+    },
+    {
+      "ordinal": 258,
+      "id": "a3c6eb84f73da83ae3450100fcf488035cd0",
+      "file": "graphs/trace-0258.json.gz",
+      "sha256": "d83d53be0c7eaa6c5b08928f45888c195032770d8f6cba61e8e637f1ddcc0ad5",
+      "requests": 213,
+      "nodes": 228,
+      "edges": 234,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 84
+      }
+    },
+    {
+      "ordinal": 259,
+      "id": "a3d5e06617054d7bf91a3b7c3effac38b5e0",
+      "file": "graphs/trace-0259.json.gz",
+      "sha256": "239b8c5916507d21706de8a47eb5a5929a559e0587c6408c539524c438338676",
+      "requests": 42,
+      "nodes": 57,
+      "edges": 64,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 260,
+      "id": "a40785d7169046c12bcab71edcfc4db9c2bf",
+      "file": "graphs/trace-0260.json.gz",
+      "sha256": "168e9dc64a04572f523ad2f011e8c2e676471ff85d3ec89fe5b4dc265136fd0c",
+      "requests": 131,
+      "nodes": 142,
+      "edges": 145,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 68
+      }
+    },
+    {
+      "ordinal": 261,
+      "id": "a41ce9f7012a1233c0c29ee8f590305932c3",
+      "file": "graphs/trace-0261.json.gz",
+      "sha256": "81396f4047edce3887800833a99fcf307ff65c9d18a91d1ed461ec0a881ec2ef",
+      "requests": 37,
+      "nodes": 40,
+      "edges": 40,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 262,
+      "id": "a46aa506e8aef39ef68e80643d583a6e25e2",
+      "file": "graphs/trace-0262.json.gz",
+      "sha256": "684b7fe4fcc7f96e7450f02ab223b47a5abdfc651a506af291fbf24e6171975e",
+      "requests": 25,
+      "nodes": 28,
+      "edges": 28,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 263,
+      "id": "a47f783791e174f0190dd594a0eb776a25c3",
+      "file": "graphs/trace-0263.json.gz",
+      "sha256": "56c947c5717f940b0a9d86978a130e6805ff0e0664b36f1b28649fdd7333baab",
+      "requests": 475,
+      "nodes": 483,
+      "edges": 486,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 327
+      }
+    },
+    {
+      "ordinal": 264,
+      "id": "a4b26361c3ccfc9b3478769097bb34565074",
+      "file": "graphs/trace-0264.json.gz",
+      "sha256": "6d74abe0ee6d383f6a1a81b75ec96f1d87c3c74baa166247f05cef71ec5a7555",
+      "requests": 31,
+      "nodes": 33,
+      "edges": 33,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 265,
+      "id": "a4b46754a01f5dfe34181acc945eacdf6aa7",
+      "file": "graphs/trace-0265.json.gz",
+      "sha256": "9751fa6f57969894294c19f02ce3f4cce7cfb3a0ae0ac50139f36b3b1f554ee5",
+      "requests": 33,
+      "nodes": 37,
+      "edges": 37,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 266,
+      "id": "a51e13b78b4bb03c56be13cdaceb72970289",
+      "file": "graphs/trace-0266.json.gz",
+      "sha256": "ad2f8be7fd1a8ef2a161dce39d07dc859223e14f7b127495699bd1451d1436c7",
+      "requests": 72,
+      "nodes": 76,
+      "edges": 76,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 267,
+      "id": "a5c96f3225024136214b4dcc1ea4807e3c3a",
+      "file": "graphs/trace-0267.json.gz",
+      "sha256": "1cca6e22af554ef1800c86f078d1744787017809698bd661f67b7c2d81de5e5a",
+      "requests": 106,
+      "nodes": 109,
+      "edges": 109,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 268,
+      "id": "a674539221be2e8e1105c0bdf9818557e269",
+      "file": "graphs/trace-0268.json.gz",
+      "sha256": "bc79e620a4e2f27a1d45592474765e63b62cb566b480d589dcf616c114470862",
+      "requests": 201,
+      "nodes": 211,
+      "edges": 213,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 124
+      }
+    },
+    {
+      "ordinal": 269,
+      "id": "a7287578d52482960c31cc8b57f023a16f7d",
+      "file": "graphs/trace-0269.json.gz",
+      "sha256": "553ccadf4245e3f286b03dd15f5dedf59612c7fae92c599601560e57899e2577",
+      "requests": 121,
+      "nodes": 124,
+      "edges": 124,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 64
+      }
+    },
+    {
+      "ordinal": 270,
+      "id": "a89db4725a97da42ea24bd5128a093ffb215",
+      "file": "graphs/trace-0270.json.gz",
+      "sha256": "1f822ff30b041b6d5f8de75e71403692f0494607f7c77d0c039a1a3fa409f0b2",
+      "requests": 112,
+      "nodes": 121,
+      "edges": 124,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 271,
+      "id": "a8cb459ec5ff0572db2bbe7e1640f488d6ed",
+      "file": "graphs/trace-0271.json.gz",
+      "sha256": "ad0f8e63b39a107bcf1f7f72b836887f0f1a54f89d1fecd18bdf42c4c0766851",
+      "requests": 69,
+      "nodes": 72,
+      "edges": 72,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 272,
+      "id": "a8fdbf3a66dd9a5c616d189bf04fc7f60b47",
+      "file": "graphs/trace-0272.json.gz",
+      "sha256": "efe9da20faf8683b3ddeb3907b349446ed53a23d361eba07f5b63029f33d5bcf",
+      "requests": 30,
+      "nodes": 35,
+      "edges": 36,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 273,
+      "id": "a91bf3c00614e5be181fe11b7b497c829b46",
+      "file": "graphs/trace-0273.json.gz",
+      "sha256": "76c9888f223462af956bd2b42656e624a4e1dbe5e6d1933f9ef3d66d13005692",
+      "requests": 157,
+      "nodes": 177,
+      "edges": 190,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 65,
+        "nonpositive_original_output": 1
+      }
+    },
+    {
+      "ordinal": 274,
+      "id": "a9b39cbeb50c38260cc5a06b457f500586a2",
+      "file": "graphs/trace-0274.json.gz",
+      "sha256": "3b9b75a697d7063b07b1dc510a46ed4cd08aecba5b4247ae208417eff030408f",
+      "requests": 291,
+      "nodes": 300,
+      "edges": 303,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 150
+      }
+    },
+    {
+      "ordinal": 275,
+      "id": "aadd71d0581508ebff4de3a061c11c643eeb",
+      "file": "graphs/trace-0275.json.gz",
+      "sha256": "10ada48b65bdf2a77dc9006517e21307f6ba24978d741439784c84909366ea84",
+      "requests": 167,
+      "nodes": 171,
+      "edges": 173,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 52
+      }
+    },
+    {
+      "ordinal": 276,
+      "id": "ac5f7a7c9662c03f757eba1142136bd244d0",
+      "file": "graphs/trace-0276.json.gz",
+      "sha256": "7a1ab9bb1372baca957d347aa37aa6df945bf30066f5428bc39823c4d1bba4e4",
+      "requests": 251,
+      "nodes": 262,
+      "edges": 266,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 92
+      }
+    },
+    {
+      "ordinal": 277,
+      "id": "ac8484a39348e8e6120d48d5143982d162a3",
+      "file": "graphs/trace-0277.json.gz",
+      "sha256": "42a3a66323604c42b5f3e6e507ba24a649c9f8c0d5d04bcec346561572c2ac08",
+      "requests": 142,
+      "nodes": 150,
+      "edges": 153,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 278,
+      "id": "ae2b1a3146e2d951e1bc6ab2c3083c083c0a",
+      "file": "graphs/trace-0278.json.gz",
+      "sha256": "3f61b70341ef80640aeb66cdefa097bec0c7c2954275be34ea6ad333c05b26a0",
+      "requests": 54,
+      "nodes": 57,
+      "edges": 56,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 279,
+      "id": "af10a683bae5a4ff3d5f122fb49f179d94bb",
+      "file": "graphs/trace-0279.json.gz",
+      "sha256": "7fcb1e6566572d1231e53bef1f3402f451a2a73a1f25abb836610f8ee5e3246a",
+      "requests": 257,
+      "nodes": 271,
+      "edges": 277,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 179
+      }
+    },
+    {
+      "ordinal": 280,
+      "id": "af6b2fe9201b7c425aefcc0bda69fd0ebf23",
+      "file": "graphs/trace-0280.json.gz",
+      "sha256": "4bf452594199cb70bb64c5a92b12ce054dfc07339ec274ca0fdd7f67c2b13af2",
+      "requests": 42,
+      "nodes": 45,
+      "edges": 46,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 281,
+      "id": "af7a14edd6c8fc1443f44ce870d528ba9069",
+      "file": "graphs/trace-0281.json.gz",
+      "sha256": "c31cdf8c7a551e0df9359d22e38059c3485d7b37f1a22a8c76dcba2039e613cf",
+      "requests": 39,
+      "nodes": 42,
+      "edges": 42,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 282,
+      "id": "b027d691200048179806da0065dabf37801b",
+      "file": "graphs/trace-0282.json.gz",
+      "sha256": "fbd748a9dfef7548e6da10b8e6ee06e5b2fdcef8774ac492666f4c89a288256e",
+      "requests": 97,
+      "nodes": 102,
+      "edges": 102,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 28
+      }
+    },
+    {
+      "ordinal": 283,
+      "id": "b0cc7a9746be5fbe1c8e7e931c664fc3e03c",
+      "file": "graphs/trace-0283.json.gz",
+      "sha256": "c09758aef38ceae2afa7536f34f95999b6518e408725a65081d2e9d550dbb342",
+      "requests": 28,
+      "nodes": 31,
+      "edges": 32,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 284,
+      "id": "b199c2d1052dd74beee7d9ff9f7d3eb10376",
+      "file": "graphs/trace-0284.json.gz",
+      "sha256": "1b9ded607bc0e843435fd42d65aac2c346df8d81c77a5561087814a5681f9ae9",
+      "requests": 41,
+      "nodes": 43,
+      "edges": 43,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 285,
+      "id": "b255c50766679bf4cff85fc145a4377bcae3",
+      "file": "graphs/trace-0285.json.gz",
+      "sha256": "b9853485ce0d593e279d9202e31d31f6e52a06d8d40cde894bceaf72ede72936",
+      "requests": 168,
+      "nodes": 190,
+      "edges": 200,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 20
+      }
+    },
+    {
+      "ordinal": 286,
+      "id": "b2c7ea67467bda61fadfa3ac29df2cf6d270",
+      "file": "graphs/trace-0286.json.gz",
+      "sha256": "54f6bd771be99eb4d01b498fbc527e856974507cd77cebc849a09285263a658c",
+      "requests": 47,
+      "nodes": 50,
+      "edges": 50,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 287,
+      "id": "b2d88c6322326f6e3d02a1d8541208e0cad8",
+      "file": "graphs/trace-0287.json.gz",
+      "sha256": "dcdb84024944f5c4e178934ee87c778a542e7e6c0fc6985aef257a99caf7ba94",
+      "requests": 133,
+      "nodes": 141,
+      "edges": 143,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 288,
+      "id": "b3063a45c5abbf0de6a8c18698d6d66b602b",
+      "file": "graphs/trace-0288.json.gz",
+      "sha256": "59b7992e3ca9cc30aaeec5fdc1663d0e793d77a9c0774425c568b77266f673f3",
+      "requests": 1686,
+      "nodes": 2231,
+      "edges": 2655,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 153
+      }
+    },
+    {
+      "ordinal": 289,
+      "id": "b4b50a17a08e3550ed1bcd0763ee29f70a72",
+      "file": "graphs/trace-0289.json.gz",
+      "sha256": "699e01cd993bdad7b91e6629a2db27e758b33c1a1d0a135c4cba2383575bc271",
+      "requests": 81,
+      "nodes": 83,
+      "edges": 82,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 5
+      }
+    },
+    {
+      "ordinal": 290,
+      "id": "b4c638cc16e89d17c18da83951a87fbc44dd",
+      "file": "graphs/trace-0290.json.gz",
+      "sha256": "c171ff60267cc34f460b5b7bd5bd2eadb7396be85080ce506e46a21327ec891d",
+      "requests": 2347,
+      "nodes": 2457,
+      "edges": 5801,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 1075
+      }
+    },
+    {
+      "ordinal": 291,
+      "id": "b512a23b9794504e2d89ef97957753969731",
+      "file": "graphs/trace-0291.json.gz",
+      "sha256": "20b3bcc27c6fb87254fe4d88c8bb4ea26890fb333de84e96b76bbd62fd4b85c4",
+      "requests": 81,
+      "nodes": 92,
+      "edges": 98,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 3
+      }
+    },
+    {
+      "ordinal": 292,
+      "id": "b5814dfafe18de379ec922b7754a5d4daff3",
+      "file": "graphs/trace-0292.json.gz",
+      "sha256": "db5902f75e19389748656369afcdd1e5c6a83197822db024411e2fceb00af318",
+      "requests": 103,
+      "nodes": 115,
+      "edges": 122,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 42
+      }
+    },
+    {
+      "ordinal": 293,
+      "id": "b699b717b623acb2b6c06db1196258fbb4a7",
+      "file": "graphs/trace-0293.json.gz",
+      "sha256": "6620920549474b4f66ae2b24c09fa6785ef2f1dfc1551087b63e91a6861db688",
+      "requests": 76,
+      "nodes": 89,
+      "edges": 94,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 294,
+      "id": "b6efb1e1f6a30e54031d9777adfadb1a72cd",
+      "file": "graphs/trace-0294.json.gz",
+      "sha256": "ce9da3d4ac09cd4afb77cb525f66e237b2fdb6ff4193c2a1b11e326a92da04f4",
+      "requests": 29,
+      "nodes": 31,
+      "edges": 31,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 295,
+      "id": "b72ae592a43643a2c1a7a1381abad6cd93a2",
+      "file": "graphs/trace-0295.json.gz",
+      "sha256": "b0cb985ca3e2843097a3509eff2645cd689a091b945b8173c9a6a5975dfc7100",
+      "requests": 47,
+      "nodes": 50,
+      "edges": 50,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 296,
+      "id": "b7bbc5c3113e3b6a00255d48d7db81f6d38a",
+      "file": "graphs/trace-0296.json.gz",
+      "sha256": "54a7acba173d8db7d35fb20bba0545e503ca55deb020c888da53796ea06e612d",
+      "requests": 140,
+      "nodes": 153,
+      "edges": 163,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 47
+      }
+    },
+    {
+      "ordinal": 297,
+      "id": "b81f342ac55e378729c23959beac128c410e",
+      "file": "graphs/trace-0297.json.gz",
+      "sha256": "00103625b7c6e2496bbd006b19cdbe9a73c1bc78a293ae834d394e27b3a2dcb0",
+      "requests": 59,
+      "nodes": 62,
+      "edges": 63,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 298,
+      "id": "b896573ed9362f3dfd75d294c797be57bce0",
+      "file": "graphs/trace-0298.json.gz",
+      "sha256": "0a6aadb859e408ed41f651a077ed5ca04452d1f28839ba209da5a8c50f39f457",
+      "requests": 41,
+      "nodes": 44,
+      "edges": 45,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 299,
+      "id": "b9bd3fd87da01ccbe4e3e0fe9edb0ffabb9f",
+      "file": "graphs/trace-0299.json.gz",
+      "sha256": "6e3302cd5f1fd8dc111ff90ffe1cc1b5ba5a5320cb37ac98efc6903c844da4b1",
+      "requests": 32,
+      "nodes": 35,
+      "edges": 35,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 300,
+      "id": "b9d9b3287a7775ab35b9e26709903d5914cc",
+      "file": "graphs/trace-0300.json.gz",
+      "sha256": "bcbe71a8d83d50e9293f411ff07b0dc58416e7657c562019d6ad80e216f84b31",
+      "requests": 580,
+      "nodes": 600,
+      "edges": 615,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 301
+      }
+    },
+    {
+      "ordinal": 301,
+      "id": "ba5120ae0880fa0c925b49ab30f970e01478",
+      "file": "graphs/trace-0301.json.gz",
+      "sha256": "db1b862b40454f53ca86a9ae6cff46808649b448d4ced46c1596a0bfbb110476",
+      "requests": 470,
+      "nodes": 491,
+      "edges": 501,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 329
+      }
+    },
+    {
+      "ordinal": 302,
+      "id": "badfbde3ccac120284b893a0b16105ffd6e7",
+      "file": "graphs/trace-0302.json.gz",
+      "sha256": "48377453e7df7e7c995319f12157ee1aa436fb582a0fc801b990cfdbac771f89",
+      "requests": 70,
+      "nodes": 72,
+      "edges": 72,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 303,
+      "id": "bb05502f908fdb0da927ead1002023895bdd",
+      "file": "graphs/trace-0303.json.gz",
+      "sha256": "fe2bff7231347a71860867d37a243fbafc36e33c4f7e69802cab9d8dc4a72db7",
+      "requests": 42,
+      "nodes": 59,
+      "edges": 66,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 304,
+      "id": "bb5f58b1a76c186b5fb4344fb865295d8064",
+      "file": "graphs/trace-0304.json.gz",
+      "sha256": "2ab7a46fbdf9c5f1553e5c7820b784b1e39e32a986fe0baf1c1b50ac8e0ccf33",
+      "requests": 47,
+      "nodes": 51,
+      "edges": 52,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 305,
+      "id": "bbb534b81de65949d67fa190a9f7be487043",
+      "file": "graphs/trace-0305.json.gz",
+      "sha256": "081f2bb0153062727a7a994166999a3bb1cffc7c58cd6a0ba97bc397ff3310d0",
+      "requests": 68,
+      "nodes": 76,
+      "edges": 79,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 306,
+      "id": "bbdcb12440a7ab3496b9fac8b5f9824b1672",
+      "file": "graphs/trace-0306.json.gz",
+      "sha256": "10203e780b7878b5e10ea2055a4738afa97df3be3b720c516cbb0644bc4ff5c6",
+      "requests": 21,
+      "nodes": 25,
+      "edges": 25,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 307,
+      "id": "bbf1185df6761429530eb87b2850cea0fb60",
+      "file": "graphs/trace-0307.json.gz",
+      "sha256": "caa99531a71330b8c98ab50be5c54238c176b76f418161baa7db5f1ad14f4c5f",
+      "requests": 75,
+      "nodes": 79,
+      "edges": 80,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 308,
+      "id": "bc13268102b9b19a2ba778327ccffe8b8848",
+      "file": "graphs/trace-0308.json.gz",
+      "sha256": "f54bd481e5678d8c16642f7f8d60e5c9a965ad36c541a86022b9e5e92ab7f3eb",
+      "requests": 136,
+      "nodes": 138,
+      "edges": 138,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 98
+      }
+    },
+    {
+      "ordinal": 309,
+      "id": "c002c6bbe260bc87ee6ff7cea1b366cee2ed",
+      "file": "graphs/trace-0309.json.gz",
+      "sha256": "c733c07359e70007292565e90721056baeed03c0363078f442a06a2bc2bf163c",
+      "requests": 182,
+      "nodes": 185,
+      "edges": 184,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 154,
+        "nonpositive_original_output": 1
+      }
+    },
+    {
+      "ordinal": 310,
+      "id": "c0cab70794c96988c259615b2bb6b8b8afa5",
+      "file": "graphs/trace-0310.json.gz",
+      "sha256": "5b2a07fd0dae94d3f30fe1a76509c74850e6e20ddd0c5f14b45fe5d08cd8f75e",
+      "requests": 47,
+      "nodes": 52,
+      "edges": 52,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 311,
+      "id": "c36a6ae13bcd6f02635a505209867252a05c",
+      "file": "graphs/trace-0311.json.gz",
+      "sha256": "00078e766063579c76a168b4adcaa04bbdf7870755ce3e15892518d88217b8c4",
+      "requests": 73,
+      "nodes": 82,
+      "edges": 85,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 312,
+      "id": "c3ffc2f95ae02e31e071727d89ed32b7536f",
+      "file": "graphs/trace-0312.json.gz",
+      "sha256": "9fa217f970810b0c37c34358ad68afa1cdfb6e01b8eea4488f65f3d4660e4c57",
+      "requests": 43,
+      "nodes": 45,
+      "edges": 45,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 313,
+      "id": "c46ba0cc37132f9a7885c7d222ef104b68cc",
+      "file": "graphs/trace-0313.json.gz",
+      "sha256": "3d028cc0c52b5b92628a2cd33e0c436b042788c089a15f168a7db6bf0ad7908a",
+      "requests": 2866,
+      "nodes": 2902,
+      "edges": 2921,
+      "eligible": false,
+      "exclusion_counts": {
+        "nonpositive_original_output": 11,
+        "input_plus_original_output_over_native": 826
+      }
+    },
+    {
+      "ordinal": 314,
+      "id": "c4b21b8d9ec3f9eb0b1235d8ff1e33ae4fdc",
+      "file": "graphs/trace-0314.json.gz",
+      "sha256": "1df794b30551382da8825a75ae5cca328837bec1c20b4d6ffe4e01cf844002b2",
+      "requests": 31,
+      "nodes": 33,
+      "edges": 33,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 315,
+      "id": "c7cdef4e9eb74c966d9e8dfe982319c9806d",
+      "file": "graphs/trace-0315.json.gz",
+      "sha256": "122f5b316a3c1cf2ec3460941b5be31d7f581591cfdff0739587994be7a57301",
+      "requests": 26,
+      "nodes": 37,
+      "edges": 51,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 316,
+      "id": "c7f957fd16feff9c2426ddb164994f410ebb",
+      "file": "graphs/trace-0316.json.gz",
+      "sha256": "a0eff98f175218d404d8aa0c0979ab307578137a60f5fe66c6913585f4120010",
+      "requests": 2569,
+      "nodes": 3460,
+      "edges": 4032,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 29
+      }
+    },
+    {
+      "ordinal": 317,
+      "id": "c84315dc1c89737d7a6a58a00ddd86965cb7",
+      "file": "graphs/trace-0317.json.gz",
+      "sha256": "9f52e71f9ce4ecbf6b6a4ec6d7cc86cc79b91e1cde186df7c1f9960fc510d392",
+      "requests": 23,
+      "nodes": 33,
+      "edges": 38,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 318,
+      "id": "c92de7614dddcecc783315ce246e78f26ad2",
+      "file": "graphs/trace-0318.json.gz",
+      "sha256": "8ec1ce156131dac8c8a232585ae3394ed7a311a446117e1d9bab48b59e9811f2",
+      "requests": 65,
+      "nodes": 67,
+      "edges": 67,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 319,
+      "id": "c95351c4b0d7203d3b7eaac3cde6bff066bd",
+      "file": "graphs/trace-0319.json.gz",
+      "sha256": "3b727042ab0f1cab9afa7cb4687ac69b933d9523accbdee1e6be7d1d0bd9491c",
+      "requests": 99,
+      "nodes": 116,
+      "edges": 122,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 7
+      }
+    },
+    {
+      "ordinal": 320,
+      "id": "c97f752dfb70c09da9a0be90ccc35610f9e5",
+      "file": "graphs/trace-0320.json.gz",
+      "sha256": "5a94261ea24d4da1f153ed0d0d6e6cc9841cf0af68d58f40b103dba2e401446f",
+      "requests": 390,
+      "nodes": 434,
+      "edges": 451,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 153
+      }
+    },
+    {
+      "ordinal": 321,
+      "id": "cb17219d8c70ef0352c46b632ca03f990390",
+      "file": "graphs/trace-0321.json.gz",
+      "sha256": "19699369275a7fd291cf76ed32efa5d42c0270bdb71ba9b5e527b5e352fc9724",
+      "requests": 27,
+      "nodes": 29,
+      "edges": 29,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 322,
+      "id": "cbbac1ac4e0a88cb6ee971ef166fe6a24222",
+      "file": "graphs/trace-0322.json.gz",
+      "sha256": "488a3de086d50e01217ce55f61b0435d77fdad269777bd27d2459fd516cd4afc",
+      "requests": 130,
+      "nodes": 142,
+      "edges": 149,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 323,
+      "id": "cc95f57029d3e5e668d7809fbefc9f310c49",
+      "file": "graphs/trace-0323.json.gz",
+      "sha256": "a41ce706155007ac5a5b3a062aa85bc192d1190ed82d3b115823624ea150901e",
+      "requests": 162,
+      "nodes": 198,
+      "edges": 214,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 324,
+      "id": "cd4584af6c7bdfd6acfa82ce4d3dfd4dbcb3",
+      "file": "graphs/trace-0324.json.gz",
+      "sha256": "fabd2ffaa3e11cb67a6118c7aec60e9496536d9b77696b3dde461c3ad8b56462",
+      "requests": 31,
+      "nodes": 34,
+      "edges": 34,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 325,
+      "id": "cd85ec9e176c8d3d6aad376464fa591be7de",
+      "file": "graphs/trace-0325.json.gz",
+      "sha256": "64f6f8866608fca6e37cc0d375a158c0a6f95d6d23234e5985d4bed88f2f998a",
+      "requests": 111,
+      "nodes": 119,
+      "edges": 122,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 326,
+      "id": "ce106d8a409642b9ef21ccd4b2c17550e2c3",
+      "file": "graphs/trace-0326.json.gz",
+      "sha256": "243417dad6f33f2360b190d7b87ae6294a95f3199b62670cb3a93d39bac73d81",
+      "requests": 58,
+      "nodes": 70,
+      "edges": 75,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 10
+      }
+    },
+    {
+      "ordinal": 327,
+      "id": "cee6b94f31cc73d642e0aa58c95529429860",
+      "file": "graphs/trace-0327.json.gz",
+      "sha256": "1ea1a13f4c56a1811b6f57e25eb32fff018e0d011163e6f3f8136bd90e8d5ebe",
+      "requests": 210,
+      "nodes": 224,
+      "edges": 230,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 115
+      }
+    },
+    {
+      "ordinal": 328,
+      "id": "cfad46925e9d22c6ffb3e0cc4bb925a8a5e3",
+      "file": "graphs/trace-0328.json.gz",
+      "sha256": "a7e61cf0e338acc288f79530986ef3f8b021a08c498c739de726364fbaefd5c9",
+      "requests": 232,
+      "nodes": 255,
+      "edges": 265,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 83
+      }
+    },
+    {
+      "ordinal": 329,
+      "id": "cfc353f6c1e03387083cd335a68258b37685",
+      "file": "graphs/trace-0329.json.gz",
+      "sha256": "40715b3b7279570ccdd89280178e0e62f93b3a17ecb5a763d293ee144656e8d7",
+      "requests": 66,
+      "nodes": 69,
+      "edges": 69,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 330,
+      "id": "d37958997a7ccf024d5345c300612b7cd8af",
+      "file": "graphs/trace-0330.json.gz",
+      "sha256": "e71328c837ef90cecacd03adee52efa2de6559be05d1de2f3a71a8d89320d495",
+      "requests": 120,
+      "nodes": 126,
+      "edges": 127,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 49
+      }
+    },
+    {
+      "ordinal": 331,
+      "id": "d4496692dd73d8c8db322fcf5f0b49c6dd12",
+      "file": "graphs/trace-0331.json.gz",
+      "sha256": "6897479d18a538fd466ab8b1d5ca075e22e5822b91a683be1e5eea323e426649",
+      "requests": 44,
+      "nodes": 47,
+      "edges": 46,
+      "eligible": false,
+      "exclusion_counts": {
+        "nonpositive_original_output": 1
+      }
+    },
+    {
+      "ordinal": 332,
+      "id": "d480788128942610aac49ca88f5e30d251bd",
+      "file": "graphs/trace-0332.json.gz",
+      "sha256": "9425e2d4cbde9107703a871804f0fa1b1aab937750d83aa21c1af1423c00a9c4",
+      "requests": 117,
+      "nodes": 124,
+      "edges": 126,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 35
+      }
+    },
+    {
+      "ordinal": 333,
+      "id": "d4f0aae913eb68178cb11b3f1155b40c8236",
+      "file": "graphs/trace-0333.json.gz",
+      "sha256": "c9426b683abc7e649020ea5971d1aa7a9ff1471d5795cf4e666a07f87c786440",
+      "requests": 50,
+      "nodes": 65,
+      "edges": 72,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 334,
+      "id": "d509a5b878d6623b66a7a9b3ca72c18d3f7a",
+      "file": "graphs/trace-0334.json.gz",
+      "sha256": "23b49c3163eeb4df92a1461ec48b07aa5649e848b999b94b72781a9ddd050482",
+      "requests": 57,
+      "nodes": 62,
+      "edges": 63,
+      "eligible": false,
+      "exclusion_counts": {
+        "nonpositive_original_output": 1
+      }
+    },
+    {
+      "ordinal": 335,
+      "id": "d5654f5758cb492c6ad55ad95bc7e268b7a4",
+      "file": "graphs/trace-0335.json.gz",
+      "sha256": "cbd11e6c97da03d470c4d594c77c87e97251de84bb052f9536bd1feb303c1081",
+      "requests": 4095,
+      "nodes": 4189,
+      "edges": 4241,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 514
+      }
+    },
+    {
+      "ordinal": 336,
+      "id": "d699ceca8ee223fa3521c106c46ccfaf3220",
+      "file": "graphs/trace-0336.json.gz",
+      "sha256": "a252282aae7cd874662c17acec7fba2daf2130eea42fbc214a48f759e6df9a88",
+      "requests": 39,
+      "nodes": 45,
+      "edges": 46,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 337,
+      "id": "d77fa1e0115f7fca67ca88b95a053d3a41bc",
+      "file": "graphs/trace-0337.json.gz",
+      "sha256": "b37e1aaa968f67c551d1a0e700539b9c8cc5d8de29d350fa404db41e69bcd817",
+      "requests": 89,
+      "nodes": 103,
+      "edges": 113,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 338,
+      "id": "d829e6b69b667f58982de8ce952f5a3f974e",
+      "file": "graphs/trace-0338.json.gz",
+      "sha256": "d26cafa325a6131074f1c9dbed443787a40603ba5f5d476409a68efd560e99c4",
+      "requests": 69,
+      "nodes": 79,
+      "edges": 82,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 339,
+      "id": "d876a71a07454e7499469e864f89cf6a3345",
+      "file": "graphs/trace-0339.json.gz",
+      "sha256": "edd5ae965d6bd4d7d998924b6eb388f9b9b81b5ec363acc6813958da9ea7a3c7",
+      "requests": 30,
+      "nodes": 36,
+      "edges": 36,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 340,
+      "id": "d8c3707c6b26fa38ba570a5c75925fc104b3",
+      "file": "graphs/trace-0340.json.gz",
+      "sha256": "8f13fc9268bc016b31e0621f805f30b0e76cc97e6f7e42d9ec594ca32d6249cb",
+      "requests": 194,
+      "nodes": 217,
+      "edges": 228,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 78
+      }
+    },
+    {
+      "ordinal": 341,
+      "id": "d8f4acab90f50271074b6c75029412205e14",
+      "file": "graphs/trace-0341.json.gz",
+      "sha256": "b739fbbf4a921f3c66d3fe3fbd3091df6d3cc4bb5f84695ee544046ba66bedbc",
+      "requests": 22,
+      "nodes": 24,
+      "edges": 24,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 342,
+      "id": "d9145ae4fd8522682ca26948aa7218169b2f",
+      "file": "graphs/trace-0342.json.gz",
+      "sha256": "1334549e5e89b7d6575c0c186aaf018042b26ccbbe3ee23a4049abcb4e4e4a2b",
+      "requests": 116,
+      "nodes": 128,
+      "edges": 135,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 6
+      }
+    },
+    {
+      "ordinal": 343,
+      "id": "d92c323a6f1e1bf63d1ae4e5f0b2c8708580",
+      "file": "graphs/trace-0343.json.gz",
+      "sha256": "a6734d4a7e93a7fa8972447d7a1503fe1efef19622e454f8befb25b7df5000f4",
+      "requests": 40,
+      "nodes": 42,
+      "edges": 42,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 344,
+      "id": "d9fdbac761a27257d2ed5b245bea0159f134",
+      "file": "graphs/trace-0344.json.gz",
+      "sha256": "bcc284c1cc825a6cd0a4021c675ceea54349dba89fcfa563fb9747950629a68f",
+      "requests": 697,
+      "nodes": 705,
+      "edges": 708,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 474
+      }
+    },
+    {
+      "ordinal": 345,
+      "id": "da6fe54bfe104d95dca9b25fe9f1df95dc75",
+      "file": "graphs/trace-0345.json.gz",
+      "sha256": "c4396beb9c1e936d129339c80f32eeb01016d4beeaa2c160d4917f6f1778eaa2",
+      "requests": 116,
+      "nodes": 120,
+      "edges": 121,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 52
+      }
+    },
+    {
+      "ordinal": 346,
+      "id": "da7f35eb92538719bc0ea317a0b25bb25162",
+      "file": "graphs/trace-0346.json.gz",
+      "sha256": "63e542de139d061861eaad72b4e2f5083f2e7080cd1141ce12aa81ea3200fd60",
+      "requests": 618,
+      "nodes": 631,
+      "edges": 636,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 369,
+        "nonpositive_original_output": 1
+      }
+    },
+    {
+      "ordinal": 347,
+      "id": "dbeddae23acdf408b2de2d9af32b798d5b15",
+      "file": "graphs/trace-0347.json.gz",
+      "sha256": "cdc6581b16a724d156033cdaf89fde54f4186decd6598f892779df091d1c8c16",
+      "requests": 40,
+      "nodes": 42,
+      "edges": 42,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 348,
+      "id": "dca1f974f0ca4ccb6bfca96f39fd07f70d17",
+      "file": "graphs/trace-0348.json.gz",
+      "sha256": "ba31f05c9f54d35f4e6c0e32a9f42fab41b3c5cb0d08162a96f2a8d7c52bd3d3",
+      "requests": 47,
+      "nodes": 50,
+      "edges": 50,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 349,
+      "id": "de50a2a6e5a31db20edcd547ad23543ddcf2",
+      "file": "graphs/trace-0349.json.gz",
+      "sha256": "8d9d5180309abc85a77ce46d4e80916f35dd168899b767717b0e616372d68cb7",
+      "requests": 68,
+      "nodes": 73,
+      "edges": 77,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 350,
+      "id": "debc7f69e2c2fb94909ecdca600b0a4abd48",
+      "file": "graphs/trace-0350.json.gz",
+      "sha256": "db025e5cd7013ebc864b82de81be40b9a6a6e3a4db9747c366d0feb015fc2ba3",
+      "requests": 315,
+      "nodes": 320,
+      "edges": 323,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 233
+      }
+    },
+    {
+      "ordinal": 351,
+      "id": "dee5c7d3983203a3c39d6a349527c39f65cb",
+      "file": "graphs/trace-0351.json.gz",
+      "sha256": "6715bf7d9c3d21c5725ae52299f7976be76fa2024483ef08dc85f0e95c71f5cf",
+      "requests": 392,
+      "nodes": 410,
+      "edges": 418,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 110
+      }
+    },
+    {
+      "ordinal": 352,
+      "id": "defc9bfd7f57f02511ebfbb0bb7df12a35f7",
+      "file": "graphs/trace-0352.json.gz",
+      "sha256": "e65ec4c16d0a56d53af3fc672c22e02d32db98017478ac04ef25f15bc94cf8e2",
+      "requests": 45,
+      "nodes": 49,
+      "edges": 50,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 353,
+      "id": "df2101848c1e9d5ebdbd09f6770bf3ccba9b",
+      "file": "graphs/trace-0353.json.gz",
+      "sha256": "c43b041cb0de04c2a7cdaae958ef8a447f5b15c26abe96936963fa7102240f02",
+      "requests": 1022,
+      "nodes": 1286,
+      "edges": 1457,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 35
+      }
+    },
+    {
+      "ordinal": 354,
+      "id": "df2638f16306b1a10635bdb8e3acf7de0a61",
+      "file": "graphs/trace-0354.json.gz",
+      "sha256": "7599f40e3de4f632b99a533528cde813f263a75ee39f90bf8dd74f507abf3ed1",
+      "requests": 21,
+      "nodes": 24,
+      "edges": 24,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 355,
+      "id": "e094e1381d88f8aa6c9592279d51f97c5d87",
+      "file": "graphs/trace-0355.json.gz",
+      "sha256": "1a6b4002430636cd95395f9e70d9aea0c8686887133c694a31a61e61e7c36f3f",
+      "requests": 296,
+      "nodes": 345,
+      "edges": 372,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 159
+      }
+    },
+    {
+      "ordinal": 356,
+      "id": "e23f4f38fe54bd1f2cd95fdcc92f80777e1d",
+      "file": "graphs/trace-0356.json.gz",
+      "sha256": "8382dd7aee0bcc333c19bab9a1cea7ed2b703540d7a636eaf8aa3eca63139db2",
+      "requests": 42,
+      "nodes": 46,
+      "edges": 47,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 357,
+      "id": "e34c6bb77dc3a1cd393b29f573135d9d76a0",
+      "file": "graphs/trace-0357.json.gz",
+      "sha256": "037ebe504d190930bb38c43e5b564ef11c3ef573848026e52ded8bf6e813e88f",
+      "requests": 737,
+      "nodes": 752,
+      "edges": 759,
+      "eligible": false,
+      "exclusion_counts": {
+        "nonpositive_original_output": 1,
+        "input_plus_original_output_over_native": 85
+      }
+    },
+    {
+      "ordinal": 358,
+      "id": "e3dbfa26bddbcb04c48a73dab3fa353d45f4",
+      "file": "graphs/trace-0358.json.gz",
+      "sha256": "b7f000be0a13f0c88a6f5510db0e47b59c152d941d474e0c2cdb8796b9a029fd",
+      "requests": 20,
+      "nodes": 26,
+      "edges": 28,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 359,
+      "id": "e44d05579c383a55dbe214c6f6f45b9fd70f",
+      "file": "graphs/trace-0359.json.gz",
+      "sha256": "074901030496ba74a0ec7477a4e316a587c0e686e39cc5bc38135482710b203c",
+      "requests": 197,
+      "nodes": 244,
+      "edges": 272,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 9
+      }
+    },
+    {
+      "ordinal": 360,
+      "id": "e4651429d2af8cb77124d4315de492809f70",
+      "file": "graphs/trace-0360.json.gz",
+      "sha256": "c4f716674e1b60f6abb95afc7c514af758fd25ebb7444857fa9766eb9d75cfc0",
+      "requests": 192,
+      "nodes": 205,
+      "edges": 209,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 11
+      }
+    },
+    {
+      "ordinal": 361,
+      "id": "e838158b657825a28d77391211d7edc74e5c",
+      "file": "graphs/trace-0361.json.gz",
+      "sha256": "54d82081994276ca8c825e5201f7a38c442030895baa19e747ea5c220e12a7dc",
+      "requests": 28,
+      "nodes": 31,
+      "edges": 32,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 362,
+      "id": "e8590245204f62cd6ef48cfdde8fdf94158c",
+      "file": "graphs/trace-0362.json.gz",
+      "sha256": "5b705766c2901550e2ca0959b28ba35775fdad40d5f6ba622847289920f01300",
+      "requests": 266,
+      "nodes": 277,
+      "edges": 280,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 129
+      }
+    },
+    {
+      "ordinal": 363,
+      "id": "eb48065aa2cf46f6ce889f1e561a27136768",
+      "file": "graphs/trace-0363.json.gz",
+      "sha256": "463bfdb22ab47786e43d2751d43136a627084249facf1fb851b208f314611333",
+      "requests": 45,
+      "nodes": 55,
+      "edges": 58,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 364,
+      "id": "ebaea288e5d317a016e5d1d3532e3292d9fd",
+      "file": "graphs/trace-0364.json.gz",
+      "sha256": "0e27751ecdc84f2534a9b73621c4198564c00bdb485a1f5f84a7ecc3ec3916ae",
+      "requests": 157,
+      "nodes": 171,
+      "edges": 176,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 365,
+      "id": "ec18ce9c5b6375a3d4eb5ceaf9bdc19eb13d",
+      "file": "graphs/trace-0365.json.gz",
+      "sha256": "5f97fe60ea1be70e96b990d48ec16679808f3d3a5d5847ba8cdfba77a6735b39",
+      "requests": 131,
+      "nodes": 133,
+      "edges": 133,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 41
+      }
+    },
+    {
+      "ordinal": 366,
+      "id": "ecd3ea07309dd8a6b62b2f90fd8c60fa92b2",
+      "file": "graphs/trace-0366.json.gz",
+      "sha256": "a8a6f076092a7796f4b7a7e6f9b03a9fe2ef8e269bd27698f93ff21a3674bae7",
+      "requests": 287,
+      "nodes": 305,
+      "edges": 313,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 367,
+      "id": "ee91d955f5e8f124d82efd830515245453ed",
+      "file": "graphs/trace-0367.json.gz",
+      "sha256": "c88d4a453ea33b9ebb4020f40f345de68995f1ddda35d2b602f51a40fdb83aad",
+      "requests": 65,
+      "nodes": 70,
+      "edges": 72,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 8
+      }
+    },
+    {
+      "ordinal": 368,
+      "id": "f1b52711b90ba13f25712d3e223db205eab4",
+      "file": "graphs/trace-0368.json.gz",
+      "sha256": "437ee356827a72d7599d2248acd63bcb79abd49319c1f983093ca7b74ef0ffa0",
+      "requests": 20,
+      "nodes": 22,
+      "edges": 22,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 369,
+      "id": "f204bbf87b0680d205fe8a14441fbde0ee71",
+      "file": "graphs/trace-0369.json.gz",
+      "sha256": "56621c23eb0aa95a1e8f71c1663b1d631f57274cd7c0d7a810a5d8119b6905c7",
+      "requests": 36,
+      "nodes": 38,
+      "edges": 38,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 370,
+      "id": "f24dcb93a1e178092c7a526631b26db37cbb",
+      "file": "graphs/trace-0370.json.gz",
+      "sha256": "8b817939d7a85fe7ef97dc0ef9a297c5cb4d9b1241836ab3595ff80fcf45894e",
+      "requests": 164,
+      "nodes": 173,
+      "edges": 182,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 92
+      }
+    },
+    {
+      "ordinal": 371,
+      "id": "f37e116e597376dfe147f03f3751a9dac2c4",
+      "file": "graphs/trace-0371.json.gz",
+      "sha256": "0598f7f951578151159f876abfe887d6b7c3a881794314155a4de94285ad4785",
+      "requests": 106,
+      "nodes": 111,
+      "edges": 114,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 23
+      }
+    },
+    {
+      "ordinal": 372,
+      "id": "f3f97d3b697443dfb68f849e9be281390b46",
+      "file": "graphs/trace-0372.json.gz",
+      "sha256": "834edd66a71d66dd9919ea7ed8ca70225e578569ceaf0540fd547cb696d483fa",
+      "requests": 30,
+      "nodes": 32,
+      "edges": 32,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 373,
+      "id": "f4a11271bc987f3bd3fb20feecf820eca4b1",
+      "file": "graphs/trace-0373.json.gz",
+      "sha256": "643afa22e7bd74d185baeaaf662c1546157245937b7e4159a3f20456ebe9f0d4",
+      "requests": 90,
+      "nodes": 92,
+      "edges": 92,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 374,
+      "id": "f50cbb744582cdb59fe82ad9e1aed26fa696",
+      "file": "graphs/trace-0374.json.gz",
+      "sha256": "7cc6afb412a995fd903312944898862caab19aaa38d8acb04431ecbd826fb45e",
+      "requests": 769,
+      "nodes": 886,
+      "edges": 955,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 169
+      }
+    },
+    {
+      "ordinal": 375,
+      "id": "f55b09c145655a754dd122b06cd23be38f50",
+      "file": "graphs/trace-0375.json.gz",
+      "sha256": "cf966017a21d5f7ceddc0f6933ac8137fb1d748e435fce96a5c01ee159b64648",
+      "requests": 886,
+      "nodes": 931,
+      "edges": 958,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 220
+      }
+    },
+    {
+      "ordinal": 376,
+      "id": "f5a33d22f368182860a2a60fa9fb6ab0831c",
+      "file": "graphs/trace-0376.json.gz",
+      "sha256": "90f609640d37113ae1ec0214ce45cb7ea3e367734d87bd294759dcd4f8c2fa61",
+      "requests": 260,
+      "nodes": 304,
+      "edges": 325,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 20
+      }
+    },
+    {
+      "ordinal": 377,
+      "id": "f5b17669626dac68f1c56b5fe263e31b3d75",
+      "file": "graphs/trace-0377.json.gz",
+      "sha256": "532d809a151933cf8a614c6ff6925862075c97791e5c13fa1104a0ce1d5fecee",
+      "requests": 28,
+      "nodes": 31,
+      "edges": 31,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 378,
+      "id": "f6186ae5ee058ff54beafb57cd5cd4a45bdc",
+      "file": "graphs/trace-0378.json.gz",
+      "sha256": "2cf665fc391dc1e29f60445d31dccc5c8c38aa78e809427a57433ac6ada907b4",
+      "requests": 431,
+      "nodes": 523,
+      "edges": 550,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 62
+      }
+    },
+    {
+      "ordinal": 379,
+      "id": "f743fc3a78218610319c7bce539d5003049e",
+      "file": "graphs/trace-0379.json.gz",
+      "sha256": "76e1247430b569dd62b66cd23e873d4d82ccabbbf32977666db575e4a2339b35",
+      "requests": 293,
+      "nodes": 299,
+      "edges": 299,
+      "eligible": false,
+      "exclusion_counts": {
+        "nonpositive_original_output": 3,
+        "input_plus_original_output_over_native": 187
+      }
+    },
+    {
+      "ordinal": 380,
+      "id": "f84bb243bca87c442bc8d590ce891728a4e1",
+      "file": "graphs/trace-0380.json.gz",
+      "sha256": "8dad2ffa17f48ddcd912c32674f1fb0058278a5a35da6ffaa851b565bfa9dd92",
+      "requests": 95,
+      "nodes": 100,
+      "edges": 101,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 381,
+      "id": "f9850a3ba8bfe682d656cb7c0f90330383cf",
+      "file": "graphs/trace-0381.json.gz",
+      "sha256": "cb45b89cc982b8eb52171fa84a6c1509cc2fdec7e2f8cb2d69fbf0e508d4f120",
+      "requests": 35,
+      "nodes": 37,
+      "edges": 37,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 382,
+      "id": "fa21035070fee58da42219bb8dd7657395f9",
+      "file": "graphs/trace-0382.json.gz",
+      "sha256": "c149bb0c8e89761dc85cc17b135705460c9d446659d7c0635065590cebd2b9cc",
+      "requests": 33,
+      "nodes": 36,
+      "edges": 37,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 383,
+      "id": "faf1c735e47740da102cbceb1521b91ec681",
+      "file": "graphs/trace-0383.json.gz",
+      "sha256": "eaae8c8e1796a493b8cfada0d22ef9b31393312819d2247cb643bd771df70764",
+      "requests": 26,
+      "nodes": 28,
+      "edges": 28,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 384,
+      "id": "fc1b422d1b7a022e38072ff1e059e2eb718d",
+      "file": "graphs/trace-0384.json.gz",
+      "sha256": "b68cd678f823c216ecd15d0301a6aea8c7404402324b80afa657828541e8ddc0",
+      "requests": 579,
+      "nodes": 585,
+      "edges": 587,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 336
+      }
+    },
+    {
+      "ordinal": 385,
+      "id": "fd3e7c6e7be5938e527e3758ad6330793a37",
+      "file": "graphs/trace-0385.json.gz",
+      "sha256": "4025e09900d053db4818b825834ab1b1d3129fb299e3ba45602bd5825bdb7240",
+      "requests": 264,
+      "nodes": 284,
+      "edges": 293,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 115
+      }
+    },
+    {
+      "ordinal": 386,
+      "id": "fd58552cd561b0fd7d5490415dfe966e2e20",
+      "file": "graphs/trace-0386.json.gz",
+      "sha256": "8683b6b063a489598b358604021359658496726d0476766cc1b83df9b083056d",
+      "requests": 26,
+      "nodes": 28,
+      "edges": 28,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 387,
+      "id": "fdc99869ba95eb9d1af2aeaefe9ac2c86d5e",
+      "file": "graphs/trace-0387.json.gz",
+      "sha256": "7a17f4b099f802cce6a140d429e2772fd9212fdd9b9ab5576084240898f0f1c2",
+      "requests": 40,
+      "nodes": 43,
+      "edges": 43,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 388,
+      "id": "fdd96c30a6d09d41fe63078cf1a857c89601",
+      "file": "graphs/trace-0388.json.gz",
+      "sha256": "7444d41226264a179ea6e543b9088981bcd5d03c7f8e2c9ec753b0f1abd3c32d",
+      "requests": 36,
+      "nodes": 38,
+      "edges": 38,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 389,
+      "id": "fdec977b81e3c53fd225c56e2e5e06894d32",
+      "file": "graphs/trace-0389.json.gz",
+      "sha256": "bc928e5ea5385e151bdefb268bbb72818f862a35188ddd0a7a6bd4d31f166c10",
+      "requests": 61,
+      "nodes": 64,
+      "edges": 64,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 16
+      }
+    },
+    {
+      "ordinal": 390,
+      "id": "fe1121fb09adada530be4b8c8568a7ee6758",
+      "file": "graphs/trace-0390.json.gz",
+      "sha256": "d917de8517bdca5bca04dc4da8dfc978dc2ad4d0f2d8e5b728db372b1b13306b",
+      "requests": 42,
+      "nodes": 56,
+      "edges": 60,
+      "eligible": true,
+      "exclusion_counts": {}
+    },
+    {
+      "ordinal": 391,
+      "id": "feb4e747ba3cebcacb32f7ce9ee7d300d2d0",
+      "file": "graphs/trace-0391.json.gz",
+      "sha256": "c21b994b0769c50f311bd533998913c3130e180e198910a3ac6df28c82325168",
+      "requests": 75,
+      "nodes": 78,
+      "edges": 79,
+      "eligible": false,
+      "exclusion_counts": {
+        "input_plus_original_output_over_native": 24
+      }
+    },
+    {
+      "ordinal": 392,
+      "id": "ffc9ee68609fce322f066be4f7daf3c62eff",
+      "file": "graphs/trace-0392.json.gz",
+      "sha256": "8ad48ac4855f29d26608294dbdef6b12aa4dd29530e0b2bfba3f08f8fab4f84f",
+      "requests": 150,
+      "nodes": 156,
+      "edges": 158,
+      "eligible": true,
+      "exclusion_counts": {}
+    }
+  ],
+  "source_manifest_sha256": "5efe3739810ef2cc0f1e8db2fa16ed0f10ac08bb34e3643ee9ea867fc4cf0962",
+  "streams_manifest_sha256": "11504e0a3f0033b6081e71fdb229c9dd2fb61e117ef9844a62f9a39663095c14",
+  "fork_manifest_sha256": "a8d990e4842386c52ac2312f50e4e0f4b399c59dbe50e2c11654f4989dcff739",
+  "target_recipe_sha256": "8f5c10f8b1780be70ad4791fe2071f34ff6e10718ed23ddf906a69f7a268d678",
+  "policy_sha256": "ba152c7d477cae85feefa9a9fae17775da9faa7bf14c5304f559c58225bf3fc3",
+  "compiler_sha256": "e5d9a286ac5903f2c2d663c038143a6d8a3153de4c486723fe1680d06a97270b",
+  "independent_validation": "PENDING",
+  "native_endpoint_qualification": false,
+  "model_requests_sent": 0,
+  "curve_execution_ready": false,
+  "elapsed_seconds": 19.763807896524668
+}

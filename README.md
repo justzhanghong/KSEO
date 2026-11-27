@@ -242,4 +242,6 @@ API错误验收须覆盖模型服务和统一入口的后端400／429／500、�
 
 本次独立A800 TP4部署已完成[限定范围实机验证](docs/validation/day0-messages-runtime-v6.json)：full API11、真实Claude五类、404四项与1200互异样本。随后完成[真实原生500／流内错误、同配置恢复及Messages429／取消释放](docs/native-failure-recovery.md)；恢复部署另验full API11及真实Claude五类。三小时、完整能力和生产上线结论仍分别记账。
 
-最终曲线的数据准备新增[Qwen显式ID配方与完整请求索引](data/final-curve-target-recipe-v1/README.md)：全部393条trace／98827个请求几何、5,717,185个不同块及365,899,840个目标ID通过独立CPU核验，数据README精确复现通过。超出原生预算及零输出仅标记；Agent依赖图、执行政策与所选端点资格尚待完成，不能作为正式曲线或模型实测结果。
+最终曲线已有[完整Agent DAG与明确范围的数据资产](data/final-curve-agent-dag-v1/README.md)，保留全部393条源trace，正式选择215条完整合法流程／14436请求；[Qwen ID配方](data/final-curve-target-recipe-v1/README.md)保留原预算。[执行步骤与采集入口](docs/agentx-curve-execution.md)覆盖逐点全层冷缓存、固定1200秒、自然排空及独立审计顺序；DAG／调度／HTTP组件已做CPU验证，实机点evaluator与连续曲线控制仍待接入，不作为已测曲线或生产容量证明。
+
+已完成的C52三小时回放原始证据有效，合规请求成功率57.92%，覆盖与监控门槛未满足，业务验收不通过；处理规则见[三小时回放经验](docs/day0-business-replay-lessons.md)。不把执行结束当作上线通过，不将该部署信用转移给修复版。
