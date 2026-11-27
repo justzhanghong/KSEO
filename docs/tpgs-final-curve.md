@@ -28,3 +28,5 @@ PYTHONPATH=src python3 -m kseo.serving_curve --input "$TASK_ROOT/contracts/curve
 ```
 
 参考口径来自本次指定的KV缓存报告，复用统计方法，不借用其模型、16GPU、数据子集、结果或冷缓存信用。
+
+完整源数据归档、逐请求画像、独立字节核验和恢复示例见[data/final-curve-source-frozen-v1](../data/final-curve-source-frozen-v1/README.md)。全部393条源trace保留，目标Qwen payload与拓扑／预算证明尚待生成；215条整trace的初步预算候选标签不是最终选取结论。
