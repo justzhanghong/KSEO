@@ -38,7 +38,7 @@ kseo serving-report "$TASK_ROOT/runs/best"
 
 扩展实验的候选保留各自冻结合同、负载和raw身份。扩展方案进入最终选择时，按[扩展实验到最终部署](docs/extension-selection.md)接续：同一批内可恢复原流程，批次或硬件条件不同时，以新正式合同对入围方案成对复验。
 
-选中配置重新部署并完成完整API、合法性能矩阵、新一轮1200互异样本、独立raw复算与新部署复现，输出最佳实践及测试报告。`pause.request`支持trial／case边界暂停；`kseo serving-resume <run_dir>`恢复，`kseo serving-cleanup <run_dir>`按归属清理。
+选中配置重新部署并完成完整API、合法性能矩阵、新一轮1200互异样本、独立raw复算与新部署复现，输出最佳实践及测试报告。 独立复现先做API验收，再清空本次复现部署的全部KV并独立监控测速，保留新cache epoch；API请求不作为性能预热。`pause.request`支持trial／case边界暂停；`kseo serving-resume <run_dir>`恢复，`kseo serving-cleanup <run_dir>`按归属清理。
 
 ## Workflow关键步骤
 

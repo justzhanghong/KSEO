@@ -214,9 +214,9 @@
     {
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
-      "delivered_sha256": "7abf973816b316edb16addd33d99d9d9c4fafe95a918e9c339298836f497775f",
+      "delivered_sha256": "2ffb7dfba10cce0c724ba97ff662167a2fcc96b75414a7fc18a9fd30eac87314",
       "reason": "BSEO逐性能/TPGS点清空全部自有易失KV后端组，新增独立冷启动门禁；旧Source7/9运行按原身份保留。",
-      "sha256": "170be8c122280a253e34942e1d12fb05f5ac05ea39ecda32c79d48c5eac92403"
+      "sha256": "2ffb7dfba10cce0c724ba97ff662167a2fcc96b75414a7fc18a9fd30eac87314"
     },
     {
       "path": "examples/adapters/serving_capture_claude.py",
@@ -245,9 +245,9 @@
     {
       "path": "src/kseo/serving_platform.py",
       "executed_sha256": "ec5f63a61bd386e8d2bb1f250fd1994f22b5ef639a4d1a0d72de416248008296",
-      "delivered_sha256": "83585630553b3008d2cc19fd24918deefbfedb344b288f7490b7e87271b05f84",
-      "reason": "BSEO逐性能/TPGS点清空全部自有易失KV后端组，新增独立冷启动门禁；旧Source7/9运行按原身份保留。",
-      "sha256": "6ce85ba8169c46c348261bd2ae17ee61037744ffba4f503e2356fa978d3ea33b"
+      "delivered_sha256": "67ba541b01cc7ea739ff5aef4f78d6c8fe63230139d826073f29e500c9abdb1d",
+      "reason": "BSEO独立复现的API验收后增加逐点全KV清空、监控和独立raw核验；普通deploy及既有API前缀逻辑保持，历史实机源冻结。",
+      "sha256": "67ba541b01cc7ea739ff5aef4f78d6c8fe63230139d826073f29e500c9abdb1d"
     },
     {
       "path": "src/kseo/workflows/serving.py",
@@ -441,6 +441,16 @@
       "path": "tests/test_serving_search_cold.py",
       "sha256": "b665ed31d5840713e915f983c2fd4141975981134ef65bd632a9048336c8ab8a",
       "scope": "新候选逐点冷缓存和监控边界的说明或CPU负例；实机集成另验。"
+    },
+    {
+      "path": "src/kseo/serving_reproduction.py",
+      "sha256": "d76e1c33853d5a16ce16cd9f8f6a1eaab8fb8b357ae37b51b6ed8b4af1a8630f",
+      "scope": "BSEO独立复现的API后冷点与CPU反例；真实复现资格待验证。"
+    },
+    {
+      "path": "tests/test_serving_reproduction_cold.py",
+      "sha256": "9e5fdf54115d6085bba5d39a712c0ef4c30b063c51fe00f397ebb207df96cb70",
+      "scope": "BSEO独立复现的API后冷点与CPU反例；真实复现资格待验证。"
     }
   ],
   "historical_accepted_execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f",
@@ -737,5 +747,24 @@
     "historical_data_relabelled": false,
     "all_new_points_require_observation": true,
     "final_best_acceptance": false
-  }
+  },
+  "reproduction_point_cache_support": {
+    "enabled_for": "best_only",
+    "after_api_acceptance": true,
+    "full_owned_group_restart": true,
+    "independent_epoch_request_and_observation_binding": true,
+    "paths_relative_to_parent_run": true,
+    "source14_unchanged_runtime_python": 55,
+    "source14_modified_runtime_python": {
+      "src/kseo/serving_platform.py": "67ba541b01cc7ea739ff5aef4f78d6c8fe63230139d826073f29e500c9abdb1d"
+    },
+    "added_runtime_python": {
+      "src/kseo/serving_reproduction.py": "d76e1c33853d5a16ce16cd9f8f6a1eaab8fb8b357ae37b51b6ed8b4af1a8630f"
+    },
+    "ordinary_deploy_and_reproduction_api_prefix_ast_identical": true,
+    "real_reproduction_qualification": "PENDING",
+    "historical_data_relabelled": false,
+    "final_best_acceptance": false
+  },
+  "current_delivery_scope": "逐点搜索与独立复现的冷门禁。历史实机记录绑定各自执行源；新复现路径实机资格待验证，不能由CPU或旧冷点替代完整Best验收。"
 }

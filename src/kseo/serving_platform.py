@@ -233,8 +233,13 @@ class Platform:
             check=subprocess.run([sys.executable,'-m','kseo.serving_acceptance','--config',self.config['api_acceptance_config'],'--out',str(api_out)],env=environment,cwd=str(self.stage),stdout=log,stderr=subprocess.STDOUT,timeout=3600)
         if check.returncode!=0:raise KSEOError('independent redeployment API acceptance failed')
         out=self.stage/'reproduction-case'
-        result=run_case(case,manifest_path.parent,out,runtime['endpoint'],gpu_count=self.resources['gpu_count'],identity=dict(run_id=independent_id,trial_id='independent-reproduction',deployment_id=identifier),metrics_url=runtime['endpoint'].rsplit('/v1/',1)[0]+'/metrics')
-        return self.emit(result['passed'],role='evaluator',runtime=runtime,reproduction=dict(independent_run_id=independent_id,case_id=case['id'],directory='reproduction-case',raw_sha256=result['raw_sha256'],api_directory='reproduction-api'))
+        cold_details={}
+        if self.task.get('workflow')=='best':
+            from .serving_reproduction import run_cold_reproduction
+            result,cold_details=run_cold_reproduction(self,case,manifest_path,runtime,independent_identity)
+        else:
+            result=run_case(case,manifest_path.parent,out,runtime['endpoint'],gpu_count=self.resources['gpu_count'],identity=dict(run_id=independent_id,trial_id='independent-reproduction',deployment_id=identifier),metrics_url=runtime['endpoint'].rsplit('/v1/',1)[0]+'/metrics')
+        return self.emit(result['passed'],role='evaluator',runtime=runtime,reproduction=dict(independent_run_id=independent_id,case_id=case['id'],directory='reproduction-case',raw_sha256=result['raw_sha256'],api_directory='reproduction-api',**cold_details))
 
     def observe_start(self):
         deployment=next(d for d in reversed(self.state['deployments']) if not d.get('stopped'))

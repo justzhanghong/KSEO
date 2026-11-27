@@ -64,3 +64,11 @@ BSEO父合同新增必需的`cache_start` adapter，指向选中配置的生命�
 有网关时，合同必须显式声明`quiesce_owned_gateway=true`。控制器先确认全部后端健康且排空，再以PID/start ticks/argv绑定暂停本部署自有网关；整个自有后端组重启后，在finally中恢复同一进程。暂停前、停止态和恢复态的原始proc文件进入独立验收；恢复后的原生推理计数仍须为0。该操作仅属计时外测试生命周期，不改网关代码、配置或请求转换。
 
 若控制器在暂停区间异常退出，后续cleanup仅在PID/start ticks/argv仍属于本部署时先恢复该自有网关，再停止其进程组；不操作其他部署或复用后的PID。
+
+## 独立复现的冷点
+
+BSEO的新部署复现仍先完成核心API验收；验收后、复现case计时前，再重启整个自有易失后端组，清空GPU与配置中的外部KV层。使用同一复现部署的独立epoch和PID/start ticks证据，原网关保持同一进程及原配置。随后启动独立监控、测量一个合法case、停止监控，从raw复核请求绑定和统计；API验收不会预热这次性能点。
+
+`reproduction.cache_start`和`reproduction.observation`内的目录相对于父run目录，`directory`及`api_directory`仍按既有复现stage路径处理。清空时间单列，新的性能请求使用独立复现run ID并记录parent run ID；失败保留原证据，不覆盖或原地重试。
+
+该路径新增CPU正负例；实机复现资格单独记录，不能由历史冷点或CPU结果代替。当前已冻结的搜索和历史数据保持原身份。
