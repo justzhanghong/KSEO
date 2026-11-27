@@ -8,7 +8,7 @@ import urllib.error
 import urllib.request
 
 
-def measure_messages(row, endpoint, *, timeout=3600):
+def measure_messages(row, endpoint, *, timeout=3600, deadline_monotonic=None):
     if not endpoint.rstrip('/').endswith('/v1/messages'):
         raise ValueError('Messages负载必须使用同一模型服务的/v1/messages入口')
     original = row['payload']
@@ -23,6 +23,9 @@ def measure_messages(row, endpoint, *, timeout=3600):
     request=urllib.request.Request(endpoint,data=json.dumps(payload,ensure_ascii=False).encode(),method='POST',
                                    headers={'Content-Type':'application/json','X-Request-Id':row['request_id']})
     try:
+        if deadline_monotonic is not None and time.perf_counter()>=deadline_monotonic:
+            result.update(status='not_dispatched',dispatch_not_started=True,error_type='load_window_closed')
+            return result
         with urllib.request.urlopen(request,timeout=timeout) as response:
             result['http_status']=response.status
             for raw in response:
