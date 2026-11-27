@@ -34,6 +34,37 @@ def validate_optimization_oracles(config):
             raise KSEOError('优化oracle样本数及冷暖响应数须与冻结负载一致')
 
 
+def validate_api_input_scope(acceptance,expected_scope):
+    """部署前验证优化API完整ID文件；原生context_length不在此处缩小。"""
+    if acceptance.get('input_scope','full')!=expected_scope:raise KSEOError('API输入范围与执行阶段不符')
+    if expected_scope=='full':return
+    if expected_scope!='optimization' or acceptance.get('max_generation_input_tokens')!=100000:raise KSEOError('优化API上限必须明确冻结100000')
+    prefix=acceptance.get('load_probe_prefix_ids')
+    if not isinstance(prefix,list) or not prefix or any(type(t) is not int or t<0 for t in prefix):raise KSEOError('优化API需要独立普通token ID前缀')
+    for name in ('short','long'):
+        try:
+            path=Path(acceptance[name+'_payload_file'])
+            if file_digest(path)!=acceptance.get(name+'_payload_sha256'):raise ValueError('payload digest')
+            with gzip.open(path,'rt') as stream:prompt=json.loads(next(stream))['payload']['prompt']
+            if (not isinstance(prompt,list) or not prompt or any(type(t) is not int or t<0 for t in prompt)
+                    or not 0<len(prefix)+len(prompt)<=min(100000,acceptance['context_length']-2)
+                    or prefix[0]==prompt[0]):raise ValueError('actual IDs')
+        except (OSError,ValueError,KeyError,TypeError,StopIteration) as exc:
+            raise KSEOError('优化API完整输入或冻结摘要无效: '+name) from exc
+
+
+def validate_optimization_api_inputs(config):
+    for candidate in config.get('candidates',[]):
+        try:
+            profile_path=Path(candidate['platform_config'])
+            if file_digest(profile_path)!=candidate['platform_sha256']:raise ValueError('profile digest')
+            profile=json.loads(profile_path.read_text())
+            acceptance=json.loads(Path(profile['api_acceptance_config']).read_text())
+        except (OSError,ValueError,KeyError,TypeError) as exc:
+            raise KSEOError('优化候选必须冻结API输入配置') from exc
+        validate_api_input_scope(acceptance,'optimization')
+
+
 def validate_representatives(config, cases, dataset_root):
     phase = config.get('execution_phase', 'legacy_full')
     if phase not in ('legacy_full', 'optimization'):
@@ -49,6 +80,7 @@ def validate_representatives(config, cases, dataset_root):
     if config['final_selection']['case_id'] not in {c['id'] for c in cases}:
         raise KSEOError('优化阶段选择规则须指向本阶段已测场景')
     validate_optimization_oracles(config)
+    validate_optimization_api_inputs(config)
     for case in cases:
         path = Path(dataset_root) / case['file']
         if file_digest(path) != case['sha256']:

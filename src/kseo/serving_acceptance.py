@@ -94,13 +94,33 @@ def gateway_recovered(snapshot, wall_time):
 class Acceptance:
     def __init__(self,config,out):
         self.config=config;self.out=out;self.raw=out/'api_raw';self.raw.mkdir(parents=True,exist_ok=True)
+        write_json(out/'api_input_config.json',config)
         self.lock=threading.Lock();self.checks={};self.namespace='api-'+uuid.uuid4().hex
         self.identity=read_json(Path(os.environ['KSEO_IDENTITY_PATH'])) if os.environ.get('KSEO_IDENTITY_PATH') else dict(scope='standalone_live_api_diagnostic',namespace=self.namespace)
         self.profile=config.get('cache_usage_profile','vllm_automatic_prefix_cache_v1')
         if self.profile not in ('vllm_automatic_prefix_cache_v1',CREATION_PROFILE):raise ValueError('unknown API cache accounting contract')
-        write_json(out/'api_contract.json',dict(required=list(REQUIRED_API),cache_profile=self.profile,require_backend_usage_evidence=config.get('require_backend_usage_evidence',self.profile==CREATION_PROFILE),cache_formula='server_prompt_tokens=input_tokens+cache_creation_input_tokens+cache_read_input_tokens' if self.profile==CREATION_PROFILE else 'server_prompt_tokens=input_tokens+cache_read_input_tokens; no separately metered creation operation',timing='backend histograms preserved; client timing observes output events, not token ITL',context_length=config['context_length'],max_requests=config['max_requests'],max_reserved_tokens=config['max_reserved_tokens'],gateway_recovery_required=True,context_budget_policy='reject_without_clipping_v1'))
+        self.input_scope=config.get('input_scope','full')
+        if self.input_scope not in ('full','optimization'):raise ValueError('未知API输入范围')
+        if self.input_scope=='optimization' and config.get('max_generation_input_tokens')!=100000:raise ValueError('优化API输入上限必须为100000')
+        write_json(out/'api_contract.json',dict(input_scope=self.input_scope,max_generation_input_tokens=100000 if self.input_scope=='optimization' else None,native_input_boundary_deferred=self.input_scope=='optimization',required=list(REQUIRED_API),cache_profile=self.profile,require_backend_usage_evidence=config.get('require_backend_usage_evidence',self.profile==CREATION_PROFILE),cache_formula='server_prompt_tokens=input_tokens+cache_creation_input_tokens+cache_read_input_tokens' if self.profile==CREATION_PROFILE else 'server_prompt_tokens=input_tokens+cache_read_input_tokens; no separately metered creation operation',timing='backend histograms preserved; client timing observes output events, not token ITL',context_length=config['context_length'],max_requests=config['max_requests'],max_reserved_tokens=config['max_reserved_tokens'],gateway_recovery_required=True,context_budget_policy='reject_without_clipping_v1'))
+
+    def guard_generation_input(self,name,path,payload):
+        if self.config.get('input_scope','full')!='optimization':return
+        if path=='/v1/completions':
+            tokens=payload.get('prompt')
+            if not isinstance(tokens,list) or not tokens or any(type(t) is not int or t<0 for t in tokens):raise ValueError('优化API需要完整token ID输入')
+            count=len(tokens)
+        elif path=='/v1/messages':
+            # Count with the same Messages conversion/template as the model service.
+            # Invalid-model probes count the identical input using the served model.
+            meta,body=self.call(name+'-input-tokenize','/v1/messages/count_tokens',{**payload,'model':self.config['model']})
+            count=json.loads(body).get('input_tokens') if meta['status']==200 else None
+        else:raise ValueError('优化API尚无该生成协议的完整输入计数')
+        if type(count) is not int or not 0<count<=100000:raise ValueError('优化API实际完整输入必须为1..100000 tokens；未发送生成请求')
 
     def call(self,name,path,payload=None,*,base=None,method=None,timeout=120):
+        if path in ('/v1/messages','/v1/completions','/v1/chat/completions'):
+            self.guard_generation_input(name,path,payload)
         req=urllib.request.Request((base or self.config['base_url']).rstrip('/')+path,data=json.dumps(payload,ensure_ascii=False).encode() if payload is not None else None,method=method,headers={'Content-Type':'application/json','X-Request-Id':self.namespace+'-'+name})
         start=time.perf_counter();status=None;body=b'';error=None;content_type=None
         try:
@@ -124,7 +144,7 @@ class Acceptance:
         self.save();print(name,passed,flush=True)
 
     def save(self):
-        value=dict(kind='measured',identity=self.identity,passed=all(self.checks.get(k,{}).get('passed') is True for k in REQUIRED_API),checks=self.checks,accuracy_status='not_evaluated',namespace=self.namespace)
+        value=dict(kind='measured',identity=self.identity,passed=all(self.checks.get(k,{}).get('passed') is True for k in REQUIRED_API) and audit_input_scope(self.out),input_scope=self.config.get('input_scope','full'),native_input_boundary_deferred=self.config.get('input_scope','full')=='optimization',checks=self.checks,accuracy_status='not_evaluated',namespace=self.namespace)
         write_json(self.out/'api_summary.json',value);write_json(self.out/'api_cases.json',dict(required=list(REQUIRED_API),observed=list(self.checks)))
         return value
 
@@ -162,10 +182,13 @@ class Acceptance:
         self.check('ttft_decode_metrics',measured,['idle-metrics','after-core-metrics'],dict(increments={k:self.after_core.get(k,0)-self.idle.get(k,0) for k in keys},itl_basis='engine inter-token-latency histogram, seconds; not request TPOT percentiles'))
 
     def cancelled_cohort(self,name,payload,n):
+        payload={**payload,'stream':True,'stream_options':dict(include_usage=True)}
+        self.guard_generation_input(name,'/v1/completions',payload)
+        write_json(self.raw/(name+'.request.json'),payload)
         stop=threading.Event();header_count=0;guard=threading.Lock();responses=[];samples=[]
         def request(index):
             nonlocal header_count
-            req=urllib.request.Request(self.config['base_url'].rstrip('/')+'/v1/completions',data=json.dumps({**payload,'stream':True,'stream_options':dict(include_usage=True)}).encode(),headers={'Content-Type':'application/json','X-Request-Id':self.namespace+'-'+name+'-'+str(index)})
+            req=urllib.request.Request(self.config['base_url'].rstrip('/')+'/v1/completions',data=json.dumps(payload).encode(),headers={'Content-Type':'application/json','X-Request-Id':self.namespace+'-'+name+'-'+str(index)})
             meta=dict(index=index,status=None,terminal='unknown',start_monotonic=time.perf_counter());response=None
             try:
                 try:response=urllib.request.urlopen(req,timeout=90)
@@ -200,9 +223,9 @@ class Acceptance:
                 stop.set()
                 for future in futures:future.result()
         finally:stop.set()
-        write_json(self.raw/(name+'-cohort.json'),dict(requests=responses,samples=samples))
+        write_json(self.raw/(name+'-cohort.json'),dict(payload=payload,requests=responses,samples=samples))
         # The cohort file is linked through a normal response/meta evidence pair.
-        (self.raw/(name+'.response')).write_bytes((self.raw/(name+'-cohort.json')).read_bytes());write_json(self.raw/(name+'.meta.json'),dict(kind='actual_cancel_cohort',requests=n))
+        (self.raw/(name+'.response')).write_bytes((self.raw/(name+'-cohort.json')).read_bytes());write_json(self.raw/(name+'.meta.json'),dict(kind='actual_cancel_cohort',path='/v1/completions',requests=n))
         return responses,samples
 
     def drain(self,name):
@@ -245,6 +268,8 @@ class Acceptance:
         for payload in (short,long):
             if not isinstance(payload.get('prompt'),list) or namespace[0]==payload['prompt'][0]:raise ValueError('API压力负载必须在第一个token与性能负载分离')
             payload['prompt']=namespace+payload['prompt']
+        if self.config.get('input_scope','full')=='optimization':
+            for payload in (short,long):self.guard_generation_input('capacity-precheck','/v1/completions',payload)
         # Request-bound cohort: low token reservation per request, hold streams then disconnect.
         request_payload={**short,'max_tokens':min(4096,self.config['context_length']-len(short['prompt'])),'ignore_eos':True}
         responses,samples=self.cancelled_cohort('request-limit',request_payload,self.config['max_requests']+16)
@@ -269,17 +294,29 @@ class Acceptance:
         self.check('global_admission',request_limit and token_limit,['request-limit','token-limit','after-token-limit-admission'],dict(request_bound=request_limit,token_bound=token_limit))
         released=a.get('active_requests')==0 and a.get('reserved_tokens')==0 and a.get('acquired_total')==a.get('released_total')
         self.check('cancel_release',released,['request-limit','token-limit','after-token-limit-admission','after-request-recovery','after-token-recovery'],dict(admission=a,request_recovery=request_recovery,token_recovery=token_recovery))
-        context=self.config['context_length'];prompt=long['prompt'];base=(prompt*((context+len(prompt)-1)//len(prompt)))[:context]
-        before,body=self.call('before-context-admission','/admission');prior=json.loads(body)
-        m1,_=self.call('context-full','/v1/completions',{**short,'prompt':base,'max_tokens':1})
-        m2,_=self.call('context-over','/v1/completions',{**short,'prompt':base+[base[-1]],'max_tokens':1})
-        m3,_=self.call('context-budget-over','/v1/completions',{**short,'prompt':base[:-2],'max_tokens':64,'min_tokens':0,'ignore_eos':True})
-        _,body=self.call('after-context-reject-admission','/admission');after=json.loads(body)
-        boundary,boundary_body=self.call('context-exact-budget','/v1/completions',{**short,'prompt':base[:-2],'max_tokens':2,'min_tokens':0,'ignore_eos':True},timeout=1800)
+        context=self.config['context_length'];prompt=long['prompt']
+        self.call('before-context-admission','/admission')
+        names=['before-context-admission']
+        if self.config.get('input_scope','full')=='optimization':
+            # Preserve the native context. Only the input is short; a genuinely
+            # over-budget request still has to fail before reservation.
+            base=short['prompt']
+            budget=context-len(base)+1
+            valid_name='context-valid-budget'
+        else:
+            base=(prompt*((context+len(prompt)-1)//len(prompt)))[:context]
+            self.call('context-full','/v1/completions',{**short,'prompt':base,'max_tokens':1})
+            self.call('context-over','/v1/completions',{**short,'prompt':base+[base[-1]],'max_tokens':1})
+            names+=['context-full','context-over']
+            base=base[:-2];budget=64;valid_name='context-exact-budget'
+        self.call('context-budget-over','/v1/completions',{**short,'prompt':base,'max_tokens':budget,'min_tokens':0,'ignore_eos':True})
+        self.call('after-context-reject-admission','/admission')
+        self.call(valid_name,'/v1/completions',{**short,'prompt':base,'max_tokens':2,'min_tokens':0,'ignore_eos':True},timeout=1800)
         self.call('after-context-exact-admission','/admission')
         self.check('context_budget',audit_context_budget(self.out/'api_raw',read_json(self.out/'api_contract.json')),
-            ['context-full','context-over','context-budget-over','context-exact-budget','before-context-admission','after-context-reject-admission','after-context-exact-admission'],
-            dict(original_budgets_preserved=True,over_budget_rejected_before_reservation=True,exact_boundary_output=2))
+            names+['context-budget-over',valid_name,'after-context-reject-admission','after-context-exact-admission'],
+            dict(original_budgets_preserved=True,over_budget_rejected_before_reservation=True,output_tokens=2,
+                 native_input_boundary_deferred=self.config.get('input_scope','full')=='optimization'))
         gateway=self.config['gateway_admin_url'];fault='api-fault-'+uuid.uuid4().hex
         add,_=self.call('fault-register','/gateway/backends',dict(id=fault,root_url='http://127.0.0.1:1',persist=False),base=gateway)
         try:
@@ -298,7 +335,7 @@ class Acceptance:
                 self.full()
         finally:
             result=self.save();target=Path(os.environ.get('KSEO_RESULT_PATH',str(self.out/'result.json')));write_json(target,result)
-            (self.out/'api_report.md').write_text('# API 上线验收报告\n\n结果：'+str(result['passed'])+'。精度：not_evaluated。\n\n'+'\n'.join('- '+key+': '+str(self.checks.get(key,{}).get('passed','未执行')) for key in REQUIRED_API)+'\n',encoding='utf-8')
+            (self.out/'api_report.md').write_text('# API 上线验收报告\n\n结果：'+str(result['passed'])+'。输入范围：'+result['input_scope']+'；原生输入边界待最终稳定补测：'+str(result['native_input_boundary_deferred'])+'。精度：not_evaluated。\n\n'+'\n'.join('- '+key+': '+str(self.checks.get(key,{}).get('passed','未执行')) for key in REQUIRED_API)+'\n',encoding='utf-8')
         return result
 
 
@@ -309,8 +346,20 @@ def audit_context_budget(raw, contract):
         if (contract.get('context_budget_policy') != 'reject_without_clipping_v1'
                 or type(context) is not int or context < 3):
             return False
-        expected = {'context-full': (context, 1), 'context-over': (context + 1, 1),
-                    'context-budget-over': (context - 2, 64), 'context-exact-budget': (context - 2, 2)}
+        scope=contract.get('input_scope','full')
+        if scope=='optimization':
+            if contract.get('max_generation_input_tokens')!=100000 or contract.get('native_input_boundary_deferred') is not True:return False
+            incoming=len(read_json(raw/'context-budget-over.request.json')['prompt'])
+            if not 0<incoming<=min(100000,context-2):return False
+            valid_name='context-valid-budget'
+            expected={'context-budget-over':(incoming,context-incoming+1),valid_name:(incoming,2)}
+            if any((raw/(name+'.request.json')).exists() for name in ('context-full','context-over','context-exact-budget')):return False
+        elif scope=='full':
+            if contract.get('native_input_boundary_deferred',False):return False
+            valid_name='context-exact-budget'
+            expected = {'context-full': (context, 1), 'context-over': (context + 1, 1),
+                        'context-budget-over': (context - 2, 64), valid_name: (context - 2, 2)}
+        else:return False
         for name, (incoming, budget) in expected.items():
             request = read_json(raw / (name + '.request.json'))
             meta = read_json(raw / (name + '.meta.json'))
@@ -321,13 +370,13 @@ def audit_context_budget(raw, contract):
                     or (meta.get('content_type') or '').split(';')[0].strip().lower() != 'application/json'):
                 return False
             body = read_json(raw / (name + '.response'))
-            if name != 'context-exact-budget':
+            if name != valid_name:
                 if (meta['status'] != 400 or body.get('type') != 'error'
                         or body.get('error', {}).get('type') != 'invalid_request_error'
                         or body['error'].get('code') != 'context_length_exceeded'
                         or not isinstance(body['error'].get('message'), str) or not body['error']['message']):
                     return False
-            elif (meta['status'] != 200 or body['usage']['prompt_tokens'] != context - 2
+            elif (meta['status'] != 200 or body['usage']['prompt_tokens'] != incoming
                     or body['usage']['completion_tokens'] != 2
                     or body['choices'][0]['finish_reason'] != 'length'):
                 return False
@@ -342,6 +391,45 @@ def audit_context_budget(raw, contract):
                         for record in (before, rejected, exact)))
     except (KSEOError, OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
         return False
+
+
+def audit_input_scope(directory,expected_scope=None):
+    """独立核对每份生成原请求及服务计数；不采信collector的输入长度。"""
+    try:
+        raw=directory/'api_raw';contract=read_json(directory/'api_contract.json')
+        scope=contract.get('input_scope','full')
+        if scope not in ('full','optimization') or (expected_scope is not None and scope!=expected_scope):return False
+        if scope=='full':return contract.get('native_input_boundary_deferred',False) is False
+        if contract.get('max_generation_input_tokens')!=100000 or contract.get('native_input_boundary_deferred') is not True:return False
+        config=read_json(directory/'api_input_config.json')
+        if config.get('input_scope')!='optimization' or config.get('max_generation_input_tokens')!=100000:return False
+        observed=set()
+        for path in raw.glob('*.request.json'):
+            name=path.name[:-len('.request.json')];meta_path=raw/(name+'.meta.json')
+            if not meta_path.is_file():return False
+            meta=read_json(meta_path);endpoint=meta.get('path')
+            if endpoint not in ('/v1/messages','/v1/completions','/v1/chat/completions'):continue
+            request=read_json(path);observed.add(name)
+            if endpoint=='/v1/completions':
+                tokens=request.get('prompt')
+                if not isinstance(tokens,list) or not 0<len(tokens)<=100000 or any(type(t) is not int or t<0 for t in tokens):return False
+                if name in ('request-limit','token-limit'):
+                    cohort=read_json(raw/(name+'.response'))
+                    if cohort.get('payload')!=request or request.get('stream') is not True or request.get('stream_options')!={'include_usage':True}:return False
+            elif endpoint=='/v1/messages':
+                token_name=name+'-input-tokenize'
+                token_meta=read_json(raw/(token_name+'.meta.json'));token_request=read_json(raw/(token_name+'.request.json'))
+                count=read_json(raw/(token_name+'.response')).get('input_tokens')
+                if (token_meta.get('path')!='/v1/messages/count_tokens' or token_meta.get('status')!=200
+                        or token_request!={**request,'model':config['model']}
+                        or type(count) is not int or not 0<count<=100000):return False
+                if name in ('cold','warm','control') and prompt_total(read_json(raw/(name+'.response'))['usage'],contract['cache_profile'])!=count:return False
+                if name=='stream':
+                    final=next(row for row in events((raw/(name+'.response')).read_bytes()) if row.get('type')=='message_delta')
+                    if prompt_total(final['usage'],contract['cache_profile'])!=count:return False
+            else:return False
+        return {'cold','warm','control','stream','invalid-model','request-limit','token-limit','context-budget-over','context-valid-budget'}<=observed
+    except (KSEOError,OSError,ValueError,KeyError,TypeError,AttributeError,StopIteration):return False
 
 
 def audit_api(directory):
@@ -373,7 +461,8 @@ def audit_api(directory):
         result['cancel_release'] &= all(status(name)==200 and gateway_recovered(data(name),read_json(raw/(name+'.meta.json'))['wall_time']) for name in ['after-request-recovery','after-token-recovery'])
     result['context_budget']=audit_context_budget(raw, contract)
     result['error_visibility']=status('fault-register')==200 and status('fault-metrics')==status('fault-v1metrics')==502 and status('fault-recovery')==200 and status('invalid-model') in (400,404)
-    return dict(passed=all(result.get(k) is True for k in REQUIRED_API),checks=result,role='evaluator',basis='HTTP raw recomputation; no developer pass flags consumed')
+    scope_ok=audit_input_scope(directory)
+    return dict(passed=scope_ok and all(result.get(k) is True for k in REQUIRED_API),checks=result,input_scope=contract.get('input_scope','full'),input_scope_verified=scope_ok,native_input_boundary_deferred=contract.get('native_input_boundary_deferred',False),role='evaluator',basis='HTTP raw recomputation; no developer pass flags consumed')
 
 
 def main():

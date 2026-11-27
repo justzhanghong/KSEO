@@ -46,6 +46,9 @@ class OptimizationOracleScopeTests(unittest.TestCase):
         path.write_text(json.dumps(contract))
         cfg['candidates'] = [dict(id='baseline', oracle=dict(argv=['external-evaluator']),
                                   oracle_contract=str(path), oracle_contract_sha256=file_digest(path))]
+        from test_serving_api_input_scope import profile_fixture
+        _, api_config = profile_fixture(root, 32)
+        cfg['candidates'][0].update({key: api_config['candidates'][0][key] for key in ('platform_config','platform_sha256')})
         return cfg, case, dataset, contract, path
 
     def test_short_performance_and_short_oracle_are_accepted(self):

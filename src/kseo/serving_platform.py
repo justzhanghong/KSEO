@@ -22,9 +22,12 @@ from .serving_measure import run_case
 from .util import KSEOError,digest,file_digest,read_json,write_json
 
 
-def validate_acceptance_targets(config,acceptance):
+def validate_acceptance_targets(config,acceptance,expected_input_scope=None):
     """在任何故障注入前，将API与管理地址绑定到本部署拥有的前端。"""
     from urllib.parse import urlsplit
+    if expected_input_scope is not None:
+        from .serving_execution_policy import validate_api_input_scope
+        validate_api_input_scope(acceptance,expected_input_scope)
     front=config['frontend']
     if acceptance['base_url'].rstrip('/')!=front['base_url'].rstrip('/'):
         raise KSEOError('API验收地址不属于本部署')
@@ -115,7 +118,9 @@ class Platform:
     def stop_deployment(self,deployment):
         if deployment.get('stopped'):return
         for local in reversed(deployment.get('local_processes',[])):
-            if self.alive(local):os.killpg(local['pid'],signal.SIGTERM)
+            if self.alive(local):
+                if local.get('name')=='gateway':os.kill(local['pid'],signal.SIGCONT)
+                os.killpg(local['pid'],signal.SIGTERM)
         if deployment.get('model_command'):self.cancel(deployment['model_command'])
         deployment['stopped']=True;deployment['stopped_at']=time.time();self.save()
 
@@ -138,7 +143,7 @@ class Platform:
         return all(self.health(url) for url in backend.get('health_urls',[backend['health_url']]))
 
     def preflight(self):
-        validate_acceptance_targets(self.config,read_json(Path(self.config['api_acceptance_config'])))
+        validate_acceptance_targets(self.config,read_json(Path(self.config['api_acceptance_config'])),expected_input_scope=self.task.get('execution_phase','full'))
         actual=self.client.assert_owned(self.allocation)
         if actual['status']!=2:raise KSEOError('AIHub allocation is not running')
         if actual['image']!=self.task['inputs']['image']:raise KSEOError('AIHub image differs from frozen digest')
@@ -174,7 +179,7 @@ class Platform:
         return self.emit(True,checks=dict(all_accessible_clusters_discovered=True,hardware_identity=True,model_shards_present=True),runtime=dict(allocation_id=self.allocation['training_id'],active_gpu_count=self.resources['gpu_count'],allocated_gpu_count=actual['sku_cnt']*actual['instances']))
 
     def deploy(self,*,reproduction=False):
-        validate_acceptance_targets(self.config,read_json(Path(self.config['api_acceptance_config'])))
+        validate_acceptance_targets(self.config,read_json(Path(self.config['api_acceptance_config'])),expected_input_scope=self.task.get('execution_phase','full'))
         self.stop_all()
         identifier=uuid.uuid4().hex
         backend=self.config['backend'];front=self.config['frontend']
@@ -231,8 +236,13 @@ class Platform:
             check=subprocess.run([sys.executable,'-m','kseo.serving_acceptance','--config',self.config['api_acceptance_config'],'--out',str(api_out)],env=environment,cwd=str(self.stage),stdout=log,stderr=subprocess.STDOUT,timeout=3600)
         if check.returncode!=0:raise KSEOError('independent redeployment API acceptance failed')
         out=self.stage/'reproduction-case'
-        result=run_case(case,manifest_path.parent,out,runtime['endpoint'],gpu_count=self.resources['gpu_count'],identity=dict(run_id=independent_id,trial_id='independent-reproduction',deployment_id=identifier),metrics_url=runtime['endpoint'].rsplit('/v1/',1)[0]+'/metrics')
-        return self.emit(result['passed'],role='evaluator',runtime=runtime,reproduction=dict(independent_run_id=independent_id,case_id=case['id'],directory='reproduction-case',raw_sha256=result['raw_sha256'],api_directory='reproduction-api'))
+        cold_details={}
+        if self.task.get('workflow')=='best':
+            from .serving_reproduction import run_cold_reproduction
+            result,cold_details=run_cold_reproduction(self,case,manifest_path,runtime,independent_identity)
+        else:
+            result=run_case(case,manifest_path.parent,out,runtime['endpoint'],gpu_count=self.resources['gpu_count'],identity=dict(run_id=independent_id,trial_id='independent-reproduction',deployment_id=identifier),metrics_url=runtime['endpoint'].rsplit('/v1/',1)[0]+'/metrics')
+        return self.emit(result['passed'],role='evaluator',runtime=runtime,reproduction=dict(independent_run_id=independent_id,case_id=case['id'],directory='reproduction-case',raw_sha256=result['raw_sha256'],api_directory='reproduction-api',**cold_details))
 
     def observe_start(self):
         deployment=next(d for d in reversed(self.state['deployments']) if not d.get('stopped'))
@@ -296,9 +306,13 @@ class Platform:
         if not deployment or not self.backend_ready() or not all(self.alive(p) for p in deployment['local_processes']):raise KSEOError('paused service state lost; start a new formal round, retaining previous raw')
         return self.emit(True,runtime=deployment['runtime'])
 
+    def cache_start(self):
+        from .serving_cache_start import restart_point
+        return restart_point(self, os.environ.get('KSEO_CACHE_POINT'))
+
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--config',type=Path,required=True);p.add_argument('--stage',choices=('preflight','deploy','reproduce','cleanup','resume_health','observe_start','observe_stop'));a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--config',type=Path,required=True);p.add_argument('--stage',choices=('preflight','deploy','reproduce','cleanup','resume_health','observe_start','observe_stop','cache_start'));a=p.parse_args()
     platform=Platform(read_json(a.config));stage=a.stage or os.environ['KSEO_SERVING_STAGE']
     if stage=='reproduce':platform.deploy(reproduction=True)
     elif stage=='deploy':platform.deploy()
