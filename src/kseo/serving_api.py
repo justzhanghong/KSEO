@@ -53,6 +53,21 @@ class ContextBudgetError(ValueError):
     """完整输入与调用方预算不能在原生上下文内满足。"""
 
 
+class UpstreamProtocolError(ValueError):
+    """后端返回无效数据，不能当作调用方请求错误。"""
+
+
+class ForwardedMessagesError(ValueError):
+    """模型服务的完整错误事件已原样透传，前端不得再生成一个。"""
+
+
+def error_type(status):
+    return {400:'invalid_request_error',401:'authentication_error',403:'permission_error',
+            404:'not_found_error',413:'invalid_request_error',429:'rate_limit_error',
+            504:'timeout_error',529:'overloaded_error'}.get(status,
+            'invalid_request_error' if 400<=status<500 else 'api_error')
+
+
 def output_budget(prompt_tokens, requested, context):
     if type(prompt_tokens) is not int or prompt_tokens < 0 or type(requested) is not int or requested <= 0:
         raise ValueError('invalid token count or output budget')
@@ -191,19 +206,39 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, *_): pass
 
-    def send_json(self, status, value):
+    def send_json(self, status, value, headers=None):
         body = json.dumps(value, ensure_ascii=False).encode()
         self.send_response(status); self.send_header('Content-Type', 'application/json')
-        self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
+        self.send_header('Content-Length', str(len(body)))
+        for name,value in (headers or {}).items():self.send_header(name,value)
+        self.end_headers(); self.wfile.write(body)
 
-    def error(self, status, message, *, code=None):
-        kind = {400: 'invalid_request_error', 401: 'authentication_error',
-                403: 'permission_error', 404: 'not_found_error', 413: 'invalid_request_error',
-                429: 'rate_limit_error', 529: 'overloaded_error'}.get(status, 'api_error')
-        error = dict(type=kind, message=message)
+    def error(self, status, message, *, code=None, kind=None, details=None, headers=None):
+        error = dict(type=kind or error_type(status), message=message)
         if code is not None:
             error['code'] = code
-        self.send_json(status, dict(type='error', error=error))
+        if isinstance(details,dict):error['details']=details
+        self.send_json(status, dict(type='error',error=error,
+            request_id=getattr(self,'request_id',None) or uuid.uuid4().hex),headers)
+
+    def relay_error(self,response,*,anthropic,passthrough=False):
+        """Only the model service converts backend errors; admission copies bytes."""
+        raw=response.read();status=response.status
+        headers={name:response.getheader(name) for name in ('Retry-After','X-Should-Retry','X-Request-Id') if response.getheader(name) is not None}
+        if anthropic and not passthrough:
+            try:value=json.loads(raw)
+            except (ValueError,UnicodeError):value={}
+            if not isinstance(value,dict):value={}
+            source=value.get('error',{});source=source if isinstance(source,dict) else {}
+            message=source.get('message',value.get('message'))
+            if not isinstance(message,str) or not message:message='upstream returned HTTP '+str(status)
+            kind=source.get('type') if value.get('type')=='error' else None
+            if not isinstance(kind,str) or not kind:kind=None
+            self.error(status,message,kind=kind,code=source.get('code'),details=source.get('details'),headers=headers)
+        else:
+            self.send_response(status);self.send_header('Content-Type',response.getheader('Content-Type','application/json'));self.send_header('Content-Length',str(len(raw)))
+            for name,value in headers.items():self.send_header(name,value)
+            self.end_headers();self.wfile.write(raw)
 
     def upstream(self, method, path, value=None):
         connection = self.server.connection()
@@ -295,14 +330,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def forward_messages_stream(self, response):
         """准入入口原样透传模型服务的Messages SSE，不转换或重建事件。"""
-        done = False; usage = None; finish = None; first = last = None; count = 0
+        done = False; usage = None; finish = None; first = last = None; count = 0; forwarded_error=False
         for raw in response:
             line = raw.decode().strip()
             if line.startswith('data:'):
                 row = json.loads(line[5:].strip())
                 kind = row.get('type')
                 if kind == 'error':
-                    raise ValueError('model service Messages SSE error')
+                    forwarded_error=True
                 if row.get('usage'):
                     usage = row['usage']
                 if kind == 'message_delta':
@@ -314,6 +349,8 @@ class Handler(BaseHTTPRequestHandler):
                 if kind == 'message_stop':
                     done = True
             self.wfile.write(raw);self.wfile.flush()
+            if forwarded_error and not line:raise ForwardedMessagesError('model service Messages SSE error forwarded')
+        if forwarded_error:raise ForwardedMessagesError('model service Messages SSE error forwarded')
         if not done or usage is None or finish is None:
             raise ValueError('incomplete model service Messages stream/usage')
         return usage, dict(first_output_monotonic=first, last_output_monotonic=last,
@@ -333,6 +370,8 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/v1/messages/count_tokens':
                 if self.server.config.get('messages_passthrough'):
                     connection, response = self.upstream('POST', path, payload)
+                    if response.status!=200:
+                        record['http_status']=response.status;self.relay_error(response,anthropic=True,passthrough=True);return
                     body = response.read();self.send_response(response.status);self.send_header('Content-Type','application/json');self.end_headers();self.wfile.write(body)
                     record['status']='completed' if response.status==200 else 'failed';return
                 converted = messages_to_chat(payload, self.server.config.get('messages_model_profile'))
@@ -341,12 +380,12 @@ class Handler(BaseHTTPRequestHandler):
                 token_body = {key: converted[key] for key in ('model','messages','tools','chat_template_kwargs') if key in converted}
                 token_body['add_generation_prompt'] = True
                 connection, response = self.upstream('POST', '/tokenize', token_body)
-                raw = response.read()
                 if response.status != 200:
-                    raise ValueError('tokenizer rejected request')
-                count = json.loads(raw)['count']
+                    record['http_status']=response.status;self.relay_error(response,anthropic=True);return
+                try:count = json.loads(response.read())['count']
+                except (ValueError,KeyError,TypeError) as exc:raise UpstreamProtocolError('invalid tokenizer response') from exc
                 if type(count) is not int or count < 0:
-                    raise ValueError('tokenizer did not provide an actual token count')
+                    raise UpstreamProtocolError('tokenizer did not provide an actual token count')
                 self.send_json(200, dict(input_tokens=count));record['status']='completed';return
             messages = path == '/v1/messages'
             passthrough_messages = messages and self.server.config.get('messages_passthrough', False)
@@ -364,9 +403,11 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 token_connection, token_response = self.upstream('POST', '/v1/messages/count_tokens' if passthrough_messages else '/tokenize', payload if passthrough_messages else token_body)
                 try:
-                    raw = token_response.read()
-                    if token_response.status != 200: raise ValueError('tokenizer rejected request')
-                    prompt_tokens = json.loads(raw)['input_tokens' if passthrough_messages else 'count']
+                    if token_response.status != 200:
+                        record['http_status']=token_response.status;self.relay_error(token_response,anthropic=messages,passthrough=passthrough_messages);return
+                    try:prompt_tokens = json.loads(token_response.read())['input_tokens' if passthrough_messages else 'count']
+                    except (ValueError,KeyError,TypeError) as exc:raise UpstreamProtocolError('invalid tokenizer response') from exc
+                    if type(prompt_tokens) is not int or prompt_tokens<0:raise UpstreamProtocolError('tokenizer did not provide an actual token count')
                 finally: token_connection.close()
             requested = payload.get('max_completion_tokens', payload.get('max_tokens', 256))
             effective = output_budget(prompt_tokens, requested, self.server.config['context_length'])
@@ -378,8 +419,8 @@ class Handler(BaseHTTPRequestHandler):
                 connections.callback(connection.close)
                 connections.callback(response.close)
                 if response.status != 200:
-                    body = response.read(); record['http_status'] = response.status
-                    self.send_response(response.status); self.send_header('Content-Type','application/json'); self.end_headers(); self.wfile.write(body); return
+                    record['http_status'] = response.status
+                    self.relay_error(response,anthropic=messages,passthrough=passthrough_messages);return
                 if payload.get('stream'):
                     self.send_response(200); self.send_header('Content-Type','text/event-stream'); self.send_header('X-Request-Id',self.request_id); self.end_headers(); streaming_started = True
                     if passthrough_messages: record['usage'], record['timing'] = self.forward_messages_stream(response)
@@ -406,15 +447,24 @@ class Handler(BaseHTTPRequestHandler):
                         record['timing'] = dict(first_output_monotonic=first,last_output_monotonic=last,basis='observed output events; not token-level ITL')
                     record['status'] = 'completed'
                 else:
-                    data = json.loads(response.read()); record['backend_usage']=data['usage']
-                    record['usage'] = cache_usage(data['usage'],self.server.config['cache_usage_profile']) if messages and not passthrough_messages else data['usage']
-                    self.send_json(200, full_message(data,self.server.config['cache_usage_profile']) if messages and not passthrough_messages else data); record['status'] = 'completed'
+                    try:
+                        data = json.loads(response.read()); record['backend_usage']=data['usage']
+                        record['usage'] = cache_usage(data['usage'],self.server.config['cache_usage_profile']) if messages and not passthrough_messages else data['usage']
+                        result=full_message(data,self.server.config['cache_usage_profile']) if messages and not passthrough_messages else data
+                    except (ValueError,KeyError,TypeError) as exc:raise UpstreamProtocolError('invalid backend response or usage') from exc
+                    self.send_json(200,result);record['status'] = 'completed'
         except KSEOError as exc:
             record['error'] = str(exc)
             if not streaming_started: self.error(429, str(exc))
+        except ForwardedMessagesError as exc:
+            record['error']=str(exc)
+        except UpstreamProtocolError as exc:
+            record['error']=str(exc)
+            if streaming_started:self.event('error',dict(error=dict(type='api_error',message='invalid backend response'),request_id=self.request_id))
+            else:self.error(502,str(exc))
         except (ValueError, KeyError, TypeError) as exc:
             record['error'] = str(exc)
-            if streaming_started: self.event('error', dict(error=dict(type='api_error',message='invalid backend stream/usage')))
+            if streaming_started: self.event('error', dict(error=dict(type='api_error',message='invalid backend stream/usage'),request_id=self.request_id))
             else: self.error(400, str(exc), code='context_length_exceeded' if isinstance(exc, ContextBudgetError) else None)
         except (OSError, http.client.HTTPException) as exc:
             record['error_type'] = type(exc).__name__

@@ -58,7 +58,7 @@ class HTTPIntegration(unittest.TestCase):
             answer=next(json.loads(line[5:]) for line in body.decode().splitlines() if line.startswith('data:') and json.loads(line[5:]).get('type')=='message_delta') if stream else json.loads(body)
             self.assertEqual(answer['usage'],dict(input_tokens=1,output_tokens=2,cache_creation_input_tokens=3,cache_read_input_tokens=6));self.assertEqual(answer['kseo_backend_usage']['prompt_tokens_details']['created_cache_tokens'],3)
         self.backend.created_tokens=None
-        self.assertEqual(self.request('/v1/messages',dict(model='synthetic',max_tokens=2,messages=[dict(role='user',content='text')]))[0],400)
+        self.assertEqual(self.request('/v1/messages',dict(model='synthetic',max_tokens=2,messages=[dict(role='user',content='text')]))[0],502)
         status,body=self.request('/v1/completions',dict(model='synthetic',max_tokens=2,prompt=[1]*10));self.assertEqual(status,200);self.assertIsNone(json.loads(body)['usage']['prompt_tokens_details']['created_cache_tokens'])
     def test_native_profile_image_tool_result_and_actual_count_endpoint(self):
         self.service.config.update(messages_model_profile='qwen3_5_native_v1',service_role='model_service',served_model='synthetic')
