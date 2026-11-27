@@ -10,7 +10,7 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
 
 ## 使用示例 Prompt
 
-将以下任务交给执行 Agent，替换尖括号内的环境信息。Agent 先核实输入、准备外部任务合同与平台 adapter，再运行 Day0 workflow；示例不会自动启动模型。
+将以下任务交给执行 Agent，替换尖括号内的环境信息。Agent 先核实输入、准备外部任务合同与平台 adapter，优先完成第0章上线结论依赖测试，再运行其余 Day0 case；示例不会自动启动模型。
 
 ```text
 使用 DSEO（day0_deploy 分支）完成 Qwen3.5-35B-A3B-AWQ-4bit 的 Day0 模型服务部署与上线验证。
@@ -66,12 +66,14 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
 
 本次Qwen原生最大256K（262144，含模板、输入和输出），不支持1M；标准测试输入**100000**、输出**768**、并发**21**稳态至少15分钟；3小时回放并发**52**。回放数据从外部MongoDB最近15个工作日选请求最多的8个小时冻结；收集或合成数据及其manifest/生成器随分支更新，准确标注数据类型，用Qwen tokenizer重新核对。1200样本与3小时回放分别验收，已有速度不重跑。300图能力按实际配置和测试结果声明。
 
-新交付合同在assets中冻结[业务合同](examples/service-acceptance.json)，将business_contract_asset设为该资产名称，并提供business_acceptance adapter。控制器在性能/稳定性之后执行该阶段，独立复算业务证据，记录生产结论；旧技术合同不自动变成生产验收通过。接口及逐步执行方法见完整说明。
+新交付合同在assets中冻结[业务合同](examples/service-acceptance.json)，将business_contract_asset设为该资产名称，并提供business_acceptance adapter。新Day0同时提供launch_conclusion_tests adapter，在API之后先采集上线结论依赖测试。控制器在性能/稳定性之后执行完整业务审计，独立复算业务证据，记录生产结论；旧技术合同不自动变成生产验收通过。接口及逐步执行方法见完整说明。
 
 ```bash
 # 仅检查合同，不启动GPU或声称实测；实际任务必须另外提供adapter和独立证据bundle
 PYTHONPATH=src python3 -m kseo.serving_business --contract examples/service-acceptance.json --out "$TASK_ROOT/reports/business-contract-check.json"
 ```
+
+Day0优先完成第0章上线结论依赖测试，再测其余case。 完整顺序和阶段合同见[测试调度规则](docs/business-acceptance.md#测试调度顺序)。Best最终[TPGS–Interactivity曲线](docs/tpgs-final-curve.md)每并发一轮固定20分钟、逐点全层冷缓存；按预冻结最大步长粗扫后细化到4。P90 TTFT≤10s、P90 TPOT≤50ms单独判定；横轴为完整耗时/实际输出token的P90之倒数。
 
 ## 安装与运行
 

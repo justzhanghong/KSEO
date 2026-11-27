@@ -1,0 +1,5 @@
+# Qwen标准负载合成数据
+
+1008条互异Anthropic Messages，基于KSEO 72K文本合成；Qwen官方tokenizer完整模板逐条独立复核为100000输入token、max_tokens=768、thinking enabled。manifest冻结tokenizer及生成器SHA256；tokenizer-audit.json为独立重分词审计，不是模型实测。
+
+该数据可用于C21/900秒标准负载。首输入公共前缀3token，名义p0；实际缓存命中须后端usage验证。max_tokens只是输出预算，实际不足768的响应不得冒充固定768完成；不能静默重试或截断。目标部署须再核对模板/processor/tokenizer及后端实际usage。没有把1008条称为1200样本或3小时回放数据。

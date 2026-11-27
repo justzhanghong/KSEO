@@ -59,6 +59,8 @@ def validate_contract(config):
         asset=config['assets'][name]
         if file_digest(Path(asset['path']))!=asset['sha256']:raise KSEOError('业务合同资产摘要不符')
         validate_business(read_json(Path(asset['path'])))
+        if config['workflow']=='day0' and 'launch_conclusion_tests' not in config['adapters']:
+            raise KSEOError('新Day0交付须提供launch_conclusion_tests，先测上线结论依赖项')
     return config
 
 
@@ -282,6 +284,7 @@ class ServingRunner(Runner):
                     if 'deploy' not in self.state['results']:self._adapter('deploy')
                     endpoint=self.state['results']['deploy']['runtime']['endpoint']
                     if 'api' not in self.state['results']:self._adapter('api',extra={'KSEO_SERVICE_ENDPOINT':endpoint})
+                    self._launch_conclusion_tests(endpoint)
                     for kind in ('benchmark','stability'):
                         if not self._cases(kind,endpoint):return self.state
                     if self.config.get('business_contract_asset') and 'business_acceptance' not in self.state['results']:
@@ -315,6 +318,13 @@ class ServingRunner(Runner):
                 lease['clean']=True;self.state['finished_at']=now();self.state['status']=self.state['status']+'_CLEANED' if not self.state['status'].endswith('_CLEANED') else self.state['status']
                 self.save();self.state['charged_at']=None;self.save();self.report()
             return self.state
+
+    def _launch_conclusion_tests(self,endpoint):
+        # 完整业务审计仍在末尾；先采集第0章必需的增量测试证据。
+        if (self.config['workflow']=='day0' and self.config.get('business_contract_asset')
+                and 'launch_conclusion_tests' not in self.state['results']):
+            self._adapter('launch_conclusion_tests',extra={'KSEO_SERVICE_ENDPOINT':endpoint,
+                'KSEO_BUSINESS_CONTRACT':self.config['assets'][self.config['business_contract_asset']]['path']})
 
     def _search(self):
         # Search is separately frozen and must emit raw-backed comparisons. Implementations

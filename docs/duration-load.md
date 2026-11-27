@@ -1,0 +1,13 @@
+# 持续标准负载执行器
+
+`python3 -m kseo.serving_business_load --config <外部冻结合同> --out <task_root内新目录>`在已部署的Messages服务上运行持续负载；不启动模型或改变网关。必须先完成API验收，并从父部署提取真实身份。当前入口用于标准100000/768、并发21、至少900秒；3小时源画像回放的调度适配器另行接入，不将标准负载当回放。
+
+持续负载合同采用service_duration_load_v1，含mode=measured、endpoint（当前部署/v1/messages）、concurrency、duration_seconds、request_timeout_seconds、gpu_count、父进程pid/start_ticks、独立observer，以及files。files中identity、business_contract、payload_manifest、payloads和其余执行源码均固定绝对路径与SHA256。数据manifest须含tokenizer_verified、input_tokens、output_tokens、requests、payload_sha256；逐请求含互异request_id、input_tokens、tokenizer_verified、prompt_tokens_sha256与完整Messages payload。源文本可用KSEO72K，必须重新按目标模型完整模板核对。
+
+identity由父部署给出deployment_id/model_revision/source_sha256/image/effective_config_sha256/gpu_uuids；不能由候选自证。observer采用本次归属allocation的mailbox、owner、argv、env、无主机前缀的gpu_uuids和model_log，记录独立进程采样及结束状态。metrics_urls可指定原生模型及两个外部入口的只读快照。原网关保持原文件。
+
+固定数量客户端从同一屏障开始，在持续窗口内闭环发送互异请求，到点停止新请求并排空。每条SSE、actual usage、首内容及结束时间、错误、payload SHA和原始响应SHA落盘。不会把SSE事件数当token，不会隐藏EOS、失败或重试；实际输出不足768仍记原值并使固定长度验收不能通过。数据池耗尽也不得将不足15分钟称完成。
+
+执行是否完成与延迟参考线分开：输出result.json、requests.jsonl、raw、进度、原生指标及资源监控。父进程前后身份及monitoring均需有效。独立evaluator仍应逐条复算SSE、资源时间窗、在途并发和负载合同，再生成service_acceptance_evidence_v1标准负载收据；一次标准点不会自动使全部业务上线通过。
+
+mode=synthetic仅供本地HTTP测试，不代表GPU/model实测；measured必须提供当前存活父部署和独立GPU监控。输出目录不得复用，失败保留原始轮次。
