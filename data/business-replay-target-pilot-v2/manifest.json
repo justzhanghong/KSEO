@@ -1,0 +1,16 @@
+{
+  "schema": "business_replay_partial_payload_pilot_v1",
+  "kind": "synthetic_payloads_not_model_measurement",
+  "requests": 9,
+  "sessions": 6,
+  "payloads_file": "payloads.jsonl.gz",
+  "payloads_sha256": "13d2828f79045f0c1659744fbce4c5ce06a8ed683aeca16ee0e211dcbe8f81c0",
+  "source_profile_sha256": "9d7904649234acd18a15c8d87a3e9c02f8fd2f548b615296f8b967a2c53dbd68",
+  "original_global_ordinals_preserved": true,
+  "whole_source_session_imputation": true,
+  "independent_tokenizer_audit_file": "independent_tokenizer_audit.json",
+  "full_dataset_requests": 46848,
+  "full_dataset_audit_status": "pending_generation_completion",
+  "model_service_validation": "not_measured",
+  "partial_pilot_cannot_be_used_as_3hour_full_replay": true
+}

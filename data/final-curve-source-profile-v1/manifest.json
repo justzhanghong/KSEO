@@ -1,0 +1,55 @@
+{
+  "kind": "source_trace_metadata_profile_not_model_measurement",
+  "source": "cc-traces-weka-062126/traces.jsonl",
+  "source_sha256": "29b6a19e751ff5230771519aab755f80a0f43a4ba9cf96b72d3a6a437ec99276",
+  "source_bytes": 1847151435,
+  "counts": {
+    "traces": 393,
+    "model_requests": 98827,
+    "sum_in": 21635381376,
+    "sum_out": 106474498,
+    "hash_block_count_matches_input": 98827,
+    "input_over_100000": 61125,
+    "input_plus_recorded_output_over_native_262144": 29832,
+    "input_over_native_262144": 29665,
+    "output_below_2": 42,
+    "total_hash_blocks": 338052834
+  },
+  "request_types": {
+    "s": 56432,
+    "n": 42395
+  },
+  "request_schema_variants": {
+    "api_time,hash_ids,in,model,out,t,ttft,type": 393,
+    "api_time,hash_ids,in,model,out,t,think_time,ttft,type": 56039,
+    "api_time,hash_ids,in,model,out,t,think_time,type": 42395
+  },
+  "models": {
+    "claude-opus-4-8": 62108,
+    "claude-haiku-4-5-20251001": 7973,
+    "claude-fable-5": 16192,
+    "claude-opus-4-7": 6419,
+    "claude-opus-4-6": 5452,
+    "claude-sonnet-4-6": 576,
+    "claude-sonnet-4-5": 107
+  },
+  "hash_id_scopes": {
+    "local": 393
+  },
+  "hash_block_sizes": {
+    "64": 393
+  },
+  "minimum": {
+    "in": 128,
+    "out": 0
+  },
+  "maximum": {
+    "in": 989824,
+    "out": 59903
+  },
+  "elapsed_seconds": 87.88591339066625,
+  "target_tokenizer_counts_verified": false,
+  "original_prompt_text_available": false,
+  "note": "in is source hash-block count times block_size, not Qwen tokenizer input; scope local prevents cross-trace hash aliasing. Preserve unsupported >256K coverage without truncation.",
+  "source_location": "external frozen dataset path provided by task; not bundled here"
+}
