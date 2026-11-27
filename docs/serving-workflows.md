@@ -76,4 +76,6 @@ PD／KV共享／kernel候选必须提供冻结的局部oracle与raw证据。`kse
 
 ## 路由证据与部署收据
 
+BSEO最终性能／TPGS测量在每点前调用必需的`cache_start` adapter，重启全部自有易失缓存后端组并独立确认空KV。每点独立epoch和原始证据绑定正式请求，禁止跨并发继承缓存；[接入及边界](tpgs-cold-start.md)。此规则优先于参考材料的跨批次不flush旧约定，既有有效速度按原口径保留。
+
 `tools/serving_audit_routes.py`按当前部署ID、完整runtime和运行身份核对生命周期收据，唯一定位`deploy`或`benchmark_deploy`中的原始网关日志，再按正式请求ID关联。无局部oracle的候选直接使用初部署；有oracle的候选使用验证后同配置新部署。缺失、身份不符或冲突收据保持失败，不按文件存在猜测。每次审计保留新的输出和收据SHA，旧记录及原始速度保持原身份；此工具只读证据，不修改网关或重新发送模型请求。

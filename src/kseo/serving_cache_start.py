@@ -1,0 +1,124 @@
+"""Restart the owned volatile backend group before one BSEO measurement point."""
+import json
+from pathlib import Path
+import time
+import urllib.request
+import uuid
+
+from .serving_measure import snapshot_metrics
+from .util import KSEOError, file_digest, read_json, write_json
+
+
+def group_policy(config):
+    policy = config.get('benchmark_cache_start', {})
+    if policy.get('mode') != 'owned_volatile_group' or policy.get('storage') != 'volatile_only':
+        raise KSEOError('逐点冷启动需要声明整个自有易失KV后端组；外部持久池不能假定已清空')
+    args = config['backend']['argv']
+    from .serving_verification import worker_argv_digest
+    if policy.get('backend_argv_sha256') != worker_argv_digest(args):
+        raise KSEOError('逐点缓存策略未冻结后端启动命令')
+    if '-m' not in args or args[args.index('-m') + 1] != 'kseo.serving_group' or '--config' not in args:
+        raise KSEOError('逐点冷启动只接受可完整重启的自有serving_group')
+    path = Path(args[args.index('--config') + 1])
+    if policy.get('group_sha256') != file_digest(path):
+        raise KSEOError('逐点缓存策略未冻结实际后端组')
+    group = read_json(path)
+    actual = {'gpu': [], 'lmcache_l1': [], 'mooncake_l2': []}
+    for component in group['components']:
+        argv = component['argv']
+        if '--model' in argv:
+            actual['gpu'].append(component['name'])
+        if 'lmcache.cli.main' in argv and 'server' in argv:
+            actual['lmcache_l1'].append(component['name'])
+        if Path(argv[0]).name == 'mooncake_master':
+            actual['mooncake_l2'].append(component['name'])
+    actual = {k: sorted(v) for k, v in actual.items() if v}
+    declared = policy.get('cache_components', {})
+    if (not actual.get('gpu') or actual != {k: sorted(v) for k, v in declared.items()}
+            or bool(actual.get('lmcache_l1')) != bool(actual.get('mooncake_l2'))):
+        raise KSEOError('冷启动声明必须覆盖全部GPU、LMCache和Mooncake缓存组件')
+    for component in group['components']:
+        argv = component['argv']
+        if component['name'] in actual.get('lmcache_l1', []):
+            if '--l2-adapter' not in argv or any('persist' in v or 'nvme' in v for v in argv):
+                raise KSEOError('仅支持本后端组内的内存KV池，持久层需独立清理adapter')
+            adapter = json.loads(argv[argv.index('--l2-adapter') + 1])
+            if adapter.get('class_name') != 'MooncakeMPAdapter':
+                raise KSEOError('未知外部缓存层不能以进程重启冒充清空')
+            address = adapter['adapter_params']['setup']['master_server_addr']
+            masters = [c for c in group['components'] if c['name'] in actual.get('mooncake_l2', [])]
+            if not any(address == str(c['ready_tcp'][0]) + ':' + str(c['ready_tcp'][1]) for c in masters):
+                raise KSEOError('Mooncake主服务不属于被重启的自有后端组')
+    return path, group, policy
+
+
+def restart_point(platform, case_id):
+    if not case_id or Path(case_id).name != case_id:
+        raise KSEOError('逐点冷启动缺少安全case ID')
+    path, group, policy = group_policy(platform.config)
+    frozen = [a for a in platform.task['assets'].values() if a['path'] == str(path)]
+    if len(frozen) != 1 or file_digest(path) != frozen[0]['sha256']:
+        raise KSEOError('冷启动后端组必须在父任务中独立冻结')
+    active = [d for d in platform.state['deployments'] if not d.get('stopped')]
+    if len(active) != 1:
+        raise KSEOError('逐点冷启动需要唯一自有部署')
+    deployment = active[0]
+    if not all(platform.alive(p) for p in deployment['local_processes']):
+        raise KSEOError('原网关或前端身份不健康，不能偷偷重建')
+    directory = platform.stage / 'cold-start'
+    directory.mkdir(exist_ok=False)
+    (directory / 'group.json').write_bytes(path.read_bytes())
+    old = deployment['model_command']
+    previous = read_json(platform.mailbox / (old + '.status.json'))
+    epoch = uuid.uuid4().hex
+    platform.cancel(old)
+    stopped = read_json(platform.mailbox / (old + '.status.json'))
+    write_json(directory / 'old-status.json', stopped)
+    new = platform.queue('model-cache-' + epoch, platform.config['backend']['argv'], platform.config['backend']['env'])
+    deployment['model_command'] = new
+    deployment.setdefault('cache_epochs', []).append(dict(case_id=case_id, epoch=epoch,
+        previous_model_command=old, model_command=new))
+    platform.save()
+    deadline = time.monotonic() + platform.config['backend'].get('startup_timeout_seconds', 1800)
+    while not platform.backend_ready():
+        status = platform.mailbox / (new + '.status.json')
+        if status.exists() and read_json(status)['status'] in ('COMPLETED', 'FAILED', 'REJECTED'):
+            raise KSEOError('冷启动后端组启动失败，保留该点失败证据')
+        if time.monotonic() >= deadline:
+            raise KSEOError('逐点后端冷启动超时，不发送性能请求')
+        time.sleep(1)
+    if platform.config['frontend'].get('gateway_config'):
+        from .serving_acceptance import gateway_recovered
+        acceptance = read_json(Path(platform.config['api_acceptance_config']))
+        deadline = time.monotonic() + acceptance.get('gateway_recovery_timeout_seconds', 360)
+        index = 0
+        while True:
+            url = acceptance['gateway_admin_url'].rstrip('/') + '/gateway/backends'
+            with urllib.request.urlopen(url, timeout=15) as response:
+                body = response.read(); status = response.status
+            stamp = time.time()
+            (directory / f'gateway-{index}.response').write_bytes(body)
+            write_json(directory / f'gateway-{index}.json', dict(http_status=status, wall_time=stamp))
+            if status == 200 and gateway_recovered(json.loads(body), stamp):
+                break
+            if time.monotonic() >= deadline:
+                raise KSEOError('原网关未恢复，不测下一个TPGS点')
+            index += 1
+            time.sleep(.5)
+    if not all(platform.alive(p) for p in deployment['local_processes']):
+        raise KSEOError('逐点清缓存期间前端进程发生变化')
+    current = read_json(platform.mailbox / (new + '.status.json'))
+    write_json(directory / 'new-status.json', current)
+    (directory / 'backend.log').write_bytes((platform.mailbox / (new + '.log')).read_bytes())
+    native = snapshot_metrics(platform.config['frontend']['base_url'].rstrip('/') + '/metrics', directory, 'cold-metrics')
+    manifest = dict(schema='owned_volatile_backend_restart_v1', case_id=case_id, epoch=epoch,
+        runtime=deployment['runtime'], previous_model_command=old, model_command=new,
+        previous_process=dict(pid=previous['pid'], start_ticks=previous['start_ticks']),
+        policy=policy, group_sha256=frozen[0]['sha256'],
+        frontend_processes=deployment['local_processes'], native_metrics=native,
+        files={p.name: file_digest(p) for p in directory.iterdir() if p.is_file()})
+    write_json(directory / 'manifest.json', manifest)
+    from .serving_cache_evaluator import audit_cache_start
+    audit_cache_start(directory, case_id=case_id, runtime=deployment['runtime'], policy=policy)
+    return platform.emit(True, runtime=deployment['runtime'], cache_start=dict(
+        directory='cold-start', sha256=file_digest(directory / 'manifest.json'), epoch=epoch))

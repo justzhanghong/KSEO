@@ -1,0 +1,45 @@
+# BSEO逐点冷缓存
+
+每个性能／TPGS点，包括首点和每个并发档位，都从空KVCache开始。当前实现对每点重启整个自有易失缓存后端组，覆盖全部模型实例／PD两侧、LMCache L1与Mooncake L2。原网关源码、分发配置和前端进程不变，先等待健康、冷却结束及请求排空。逻辑部署ID固定；每点另记独立cache epoch和真实后端PID/start ticks。
+
+0%／80%／95%是本点负载的共享前缀目标。正式请求从空缓存开始，点内自然产生的复用如实统计；不额外预热，也不要求整点命中率始终为0。
+
+## 配置
+
+BSEO父合同新增必需的`cache_start` adapter，指向选中配置的生命周期入口。控制器传入`KSEO_SERVING_STAGE=cache_start`和`KSEO_CACHE_POINT=<case_id>`：
+
+```json
+{"command":["python3","-m","kseo.serving_search","--config","<search_contract>"],"timeout_seconds":3600}
+```
+
+平台profile提供以下声明。组件名须与实际`serving_group`一致，group文件也须进入父合同assets。摘要分别以`file_digest(group_path)`和`kseo.serving_verification.worker_argv_digest(profile['backend']['argv'])`计算：
+
+```json
+{
+  "benchmark_cache_start": {
+    "mode": "owned_volatile_group",
+    "storage": "volatile_only",
+    "group_sha256": "<sha256_of_exact_group_json_bytes>",
+    "backend_argv_sha256": "<worker_argv_digest_of_backend_argv>",
+    "cache_components": {
+      "gpu": ["model-A", "model-B"],
+      "lmcache_l1": ["lmcache-A", "lmcache-B"],
+      "mooncake_l2": ["mooncake-master"]
+    }
+  }
+}
+```
+
+无外部池时只声明GPU层；有外部池时全部相关层均须覆盖，Mooncake地址必须指向同组自有主服务。当前实现拒绝未知外部／持久池；这些场景需要完整且独立验证的清理adapter，不能假定重启模型已清空外部存储。不得停止其他任务或清理他人的池。
+
+## 控制与验收
+
+每点执行：范围／冻结输入核对 → 旧后端组退出 → 同配置启动全部模型和缓存组件 → 原网关恢复 → 独立清空验收 → observer与closed-loop正式请求 → raw绑定复核 → 停止该点observer并更新报告。支持点边界暂停；中断点保留，不在热缓存状态静默重试。
+
+`cold-start/`保存group原文、旧／新worker状态、全部组件启动日志、原生metrics、网关恢复观测和manifest。独立evaluator核对真实退出、新PID/start ticks、相同argv、全缓存层覆盖，以及计时前running／waiting／生成token／TTFT计数／ITL计数均为0。
+
+正式raw包含`deployment_id`、`cache_epoch`、`cache_start_sha256`，请求必须晚于清空验收。不同点不能复用后端进程或epoch；缺层、非零计数、错case、摘要变化及提前发送均拒绝。重置metrics或更换namespace不等价于清KV。
+
+重启、恢复和编译耗时单列，不进入首条正式请求至最后终态的性能窗口。TPGS继续使用实际输入加输出token、实际窗口及实际GPU数；速度表列保持不变。
+
+历史速度按原版本／缓存协议继续有效，无本点清空证据的历史数据不能改称新冷缓存曲线。CPU验证、真实GPU逐点清空资格及最终Best完整验收分别记录，不以CPU通过宣称模型已验收。

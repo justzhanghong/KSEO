@@ -1,5 +1,5 @@
 {
-  "status": "PREFLIGHT_CONTINUATION_FULL_MODEL_VALIDATION_PENDING",
+  "status": "TPGS_COLD_POINT_FULL_GPU_VALIDATION_PENDING",
   "execution_source_sha256": "17a67c3887929bd51303d387ad1243483debdf33e4d33ed29e79246d321b5f00",
   "execution_manifest_sha256": "6e026ba55e5869c8f42fc7f2551832fcadb8e8c0d5abff73a9758cbc59f20be6",
   "execution_files": {
@@ -214,8 +214,8 @@
     {
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
-      "delivered_sha256": "2f293f0fde64defb932465540189798dd740b3cef2e89d5510f58945a085ed5a",
-      "reason": "独立BSEO说明、Logo与流程、样本对oracle及PD阶段指标入口；冻结执行源码不变。"
+      "delivered_sha256": "7abf973816b316edb16addd33d99d9d9c4fafe95a918e9c339298836f497775f",
+      "reason": "BSEO逐性能/TPGS点清空全部自有易失KV后端组，新增独立冷启动门禁；旧Source7/9运行按原身份保留。"
     },
     {
       "path": "examples/adapters/serving_capture_claude.py",
@@ -234,6 +234,24 @@
       "executed_sha256": "68d71895c4ebbfdecb81b7054df9570465b088f1437aee3d974b28cbba98ef7d",
       "delivered_sha256": "4e3f47699f37d70315340789294e682bd7cf7e2911c77445965903c7680f3884",
       "reason": "独立工具文档与同系列 Logo；不改变模型运行。"
+    },
+    {
+      "path": "docs/serving-workflows.md",
+      "executed_sha256": "6349983b71dadb3787c12c115ce5102a0a222764fbcbdd53cc8ef3d69ac2bd31",
+      "delivered_sha256": "3e5a8c82925491b168b0b105ca0cbeb516c86031c64cdbff781e67a07aae33d9",
+      "reason": "BSEO逐性能/TPGS点清空全部自有易失KV后端组，新增独立冷启动门禁；旧Source7/9运行按原身份保留。"
+    },
+    {
+      "path": "src/kseo/serving_platform.py",
+      "executed_sha256": "ec5f63a61bd386e8d2bb1f250fd1994f22b5ef639a4d1a0d72de416248008296",
+      "delivered_sha256": "83585630553b3008d2cc19fd24918deefbfedb344b288f7490b7e87271b05f84",
+      "reason": "BSEO逐性能/TPGS点清空全部自有易失KV后端组，新增独立冷启动门禁；旧Source7/9运行按原身份保留。"
+    },
+    {
+      "path": "src/kseo/workflows/serving.py",
+      "executed_sha256": "9864169b6378b3293a7fa545162f825e902a2bf39237f1fcb100b9634aad86a9",
+      "delivered_sha256": "7ca696578e7d3b501a45eeb108021583e6e01765c546193b5e44d8fd874c3255",
+      "reason": "BSEO逐性能/TPGS点清空全部自有易失KV后端组，新增独立冷启动门禁；旧Source7/9运行按原身份保留。"
     }
   ],
   "scope": "默认持续观测原完整文件校验命令，显式上限仍生效；旧实测按真实源码分别保留，新源码完整模型workflow验收待完成。",
@@ -373,6 +391,26 @@
       "path": "docs/per-instance-oracle.md",
       "sha256": "8a660f8f71b950ce2ee6b3d4e76d2f3430cc3f1bcf2f724637685a6d1e443e35",
       "scope": "仅局部oracle冻结样本对到实际实例，原校准/独立门禁不变；正式API/性能与网关不改。"
+    },
+    {
+      "path": "docs/tpgs-cold-start.md",
+      "sha256": "dbf47643b3d07a1e80000477bcd4420dc01c486f7b24611d19dd1f52b2833b09",
+      "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
+    },
+    {
+      "path": "src/kseo/serving_cache_start.py",
+      "sha256": "0ac3dffa22fdbddf6663655524ab2f045038e0ae3d38ed921d8e83ce875712a5",
+      "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
+    },
+    {
+      "path": "src/kseo/serving_cache_evaluator.py",
+      "sha256": "5138593b5c5b6708970fe99b0a8b46889146b3b4a77b76b25242174ed2ed7129",
+      "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
+    },
+    {
+      "path": "tests/test_serving_cache_start.py",
+      "sha256": "aeb5ba8048a2c89afaddd97a08613147b4b7ad8ceafba7324784e08d4dcab3a7",
+      "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
     }
   ],
   "historical_accepted_execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f",
@@ -436,5 +474,15 @@
     ],
     "runtime_python_changes": false,
     "validator_changes": false
+  },
+  "tpgs_cold_point_support": {
+    "mode": "owned_volatile_group",
+    "new_python_files": [
+      "src/kseo/serving_cache_start.py",
+      "src/kseo/serving_cache_evaluator.py"
+    ],
+    "scope": "每个最终性能/TPGS点重启全部自有易失KV组并独立验证；固定网关/官方vLLM核心不改，既有实测不重标为新冷曲线。",
+    "gpu_qualification": "pending",
+    "full_best_acceptance": false
   }
 }

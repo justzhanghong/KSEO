@@ -56,6 +56,8 @@ def validate_contract(config):
     for asset in config['assets'].values():
         if not SHA.fullmatch(asset.get('sha256','')) or not Path(asset.get('path','')).is_absolute():raise KSEOError('asset 需要绝对路径与 SHA256')
     if config['workflow']=='best':
+        if 'cache_start' not in config['adapters']:
+            raise KSEOError('BSEO每个性能/TPGS点需要显式cache_start adapter，禁止沿用上一并发的KV')
         if not config.get('baseline_bundle') or not config.get('search_contract'):raise KSEOError('BSEO 需要 DSEO baseline_bundle 和独立冻结的 search_contract')
         for path in (config['baseline_bundle'],config['search_contract']):
             if path not in {v['path'] for v in config['assets'].values()}:raise KSEOError('BSEO 基线与搜索合同必须由父合同冻结')
@@ -183,34 +185,80 @@ class ServingRunner(Runner):
             if case['id'] not in completed and any((self.root/kind/case['id']).glob('attempt-*')):
                 raise KSEOError('未完成的测试已有原始证据；缓存状态不能回放，清理后创建新运行: '+case['id'])
         observation_suffix='-'+kind+'-'+str(self.state.get('resume_count',0))
-        self._adapter('observe_start',suffix=observation_suffix,extra={'KSEO_OBSERVATION_PHASE':kind})
+        isolated=self.config['workflow']=='best' and kind=='benchmark'
+        if not isolated:self._adapter('observe_start',suffix=observation_suffix,extra={'KSEO_OBSERVATION_PHASE':kind})
         for case in cases:
             if kind=='benchmark' and case['capability']=='UNSUPPORTED':continue
             if case['id'] in completed:continue
             if self._pause():
-                self._adapter('observe_stop',suffix=observation_suffix,extra={'KSEO_OBSERVATION_PHASE':kind});return False
+                if not isolated:self._adapter('observe_stop',suffix=observation_suffix,extra={'KSEO_OBSERVATION_PHASE':kind})
+                return False
             verify_assets(self.config)
+            cold=None
+            point_identity={}
+            if isolated:
+                from ..serving_cache_evaluator import audit_cache_start
+                cold=self._adapter('cache_start',suffix='-'+case['id'],extra={'KSEO_CACHE_POINT':case['id']})
+                selected=read_json(self.root/'search_selection.json')
+                profile=read_json(Path(selected['platform_config']))
+                detail=cold.get('cache_start',{})
+                base=self.root/'steps'/('cache_start-'+case['id'])/'selected-platform'
+                cold_dir=(base/detail.get('directory','')).resolve()
+                if not cold_dir.is_relative_to(base.resolve()) or file_digest(cold_dir/'manifest.json')!=detail.get('sha256'):
+                    raise KSEOError('逐点冷启动证据目录或摘要无效')
+                runtime=self.state['results']['deploy']['runtime']
+                checked=audit_cache_start(cold_dir,case_id=case['id'],runtime=runtime,policy=profile['benchmark_cache_start'])
+                for previous in completed.values():
+                    proof=previous.get('cache_start',{}).get('independent',{})
+                    if any(proof.get(k)==checked[k] for k in ('epoch','model_command','new_process')):
+                        raise KSEOError('不同TPGS点复用了同一个缓存后端进程')
+                if cold['runtime']!=runtime:raise KSEOError('清缓存改变了被测配置、资源或网关部署')
+                cold['independent']=checked
+                point_identity=dict(deployment_id=runtime['deployment_id'],cache_epoch=checked['epoch'],cache_start_sha256=checked['manifest_sha256'])
+                point_phase=kind+'-'+case['id']
+                self._adapter('observe_start',suffix='-'+point_phase,extra={'KSEO_OBSERVATION_PHASE':point_phase})
             case_dir=self.root/kind/case['id'];case_dir.mkdir(parents=True,exist_ok=True)
             attempt=1
             out=case_dir/f'attempt-{attempt}'
             self.state['stage']=kind+':'+case['id'];self.save();self.event('case_start',kind=kind,case=case['id'],attempt=attempt)
-            result=run_case(case,path.parent,out,endpoint,fixed_output=kind=='benchmark',references=self.config.get('references'),gpu_count=self.measurement_gpu_count(),timeout=self.config.get('request_timeout_seconds',3600),identity=dict(run_id=self.state['run_id'],trial_id=self.config['workflow']+'-final',contract_sha256=self.state['contract_sha256']),metrics_url=endpoint.rsplit('/v1/',1)[0]+'/metrics')
+            try:
+                result=run_case(case,path.parent,out,endpoint,fixed_output=kind=='benchmark',references=self.config.get('references'),gpu_count=self.measurement_gpu_count(),timeout=self.config.get('request_timeout_seconds',3600),identity=dict(run_id=self.state['run_id'],trial_id=self.config['workflow']+'-final',contract_sha256=self.state['contract_sha256'],**point_identity),metrics_url=endpoint.rsplit('/v1/',1)[0]+'/metrics')
+            finally:
+                if isolated:self._adapter('observe_stop',suffix='-'+point_phase,extra={'KSEO_OBSERVATION_PHASE':point_phase})
+            if isolated:
+                from ..serving_cache_evaluator import audit_point_requests
+                audit_point_requests(out,checked,runtime)
             completed[case['id']]=dict(directory=str(out.relative_to(self.root)),summary=result)
+            if isolated:completed[case['id']]['cache_start']=dict(directory=str(cold_dir.relative_to(self.root)),independent=checked)
             self.save();self.event('case_finish',kind=kind,case=case['id'],passed=result['passed'],raw_sha256=result['raw_sha256'])
             if not result['passed']:
-                self._adapter('observe_stop',suffix=observation_suffix,extra={'KSEO_OBSERVATION_PHASE':kind})
+                if not isolated:self._adapter('observe_stop',suffix=observation_suffix,extra={'KSEO_OBSERVATION_PHASE':kind})
                 raise KSEOError('测试失败；保留整轮证据，修复后创建新运行: '+case['id'])
-        self._adapter('observe_stop',suffix=observation_suffix,extra={'KSEO_OBSERVATION_PHASE':kind})
+        if not isolated:self._adapter('observe_stop',suffix=observation_suffix,extra={'KSEO_OBSERVATION_PHASE':kind})
         return True
 
     def audit(self):
         verify_assets(self.config);_,data=self._dataset();by_id={c['id']:c for c in data['cases']};by_id[data['stability']['id']]=data['stability']
         checks=[]
         for kind in ('benchmark','stability'):
+            cold_epochs=set();cold_commands=set();cold_processes=set()
             records=self.state.get('case_results',{}).get(kind,{})
             expected={c['id'] for c in data['cases'] if c['capability']=='SUPPORTED'} if kind=='benchmark' else {data['stability']['id']}
             checks.append(dict(name=kind+'_coverage',passed=set(records)==expected))
             for cid,record in records.items():
+                if self.config['workflow']=='best' and kind=='benchmark':
+                    from ..serving_cache_evaluator import audit_cache_start,audit_point_requests
+                    selected=read_json(self.root/'search_selection.json');profile=read_json(Path(selected['platform_config']))
+                    detail=record.get('cache_start',{});cold_dir=(self.root/detail.get('directory','')).resolve()
+                    if not cold_dir.is_relative_to(self.root.resolve()):raise KSEOError('逐点缓存证据超出本运行')
+                    runtime=self.state['results']['deploy']['runtime']
+                    proof=audit_cache_start(cold_dir,case_id=cid,runtime=runtime,policy=profile['benchmark_cache_start'])
+                    raw_check=audit_point_requests(self.root/record['directory'],proof,runtime)
+                    process=(proof['new_process']['pid'],proof['new_process']['start_ticks'])
+                    if proof['epoch'] in cold_epochs or proof['model_command'] in cold_commands or process in cold_processes:
+                        raise KSEOError('不同并发/场景复用了同一次清缓存进程或证据')
+                    cold_epochs.add(proof['epoch']);cold_commands.add(proof['model_command']);cold_processes.add(process)
+                    checks.append(dict(name='cache_start:'+cid,passed=True,details=raw_check))
                 fresh=audit_case(self.root/record['directory'],by_id[cid],dataset_root=Path(self.config['dataset_manifest']).parent,fixed_output=kind=='benchmark',gpu_count=self.measurement_gpu_count(),expected_identity={'run_id':self.state['run_id'],'contract_sha256':self.state['contract_sha256']},require_protocol=True,require_metrics=True)
                 old=record['summary']
                 equal=matches_report(fresh,old)

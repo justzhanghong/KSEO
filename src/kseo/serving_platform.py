@@ -296,9 +296,13 @@ class Platform:
         if not deployment or not self.backend_ready() or not all(self.alive(p) for p in deployment['local_processes']):raise KSEOError('paused service state lost; start a new formal round, retaining previous raw')
         return self.emit(True,runtime=deployment['runtime'])
 
+    def cache_start(self):
+        from .serving_cache_start import restart_point
+        return restart_point(self, os.environ.get('KSEO_CACHE_POINT'))
+
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--config',type=Path,required=True);p.add_argument('--stage',choices=('preflight','deploy','reproduce','cleanup','resume_health','observe_start','observe_stop'));a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--config',type=Path,required=True);p.add_argument('--stage',choices=('preflight','deploy','reproduce','cleanup','resume_health','observe_start','observe_stop','cache_start'));a=p.parse_args()
     platform=Platform(read_json(a.config));stage=a.stage or os.environ['KSEO_SERVING_STAGE']
     if stage=='reproduce':platform.deploy(reproduction=True)
     elif stage=='deploy':platform.deploy()
