@@ -1,0 +1,37 @@
+{
+  "kind": "source_preselected_complete_session_cpu_pilot",
+  "source_profile_sha256": "9d7904649234acd18a15c8d87a3e9c02f8fd2f548b615296f8b967a2c53dbd68",
+  "selection_rule": "first chronological complete source session with <=5 requests for each criterion; globally minimum positive input session additionally",
+  "criteria_sessions": {
+    "multi_request_session": "160a378114868a846f1b46e94cbd90485ff526b4505b12c376fee8dcf969a30b",
+    "missing_input": "1c1b5d2a1b6e22a0204bf24df77cb1a587ecce67420e13ed2fdedd9d0c50d506",
+    "adaptive": "151a77410871c03bdc21a7aac0bb987b91189e26f78afae40387a93a623ed3f7",
+    "numeric_thinking": "565241ef24149dd41e10732f5d260143557f1131477a6e822f7217f37322475c",
+    "explicit_over_context": "d9d7987a42cfee7224fd09a08e68c0ed8f96c3da83aa3535fbe95ca29f1a888a",
+    "minimum_positive_source_input": "9f2add6839a24cf1b62196544a24820f71b7e599a94af05d733052f711d0eb43"
+  },
+  "requests_by_session": {
+    "160a378114868a846f1b46e94cbd90485ff526b4505b12c376fee8dcf969a30b": [
+      251,
+      834,
+      1006,
+      1534
+    ],
+    "1c1b5d2a1b6e22a0204bf24df77cb1a587ecce67420e13ed2fdedd9d0c50d506": [
+      160
+    ],
+    "151a77410871c03bdc21a7aac0bb987b91189e26f78afae40387a93a623ed3f7": [
+      180
+    ],
+    "565241ef24149dd41e10732f5d260143557f1131477a6e822f7217f37322475c": [
+      14
+    ],
+    "d9d7987a42cfee7224fd09a08e68c0ed8f96c3da83aa3535fbe95ca29f1a888a": [
+      11807
+    ],
+    "9f2add6839a24cf1b62196544a24820f71b7e599a94af05d733052f711d0eb43": [
+      24282
+    ]
+  },
+  "full_dataset_credit": false
+}

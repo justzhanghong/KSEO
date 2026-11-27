@@ -1,0 +1,14 @@
+{
+  "kind": "post_pilot_readback_of_frozen_generator_tokenizer_identity",
+  "tokenizer_files": {
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+    "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "config.json": "d1142a190531baf2bf63bb3c9841b066e051782a354a011bc63deea669f3b3f2"
+  },
+  "generator_sha256": "6b3e87202f55e3ed437a1c859bc9160d4b739c65cb48ffd40aa5e7e5d219cfee",
+  "source_profile_sha256": "9d7904649234acd18a15c8d87a3e9c02f8fd2f548b615296f8b967a2c53dbd68",
+  "pilot_auditor_sha256": "95755857a8f2156c478d4747ec00b51c58ba1e9b23c403d45d52f801030f9a56",
+  "full_dataset_audit": "pending",
+  "model_measurement_credit": false
+}

@@ -1,0 +1,40 @@
+{
+  "kind": "cpu_only_not_model_measurement",
+  "unit_test_count": 522,
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "mermaid_version": "8.9.2",
+  "mermaid_actual_parse_render_passed": true,
+  "index_structural_regressions_passed": true,
+  "independent_official_tokenizer_pilot": {
+    "requests": 9,
+    "complete_sessions": 6,
+    "source_expectations_from_all_requests": 46848,
+    "passed": true
+  },
+  "full_46848_payload_generation": "running_original_process",
+  "full_tokenizer_audit": "pending_complete_shards",
+  "real_3hour_replay": "not_yet_measured",
+  "final_curve_source_profile": {
+    "traces": 393,
+    "requests": 98827,
+    "target_token_counts_verified": false
+  },
+  "gateway_modified": false,
+  "official_attention_moe_modified": false
+}

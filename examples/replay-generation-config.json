@@ -1,0 +1,9 @@
+{
+  "workflow_source": "/absolute/workflow",
+  "model": "/absolute/model",
+  "out": "/absolute/task_root/replay_payloads_v1",
+  "source_profile": "/absolute/workflow/data/business-replay-v3/source_profile.jsonl.gz",
+  "source_manifest": "/absolute/workflow/data/business-replay-v3/manifest.json",
+  "source_fixture": "/absolute/workflow/src/kseo/data/datasets/long-context-history/prompt-72029-historical.json",
+  "source_requests": 46848
+}

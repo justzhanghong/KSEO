@@ -159,3 +159,5 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 已收集并随本分支交付[46,848条回放源画像](data/business-replay-v1/README.md)及15工作日/8高峰小时排名、manifest；尚需生成并验证Qwen payload，不能据此声明3小时实测通过。
 
 回放源画像已补充输出预算与思考模式，见[数据说明](data/business-replay-v3/README.md)；尚不表示目标数据生成或三小时GPU回放完成。
+
+回放数据生成、可重建索引与独立全量tokenizer审计见[数据流程](docs/replay-data-integrity.md)。已附6个完整会话/9条目标payload的独立CPU审计和最终曲线指定trace的全量源画像；完整46848条及3小时实机回放尚未验收。

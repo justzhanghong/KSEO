@@ -1,0 +1,11 @@
+{
+  "original_generator_sha256": "6b3e87202f55e3ed437a1c859bc9160d4b739c65cb48ffd40aa5e7e5d219cfee",
+  "portable_generator_sha256": "702f928f1e25b751608f58c37a296daa402b3c43f878a9e95afe132e898f518a",
+  "session_rows_fitting_algorithm_byte_identical": true,
+  "changes": [
+    "external frozen paths/config",
+    "source count from frozen config+manifest",
+    "CPU-only env defaults",
+    "config SHA in provenance"
+  ]
+}
