@@ -1,0 +1,110 @@
+{
+  "id": "standard-i100000-o768-c21-v1",
+  "status": "COMPLETED_MEASURED_RAW_VALID",
+  "statistics": {
+    "ttft_seconds": {
+      "n": 210,
+      "mean": 32.300740123540166,
+      "p50": 33.447233306244016,
+      "p90": 47.761399486660956,
+      "p99": 78.32221442911774,
+      "max": 86.38973121717572
+    },
+    "tpot_ms": {
+      "n": 210,
+      "mean": 80.73717171179761,
+      "p50": 78.63958911409277,
+      "p90": 105.43787539189844,
+      "p99": 114.71515219935459,
+      "max": 114.91336937231222
+    },
+    "e2e_seconds": {
+      "n": 210,
+      "mean": 94.22615082648893,
+      "p50": 93.99237261712551,
+      "p90": 104.95057050026954,
+      "p99": 138.55334393016994,
+      "max": 146.420918751508
+    },
+    "input_tokens": {
+      "n": 210,
+      "mean": 100000.0,
+      "p50": 100000.0,
+      "p90": 100000.0,
+      "p99": 100000.0,
+      "max": 100000
+    },
+    "output_tokens": {
+      "n": 210,
+      "mean": 768.0,
+      "p50": 768.0,
+      "p90": 768.0,
+      "p99": 768.0,
+      "max": 768
+    },
+    "output_tps": {
+      "n": 210,
+      "mean": 13.251830883370532,
+      "p50": 12.71624901365069,
+      "p90": 16.818660384677816,
+      "p99": 35.109644866225224,
+      "max": 54.584605558313434
+    }
+  },
+  "requests": 210,
+  "success": 210,
+  "fixed_output_768": 210,
+  "fixed_output_256": 0,
+  "failures": 0,
+  "cache_read_tokens": 0,
+  "input_tokens": 21000000,
+  "output_tokens": 161280,
+  "cache_hit_ratio": 0.0,
+  "gpu_count": 4,
+  "concurrency": 21,
+  "mean_inflight": 20.963528441153468,
+  "load_window_seconds": 900,
+  "request_window_seconds": 945.1724667325616,
+  "thresholds_passed": false,
+  "test_started_at": "2026-11-27T10:11:59.549873+00:00",
+  "test_finished_at": "2026-11-27T10:29:18.600496+00:00",
+  "kind": "measured",
+  "collector_commit": "50587a808c4a916f6561db84164b8fe61f4de3e0",
+  "runtime_source_sha256": "cae5d3664b52a3526c0c0588b4d35bb7dd09bd85fce187d1954028bff2e295f4",
+  "effective_config_sha256": "adb56384a2db84af1dac1dc3ed044cc71602786e303545046032be2a9a0a8b63",
+  "evidence_hashes": [
+    {
+      "artifact": "standard_load_independent.json",
+      "sha256": "1ab827537cbe80a68cf4424d4b709b9eaa034aa4ecdb7663290fcfb0bb6dc209"
+    },
+    {
+      "artifact": "standard_native_count_check.json",
+      "sha256": "552d7cefdfc51852ae8c51accf60629df698aae767d9989b42f88913337eb51f"
+    },
+    {
+      "artifact": "standard_load_controller.json",
+      "sha256": "c5c5623659e31205fb16e2690aa4f3d12f09a80b642bd221cd4703f6958d7669"
+    },
+    {
+      "artifact": "task.json",
+      "sha256": "741bdbdee8d675beca665af91be2e15d349e2f84095d6636f5f8c6f84432400c"
+    },
+    {
+      "artifact": "requests.jsonl",
+      "sha256": "42682138e74f3b345e586f9420f3d4d75668947cb468f2e2343dc6e5a365e3f0"
+    },
+    {
+      "artifact": "result.json",
+      "sha256": "925418b769c53e265431a77169936ca8861ae073508a4b1aba80dbe2725279aa"
+    },
+    {
+      "artifact": "summary.json",
+      "sha256": "1b3b9483ff6e2ac943c5bed55970c9ddb78a4400845d0b086cb49b872afb4073"
+    }
+  ],
+  "scope": "New TP4 standard business load only; old linked full report is a historical snapshot, not this incremental measurement.",
+  "production_performance_verdict": "不通过",
+  "replay_3h_complete": false,
+  "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "model_revision": "63a179cb2ec4daa7f4669fd25efe78936348d770df5805155944b30961ba86d3"
+}

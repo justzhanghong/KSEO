@@ -1,22 +1,22 @@
 {
   "version": "8.9.2",
-  "passed": true,
   "package": {
     "version": "8.9.2",
     "package_source": "https://registry.npmjs.org/mermaid/-/mermaid-8.9.2.tgz",
     "integrity": "sha512-XWEaraDRDlHZexdeHSSr/MH4VJAOksRSPudchi69ecZJ7IUjjlzHsg32n4ZwJUh6lFO+NMYLHwHNNYUyxIjGPg==",
     "bundle_sha256": "666a5a6a3f865c5b0f17959d3c0ad2ae75b76f7d1da2f95d78ab16d34c415701"
   },
+  "passed": true,
   "diagrams": [
     {
       "parse_passed": true,
       "render_passed": true,
-      "svg_width": 632.59375,
-      "svg_height": 982.875,
+      "svg_width": 685.09375,
+      "svg_height": 1100.875,
       "stage": "day0",
       "path": "README.md",
       "index": 0,
-      "source_sha256": "9e0135b401efc55ac1a694f3d7f61776557da45d6c079bcb8bae762784ff48ee"
+      "source_sha256": "cf4613d474d88e10bd5658a54716480e17f140a526dffc0e708eaffc89e170af"
     },
     {
       "parse_passed": true,
@@ -29,6 +29,5 @@
       "source_sha256": "7dbe083a6259648a0e6252cdc10acd468e2eda9f96990f532ff400dbf630ab25"
     }
   ],
-  "visual_inspection": "PASS_ALL_DIAGRAM_SCREENSHOTS",
-  "scope": "官方固定8.9.2实际浏览器parse/render通过；静态SVG为同一次渲染输出。"
+  "scope": "真实Mermaid8.9.2浏览器parse+render；按实际图数量检查，零图表示该分支无Mermaid代码块。"
 }
