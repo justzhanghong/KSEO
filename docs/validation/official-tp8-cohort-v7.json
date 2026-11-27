@@ -1,0 +1,163 @@
+{
+  "kind": "measured_optimization_cohort",
+  "role": "evaluator",
+  "passed": true,
+  "scope": "18 finite optimization points only; no final stable deployment, formal1200-second curve or production approval",
+  "runtime_public_commit": "ed82ab7ca080cd0db319ac696d181341650b06b6",
+  "runtime_source_sha256": "1f74f00111eac4572605c1594fe8a7ebfa34849fc0c893ccfd0fe9f18fa57eaf",
+  "gpu_count": 8,
+  "performance_points": 18,
+  "performance_requests": 1440,
+  "comparisons": [
+    {
+      "candidate": "baseline",
+      "case": "i98304-p0-c8",
+      "groups": 3,
+      "mean_round_output_tokens_per_second": 87.59516778482207,
+      "mean_round_p90_ttft_ms": 13541.14645520846,
+      "mean_round_p90_tpot_ms": 78.18474568864879
+    },
+    {
+      "candidate": "baseline",
+      "case": "i98304-p95-c8",
+      "groups": 3,
+      "mean_round_output_tokens_per_second": 435.0745102797255,
+      "mean_round_p90_ttft_ms": 1720.1459045211475,
+      "mean_round_p90_tpot_ms": 13.86550534589618
+    },
+    {
+      "candidate": "mtp1-tp8",
+      "case": "i98304-p0-c8",
+      "groups": 3,
+      "mean_round_output_tokens_per_second": 76.85003158863255,
+      "mean_round_p90_ttft_ms": 8092.959976941347,
+      "mean_round_p90_tpot_ms": 87.88558997700807
+    },
+    {
+      "candidate": "mtp1-tp8",
+      "case": "i98304-p95-c8",
+      "groups": 3,
+      "mean_round_output_tokens_per_second": 207.10393984251542,
+      "mean_round_p90_ttft_ms": 1842.3032051573198,
+      "mean_round_p90_tpot_ms": 33.68712458004749
+    },
+    {
+      "candidate": "mtp3-tp8",
+      "case": "i98304-p0-c8",
+      "groups": 3,
+      "mean_round_output_tokens_per_second": 85.83223529915885,
+      "mean_round_p90_ttft_ms": 7922.6213085154695,
+      "mean_round_p90_tpot_ms": 75.77675229827173
+    },
+    {
+      "candidate": "mtp3-tp8",
+      "case": "i98304-p95-c8",
+      "groups": 3,
+      "mean_round_output_tokens_per_second": 296.0544772435471,
+      "mean_round_p90_ttft_ms": 1729.0495314945776,
+      "mean_round_p90_tpot_ms": 22.846149444774866
+    }
+  ],
+  "point_receipts": [
+    {
+      "key": "0:baseline:i98304-p0-c8",
+      "sha256": "446028e0c319a67374a49198eeb4f6bb22ac4210451dc33273cef33cc54c48fe",
+      "raw_sha256": "84b06fb435d08f96d0d7a92a13edd4950ff049dca78bc1b2b5c0f330116fe62b"
+    },
+    {
+      "key": "0:baseline:i98304-p95-c8",
+      "sha256": "6881573cf894bc7a81a10a258b22ac819764675f0d0e76391bc4cae654a72f85",
+      "raw_sha256": "5338f6ad9fafb954a333a3f0ad31776b94fdc279adb625bcda71af7bb407b1f3"
+    },
+    {
+      "key": "0:mtp1-tp8:i98304-p0-c8",
+      "sha256": "4e7356bb4136ccb905116af54dace82fee843579cce8d292d24686c81b48e702",
+      "raw_sha256": "76ba738a4ded45682348104786aba0b524b893da5bf9aaa2cacd31f539e997cf"
+    },
+    {
+      "key": "0:mtp1-tp8:i98304-p95-c8",
+      "sha256": "c0d6c0fa5b48f3dd8901a25142431bfd22321e7eec353797d72cc6c6fd42c911",
+      "raw_sha256": "95f0e9577bc47b3e84b8d9c766ad32e458e86db2889db9f467692bffc603c422"
+    },
+    {
+      "key": "0:mtp3-tp8:i98304-p0-c8",
+      "sha256": "5a95f1fca89c6b9d71290b25557cddefd8c3de39d99b2860ab56c92f3de27f08",
+      "raw_sha256": "c7563b7a6ec7398a626eccd1d9b275c15aeb5905b1100b0dd156b337aafdd8d0"
+    },
+    {
+      "key": "0:mtp3-tp8:i98304-p95-c8",
+      "sha256": "06ea572d148cb9fceb519c27bd84f96bce8db710baa3ab21e9d488b1f2775ecc",
+      "raw_sha256": "ef5f654b7b3cd555ea50652142f91fd48963b9c3a4ea7a69f46674b16098bc84"
+    },
+    {
+      "key": "1:mtp1-tp8:i98304-p0-c8",
+      "sha256": "150abc0020fb8c97680aea54676696dab4504a7ecbdb29d3ee28d1060d37cff0",
+      "raw_sha256": "57ce42dc352267d2e392a30aa732cb96b70d933828e22674b035d7d0f9ce23d5"
+    },
+    {
+      "key": "1:mtp1-tp8:i98304-p95-c8",
+      "sha256": "4f484099e62cca573fcdc89ee6c81bfd921cda5c2cf7ac8caad51d155a0e7429",
+      "raw_sha256": "07f4676c86842a2ef1a345d2d50a55f2c9f7ef7d30a18f3f24321846088a2b83"
+    },
+    {
+      "key": "1:mtp3-tp8:i98304-p0-c8",
+      "sha256": "34cf003e281600ad6786ea571b12f8a62f9679e3fdeaed15db79e45288f0addb",
+      "raw_sha256": "795b19abe53947fe42a2d0d045e7e3619f554d77200d398dda9b9a30666c3a79"
+    },
+    {
+      "key": "1:mtp3-tp8:i98304-p95-c8",
+      "sha256": "782b3e3137a13e8704da664c6f7489bd2f6570daff4b8bcedebbdf20bdd50106",
+      "raw_sha256": "92d6fce1cb4d53758db92f7d520602a5365b56911f185adb5988f637fc309fef"
+    },
+    {
+      "key": "1:baseline:i98304-p0-c8",
+      "sha256": "7f27ab729446c342807bf0cee75ec6e4e8ec723d5f9ab1cb14c22f4db682d5c5",
+      "raw_sha256": "fac6d9d5187da56a49b2fae289bdfc531781a0832a97051067533890ce67ad63"
+    },
+    {
+      "key": "1:baseline:i98304-p95-c8",
+      "sha256": "f26abc8d1902db7caf10b0ea0a3e5d46d6491da7a6c687da9c3c47e5eb06bbb8",
+      "raw_sha256": "b9bc1f33c6a61d0a1869b369696f73d67db83811fcae70c09a6f86a7d011fd32"
+    },
+    {
+      "key": "2:mtp3-tp8:i98304-p0-c8",
+      "sha256": "eedba365be11b71f160cd6cde45cae763d70532d7a3f747092a590e8c797042d",
+      "raw_sha256": "45cbe73990550d16b9a9283b4778beed5cf005fde33f7ff97380a2c7e425f4fa"
+    },
+    {
+      "key": "2:mtp3-tp8:i98304-p95-c8",
+      "sha256": "1f10af7e7e7cf26a078656b56e6cdce57fa708ab74b61fcefd19d6a233daf7f4",
+      "raw_sha256": "7112f72076c1a47de78d6c0b516f20a8156ea69840d3eaf63ba075aec8947c7a"
+    },
+    {
+      "key": "2:baseline:i98304-p0-c8",
+      "sha256": "9225c8d39a7280482e69dbc7f8a2cea380b1388e2d540e63002e345f535c522a",
+      "raw_sha256": "f20fef60a69ae4f7f19ca7bea0779f58d4c80a5d3f81d38e3f45292bb2778104"
+    },
+    {
+      "key": "2:baseline:i98304-p95-c8",
+      "sha256": "64d7a2e9288656e0b24c191bca792701c171dc0e671550a6f63dda9fc3c5bf1d",
+      "raw_sha256": "0b629820eaa9b28a6af7d3c63360240397be52041676831a72e87e3a54f98bb2"
+    },
+    {
+      "key": "2:mtp1-tp8:i98304-p0-c8",
+      "sha256": "f86594d11de02923a6a3fc447624a5b1343783762abd1b3bf7a4473e4cae38e7",
+      "raw_sha256": "33e30652a63bd83c51a803fb3294083bfe58267421abe59d6ad9ad8f5622afca"
+    },
+    {
+      "key": "2:mtp1-tp8:i98304-p95-c8",
+      "sha256": "502e5881e11824668076d5446c0759937791b050ce7e44a9e48417ece37cf34d",
+      "raw_sha256": "c774ee2289b11c19ed76b559879c1d03dc1382a41071e30f825ebd20ea04f000"
+    }
+  ],
+  "selection_decision": "expand_cohort",
+  "prior_valid_speed_not_repeated": true,
+  "outer_exec_exit_code": 143,
+  "search_adapter_exit_code": 0,
+  "cli_exit_independently_unknown": true,
+  "owned_cleanup_actual_returncode": 0,
+  "full_cpu_tests": 595,
+  "python_source_sha256": "bd740449830173e72405f5da1fd612d278378b4df315fd4690ede66485d8127e",
+  "source_identical_cpu_checks_reused": true,
+  "final_best_acceptance": false
+}

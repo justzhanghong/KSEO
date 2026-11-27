@@ -179,3 +179,5 @@ API错误验收须覆盖模型服务和统一入口的后端400／429／500、�
 最终配置还须执行[原生故障、Messages限流与恢复步骤](docs/native-failure-recovery.md)。其中实测摘要来自Day0 TP4服务，只能作为同代码的已测经验，不能移作本分支Best最终部署、稳定性或冷曲线通过证明。
 
 最终曲线已有[完整Agent DAG与明确范围的数据资产](data/final-curve-agent-dag-v1/README.md)，保留全部393条源trace，正式选择215条完整合法流程／14436请求；[Qwen ID配方](data/final-curve-target-recipe-v1/README.md)保留原预算。[执行步骤与采集入口](docs/agentx-curve-execution.md)覆盖逐点全层冷缓存、固定1200秒、自然排空及独立审计顺序；DAG／调度／HTTP组件已做CPU验证，实机点evaluator与连续曲线控制仍待接入，不作为已测曲线或生产容量证明。
+
+官方TP8／MTP三组优化已完成18点／1440请求，[实测复盘](docs/official-tp8-three-group-review.md)保留吞吐与TTFT取舍；下一步验证双TP4布局，旧TP8速度继续有效，不重新测一遍。最终稳定性和20分钟冷缓存曲线另行验收。
