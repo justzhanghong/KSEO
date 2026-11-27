@@ -64,6 +64,8 @@ def measure_messages(row, endpoint, *, timeout=3600, deadline_monotonic=None):
         result['status']='completed'
     except Exception as error:
         result['error_type']=type(error).__name__
+        if isinstance(error,urllib.error.URLError) and isinstance(error.reason,BaseException):
+            result['transport_error_reason_type']=type(error.reason).__name__
         if isinstance(error,urllib.error.HTTPError):
             result['http_status']=error.code
             try:

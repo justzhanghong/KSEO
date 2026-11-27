@@ -30,6 +30,12 @@ def audit_request(row,raw,dispatch,*,origin,deadline,context,cache_profile):
         tokenizer_verified=True,late_completion=end>=deadline,source_session=row['source_profile']['session'])
     error_fields=('http_error_body_base64','http_error_body_sha256','http_error_content_type','http_error_body_read_error')
     result.update({key:raw[key] for key in error_fields if key in raw})
+    timeout_types=('TimeoutError','timeout','TimeoutException')
+    if status in (None,200) and (raw.get('error_type') in timeout_types or
+            raw.get('error_type')=='URLError' and raw.get('transport_error_reason_type') in timeout_types):
+        result.update(status='timeout',error_type=raw['error_type'])
+        if 'transport_error_reason_type' in raw:result['transport_error_reason_type']=raw['transport_error_reason_type']
+        return result
     if type(status) is int and status!=200:
         if status==429:result['status']='http_429'
         elif status>=500:result['status']='http_5xx'

@@ -60,6 +60,12 @@ class RequestAuditTests(unittest.TestCase):
             row,raw,dispatch=fixture();raw[key]=value
             with self.assertRaises(ValueError):self.run_audit(row,raw,dispatch)
 
+    def test_recorded_timeout_classes_are_distinct_from_http_5xx_or_unrelated_failures(self):
+        for error,reason,status,want in [('TimeoutError',None,None,'timeout'),('TimeoutError',None,200,'timeout'),('URLError','TimeoutError',None,'timeout'),('URLError','ConnectionRefusedError',None,'other_error'),('HTTPError',None,504,'http_5xx')]:
+            row,raw,dispatch=fixture();raw.update(http_status=status,error_type=error,sse_lines=[])
+            if reason:raw['transport_error_reason_type']=reason
+            with self.subTest(error=error,reason=reason,status=status):self.assertEqual(self.run_audit(row,raw,dispatch)['status'],want)
+
     def test_late_completion_preserved_and_pd_phase_cache_is_checked(self):
         row,raw,dispatch=fixture();raw['end_monotonic']=22
         self.assertTrue(self.run_audit(row,raw,dispatch)['late_completion'])
