@@ -45,7 +45,7 @@ kseo serving-report "$TASK_ROOT/runs/best"
 
 输入为相同模型／量化／tokenizer身份、已验收基线、实际可用硬件、负载、候选方案与可复现启动配置。优先根据实际瓶颈和预期收益调度，研究并复用成熟方案；不设总时间、GPU小时或候选数的隐式上限。
 
-候选包括路由编排、单机或多机PD分离、专家并行、LMCache＋Mooncake共享KV池、通信、调度、batch与kernel配置。优先官方vLLM／Triton和原生connector，尽量不改Attention/MoE核心算子；兼容性、API或局部数值不通过不能进入正式收益比较。
+候选包括路由编排、单机或多机PD分离、专家并行、LMCache＋Mooncake共享KV池、通信、调度、batch与kernel配置。优先官方vLLM／Triton和原生connector，尽量不改Attention/MoE核心算子；兼容性、API或局部数值不通过不能进入正式收益比较。优化期局部正确性请求也须完整输入≤100000，入口在部署前校验oracle合同及全部实际token ID；更长正确性样本留最终配置稳定后。
 
 每轮保留原始请求、运行时身份和资源窗口，在实际完整输入≤100000的代表负载（如64K／96K）及不同前缀场景至少三组成对测量。多机／多实例对比使用同一指定网关；共享池开关保持相同GPU和物理缓存预算。不同资源规模分开解释，不能把扩卡当纯软件加速。TTFT／TPOT参考线不决定筛选、排名或停止。
 
@@ -77,7 +77,7 @@ graph TD
   E -->|仍有高价值方向| B
   E -->|证据充分| F["选择配置并重新部署"]
   F --> G{"API与Claude Code五类验收"}
-  G -->|通过| H["速度测试与1200稳定性"]
+  G -->|通过| H["配置稳定后的全量验收与冷曲线"]
   H --> I["独立审计与新部署复现"]
   I --> J["最佳实践、测试报告、push与清理"]
   G -->|失败| X["保留失败证据并清理"]
@@ -153,3 +153,5 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 统一API adapter可在服务运行期间自动完成核心HTTP、真实Claude五类、补充语义/schema并绑定当前部署；[配置与调用](docs/api-clients-workflow.md)。
 
 已收集并随本分支交付[46,848条回放源画像](data/business-replay-v1/README.md)及15工作日/8高峰小时排名、manifest；尚需生成并验证Qwen payload，不能据此声明3小时实测通过。
+
+回放源画像已补充输出预算与思考模式，见[数据说明](data/business-replay-v3/README.md)；尚不表示目标数据生成或三小时GPU回放完成。

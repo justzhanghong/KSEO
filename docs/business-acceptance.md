@@ -61,8 +61,10 @@ TTFT为客户端发出请求至首个**内容token**，不能用请求头、role
 
 新Day0合同提供`launch_conclusion_tests` adapter，控制器在API通过后先执行它，再执行剩余benchmark/stability；末尾由business_acceptance独立汇总审计。该前置阶段先补齐第0章上线结论所依赖的测试：标准100000/768与C21、分桶/并发阶梯、C52三小时回放、协议和上下文/图片边界及能力证据状态，再做剩余case。已有有效速度保留来源，不因顺序调整重跑。
 
-Best优化过程中只执行**实际完整输入≤100000 token**的性能case，包含模板；可用64K/96K代表负载，不强制128K。1200互异样本、3小时稳定性和>100000长输入，均在选定最终配置并稳定后补测，仍为最终交付要求。兼容性、API及局部数值正确性继续先行。历史已测长输入仍有效，只保留原身份与缓存协议。
+Best优化过程中只执行**实际完整输入≤100000 token**的性能和局部正确性case，包含模板；可用64K/96K代表负载，不强制128K。1200互异样本、3小时稳定性和>100000长输入，均在选定最终配置并稳定后补测，仍为最终交付要求。兼容性、API及局部数值正确性继续先行。历史已测长输入仍有效，只保留原身份与缓存协议。
 
-新Best优化合同在父合同和search_contract中均设置`execution_phase="optimization"`，搜索合同同时设置`max_input_tokens=100000`。入口逐条核对冻结payload中的完整token ID数；选择场景必须是本阶段已测场景。完成搜索、独立审计与trial清理后记录`OPTIMIZATION_COMPLETE`，不自动进入最终矩阵/稳定性，也不宣称上线通过。选定稳定配置后以新的冻结最终合同接续，不修改旧运行的合同或资产。旧合同保留其原执行口径；不能继续旧队列来绕过新增长度限制。
+新Best优化合同在父合同和search_contract中均设置`execution_phase="optimization"`，搜索合同同时设置`max_input_tokens=100000`。入口在任何trial部署前逐条核对性能及oracle冻结payload中的完整token ID数，同时核对oracle合同/数据摘要、样本覆盖和冷暖响应数；不能以短性能case掩盖128K oracle；独立审计再次读取oracle原始负载，不调用搜索器的检查结果。选择场景必须是本阶段已测场景。完成搜索、独立审计与trial清理后记录`OPTIMIZATION_COMPLETE`，不自动进入最终矩阵/稳定性，也不宣称上线通过。选定稳定配置后以新的冻结最终合同接续，不修改旧运行的合同或资产。旧合同保留其原执行口径；不能继续旧队列来绕过新增长度限制。
 
 Best最终配置还须按[固定20分钟冷缓存TPGS–Interactivity](tpgs-final-curve.md)完成容量曲线和饱和边界探测。此项P90 SLO与业务交付均值门槛分别记账，不能因达到曲线SLO停止优化搜索。
+
+已收集源画像及明确输出预算/思考配置见[data/business-replay-v3](../data/business-replay-v3/README.md)。目标Qwen合成数据与三小时实测须另行完成，不能把源画像当作可执行负载。

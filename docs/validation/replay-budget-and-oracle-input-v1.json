@@ -1,0 +1,46 @@
+{
+  "schema": "workflow_update_validation_v1",
+  "kind": "synthetic",
+  "cpu": {
+    "kind": "synthetic",
+    "scope": "Complete CPU suite and README demos only; no GPU/model validation credit",
+    "python_source_sha256": "7754b1adae63579e287b14c1440e1330eef00111134e56d28980e507ee4bddf6",
+    "passed": true,
+    "unit_test_count": 501,
+    "readme_demos": [
+      {
+        "name": "pipeline",
+        "returncode": 0,
+        "status": "COMPLETED"
+      },
+      {
+        "name": "grid",
+        "returncode": 0,
+        "status": "COMPLETED"
+      },
+      {
+        "name": "agent",
+        "returncode": 0,
+        "status": "COMPLETED"
+      }
+    ],
+    "readme_help_passed": true,
+    "readme_business_contract_passed": true,
+    "python_source_unchanged": true
+  },
+  "mermaid_version": "8.9.2",
+  "mermaid_actual_parse_render_passed": true,
+  "profile_publication_audit": {
+    "passed": true,
+    "sha256": "9d7904649234acd18a15c8d87a3e9c02f8fd2f548b615296f8b967a2c53dbd68",
+    "scalar_only": true,
+    "address_and_credential_pattern_matches": 0,
+    "requests": 46848,
+    "unspecified_budget": 2086,
+    "budget_conflicts": 0,
+    "explicit_budget_exceeds_context": 4873
+  },
+  "new_gpu_measurement": false,
+  "scope": "Input-scope guard, replay metadata delivery and README/report summary update; CPU checks do not prove model/workflow production acceptance.",
+  "oracle_input_scope_independently_audited": true
+}

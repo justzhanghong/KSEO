@@ -200,6 +200,40 @@ def audit_search_point(root,profile,runtime,case_id,record,identity,*,profile_sh
                 timing_basis='同一控制器主机的monotonic窗口；不假设远端NVML墙钟同步')
 
 
+def audit_optimization_oracle_inputs(config):
+    """独立重读oracle合同与原始token ID，不调用搜索器的输入检查。"""
+    issues = []
+    if config.get('execution_phase', 'legacy_full') != 'optimization':
+        return issues
+    for candidate in config.get('candidates', []):
+        if not candidate.get('oracle'):
+            continue
+        try:
+            path = Path(candidate['oracle_contract'])
+            if hashlib.sha256(path.read_bytes()).hexdigest() != candidate['oracle_contract_sha256']:
+                raise ValueError('oracle contract digest')
+            contract = json.loads(path.read_text())
+            dataset = Path(contract['dataset'])
+            if hashlib.sha256(dataset.read_bytes()).hexdigest() != contract['dataset_sha256']:
+                raise ValueError('oracle data digest')
+            rows = list(_rows(dataset))
+            if (not rows or len(rows) != contract['samples']
+                    or 2 * len(rows) != contract['cold_warm_responses']):
+                raise ValueError('oracle coverage')
+            identifiers = set()
+            for row in rows:
+                key, tokens = row['request_id'], row['payload']['prompt']
+                if not isinstance(key, str) or not key or key in identifiers:
+                    raise ValueError('oracle request identity')
+                identifiers.add(key)
+                if (not isinstance(tokens, list) or not 1 <= len(tokens) <= 100000
+                        or any(type(token) is not int or token < 0 for token in tokens)):
+                    raise ValueError('oracle full input')
+        except (OSError, ValueError, KeyError, TypeError):
+            issues.append('optimization_oracle_input:' + candidate['id'])
+    return issues
+
+
 def audit_search(root,config,task,result):
     """独立读取全部候选 raw；不调用搜索器的聚合、排名或统计实现。"""
     manifest_path=Path(task['dataset_manifest']);data=json.loads(manifest_path.read_text());by_id={c['id']:c for c in data['cases']}
@@ -227,6 +261,7 @@ def audit_search(root,config,task,result):
     if config['repeat_groups']<3:issues.append('representative_repeat_groups')
     if config.get('execution_phase','legacy_full')=='optimization':
         # 独立读取完整payload，不调用候选搜索器的范围验证。
+        issues.extend(audit_optimization_oracle_inputs(config))
         if config.get('max_input_tokens')!=100000 or config['final_selection']['case_id'] not in case_ids:issues.append('optimization_policy')
         for cid in case_ids:
             case=by_id[cid];path=manifest_path.parent/case['file']

@@ -1,0 +1,98 @@
+{
+  "schema": "business_replay_source_profile_v2",
+  "kind": "source_metadata_for_synthetic_payloads",
+  "source_selection_sha256": "aed65a3123dcfa8b5bc48fba747172ffad71d986c41186dd428c4da73c1ae024",
+  "source_timezone": "Asia/Shanghai",
+  "source_window_workdays": [
+    "2026-11-09",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27"
+  ],
+  "source_cutoff_utc": "2026-11-27T08:48:31.301983+00:00",
+  "request_stage": "client_request",
+  "source_model_filter": null,
+  "selected_hours_chronological": [
+    {
+      "hour": "2026-11-11T20:00:00+0800",
+      "requests": 5677,
+      "missing_usage": 37,
+      "duplicate_response_records": 796
+    },
+    {
+      "hour": "2026-11-11T23:00:00+0800",
+      "requests": 6265,
+      "missing_usage": 19,
+      "duplicate_response_records": 1859
+    },
+    {
+      "hour": "2026-11-12T00:00:00+0800",
+      "requests": 6302,
+      "missing_usage": 24,
+      "duplicate_response_records": 1713
+    },
+    {
+      "hour": "2026-11-13T13:00:00+0800",
+      "requests": 6389,
+      "missing_usage": 90,
+      "duplicate_response_records": 4572
+    },
+    {
+      "hour": "2026-11-16T16:00:00+0800",
+      "requests": 5485,
+      "missing_usage": 83,
+      "duplicate_response_records": 1704
+    },
+    {
+      "hour": "2026-11-18T16:00:00+0800",
+      "requests": 5388,
+      "missing_usage": 44,
+      "duplicate_response_records": 3873
+    },
+    {
+      "hour": "2026-11-19T16:00:00+0800",
+      "requests": 5872,
+      "missing_usage": 36,
+      "duplicate_response_records": 1911
+    },
+    {
+      "hour": "2026-11-19T17:00:00+0800",
+      "requests": 5470,
+      "missing_usage": 21,
+      "duplicate_response_records": 2078
+    }
+  ],
+  "requests": 46848,
+  "unique_calls": 46848,
+  "source_span_seconds": 28800,
+  "replay_seconds": 10800,
+  "replay_concurrency": 52,
+  "arrival_schedule": "chronological selected hours concatenated; offsets scaled by 3/8",
+  "response_selection": "latest llm_response per litellm_call_id; duplicates counted separately",
+  "no_original_text_or_headers": true,
+  "not_original_content_replay": true,
+  "target_token_counts_verified": false,
+  "source_profile_sha256": "9d7904649234acd18a15c8d87a3e9c02f8fd2f548b615296f8b967a2c53dbd68",
+  "parent_profile_sha256": "f8420e9b6fbfd0529303992cb2237196a7452fa5a37c374a9c11cfa4979edd81",
+  "profile_file": "source_profile.jsonl.gz",
+  "transport_families": {
+    "messages_or_chat": 34264,
+    "chat_completions": 10671,
+    "responses": 1913
+  },
+  "unspecified_or_conflicting_output_budget": 2086,
+  "all_source_request_ids_preserved": true,
+  "source_body_content_collected": false,
+  "collection_source_sha256": "8651a838f007861b242675eb09c02f2f8a7a18a67f8776587a9f02d4272c2e04"
+}
