@@ -218,7 +218,7 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 PYTHONPATH=src python3 -m kseo knowledge --context docs/day0-context.json --extra docs/day0-experience.json --limit 20
 ```
 
-已收集并随本分支交付[46,848条回放源画像](data/business-replay-v1/README.md)及15工作日/8高峰小时排名、manifest；尚需生成并验证Qwen payload，不能据此声明3小时实测通过。
+已收集并随本分支交付[46,848条回放源画像](data/business-replay-v1/README.md)及15工作日/8高峰小时排名、manifest；Qwen完整payload已独立核验；Day0真实C52回放已有不通过记录，Best最终回放按本次选定部署另行验收，不能转移身份。
 
 回放源画像已补充输出预算与思考模式，见[数据说明](data/business-replay-v3/README.md)；尚不表示目标数据生成或三小时GPU回放完成。
 
@@ -228,7 +228,7 @@ PYTHONPATH=src python3 -m kseo knowledge --context docs/day0-context.json --extr
 
 三小时回放按[逐小时验收口径](docs/business-acceptance.md#回放逐小时成功率和上下文拒绝)核对最差小时及冻结成功率分母；上下文豁免必须有真实typed错误体和完整预算超限证明，普通400不豁免。
 
-源画像[回放采集入口](docs/replay-load.md)已接入完整数据证明、父部署/API绑定、到达及会话调度和SSE原始材料；真实模式固定52/10800。执行完成与覆盖/业务通过分别记账；完整三小时实测及独立whole-run业务收据尚待完成。
+源画像[回放采集入口](docs/replay-load.md)已接入完整数据证明、父部署/API绑定、到达及会话调度和SSE原始材料；真实模式固定52/10800。执行完成与覆盖/业务通过分别记账；Day0完整三小时执行与独立whole-run收据已形成，不通过结果保持；Best最终回放按实际部署另验。
 
 完整46848条目标合成payload（238分片）已随分支交付：[数据及当前独立审计状态](data/business-replay-target-complete-v1/README.md)。原始manifest未改为独立通过；新整轮验收器会另核对全计划、raw SSE、逐小时成功率、原生计数、进程与排空证据，不能把CPU／短时采集当三小时稳定性。
 
@@ -251,3 +251,5 @@ API错误验收须覆盖模型服务和统一入口的后端400／429／500、�
 [连续粗到细扫描](docs/agentx-continuous-scan.md)已提供 `serving_agentx_scan` 和 `serving_agentx_platform`：每点冷启动、1200秒采集、独立审计、报告确认后再进入下一并发；报告可单独恢复，禁止重复已核验有效点。完整实机曲线仍待最终配置验证。
 
 API与真实Claude缓存复用按[实际缓存引擎拓扑](docs/cache-engine-functional-validation.md)预先冻结固定功能请求序列；最终暖请求仍须真实命中。功能填充结束后，性能点重新清空全部KV；不作为性能预热。
+
+原生DP2×TP4／EP8已完成[实机局部数值与核心API资格](docs/native-dp-compatibility.md)，来源为BSEO；该记录不含新速度、真实Claude多引擎或最终稳定性／曲线通过。最终饱和扫描按模型预冻结大步长粗扫，再细化32／16／8／4，每并发只测一轮冷缓存1200秒。

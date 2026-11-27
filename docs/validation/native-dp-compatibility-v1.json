@@ -1,0 +1,172 @@
+{
+  "kind": "measured_compatibility_validation",
+  "role": "evaluator",
+  "passed": true,
+  "origin_workflow": "best",
+  "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "vllm_version": "0.34.0",
+  "model_revision": "63a179cb2ec4daa7f4669fd25efe78936348d770df5805155944b30961ba86d3",
+  "image_digest": "sha256:0a71a17798a26da054e7e22c58a1d20782bc843ed37b78cd0b54cfcdbb5741ec",
+  "gpu": "NVIDIA A800 80GB",
+  "gpu_count": 8,
+  "data_parallel_size": 2,
+  "tensor_parallel_size": 4,
+  "native_context_tokens": 262144,
+  "image_limit": 4,
+  "cache_engine_count": 2,
+  "native_runtime_source_sha256": "490a2af488ee8b4b9e73cecf9d6a111512b7977f89be8c5c620802a31aad10aa",
+  "evaluator_source_sha256": "491ea1bd3431f3c2845062bb07d37b3c4ad7dca31e657f95af7bbfdd3ae4f8de",
+  "profiles": [
+    {
+      "profile": "native-dp2-tp4",
+      "expert_parallel": false,
+      "deployment_id": "33a26d90c4a847af8d7653eef171a7ef",
+      "effective_config_sha256": "cebf154fd2d3add1366a7ab8cbc624080d47bba175cf5f03206f7eac2d47ad54",
+      "stages": {
+        "oracle": {
+          "independent_receipt_sha256": "4b2c228af5b7d8ec36dc621e49e9e053c94d6f996de7c56de83594e1a2a25fc6",
+          "result": {
+            "passed": true,
+            "issues": [],
+            "samples": 60,
+            "primary_samples": 40,
+            "priming_samples": 20,
+            "role": "evaluator",
+            "basis": "independent HTTP/logprob/cache recomputation; primary gates unchanged, each priming phase separately gated; accuracy not evaluated"
+          }
+        },
+        "api": {
+          "independent_receipt_sha256": "a354643e90db016630edae1b0f9a98c06c68ab1f7ee1d133272b1fa743efd5a1",
+          "result": {
+            "passed": true,
+            "checks": {
+              "dual_metrics": true,
+              "messages_nonstream": true,
+              "messages_stream": true,
+              "cache_usage": true,
+              "cache_hit_control": true,
+              "ttft_decode_metrics": true,
+              "running_waiting": true,
+              "global_admission": true,
+              "cancel_release": true,
+              "context_budget": true,
+              "error_visibility": true
+            },
+            "input_scope": "optimization",
+            "input_scope_verified": true,
+            "native_input_boundary_deferred": true,
+            "role": "evaluator",
+            "basis": "HTTP raw recomputation; no developer pass flags consumed"
+          }
+        },
+        "postcheck": {
+          "independent_receipt_sha256": "31cab18f3dcfa12a8fe00958820777afdf94600a549d28069708cdad500194da",
+          "result": {
+            "owned_cleanup_passed": true,
+            "gpu_observation_passed": true,
+            "observation": {
+              "passed": true,
+              "samples": 189,
+              "sampled_peak_memory_mib": {
+                "GPU-fd0ebd32-f037-1e1f-9fe8-78e7314ee9b8": 73811.0,
+                "GPU-368608d9-eeb6-be39-57d2-4a0291f5eed1": 73811.0,
+                "GPU-c9928309-98e0-7d65-6883-371017a1692a": 73811.0,
+                "GPU-8ae56000-8dd4-ff90-6a7d-55c55201ffa0": 73811.0,
+                "GPU-a5131da8-055f-c359-5cfb-5261b3c6bef5": 73799.0,
+                "GPU-d24bcf65-04b9-79b6-e054-07adefb2394e": 73799.0,
+                "GPU-8f231204-5710-0f46-87ef-80386e67e7b1": 73799.0,
+                "GPU-76f5afaf-4f1e-74cc-5ab6-e2feda54e424": 73799.0
+              },
+              "errors": [],
+              "model_error_patterns": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "profile": "native-dp2-tp4-ep8",
+      "expert_parallel": true,
+      "deployment_id": "08200cb0dd024965a82b7129645ca4a6",
+      "effective_config_sha256": "8847fb2e194351ca12038de873f8a8fa7bfd35338eccb77726b81e734400b070",
+      "stages": {
+        "oracle": {
+          "independent_receipt_sha256": "fedab00de58ddd620a5b522bb78a5b12eca4ca16f81a4fcbfeed8b7aa190a0b8",
+          "result": {
+            "passed": true,
+            "issues": [],
+            "samples": 60,
+            "primary_samples": 40,
+            "priming_samples": 20,
+            "role": "evaluator",
+            "basis": "independent HTTP/logprob/cache recomputation; primary gates unchanged, each priming phase separately gated; accuracy not evaluated"
+          }
+        },
+        "api": {
+          "independent_receipt_sha256": "25c00216ac43d7d30c25d19c5644ed70e9f2b6d1ffde7cc6b53753adddef8f91",
+          "result": {
+            "passed": true,
+            "checks": {
+              "dual_metrics": true,
+              "messages_nonstream": true,
+              "messages_stream": true,
+              "cache_usage": true,
+              "cache_hit_control": true,
+              "ttft_decode_metrics": true,
+              "running_waiting": true,
+              "global_admission": true,
+              "cancel_release": true,
+              "context_budget": true,
+              "error_visibility": true
+            },
+            "input_scope": "optimization",
+            "input_scope_verified": true,
+            "native_input_boundary_deferred": true,
+            "role": "evaluator",
+            "basis": "HTTP raw recomputation; no developer pass flags consumed"
+          }
+        },
+        "postcheck": {
+          "independent_receipt_sha256": "246ec576402374456f0d109bdfc87359d0f3e38e74f9af6f768c0c0004f78541",
+          "result": {
+            "owned_cleanup_passed": true,
+            "gpu_observation_passed": true,
+            "observation": {
+              "passed": true,
+              "samples": 298,
+              "sampled_peak_memory_mib": {
+                "GPU-fd0ebd32-f037-1e1f-9fe8-78e7314ee9b8": 73753.0,
+                "GPU-368608d9-eeb6-be39-57d2-4a0291f5eed1": 73753.0,
+                "GPU-c9928309-98e0-7d65-6883-371017a1692a": 73753.0,
+                "GPU-8ae56000-8dd4-ff90-6a7d-55c55201ffa0": 73753.0,
+                "GPU-a5131da8-055f-c359-5cfb-5261b3c6bef5": 73773.0,
+                "GPU-d24bcf65-04b9-79b6-e054-07adefb2394e": 73773.0,
+                "GPU-8f231204-5710-0f46-87ef-80386e67e7b1": 73773.0,
+                "GPU-76f5afaf-4f1e-74cc-5ab6-e2feda54e424": 73773.0
+              },
+              "errors": [],
+              "model_error_patterns": []
+            }
+          }
+        }
+      }
+    }
+  ],
+  "functional_phases": [
+    "cold",
+    "warm-prime-1",
+    "warm"
+  ],
+  "original_samples_per_profile": 20,
+  "primary_responses_per_profile": 40,
+  "extra_fill_responses_per_profile": 20,
+  "performance_tested_in_this_validation": false,
+  "real_claude_multiengine_tested": false,
+  "final_1200_samples_tested": false,
+  "replay3h_tested": false,
+  "final_curve_points": 0,
+  "best_final_acceptance": false,
+  "production_approved": false,
+  "gateway_source_or_dispatch_policy_modified": false,
+  "official_attention_moe_modified": false
+}
