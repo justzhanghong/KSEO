@@ -216,7 +216,7 @@
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
       "delivered_sha256": "7abf973816b316edb16addd33d99d9d9c4fafe95a918e9c339298836f497775f",
       "reason": "BSEO逐性能/TPGS点清空全部自有易失KV后端组，新增独立冷启动门禁；旧Source7/9运行按原身份保留。",
-      "sha256": "42d7bcee186f481422f3026f9ffd5671190113d732017fab670466f05d09820c"
+      "sha256": "170be8c122280a253e34942e1d12fb05f5ac05ea39ecda32c79d48c5eac92403"
     },
     {
       "path": "examples/adapters/serving_capture_claude.py",
@@ -416,12 +416,12 @@
     },
     {
       "path": "docs/cold-point-qualification.json",
-      "sha256": "9160386cb15d074426d89966795f423b9cfe8f61113aef26c5c7c597dbc1ed37",
+      "sha256": "3bc50ab28c7ad33b49bf1ed71faf48671ccbb3b9bdd30bc8c109ab48ad6210f6",
       "scope": "仅已绑定原始数据的代表性实机资格；无新模型运行或最终验收宣称。"
     },
     {
       "path": "docs/cold-point-qualification.md",
-      "sha256": "dfcaa631985658be88d5545a58aa54a61ad73137c8b549c5d9ce2f44bac7f980",
+      "sha256": "4eaef2516b67bcf3d076456e554fc723323745de5ac648096e81ff4f13a344d5",
       "scope": "仅已绑定原始数据的代表性实机资格；无新模型运行或最终验收宣称。"
     }
   ],
@@ -493,8 +493,8 @@
       "src/kseo/serving_cache_start.py",
       "src/kseo/serving_cache_evaluator.py"
     ],
-    "scope": "每个最终性能/TPGS点清空全部自有易失KV组；固定网关源码配置/官方核心算子。四A800非PD共享池8K C1/C2代表性资格已通过；完整长上下文曲线与最终Best仍待。",
-    "gpu_qualification": "representative_4xa800_nonpd_8k_c1_c2_30_requests_passed",
+    "scope": "每个最终性能/TPGS点清空全部自有易失KV组；原网关源码配置/官方核心算子保持原样。四A800非PD共享池8K与64K/128K的C1/C2代表性资格已通过；完整曲线与最终Best仍待。",
+    "gpu_qualification": "representative_4xa800_nonpd_8k_and_64k_128k_c1_c2_90_requests_passed",
     "full_best_acceptance": false,
     "positional_vllm_cli": true,
     "controlled_cancel_nonzero_exit": "Qualified on the representative real-GPU run: previous RUNNING plus matching worker process and explicit cancel/exit/start time chain; nonzero controlled exit retained.",
@@ -589,7 +589,121 @@
       "full_64k_128k_curve_qualification": false,
       "full_matrix": false,
       "stability_1200": false,
-      "final_best_acceptance": false
+      "final_best_acceptance": false,
+      "long_context_qualification": {
+        "kind": "measured_representative_long_context_cache_isolation_qualification",
+        "tested_public_code_commit": "02acaa77a94d7faa4da1b8a2cc8775bd731fd65d",
+        "tested_source_sha256": "dd028f70d4269e1562e238dbd28b931dcf43df2b0cad5690588ac7fe3e1aaa8e",
+        "hardware": "4 x A800",
+        "runtime": "vLLM 0.34.0",
+        "layout": "two TP2 instances, non-PD",
+        "kv_tiers": [
+          "GPU KVCache",
+          "two 16GiB LMCache L1 servers",
+          "one shared 80GiB Mooncake L2 pool"
+        ],
+        "prefix_target_ratio": 0.95,
+        "distinct_payloads_per_length": 10,
+        "overlap": "Same ten tokenized payloads per length across C1/C2; C2 repeats twice; every point clears all owned KV tiers.",
+        "preconditioning_requests": 2,
+        "preconditioning_warm_cache_read_tokens": 65280,
+        "completed_points": 4,
+        "completed_curve_requests": 60,
+        "points": [
+          {
+            "input_body_tokens": 65536,
+            "concurrency": 1,
+            "requests": 10,
+            "success": 10,
+            "output_tokens": 2560,
+            "initial_request_cache_read_tokens": [
+              0
+            ],
+            "actual_cache_read_fraction": 0.8498703200805541,
+            "native_counts_before_zero": true,
+            "native_counter_deltas": {
+              "vllm:time_to_first_token_seconds_count": 10,
+              "vllm:inter_token_latency_seconds_count": 2550,
+              "vllm:generation_tokens_total": 2560
+            },
+            "all_backend_components_restarted": 7,
+            "reset_seconds": 463.72244891151786,
+            "raw_sha256": "e2863b92f41e9f05ff9e3fffeec7ed1d7325f7a8450a8f70b807dcf7b32f9bc7"
+          },
+          {
+            "input_body_tokens": 65536,
+            "concurrency": 2,
+            "requests": 20,
+            "success": 20,
+            "output_tokens": 5120,
+            "initial_request_cache_read_tokens": [
+              0,
+              0
+            ],
+            "actual_cache_read_fraction": 0.8764287675830714,
+            "native_counts_before_zero": true,
+            "native_counter_deltas": {
+              "vllm:time_to_first_token_seconds_count": 20,
+              "vllm:inter_token_latency_seconds_count": 5100,
+              "vllm:generation_tokens_total": 5120
+            },
+            "all_backend_components_restarted": 7,
+            "reset_seconds": 589.131951328367,
+            "raw_sha256": "b74ec318ae2e2d29f5ea34da2b97444fba2041c33a4ac57e02a7d1903ba79b60"
+          },
+          {
+            "input_body_tokens": 131072,
+            "concurrency": 1,
+            "requests": 10,
+            "success": 10,
+            "output_tokens": 2560,
+            "initial_request_cache_read_tokens": [
+              0
+            ],
+            "actual_cache_read_fraction": 0.849935155093758,
+            "native_counts_before_zero": true,
+            "native_counter_deltas": {
+              "vllm:time_to_first_token_seconds_count": 10,
+              "vllm:inter_token_latency_seconds_count": 2550,
+              "vllm:generation_tokens_total": 2560
+            },
+            "all_backend_components_restarted": 7,
+            "reset_seconds": 562.0357934311032,
+            "raw_sha256": "3674462cd5f7b505996bc30d430e32f3c4160efac88af3e7c40782b3ced4f258"
+          },
+          {
+            "input_body_tokens": 131072,
+            "concurrency": 2,
+            "requests": 20,
+            "success": 20,
+            "output_tokens": 5120,
+            "initial_request_cache_read_tokens": [
+              0,
+              0
+            ],
+            "actual_cache_read_fraction": 0.8764956286904381,
+            "native_counts_before_zero": true,
+            "native_counter_deltas": {
+              "vllm:time_to_first_token_seconds_count": 20,
+              "vllm:inter_token_latency_seconds_count": 5100,
+              "vllm:generation_tokens_total": 5120
+            },
+            "all_backend_components_restarted": 7,
+            "reset_seconds": 467.2743090465665,
+            "raw_sha256": "100172962752aceeb6fcb4c84fa8e6b238ac4611737e49ccc7903128869f4628"
+          }
+        ],
+        "reset_time_excluded_from_request_window": true,
+        "gateway_source_and_config_changed": false,
+        "gateway_same_process_verified": true,
+        "cleanup_compute_processes": 0,
+        "independent_evidence_sha256": "99181f3fc16fc99e8d79ba0e5eea1ad34277f6c2ae79f3a2ec281a53abd75850",
+        "full_64k_128k_curve_qualification": false,
+        "full_matrix": false,
+        "stability_1200": false,
+        "final_api11_and_claude_five_qualified_by_this_pilot": false,
+        "final_best_acceptance": false
+      }
     }
   }
 }

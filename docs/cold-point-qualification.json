@@ -87,5 +87,119 @@
   "full_64k_128k_curve_qualification": false,
   "full_matrix": false,
   "stability_1200": false,
-  "final_best_acceptance": false
+  "final_best_acceptance": false,
+  "long_context_qualification": {
+    "kind": "measured_representative_long_context_cache_isolation_qualification",
+    "tested_public_code_commit": "02acaa77a94d7faa4da1b8a2cc8775bd731fd65d",
+    "tested_source_sha256": "dd028f70d4269e1562e238dbd28b931dcf43df2b0cad5690588ac7fe3e1aaa8e",
+    "hardware": "4 x A800",
+    "runtime": "vLLM 0.34.0",
+    "layout": "two TP2 instances, non-PD",
+    "kv_tiers": [
+      "GPU KVCache",
+      "two 16GiB LMCache L1 servers",
+      "one shared 80GiB Mooncake L2 pool"
+    ],
+    "prefix_target_ratio": 0.95,
+    "distinct_payloads_per_length": 10,
+    "overlap": "Same ten tokenized payloads per length across C1/C2; C2 repeats twice; every point clears all owned KV tiers.",
+    "preconditioning_requests": 2,
+    "preconditioning_warm_cache_read_tokens": 65280,
+    "completed_points": 4,
+    "completed_curve_requests": 60,
+    "points": [
+      {
+        "input_body_tokens": 65536,
+        "concurrency": 1,
+        "requests": 10,
+        "success": 10,
+        "output_tokens": 2560,
+        "initial_request_cache_read_tokens": [
+          0
+        ],
+        "actual_cache_read_fraction": 0.8498703200805541,
+        "native_counts_before_zero": true,
+        "native_counter_deltas": {
+          "vllm:time_to_first_token_seconds_count": 10,
+          "vllm:inter_token_latency_seconds_count": 2550,
+          "vllm:generation_tokens_total": 2560
+        },
+        "all_backend_components_restarted": 7,
+        "reset_seconds": 463.72244891151786,
+        "raw_sha256": "e2863b92f41e9f05ff9e3fffeec7ed1d7325f7a8450a8f70b807dcf7b32f9bc7"
+      },
+      {
+        "input_body_tokens": 65536,
+        "concurrency": 2,
+        "requests": 20,
+        "success": 20,
+        "output_tokens": 5120,
+        "initial_request_cache_read_tokens": [
+          0,
+          0
+        ],
+        "actual_cache_read_fraction": 0.8764287675830714,
+        "native_counts_before_zero": true,
+        "native_counter_deltas": {
+          "vllm:time_to_first_token_seconds_count": 20,
+          "vllm:inter_token_latency_seconds_count": 5100,
+          "vllm:generation_tokens_total": 5120
+        },
+        "all_backend_components_restarted": 7,
+        "reset_seconds": 589.131951328367,
+        "raw_sha256": "b74ec318ae2e2d29f5ea34da2b97444fba2041c33a4ac57e02a7d1903ba79b60"
+      },
+      {
+        "input_body_tokens": 131072,
+        "concurrency": 1,
+        "requests": 10,
+        "success": 10,
+        "output_tokens": 2560,
+        "initial_request_cache_read_tokens": [
+          0
+        ],
+        "actual_cache_read_fraction": 0.849935155093758,
+        "native_counts_before_zero": true,
+        "native_counter_deltas": {
+          "vllm:time_to_first_token_seconds_count": 10,
+          "vllm:inter_token_latency_seconds_count": 2550,
+          "vllm:generation_tokens_total": 2560
+        },
+        "all_backend_components_restarted": 7,
+        "reset_seconds": 562.0357934311032,
+        "raw_sha256": "3674462cd5f7b505996bc30d430e32f3c4160efac88af3e7c40782b3ced4f258"
+      },
+      {
+        "input_body_tokens": 131072,
+        "concurrency": 2,
+        "requests": 20,
+        "success": 20,
+        "output_tokens": 5120,
+        "initial_request_cache_read_tokens": [
+          0,
+          0
+        ],
+        "actual_cache_read_fraction": 0.8764956286904381,
+        "native_counts_before_zero": true,
+        "native_counter_deltas": {
+          "vllm:time_to_first_token_seconds_count": 20,
+          "vllm:inter_token_latency_seconds_count": 5100,
+          "vllm:generation_tokens_total": 5120
+        },
+        "all_backend_components_restarted": 7,
+        "reset_seconds": 467.2743090465665,
+        "raw_sha256": "100172962752aceeb6fcb4c84fa8e6b238ac4611737e49ccc7903128869f4628"
+      }
+    ],
+    "reset_time_excluded_from_request_window": true,
+    "gateway_source_and_config_changed": false,
+    "gateway_same_process_verified": true,
+    "cleanup_compute_processes": 0,
+    "independent_evidence_sha256": "99181f3fc16fc99e8d79ba0e5eea1ad34277f6c2ae79f3a2ec281a53abd75850",
+    "full_64k_128k_curve_qualification": false,
+    "full_matrix": false,
+    "stability_1200": false,
+    "final_api11_and_claude_five_qualified_by_this_pilot": false,
+    "final_best_acceptance": false
+  }
 }
