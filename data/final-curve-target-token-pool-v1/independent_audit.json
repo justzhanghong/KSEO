@@ -1,0 +1,15 @@
+{
+  "kind": "independent_cpu_token_pool_audit",
+  "role": "evaluator",
+  "passed": true,
+  "manifest_sha256": "78fd5bc8a751028ab6ac6475605434dff7ca8b8bad78c10f7548e6622573e7b2",
+  "token_pool_sha256": "ace05524ac883e2aa6e2253ffdfd73424bf169554537f4f0d776d6c050be2999",
+  "source_sha256": "331f18783c2d1a0616fcd78c40265e367ba9565ebf911d501d3f419dd9d5de14",
+  "verified_pool_token_ids": 82051,
+  "verified_alphabet_ids": 256,
+  "auditor_sha256": "e09be7b600899be93e2eeaf0a21d417afc540ad43f4c340765dd7ff32c9534b2",
+  "target_trace_mapping_complete": false,
+  "topology_complete": false,
+  "model_measurement_credit": false,
+  "model_requests_sent": 0
+}
