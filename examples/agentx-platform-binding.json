@@ -1,0 +1,130 @@
+{
+  "schema": "agentx_platform_binding_v1",
+  "identity": {
+    "workflow": "best",
+    "deployment_id": "<selected-final-deployment-id>",
+    "source_sha256": "<frozen-runtime-source-sha256>",
+    "effective_config_sha256": "<frozen-config-sha256>",
+    "endpoint": "http://<owned-endpoint>/v1/completions",
+    "active_gpu_count": 8,
+    "gpu_uuids": [
+      "<owned-gpu-uuid-0>",
+      "<owned-gpu-uuid-1>",
+      "<owned-gpu-uuid-2>",
+      "<owned-gpu-uuid-3>",
+      "<owned-gpu-uuid-4>",
+      "<owned-gpu-uuid-5>",
+      "<owned-gpu-uuid-6>",
+      "<owned-gpu-uuid-7>"
+    ],
+    "image": "<frozen-actual-image-reference>"
+  },
+  "assets": {
+    "service_task": {
+      "path": "<absolute-service_task-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "service_source_manifest": {
+      "path": "<absolute-service_source_manifest-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "runtime": {
+      "path": "<absolute-runtime-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "selection_evidence": {
+      "path": "<selected-config-receipt>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "platform_config": {
+      "path": "<absolute-platform_config-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "service_identity": {
+      "path": "<absolute-service_identity-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "cache_policy": {
+      "path": "<absolute-cache_policy-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "process_probe_source": {
+      "path": "<absolute-process_probe_source-path>",
+      "sha256": "<frozen-file-sha256>"
+    }
+  },
+  "point_assets": {
+    "graph_manifest": {
+      "path": "<external-absolute-graph_manifest-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "graph_audit": {
+      "path": "<external-absolute-graph_audit-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "source_manifest": {
+      "path": "<external-absolute-source_manifest-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "token_pool": {
+      "path": "<external-absolute-token_pool-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "target_recipe": {
+      "path": "<external-absolute-target_recipe-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "dataset_policy": {
+      "path": "<external-absolute-dataset_policy-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "audit_policy": {
+      "path": "<external-absolute-audit_policy-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "auditor_source": {
+      "path": "<external-absolute-auditor_source-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "evaluator_source_manifest": {
+      "path": "<external-absolute-evaluator_source_manifest-path>",
+      "sha256": "<frozen-file-sha256>"
+    }
+  },
+  "evaluator_modules": [
+    {
+      "path": "<external-absolute-auditor-module-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    {
+      "path": "<external-absolute-cache-evaluator-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    {
+      "path": "<external-absolute-serving-measure-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    {
+      "path": "<external-absolute-serving-acceptance-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    {
+      "path": "<external-absolute-util-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    {
+      "path": "<external-absolute-package-init-path>",
+      "sha256": "<frozen-file-sha256>"
+    }
+  ],
+  "service_run_directory": "<absolute-owned-Platform-run-directory>",
+  "remote_python": "<absolute-owned-Pod-python-path>",
+  "model": "<served-model-alias>",
+  "seed": 20261128,
+  "max_http_inflight": 4096,
+  "request_timeout_seconds": 86400,
+  "native_metrics_url": "http://<owned-endpoint>/metrics",
+  "report_inbox": "<absolute-report-inbox-directory>",
+  "native_drain_observation_seconds": 3600,
+  "report_observation_seconds": 1800
+}

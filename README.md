@@ -178,8 +178,10 @@ API错误验收须覆盖模型服务和统一入口的后端400／429／500、�
 
 最终配置还须执行[原生故障、Messages限流与恢复步骤](docs/native-failure-recovery.md)。其中实测摘要来自Day0 TP4服务，只能作为同代码的已测经验，不能移作本分支Best最终部署、稳定性或冷曲线通过证明。
 
-最终曲线已有[完整Agent DAG与明确范围的数据资产](data/final-curve-agent-dag-v1/README.md)，保留全部393条源trace，正式选择215条完整合法流程／14436请求；[Qwen ID配方](data/final-curve-target-recipe-v1/README.md)保留原预算。[执行步骤与采集入口](docs/agentx-curve-execution.md)覆盖逐点全层冷缓存、固定1200秒、自然排空及独立审计顺序；DAG／调度／HTTP组件已做CPU验证，点Validator入口已提供，完整实机物理绑定与连续曲线控制仍待验证，不作为已测曲线或生产容量证明。
+最终曲线已有[完整Agent DAG与明确范围的数据资产](data/final-curve-agent-dag-v1/README.md)，保留全部393条源trace，正式选择215条完整合法流程／14436请求；[Qwen ID配方](data/final-curve-target-recipe-v1/README.md)保留原预算。[执行步骤与采集入口](docs/agentx-curve-execution.md)覆盖逐点全层冷缓存、固定1200秒、自然排空及独立审计顺序；DAG／调度／HTTP组件已做CPU验证，点Validator入口已提供，连续扫描与Platform物理回调已有实现及CPU资格，完整实机20分钟链路仍待验证，不作为已测曲线或生产容量证明。
 
 官方TP8／MTP三组优化已完成18点／1440请求，[实测复盘](docs/official-tp8-three-group-review.md)保留吞吐与TTFT取舍；下一步验证双TP4布局，旧TP8速度继续有效，不重新测一遍。最终稳定性和20分钟冷缓存曲线另行验收。
 
 [正式点独立审计步骤](docs/agentx-point-auditor.md)补充了点前代码／门槛冻结、原HTTP/SSE与源预算重算、同组进程和全GPU窗口核对。采集器不能自行给measurement_verified，完整实机20分钟及连续曲线尚待完成。
+
+[连续粗到细扫描](docs/agentx-continuous-scan.md)已提供 `serving_agentx_scan` 和 `serving_agentx_platform`：每点冷启动、1200秒采集、独立审计、报告确认后再进入下一并发；报告可单独恢复，禁止重复已核验有效点。完整实机曲线仍待最终配置验证。
