@@ -35,4 +35,6 @@ CPU单测和README示例用于协议与恢复验证，不能证明真实模型�
 
 bundle使用service_acceptance_evidence_v1、contract_sha256（规范JSON摘要）、固定交付identity及areas。每个area引用evaluator出具的收据path/sha256，收据含role=evaluator、kind=measured、相同identity、status及原始附件evidence。标准负载与回放还引用requests逐请求JSONL（字段见serving_business.py），记录load_window_seconds、concurrency_target_verified、monitoring_covered；回放含oom/process_restarts/hangs/leaks、source_manifest_verified、all_trace_requests_accounted。未知、未测保留证据不足，adapter执行有效不等于production_verdict通过。审计器会从raw重算长度/均值/分位/TPOT/成功率/缓存/并发/每小时统计，检查独立收据与身份；协议语义、资源、回归仍需外部冻结evaluator实际检查原证据，不能仅填写通过。
 
-协议收据cases须覆盖合同全部清单；能力收据需平台冻结合同和两个评测集。缺失area默认业务证据不足，不修改既有技术accepted。原始请求不得重试覆盖，失败修复用新合同/轮次；本模块不替平台签署上线审批。使用python3 -m kseo.serving_business --contract <contract> --bundle <bundle> --out <audit>可独立复核。完整业务结论由报告第0章和平台复核共同交付。
+协议收据cases须覆盖合同全部清单；能力收据需平台冻结合同和两个评测集。缺失area默认业务证据不足，不修改既有技术accepted。原始请求不得重试覆盖，失败修复用新合同/轮次；本模块不替平台签署上线审批。使用python3 -m kseo.serving_business --contract <contract> --bundle <bundle> --identity <parent-deployment-identity> --out <audit>可独立复核。完整业务结论由报告第0章和平台复核共同交付。
+
+业务bundle和逐请求记录必须与父Workflow当前deploy步骤的部署ID、模型revision、源码、镜像、有效配置和GPU身份一致；不能借用另一部署的结果。独立CLI须另传--identity，由父部署记录提供，不由候选bundle自证。

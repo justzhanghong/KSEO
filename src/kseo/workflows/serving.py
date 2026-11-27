@@ -147,7 +147,7 @@ class ServingRunner(Runner):
             contract=read_json(Path(self.config['assets'][self.config['business_contract_asset']]['path']))
             bundle=(directory/result['bundle']).resolve()
             if not bundle.is_relative_to(directory.resolve()):raise KSEOError('业务证据必须位于本阶段目录')
-            audited=audit_bundle(contract,read_json(bundle),bundle.parent)
+            audited=audit_bundle(contract,read_json(bundle),bundle.parent,expected_identity={**{k:self.state['results']['deploy']['runtime'][k] for k in ['deployment_id','image','effective_config_sha256','gpu_uuids']}, **{k:self.config['inputs'][k] for k in ['model_revision','source_sha256']}})
             write_json(directory/'independent_business_audit.json',audited)
             result['business_audit']=audited
         self.state['results'][stage]=result;self.save();self.event('stage_finish',stage=stage,result_sha256=file_digest(directory/'result.json'))
@@ -230,7 +230,7 @@ class ServingRunner(Runner):
                 contract=read_json(Path(self.config['assets'][self.config['business_contract_asset']]['path']))
                 bundle=(directory/result['bundle']).resolve()
                 if not bundle.is_relative_to(directory.resolve()):raise KSEOError('业务证据目录越界')
-                fresh=audit_bundle(contract,read_json(bundle),bundle.parent)
+                fresh=audit_bundle(contract,read_json(bundle),bundle.parent,expected_identity={**{k:self.state['results']['deploy']['runtime'][k] for k in ['deployment_id','image','effective_config_sha256','gpu_uuids']}, **{k:self.config['inputs'][k] for k in ['model_revision','source_sha256']}})
                 checks.append(dict(name='business_evidence_integrity',passed=fresh==result['business_audit'],details=fresh))
         return dict(role='evaluator',recomputed_at=now(),passed=all(c['passed'] for c in checks),checks=checks,accuracy_status='not_evaluated')
 

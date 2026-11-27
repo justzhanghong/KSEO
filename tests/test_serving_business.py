@@ -26,6 +26,15 @@ class BusinessAcceptanceTests(unittest.TestCase):
         self.assertEqual(result['production_verdict'],'证据不足')
         self.assertEqual(len(result['areas']),11)
         self.assertTrue(result['technical_acceptance_unchanged'])
+    def test_foreign_deployment_cannot_supply_current_workflow_business_evidence(self):
+        expected=copy.deepcopy(self.identity);expected['deployment_id']='another-service'
+        with self.assertRaises(KSEOError):b.audit_bundle(self.contract,self.bundle(),self.root,expected_identity=expected)
+        result=b.audit_bundle(self.contract,self.bundle(),self.root,expected_identity=self.identity)
+        self.assertTrue(result['parent_deployment_identity_verified'])
+        self.assertEqual(result['production_verdict'],'证据不足')
+    def test_per_request_identity_must_match_parent_service(self):
+        row=self.row();row['identity']={**self.identity,'deployment_id':'another-service'}
+        with self.assertRaises(KSEOError):b.requests_summary(self.raw([row]),self.contract,expected_identity=self.identity)
     def test_contract_rejects_missing_requirements_and_impossible_context(self):
         for mutate in [lambda c:c['required_areas'].pop(),lambda c:c['protocol_cases'].pop(),
                        lambda c:c['standard'].update(context_tokens=100000),lambda c:c.update(percentiles_are_gates=True)]:

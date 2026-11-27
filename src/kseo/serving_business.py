@@ -144,13 +144,17 @@ def requests_summary(path, contract, *, standard=False, expected_identity=None):
         input_buckets=bucket_stats,hourly_all_requests=hourly,
         worst_hour_success_rate_all=min(h['success_rate_all'] for h in hourly),thresholds_passed=passed)
 
-def audit_bundle(contract, bundle, root):
+def audit_bundle(contract, bundle, root, *, expected_identity=None):
     validate_contract(contract)
     if bundle.get('schema')!='service_acceptance_evidence_v1' or bundle.get('contract_sha256')!=digest(contract):
         raise KSEOError('业务证据合同摘要不符')
     identity=bundle.get('identity',{})
     if any(not identity.get(k) for k in ['deployment_id','model_revision','source_sha256','image','effective_config_sha256','gpu_uuids']):
         raise KSEOError('业务证据缺少交付版本身份')
+    if expected_identity is not None:
+        required=('deployment_id','model_revision','source_sha256','image','effective_config_sha256','gpu_uuids')
+        if any(not expected_identity.get(k) or identity.get(k)!=expected_identity[k] for k in required):
+            raise KSEOError('业务证据不是父Workflow冻结的当前交付部署')
     results={}
     for area in AREAS:
         record=bundle.get('areas',{}).get(area)
@@ -190,18 +194,22 @@ def audit_bundle(contract, bundle, root):
         results[area]=result
     verdicts=[r['verdict'] for r in results.values()]
     overall='不通过' if '不通过' in verdicts else '证据不足' if '证据不足' in verdicts else '通过'
+    if overall=='通过' and expected_identity is None:overall='证据不足'
     return dict(schema='service_acceptance_audit_v1',role='evaluator',contract_sha256=digest(contract),
         evidence_valid=True,production_verdict=overall,areas=results,
+        identity=identity,parent_deployment_identity_verified=expected_identity is not None,
         technical_acceptance_unchanged=True,platform_approval_not_generated=True)
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--contract',type=Path,required=True)
     parser.add_argument('--bundle',type=Path)
+    parser.add_argument('--identity',type=Path,help='来自独立父部署步骤的冻结交付身份；审计bundle时必填')
     parser.add_argument('--out',type=Path,required=True)
     args=parser.parse_args();contract=validate_contract(read_json(args.contract))
     if args.bundle:
-        result=audit_bundle(contract,read_json(args.bundle),args.bundle.parent.resolve())
+        if not args.identity:raise KSEOError('审计业务bundle须提供独立父部署--identity')
+        result=audit_bundle(contract,read_json(args.bundle),args.bundle.parent.resolve(),expected_identity=read_json(args.identity))
     else:
         result=dict(contract_valid=True,contract_sha256=digest(contract),production_verdict='证据不足',
                     required_areas=list(AREAS),no_model_requests=True)
