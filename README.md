@@ -235,3 +235,5 @@ PYTHONPATH=src python3 -m kseo knowledge --context docs/day0-context.json --extr
 完整46848条官方tokenizer独立核验已通过，外部[全量证书](data/business-replay-target-complete-v1/independent-audit-v1/dataset_audit.json)与逐请求证明已随分支交付；原manifest保留生成时pending，不将CPU数据核验写成三小时服务通过。
 
 用于Best最终曲线的[393条完整匿名源trace](data/final-curve-source-frozen-v1/README.md)已随工具交付：98827条请求、独立原字节／元数据核验及CPU恢复示例。目标Qwen映射和正式曲线仍待最终配置完成，不把源数据核验当模型实测。
+
+模型启动与清理须核验整个自有进程组，并另查全部GPU是否释放，详见[分配与通信临时目录](docs/allocation-lifecycle.md)。父进程退出0不能单独作为清理成功依据。

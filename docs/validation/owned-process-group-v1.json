@@ -1,0 +1,16 @@
+{
+  "kind": "synthetic",
+  "scope": "CPU worker lifecycle and README checks only; no GPU/model performance credit",
+  "passed": true,
+  "full_cpu_tests": 422,
+  "python_source_sha256": "dbd9c24d76c839ccc5d5503122e44fb89eb48789846a59722aae873c1fda2746",
+  "three_readme_demos_passed": true,
+  "actual_forked_child_ignores_term": true,
+  "cancel_after_zero_root_exit_passed": true,
+  "normal_root_exit_passed": true,
+  "controlled_worker_shutdown_passed": true,
+  "changed_leader_identity_never_signalled": true,
+  "independent_gpu_release_guard_unchanged": true,
+  "mermaid892_source_unchanged": true,
+  "gateway_or_official_attention_moe_modified": false
+}
