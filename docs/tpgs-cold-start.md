@@ -1,6 +1,6 @@
 # BSEO逐点冷缓存
 
-每个性能／TPGS点，包括首点和每个并发档位，都从空KVCache开始。当前实现对每点重启整个自有易失缓存后端组，覆盖全部模型实例／PD两侧、LMCache L1与Mooncake L2。原网关源码、分发配置和前端进程不变，先等待健康、冷却结束及请求排空。逻辑部署ID固定；每点另记独立cache epoch和真实后端PID/start ticks。
+每个性能／TPGS点，包括首点和每个并发档位，都从空KVCache开始。当前实现对每点重启整个自有易失缓存后端组，覆盖全部模型实例／PD两侧、LMCache L1与Mooncake L2。原网关源码、分发配置和前端进程不变，先等待健康、冷却结束及请求排空。后端清空期间仅暂停本测试部署自有网关进程，后端就绪后恢复同一PID，避免重入探针在计时前产生KV；不改变网关源码、配置或协议。逻辑部署ID固定；每点另记独立cache epoch和真实后端PID/start ticks。
 
 0%／80%／95%是本点负载的共享前缀目标。正式请求从空缓存开始，点内自然产生的复用如实统计；不额外预热，也不要求整点命中率始终为0。
 
@@ -19,6 +19,7 @@ BSEO父合同新增必需的`cache_start` adapter，指向选中配置的生命�
   "benchmark_cache_start": {
     "mode": "owned_volatile_group",
     "storage": "volatile_only",
+    "quiesce_owned_gateway": true,
     "group_sha256": "<sha256_of_exact_group_json_bytes>",
     "backend_argv_sha256": "<worker_argv_digest_of_backend_argv>",
     "cache_components": {
@@ -45,3 +46,7 @@ BSEO父合同新增必需的`cache_start` adapter，指向选中配置的生命�
 历史速度按原版本／缓存协议继续有效，无本点清空证据的历史数据不能改称新冷缓存曲线。CPU验证、真实GPU逐点清空资格及最终Best完整验收分别记录，不以CPU通过宣称模型已验收。
 
 主动取消证据同时保存取消前的RUNNING状态、worker记录的取消时间、实际退出和下一组启动时间。受控SIGTERM可能使组返回非零退出码；只有完整身份与时间链成立才接受该退出，已有失败或缺取消记录仍拒绝。
+
+有网关时，合同必须显式声明`quiesce_owned_gateway=true`。控制器先确认全部后端健康且排空，再以PID/start ticks/argv绑定暂停本部署自有网关；整个自有后端组重启后，在finally中恢复同一进程。暂停前、停止态和恢复态的原始proc文件进入独立验收；恢复后的原生推理计数仍须为0。该操作仅属计时外测试生命周期，不改网关代码、配置或请求转换。
+
+若控制器在暂停区间异常退出，后续cleanup仅在PID/start ticks/argv仍属于本部署时先恢复该自有网关，再停止其进程组；不操作其他部署或复用后的PID。

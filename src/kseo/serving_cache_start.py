@@ -1,6 +1,9 @@
 """Restart the owned volatile backend group before one BSEO measurement point."""
 import json
+from contextlib import contextmanager
+import os
 from pathlib import Path
+import signal
 import time
 import urllib.request
 import uuid
@@ -13,6 +16,8 @@ def group_policy(config):
     policy = config.get('benchmark_cache_start', {})
     if policy.get('mode') != 'owned_volatile_group' or policy.get('storage') != 'volatile_only':
         raise KSEOError('逐点冷启动需要声明整个自有易失KV后端组；外部持久池不能假定已清空')
+    if config.get('frontend', {}).get('gateway_config') and policy.get('quiesce_owned_gateway') is not True:
+        raise KSEOError('有网关的冷点必须冻结自有网关健康循环，防止重入探针预置KV')
     args = config['backend']['argv']
     from .serving_verification import worker_argv_digest
     if policy.get('backend_argv_sha256') != worker_argv_digest(args):
@@ -52,6 +57,72 @@ def group_policy(config):
     return path, group, policy
 
 
+def process_snapshot(record):
+    root = Path('/proc') / str(record['pid'])
+    stat = (root / 'stat').read_bytes()
+    fields = stat.decode().rsplit(')', 1)[1].split()
+    if fields[19] != str(record['start_ticks']):
+        raise KSEOError('自有网关PID已复用，不能发信号')
+    return stat, (root / 'cmdline').read_bytes(), fields[0]
+
+
+@contextmanager
+def held_gateway(platform, directory, deployment, policy):
+    if not platform.config['frontend'].get('gateway_config'):
+        yield
+        return
+    records = [p for p in deployment['local_processes'] if p.get('name') == 'gateway']
+    components = [p for p in platform.config['frontend']['components'] if p.get('name') == 'gateway']
+    if (policy.get('quiesce_owned_gateway') is not True or len(records) != 1 or len(components) != 1
+            or records[0]['port'] != components[0]['port'] or not platform.alive(records[0])):
+        raise KSEOError('只能暂停本部署按身份登记的唯一自有网关')
+    from .serving_acceptance import gateway_recovered
+    acceptance = read_json(Path(platform.config['api_acceptance_config']))
+    deadline = time.monotonic() + acceptance.get('gateway_recovery_timeout_seconds', 360)
+    index = 0
+    while True:
+        with urllib.request.urlopen(acceptance['gateway_admin_url'].rstrip('/') + '/gateway/backends', timeout=15) as response:
+            body = response.read(); status = response.status
+        (directory / f'gateway-drain-{index}.response').write_bytes(body)
+        if status == 200 and gateway_recovered(json.loads(body), time.time()):
+            break
+        if time.monotonic() >= deadline:
+            raise KSEOError('暂停前网关未排空，不开始清KV')
+        index += 1
+        time.sleep(.5)
+    (directory / 'gateway-before.response').write_bytes(body)
+    if status != 200 or not gateway_recovered(json.loads(body), time.time()):
+        raise KSEOError('暂停前网关必须健康且没有在途请求')
+    record = records[0]
+    def capture(name):
+        stat, cmdline, state = process_snapshot(record)
+        (directory / (name + '.stat')).write_bytes(stat)
+        (directory / (name + '.cmdline')).write_bytes(cmdline)
+        return state
+    if capture('gateway-before') in ('T', 't', 'Z', 'X'):
+        raise KSEOError('自有网关并非正常运行状态')
+    suspended = False
+    evidence = dict(record=record, method='SIGSTOP_SIGCONT_OWNED_TEST_GATEWAY',
+                    suspended_at=time.time(), signals=[int(signal.SIGSTOP), int(signal.SIGCONT)])
+    try:
+        os.kill(record['pid'], signal.SIGSTOP); suspended = True
+        deadline = time.monotonic() + 5
+        while capture('gateway-stopped') != 'T':
+            if time.monotonic() >= deadline:raise KSEOError('自有网关未暂停，不能开始清KV')
+            time.sleep(.01)
+        yield
+    finally:
+        if suspended:
+            process_snapshot(record)
+            os.kill(record['pid'], signal.SIGCONT)
+            deadline = time.monotonic() + 5
+            while capture('gateway-resumed') in ('T', 't'):
+                if time.monotonic() >= deadline:raise KSEOError('自有网关没有恢复')
+                time.sleep(.01)
+            evidence['resumed_at'] = time.time()
+            write_json(directory / 'gateway-quiescence.json', evidence)
+
+
 def restart_point(platform, case_id):
     if not case_id or Path(case_id).name != case_id:
         raise KSEOError('逐点冷启动缺少安全case ID')
@@ -69,27 +140,28 @@ def restart_point(platform, case_id):
     directory.mkdir(exist_ok=False)
     (directory / 'group.json').write_bytes(path.read_bytes())
     old = deployment['model_command']
-    previous = read_json(platform.mailbox / (old + '.status.json'))
-    if previous.get('status') != 'RUNNING':
-        raise KSEOError('逐点清缓存前旧后端必须仍在运行，不能掩盖已有失败')
-    write_json(directory / 'previous-status.json', previous)
     epoch = uuid.uuid4().hex
-    platform.cancel(old)
-    stopped = read_json(platform.mailbox / (old + '.status.json'))
-    write_json(directory / 'old-status.json', stopped)
-    new = platform.queue('model-cache-' + epoch, platform.config['backend']['argv'], platform.config['backend']['env'])
-    deployment['model_command'] = new
-    deployment.setdefault('cache_epochs', []).append(dict(case_id=case_id, epoch=epoch,
-        previous_model_command=old, model_command=new))
-    platform.save()
-    deadline = time.monotonic() + platform.config['backend'].get('startup_timeout_seconds', 1800)
-    while not platform.backend_ready():
-        status = platform.mailbox / (new + '.status.json')
-        if status.exists() and read_json(status)['status'] in ('COMPLETED', 'FAILED', 'REJECTED'):
-            raise KSEOError('冷启动后端组启动失败，保留该点失败证据')
-        if time.monotonic() >= deadline:
-            raise KSEOError('逐点后端冷启动超时，不发送性能请求')
-        time.sleep(1)
+    with held_gateway(platform, directory, deployment, policy):
+        previous = read_json(platform.mailbox / (old + '.status.json'))
+        if previous.get('status') != 'RUNNING':
+            raise KSEOError('逐点清缓存前旧后端必须仍在运行，不能掩盖已有失败')
+        write_json(directory / 'previous-status.json', previous)
+        platform.cancel(old)
+        stopped = read_json(platform.mailbox / (old + '.status.json'))
+        write_json(directory / 'old-status.json', stopped)
+        new = platform.queue('model-cache-' + epoch, platform.config['backend']['argv'], platform.config['backend']['env'])
+        deployment['model_command'] = new
+        deployment.setdefault('cache_epochs', []).append(dict(case_id=case_id, epoch=epoch,
+            previous_model_command=old, model_command=new))
+        platform.save()
+        deadline = time.monotonic() + platform.config['backend'].get('startup_timeout_seconds', 1800)
+        while not platform.backend_ready():
+            status = platform.mailbox / (new + '.status.json')
+            if status.exists() and read_json(status)['status'] in ('COMPLETED', 'FAILED', 'REJECTED'):
+                raise KSEOError('冷启动后端组启动失败，保留该点失败证据')
+            if time.monotonic() >= deadline:
+                raise KSEOError('逐点后端冷启动超时，不发送性能请求')
+            time.sleep(1)
     if platform.config['frontend'].get('gateway_config'):
         from .serving_acceptance import gateway_recovered
         acceptance = read_json(Path(platform.config['api_acceptance_config']))

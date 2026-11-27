@@ -1,6 +1,7 @@
 import copy
 import hashlib
 import json
+import signal
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -8,7 +9,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from kseo.serving_cache_evaluator import audit_cache_start, audit_point_requests
-from kseo.serving_cache_start import group_policy, restart_point
+from kseo.serving_cache_start import group_policy, restart_point, held_gateway
 from kseo.serving_verification import worker_argv_digest
 from kseo.util import KSEOError
 from kseo.workflows.serving import validate_contract
@@ -98,6 +99,81 @@ class ColdPointTests(unittest.TestCase):
         value = json.loads(path.read_text()); value['pid'] = 11
         path.write_text(json.dumps(value)); self.rebind()
         with self.assertRaisesRegex(KSEOError, '主动取消'): self.audit()
+
+    def gateway_fixture(self):
+        from kseo.util import digest
+        args = ['python', 'gateway.py']
+        record = dict(name='gateway', pid=50, start_ticks='50', port=8000, argv_sha256=digest(args))
+        acceptance = self.root / 'acceptance.json'
+        acceptance.write_text(json.dumps(dict(gateway_admin_url='http://unused')))
+        platform = SimpleNamespace(config=dict(frontend=dict(gateway_config={}, components=[dict(name='gateway',port=8000)]), api_acceptance_config=str(acceptance)), alive=Mock(return_value=True))
+        platform.config['frontend']['gateway_config'] = {'enabled': True}
+        deployment = dict(local_processes=[record])
+        body = dict(backends={'b':dict(state='healthy',inflight=0,running=0,waiting=0,cooldown_until=0)})
+        response = Mock(); response.status = 200; response.read.return_value = json.dumps(body).encode()
+        context = Mock(); context.__enter__ = Mock(return_value=response); context.__exit__ = Mock(return_value=False)
+        def snapshot(state):
+            fields = [state] + ['0'] * 18 + ['50']
+            return ('50 (python) ' + ' '.join(fields)).encode(), b'python\0gateway.py\0', state
+        return platform, deployment, context, snapshot
+
+    def test_gateway_cycle_requires_explicit_frozen_policy(self):
+        profile = copy.deepcopy(self.profile)
+        profile['frontend'] = dict(gateway_config={'enabled':True})
+        with self.assertRaisesRegex(KSEOError, '健康循环'): group_policy(profile)
+
+    def test_owned_gateway_is_resumed_even_when_backend_reset_fails(self):
+        platform, deployment, response, snapshot = self.gateway_fixture()
+        policy = dict(quiesce_owned_gateway=True)
+        with patch('kseo.serving_cache_start.urllib.request.urlopen', return_value=response), patch('kseo.serving_cache_start.process_snapshot', side_effect=[snapshot('S'),snapshot('T'),snapshot('T'),snapshot('S')]), patch('kseo.serving_cache_start.os.kill') as kill:
+            with self.assertRaisesRegex(ValueError,'backend failed'):
+                with held_gateway(platform,self.directory,deployment,policy): raise ValueError('backend failed')
+        self.assertEqual(kill.call_args_list[0].args,(50,signal.SIGSTOP))
+        self.assertEqual(kill.call_args_list[1].args,(50,signal.SIGCONT))
+        self.assertTrue((self.directory/'gateway-quiescence.json').exists())
+
+    def test_foreign_or_changed_gateway_is_not_signalled(self):
+        platform, deployment, response, snapshot = self.gateway_fixture()
+        platform.alive.return_value = False
+        with patch('kseo.serving_cache_start.os.kill') as kill:
+            with self.assertRaisesRegex(KSEOError,'唯一自有网关'):
+                with held_gateway(platform,self.directory,deployment,dict(quiesce_owned_gateway=True)): pass
+        kill.assert_not_called()
+
+    def add_gateway_proof(self):
+        platform, deployment, response, snapshot = self.gateway_fixture()
+        self.policy['quiesce_owned_gateway'] = True
+        self.manifest['policy'] = self.policy
+        self.manifest['frontend_processes'] = deployment['local_processes']
+        for name,state in [('gateway-before','S'),('gateway-stopped','T'),('gateway-resumed','S')]:
+            stat,cmdline,_ = snapshot(state)
+            (self.directory/(name+'.stat')).write_bytes(stat)
+            (self.directory/(name+'.cmdline')).write_bytes(cmdline)
+        (self.directory/'gateway-before.response').write_bytes(response.__enter__().read())
+        (self.directory/'gateway-quiescence.json').write_text(json.dumps(dict(record=deployment['local_processes'][0],method='SIGSTOP_SIGCONT_OWNED_TEST_GATEWAY',signals=[int(signal.SIGSTOP),int(signal.SIGCONT)],suspended_at=1,resumed_at=2)))
+        self.rebind()
+
+    def test_gateway_raw_stopped_and_resumed_identity_is_independently_checked(self):
+        self.add_gateway_proof()
+        self.assertTrue(self.audit()['gateway_quiescence']['same_process'])
+        path = self.directory/'gateway-stopped.stat'
+        path.write_text(path.read_text().replace(') T ',') S '));self.rebind()
+        with self.assertRaisesRegex(KSEOError,'暂停恢复状态'): self.audit()
+
+    def test_missing_gateway_raw_proof_is_rejected_even_when_counters_zero(self):
+        self.add_gateway_proof()
+        (self.directory/'gateway-stopped.cmdline').unlink();self.rebind()
+        with self.assertRaisesRegex(KSEOError,'暂停恢复原始证据'): self.audit()
+
+    def test_cleanup_continues_only_owned_gateway_before_termination(self):
+        from kseo.serving_platform import Platform
+        fake = SimpleNamespace(alive=Mock(return_value=True),cancel=Mock(),save=Mock())
+        deployment = dict(local_processes=[dict(name='api',pid=60),dict(name='gateway',pid=50)],model_command='owned')
+        with patch('kseo.serving_platform.os.kill') as kill, patch('kseo.serving_platform.os.killpg') as group:
+            Platform.stop_deployment(fake,deployment)
+        kill.assert_called_once_with(50,signal.SIGCONT)
+        self.assertEqual([call.args for call in group.call_args_list],[(50,signal.SIGTERM),(60,signal.SIGTERM)])
+        self.assertTrue(deployment['stopped'])
 
     def check_positional_model(self, argv):
         self.group['components'][0]['argv'] = argv

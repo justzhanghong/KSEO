@@ -74,7 +74,7 @@ graph TD
 
 协议转换只在vLLM模型服务入口执行，任务分发网关使用原文件逐字节副本；架构与配置见[模型服务层协议](docs/messages-model-service.md)。
 
-**TPGS曲线逐点清KV：**首点及每个并发档位均需重启或以独立核验的等价方法，清空全部实例GPU KVCache及启用的LMCache／Mooncake池。点内自然复用照实记录，不能沿用上一并发的缓存。BSEO最终性能入口要求显式`cache_start` adapter并独立检查原始证据；[配置、范围与拒绝规则](docs/tpgs-cold-start.md)。既有速度保留原缓存协议，不冒称新曲线点。
+**TPGS曲线逐点清KV：**首点及每个并发档位均需重启或以独立核验的等价方法，清空全部实例GPU KVCache及启用的LMCache／Mooncake池。点内自然复用照实记录，不能沿用上一并发的缓存。BSEO最终性能入口要求显式`cache_start` adapter并独立检查原始证据；[配置、范围与拒绝规则](docs/tpgs-cold-start.md)。既有速度保留原缓存协议，不冒称新曲线点。 后端重启时，在计时外暂停并恢复本测试部署自有网关的同一进程，避免重入探针预置KV；网关源码和配置保持冻结。
 
 ## 服务与客户端验收
 

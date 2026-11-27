@@ -115,7 +115,9 @@ class Platform:
     def stop_deployment(self,deployment):
         if deployment.get('stopped'):return
         for local in reversed(deployment.get('local_processes',[])):
-            if self.alive(local):os.killpg(local['pid'],signal.SIGTERM)
+            if self.alive(local):
+                if local.get('name')=='gateway':os.kill(local['pid'],signal.SIGCONT)
+                os.killpg(local['pid'],signal.SIGTERM)
         if deployment.get('model_command'):self.cancel(deployment['model_command'])
         deployment['stopped']=True;deployment['stopped_at']=time.time();self.save()
 

@@ -215,7 +215,8 @@
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
       "delivered_sha256": "7abf973816b316edb16addd33d99d9d9c4fafe95a918e9c339298836f497775f",
-      "reason": "BSEO逐性能/TPGS点清空全部自有易失KV后端组，新增独立冷启动门禁；旧Source7/9运行按原身份保留。"
+      "reason": "BSEO逐性能/TPGS点清空全部自有易失KV后端组，新增独立冷启动门禁；旧Source7/9运行按原身份保留。",
+      "sha256": "42d7bcee186f481422f3026f9ffd5671190113d732017fab670466f05d09820c"
     },
     {
       "path": "examples/adapters/serving_capture_claude.py",
@@ -245,7 +246,8 @@
       "path": "src/kseo/serving_platform.py",
       "executed_sha256": "ec5f63a61bd386e8d2bb1f250fd1994f22b5ef639a4d1a0d72de416248008296",
       "delivered_sha256": "83585630553b3008d2cc19fd24918deefbfedb344b288f7490b7e87271b05f84",
-      "reason": "BSEO逐性能/TPGS点清空全部自有易失KV后端组，新增独立冷启动门禁；旧Source7/9运行按原身份保留。"
+      "reason": "BSEO逐性能/TPGS点清空全部自有易失KV后端组，新增独立冷启动门禁；旧Source7/9运行按原身份保留。",
+      "sha256": "6ce85ba8169c46c348261bd2ae17ee61037744ffba4f503e2356fa978d3ea33b"
     },
     {
       "path": "src/kseo/workflows/serving.py",
@@ -394,22 +396,22 @@
     },
     {
       "path": "docs/tpgs-cold-start.md",
-      "sha256": "c14dc0a24f7cf68b687187f0646ffe778c3b4a1ffe22b9fd28fbdd916a5ddb4d",
+      "sha256": "99b7bdb96f64ecd7e145ee01930851b5c4336fa592b7378a0a6187d6340519c4",
       "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
     },
     {
       "path": "src/kseo/serving_cache_start.py",
-      "sha256": "5c8bb9699b13a67bc7dea9e47a48a7a70dd5bb35ea9ed823ebf7e33cf4e8eab7",
+      "sha256": "214f3bb6667e18ffb4d27937c39c97fb77eb5a096be5a701d885c8d78048de7e",
       "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
     },
     {
       "path": "src/kseo/serving_cache_evaluator.py",
-      "sha256": "2bfe2f9bef23a287c66536a81ff920be035ca8eae8bf1abc81066ef353b277d7",
+      "sha256": "22e196774d17bf727241e347343f23260359fb2b45bb92214c4c443a0b783eba",
       "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
     },
     {
       "path": "tests/test_serving_cache_start.py",
-      "sha256": "39338e002572032abb9882a594cb389918723a4ebe8012c20537654081ed063e",
+      "sha256": "88a5ed5425a25cf0a512c9260d466e8b07daa70885eb705c504f9ec23ccfe510",
       "scope": "逐点清KV控制、原始证据独立验收及CPU反例；真实GPU资格待完成。"
     }
   ],
@@ -485,6 +487,8 @@
     "gpu_qualification": "pending",
     "full_best_acceptance": false,
     "positional_vllm_cli": true,
-    "controlled_cancel_nonzero_exit": "Require previous RUNNING, matching worker process and explicit cancel/exit/start time chain; real qualification pending."
+    "controlled_cancel_nonzero_exit": "Require previous RUNNING, matching worker process and explicit cancel/exit/start time chain; real qualification pending.",
+    "owned_gateway_quiescence": "At point boundaries suspend/resume only the owned test gateway with same PID/start ticks/argv; freeze gateway source/config; original native counters still zero; actual GPU qualification pending.",
+    "interrupted_quiescence_cleanup": "Identity-checked cleanup resumes own gateway before terminating it."
   }
 }

@@ -4,8 +4,40 @@ import json
 import math
 from pathlib import Path
 import re
+import signal
 
 from .util import KSEOError
+
+
+def audit_gateway_quiescence(directory, manifest, policy):
+    if policy.get('quiesce_owned_gateway') is not True:
+        if (directory / 'gateway-quiescence.json').exists():
+            raise KSEOError('网关暂停没有冻结策略授权')
+        return None
+    value = json.loads((directory / 'gateway-quiescence.json').read_text())
+    record = value.get('record', {})
+    owned = [p for p in manifest.get('frontend_processes', []) if p.get('name') == 'gateway']
+    if (len(owned) != 1 or owned[0] != record
+            or value.get('method') != 'SIGSTOP_SIGCONT_OWNED_TEST_GATEWAY'
+            or value.get('signals') != [int(signal.SIGSTOP), int(signal.SIGCONT)]):
+        raise KSEOError('暂停对象不属于本部署自有网关')
+    times = [value.get('suspended_at'), value.get('resumed_at')]
+    if any(type(v) not in (int, float) or not math.isfinite(v) for v in times) or not 0 < times[0] <= times[1]:
+        raise KSEOError('网关暂停恢复时间无效')
+    for name in ('gateway-before', 'gateway-stopped', 'gateway-resumed'):
+        stat = (directory / (name + '.stat')).read_text()
+        parts = stat.rsplit(')', 1)[1].split()
+        args = [v.decode() for v in (directory / (name + '.cmdline')).read_bytes().split(b'\0') if v]
+        digest = hashlib.sha256(json.dumps(args, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        if (int(stat.split(' ', 1)[0]) != record.get('pid') or parts[19] != str(record.get('start_ticks'))
+                or digest != record.get('argv_sha256')
+                or (parts[0] != 'T' if name == 'gateway-stopped' else parts[0] in ('T', 't', 'Z', 'X'))):
+            raise KSEOError('网关原始PID/start ticks/argv或暂停恢复状态不符')
+    from .serving_acceptance import gateway_recovered
+    if not gateway_recovered(json.loads((directory / 'gateway-before.response').read_text()), times[0]):
+        raise KSEOError('暂停前并非健康排空的自有测试网关')
+    return dict(pid=record['pid'], start_ticks=str(record['start_ticks']),
+                suspended_at=times[0], resumed_at=times[1], same_process=True)
 
 
 def audit_cache_start(directory, *, case_id, runtime, policy):
@@ -25,6 +57,13 @@ def audit_cache_start(directory, *, case_id, runtime, policy):
         path = (directory / name).resolve()
         if not path.is_relative_to(directory) or hashlib.sha256(path.read_bytes()).hexdigest() != expected:
             raise KSEOError('冷启动原始证据摘要不符')
+    if policy.get('quiesce_owned_gateway') is True:
+        required = {'gateway-quiescence.json', 'gateway-before.response'} | {
+            name + extension for name in ('gateway-before', 'gateway-stopped', 'gateway-resumed')
+            for extension in ('.stat', '.cmdline')}
+        if not required <= set(files):
+            raise KSEOError('缺少网关健康循环暂停恢复原始证据')
+    quiescence = audit_gateway_quiescence(directory, manifest, policy)
     group_raw = (directory / 'group.json').read_bytes()
     group = json.loads(group_raw)
     if hashlib.sha256(group_raw).hexdigest() != policy.get('group_sha256'):
@@ -111,12 +150,15 @@ def audit_cache_start(directory, *, case_id, runtime, policy):
     metadata = json.loads((directory / 'cold-metrics.json').read_text())
     if metadata.get('http_status') != 200 or metadata.get('sha256') != files['cold-metrics.prom']:
         raise KSEOError('冷启动metrics HTTP证据不符')
+    if quiescence and metadata['wall_end'] < quiescence['resumed_at']:
+        raise KSEOError('冷缓存metrics必须在同一网关恢复之后采集')
     return dict(passed=True, case_id=case_id, epoch=manifest['epoch'],
                 model_command=manifest['model_command'],
                 new_process=dict(pid=new['pid'], start_ticks=str(new['start_ticks'])),
                 cache_components=cache_components, all_backend_components_restarted=len(components),
                 native_idle_counters_zero=True, ready_wall_time=metadata['wall_end'],
                 manifest_sha256=hashlib.sha256((directory / 'manifest.json').read_bytes()).hexdigest(),
+                gateway_quiescence=quiescence,
                 basis='old owned process exited; every volatile backend component fresh; native inference counters zero')
 
 
