@@ -214,9 +214,9 @@
     {
       "path": "README.md",
       "executed_sha256": "3fef548f51c98551da53dd0548192842966eaa8a88e3f074377b0ab801b31198",
-      "delivered_sha256": "2ffb7dfba10cce0c724ba97ff662167a2fcc96b75414a7fc18a9fd30eac87314",
+      "delivered_sha256": "db9c86e0fa365362e108b507f9f61a03f58a07fd83505e929328a84696b63a0e",
       "reason": "BSEO逐性能/TPGS点清空全部自有易失KV后端组，新增独立冷启动门禁；旧Source7/9运行按原身份保留。",
-      "sha256": "2ffb7dfba10cce0c724ba97ff662167a2fcc96b75414a7fc18a9fd30eac87314"
+      "sha256": "db9c86e0fa365362e108b507f9f61a03f58a07fd83505e929328a84696b63a0e"
     },
     {
       "path": "examples/adapters/serving_capture_claude.py",
@@ -409,7 +409,7 @@
     },
     {
       "path": "docs/tpgs-cold-start.md",
-      "sha256": "d0fc6c5f1541acf921a5035cf4b930c84d9700c53f77219337368b00a1517d3a",
+      "sha256": "326332438adac9e77ba16dcd9c4bb173865c6f830cfeeed82d8b1f7014e480da",
       "scope": "逐点清KV控制与独立验收；四A800非PD共享池8K C1/C2实机资格已通过，最终Best全量验收另行记录。"
     },
     {
@@ -451,6 +451,11 @@
       "path": "tests/test_serving_reproduction_cold.py",
       "sha256": "9e5fdf54115d6085bba5d39a712c0ef4c30b063c51fe00f397ebb207df96cb70",
       "scope": "BSEO独立复现的API后冷点与CPU反例；真实复现资格待验证。"
+    },
+    {
+      "path": "docs/cold-entry-qualification.md",
+      "sha256": "5b2ae167d0f2d5cb2abb07deb9091d4a77c12c402ca9eb2ba4456753b89eed07",
+      "scope": "实际Search与独立复现两个冷KV入口资格及明确边界。"
     }
   ],
   "historical_accepted_execution_source_sha256": "dc1229d995dcf1c642bb265cf483a32e8034e5d5f152accf8abce6fc307a7c5f",
@@ -742,11 +747,16 @@
       "src/kseo/workflows/serving.py": "60729509edd11ed2f0880e6daeec1e6fa4938daead1edc85e04fd7028a06cca4"
     },
     "unchanged_source13_execution_python": 53,
-    "real_integrated_search_qualification": "PENDING",
+    "real_integrated_search_qualification": "INDEPENDENTLY_PASSED_FOUR_COLD_LONG_POINTS_60_REQUESTS_API11_ORACLE60_AND_CLEANUP",
     "historical_four_long_points_execution_source_sha256": "dd028f70d4269e1562e238dbd28b931dcf43df2b0cad5690588ac7fe3e1aaa8e",
     "historical_data_relabelled": false,
     "all_new_points_require_observation": true,
-    "final_best_acceptance": false
+    "final_best_acceptance": false,
+    "qualified_execution_source_sha256": "abcdc197614a4f8bea2ffd69a4356ea8a9d02e5c2794dcf1be5448baecd866dd",
+    "independent_audit_sha256": "2a589b3f9fcb9a4a125a59908ac85d07f9dc244846d1a99d04a26263fc78bef0",
+    "scope_document": "docs/cold-entry-qualification.md",
+    "full_three_group_search": false,
+    "full_matrix": false
   },
   "reproduction_point_cache_support": {
     "enabled_for": "best_only",
@@ -762,9 +772,12 @@
       "src/kseo/serving_reproduction.py": "d76e1c33853d5a16ce16cd9f8f6a1eaab8fb8b357ae37b51b6ed8b4af1a8630f"
     },
     "ordinary_deploy_and_reproduction_api_prefix_ast_identical": true,
-    "real_reproduction_qualification": "PENDING",
+    "real_reproduction_qualification": "INDEPENDENTLY_PASSED_ACTUAL_FINAL_REPRODUCE_ENTRY_API11_THEN_COLD_1K_10_AND_CLEANUP",
     "historical_data_relabelled": false,
-    "final_best_acceptance": false
+    "final_best_acceptance": false,
+    "qualified_execution_source_sha256": "20cdc5151d55a8af34ef9da398ac8b3be3e41afd8fe19d34701ab0e566e0b63f",
+    "independent_audit_sha256": "314450d47b43debca66f9859d269126bbe07ff324521bb4dd952870f50026999",
+    "scope_document": "docs/cold-entry-qualification.md"
   },
-  "current_delivery_scope": "逐点搜索与独立复现的冷门禁。历史实机记录绑定各自执行源；新复现路径实机资格待验证，不能由CPU或旧冷点替代完整Best验收。"
+  "current_delivery_scope": "候选搜索与独立复现两个实际入口的全KV冷点资格已分别独立通过；历史身份保留，完整Best候选三组与最终全量验收仍待。"
 }

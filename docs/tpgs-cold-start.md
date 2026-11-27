@@ -71,4 +71,4 @@ BSEO的新部署复现仍先完成核心API验收；验收后、复现case计时
 
 `reproduction.cache_start`和`reproduction.observation`内的目录相对于父run目录，`directory`及`api_directory`仍按既有复现stage路径处理。清空时间单列，新的性能请求使用独立复现run ID并记录parent run ID；失败保留原证据，不覆盖或原地重试。
 
-该路径新增CPU正负例；实机复现资格单独记录，不能由历史冷点或CPU结果代替。当前已冻结的搜索和历史数据保持原身份。
+该路径有CPU正负例，且已通过独立的实际复现入口资格：新部署先完成核心API11，之后清空全部配置KV层并独立监控1K并发1十请求，最终清理核验八GPU无计算进程。候选搜索入口也另行通过四个64K／128K冷点60请求及API11／原60响应oracle。各自绑定执行源和原始证据，详见[实际入口资格](cold-entry-qualification.md)。这些结果不代替最终完整矩阵、1200、真实Claude五类和最佳配置验收。当前已冻结的搜索和历史数据保持原身份。
