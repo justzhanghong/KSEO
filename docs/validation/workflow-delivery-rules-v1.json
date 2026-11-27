@@ -1,0 +1,33 @@
+{
+  "kind": "synthetic_cpu_only",
+  "unit_test_count": 401,
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "source_unchanged_during_cpu_checks": true,
+  "mermaid_version": "8.9.2",
+  "compatibility_basis": "Byte-identical graph source matches previous actual 8.9.2 browser parse/render",
+  "sqlite_close_on_success_and_exception": true,
+  "cpu_tokenizer_initializer_failure_closes_index": true,
+  "cpu_tokenizer_worker_orderly_exit_finalizer": true,
+  "nfs_original_cleanup_failure_preserved": true,
+  "original_generation_and_frozen_audit_sources_not_modified": true,
+  "model_api_or_stability_credit_from_cpu_tests": false,
+  "gateway_modified": false,
+  "official_attention_moe_modified": false,
+  "current_model_validation_document": "current-day0-api-validation.md; actual service remains source 53a4001eedb2 / public79f02dc"
+}

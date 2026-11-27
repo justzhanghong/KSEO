@@ -1,4 +1,5 @@
 """手写CPU synthetic fixtures；token IDs是假数据，禁止作为Qwen验收结果。"""
+from contextlib import closing
 import copy
 import gzip
 import hashlib
@@ -99,7 +100,48 @@ class IntegrityTests(unittest.TestCase):
     def test_evaluator_rejects_changed_index_even_with_builder_pass_flag(self):
         with tempfile.TemporaryDirectory() as t:
             root=Path(t);manifest,source,*_=fixture(root);out=root/'index';builder.build(manifest,source,out)
-            with sqlite3.connect(out/'requests.sqlite') as db:db.execute('UPDATE requests SET output_budget=1 WHERE ordinal=0');db.commit()
+            with closing(sqlite3.connect(out/'requests.sqlite')) as db:db.execute('UPDATE requests SET output_budget=1 WHERE ordinal=0');db.commit()
             with self.assertRaises(ValueError):audit.verify_index(manifest,source,out)
+
+    def test_auditor_releases_read_only_handle_on_success_and_metadata_failure(self):
+        from unittest.mock import patch
+        for broken in (False,True):
+            with self.subTest(broken=broken),tempfile.TemporaryDirectory() as t:
+                root=Path(t);manifest,source,*_=fixture(root);out=root/'index';builder.build(manifest,source,out)
+                if broken:
+                    p=out/'index_receipt.json';value=json.loads(p.read_text());value['sessions']+=1;p.write_text(json.dumps(value))
+                opened=[];original=audit.read_only
+                def connect(path):
+                    db=original(path);opened.append(db);return db
+                try:
+                    with patch.object(audit,'read_only',side_effect=connect):
+                        if broken:
+                            with self.assertRaises(ValueError):audit.verify_index(manifest,source,out)
+                        else:audit.verify_index(manifest,source,out)
+                    self.assertTrue(opened)
+                    for db in opened:
+                        with self.assertRaises(sqlite3.ProgrammingError):db.execute('SELECT 1')
+                finally:
+                    for db in opened:db.close()
+
+    def test_cpu_tokenizer_worker_releases_index_when_initializer_fails(self):
+        import importlib.util,sys
+        from types import SimpleNamespace
+        from unittest.mock import Mock,patch
+        repo=Path(__file__).resolve().parents[1]
+        spec=importlib.util.spec_from_file_location('cpu_audit_fixture',repo/'examples/adapters/serving_audit_replay_tokenizer.py')
+        adapter=importlib.util.module_from_spec(spec);spec.loader.exec_module(adapter)
+        fake=SimpleNamespace(AutoTokenizer=SimpleNamespace(from_pretrained=Mock(side_effect=RuntimeError('synthetic tokenizer init failure'))))
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);manifest,source,*_=fixture(root);out=root/'index';builder.build(manifest,source,out)
+            before=list(sys.path)
+            try:
+                with patch.dict(sys.modules,transformers=fake):
+                    with self.assertRaisesRegex(RuntimeError,'synthetic tokenizer'):adapter.initialize(str(repo),str(out/'requests.sqlite'),'unused',{})
+                with self.assertRaises(sqlite3.ProgrammingError):adapter.db.execute('SELECT 1')
+                self.assertFalse(adapter.db_finalizer.still_active())
+            finally:
+                sys.path[:]=before
+                if hasattr(adapter,'db'):adapter.db.close()
 
 if __name__=='__main__':unittest.main()

@@ -84,6 +84,26 @@ class ReplayLoadTests(unittest.TestCase):
         config['files']['per_request_audit']['sha256']=file_digest(proof);cert=Path(config['files']['dataset_audit']['path']);value=json.loads(cert.read_text());value['per_request_audit_sha256']=file_digest(proof);cert.write_text(json.dumps(value));config['files']['dataset_audit']['sha256']=file_digest(cert)
         with self.assertRaisesRegex(KSEOError,'缺请求'):load.verify(config)
 
+    def test_binding_releases_all_index_handles_when_token_proof_is_wrong(self):
+        import sqlite3
+        _,config,_=self.contract();proof=Path(config['files']['per_request_audit']['path'])
+        lines=[json.loads(line) for line in proof.read_text().splitlines()];lines[0]['input_tokens']+=1
+        proof.write_text(''.join(json.dumps(row)+'\n' for row in lines))
+        config['files']['per_request_audit']['sha256']=file_digest(proof)
+        cert=Path(config['files']['dataset_audit']['path']);value=json.loads(cert.read_text());value['per_request_audit_sha256']=file_digest(proof);cert.write_text(json.dumps(value))
+        config['files']['dataset_audit']['sha256']=file_digest(cert)
+        opened=[];original=sqlite3.connect
+        def connect(*args,**kwargs):
+            db=original(*args,**kwargs);opened.append(db);return db
+        try:
+            with patch('sqlite3.connect',side_effect=connect):
+                with self.assertRaisesRegex(KSEOError,'逐请求token证明'):load.data_binding(config)
+            self.assertGreaterEqual(len(opened),2)
+            for db in opened:
+                with self.assertRaises(sqlite3.ProgrammingError):db.execute('SELECT 1')
+        finally:
+            for db in opened:db.close()
+
     def test_actual_collector_deadline_checks_before_http_operation(self):
         row=dict(request_id='synthetic',input_tokens=6,payload=dict(model='mock',max_tokens=2,messages=[dict(role='user',content='fixture 0')]))
         result=collector.measure_messages(row,f'http://127.0.0.1:{self.server.server_port}/v1/messages',deadline_monotonic=time.perf_counter()-1)

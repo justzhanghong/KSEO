@@ -70,6 +70,8 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
 
 本次Qwen原生最大256K（262144，含模板、输入和输出），不支持1M；标准测试输入**100000**、输出**768**、并发**21**稳态至少15分钟；3小时回放并发**52**。回放数据从外部MongoDB最近15个工作日选请求最多的8个小时冻结；收集或合成数据及其manifest/生成器随分支更新，准确标注数据类型，用Qwen tokenizer重新核对。1200样本与3小时回放分别验收，已有速度不重跑。300图能力按实际配置和测试结果声明。
 
+2026-11-27当前TP4服务的核心API11、真实Claude五类及补充API均完成独立验收，并发4有限阶梯也已补测；[实测范围、版本及未完成项](docs/current-day0-api-validation.md)。API通过不代表完整业务上线通过。
+
 新交付合同在assets中冻结[业务合同](examples/service-acceptance.json)，将business_contract_asset设为该资产名称，并提供business_acceptance adapter。新Day0同时提供launch_conclusion_tests adapter，在API之后先采集上线结论依赖测试。控制器在性能/稳定性之后执行完整业务审计，独立复算业务证据，记录生产结论；旧技术合同不自动变成生产验收通过。接口及逐步执行方法见完整说明。
 
 ```bash

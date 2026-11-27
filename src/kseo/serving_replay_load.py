@@ -2,6 +2,7 @@
 from __future__ import annotations
 import argparse
 from collections import Counter
+from contextlib import closing
 import datetime as dt
 import gzip
 from zoneinfo import ZoneInfo
@@ -87,7 +88,7 @@ def data_binding(config):
             or certificate.get('independent_auditor_sha256')!=files['data_auditor_source']['sha256']):raise KSEOError('逐请求token证明或审计器身份不符')
     if config['mode']=='measured' and certificate.get('kind')!='independent_full_cpu_tokenizer_audit_not_model_measurement':raise KSEOError('实测拒绝synthetic fixture数据证书')
     plan=[];counts=0
-    with sqlite3.connect(index.resolve().as_uri()+'?mode=ro&immutable=1',uri=True) as db:
+    with closing(sqlite3.connect(index.resolve().as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
         cursor=db.execute('SELECT ordinal,request_id,session,scheduled_seconds,input_tokens,output_budget,payload_sha256,prompt_sha256 FROM requests ORDER BY ordinal')
         with proof.open() as stream:
             for line in stream:

@@ -1,6 +1,7 @@
 """独立CPU全量审计：读取源画像、shards和SQLite，不导入生成/索引器。"""
 from __future__ import annotations
 from collections import defaultdict
+from contextlib import closing
 import gzip
 import hashlib
 import json
@@ -42,7 +43,7 @@ def verify_index(dataset_manifest,source_manifest,index_directory):
             or manifest['source_profile_sha256']!=source['source_profile_sha256']
             or len(source_rows)!=source['requests'] or len(source_rows)!=manifest['requests']):raise ValueError('index/manifest/source绑定')
     expected_sessions={r['session'] for r in source_rows};logical=hashlib.sha256();whole_rows=hashlib.sha256();seen=set();n=0
-    with read_only(index) as db:
+    with closing(read_only(index)) as db:
         if db.execute('PRAGMA quick_check').fetchone()!=('ok',):raise ValueError('SQLite完整性')
         metadata=json.loads(db.execute('SELECT value FROM metadata').fetchone()[0])
         if any(metadata.get(k)!=receipt.get(k) for k in metadata):raise ValueError('SQLite metadata与收据不符')
