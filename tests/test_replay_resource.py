@@ -45,6 +45,32 @@ class DrainTests(unittest.TestCase):
             policy,out,capture=self.fixture(Path(t));next(out.glob('*.body')).write_bytes(b'{}')
             with self.assertRaisesRegex(KSEOError,'SHA'):drain.audit(policy,out,not_before=capture['start_monotonic'])
 
+
+    def test_processing_time_does_not_count_as_observed_quiet_window(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        clock=[0.0]
+        original=drain.values
+        def parse(text,kind):
+            value=original(text,kind);clock[0]+=.02;return value
+        def sleep(seconds):clock[0]+=seconds
+        class Response:
+            status=200
+            def __init__(self,url):self.url=url
+            def __enter__(self):return self
+            def __exit__(self,*args):pass
+            def read(self):
+                if self.url.endswith('/admission'):return json.dumps(dict(active_requests=0,reserved_tokens=0,acquired_total=0,released_total=0)).encode()
+                return b'vllm:num_requests_running 0\nvllm:num_requests_waiting 0\n'
+        policy=dict(schema='replay_drain_policy_v1',quiet_seconds=.03,max_wait_seconds=.09,sample_interval_seconds=.01,targets=dict(admission=dict(url='http://fixture/admission',type='admission'),native=dict(url='http://fixture/metrics',type='prometheus')))
+        with tempfile.TemporaryDirectory() as temporary:
+            out=Path(temporary)/'drain'
+            with patch.object(drain,'time',SimpleNamespace(perf_counter=lambda:clock[0],sleep=sleep)),patch.object(drain,'values',side_effect=parse),patch.object(drain.urllib.request,'urlopen',side_effect=lambda url,**kw:Response(url)):
+                captured=drain.capture(policy,out)
+            result=drain.audit(policy,out,not_before=0)
+            self.assertTrue(result['complete']);self.assertGreaterEqual(result['samples'],2)
+            self.assertEqual(captured['continuous_idle_seconds'],result['continuous_idle_seconds'])
+
 class ProcessRawTests(unittest.TestCase):
     def record(self):
         fields=['S','1','7']+['0']*16+['100']+['0']*5

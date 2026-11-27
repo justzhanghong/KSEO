@@ -65,11 +65,11 @@ def capture(policy,directory):
             else:quiet=None
             stream.write(json.dumps(sample,separators=(',',':'))+'\n');stream.flush();n+=1
             now=time.perf_counter()
-            if quiet is not None and now-quiet>=policy['quiet_seconds']:break
+            if quiet is not None and sample['end_monotonic']-quiet>=policy['quiet_seconds']:break
             if now>=deadline:break
             time.sleep(min(policy['sample_interval_seconds'],max(0,deadline-now)))
     result=dict(schema='replay_drain_capture_v1',samples=n,start_monotonic=start,end_monotonic=time.perf_counter(),
-        continuous_idle_seconds=time.perf_counter()-quiet if quiet is not None else None,
+        continuous_idle_seconds=sample['end_monotonic']-quiet if quiet is not None else None,
         probes_sha256=file_digest(directory/'probes.jsonl'),scope='capture metadata only; independently re-read probe bodies')
     write_json(directory/'capture.json',result);return result
 

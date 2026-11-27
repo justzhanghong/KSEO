@@ -32,7 +32,8 @@
       "<owned-gpu-uuid-5>",
       "<owned-gpu-uuid-6>",
       "<owned-gpu-uuid-7>"
-    ]
+    ],
+    "image": "<frozen-actual-image-reference>"
   },
   "assets": {
     "graph_manifest": {
@@ -53,6 +54,22 @@
     },
     "target_recipe": {
       "path": "<external-absolute-target_recipe-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "dataset_policy": {
+      "path": "<external-absolute-dataset_policy-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "audit_policy": {
+      "path": "<external-absolute-audit_policy-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "auditor_source": {
+      "path": "<external-absolute-auditor_source-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "evaluator_source_manifest": {
+      "path": "<external-absolute-evaluator_source_manifest-path>",
       "sha256": "<frozen-file-sha256>"
     }
   },

@@ -1,0 +1,93 @@
+{
+  "schema": "agentx_point_audit_v1",
+  "auditor_sha256": "<frozen-auditor-source-sha256>",
+  "point_config": {
+    "path": "<external-absolute-point-config-path>",
+    "sha256": "<frozen-file-sha256>"
+  },
+  "evaluator_modules": [
+    {
+      "path": "<external-absolute-auditor-module-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    {
+      "path": "<external-absolute-cache-evaluator-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    {
+      "path": "<external-absolute-serving-measure-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    {
+      "path": "<external-absolute-serving-acceptance-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    {
+      "path": "<external-absolute-util-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    {
+      "path": "<external-absolute-package-init-path>",
+      "sha256": "<frozen-file-sha256>"
+    }
+  ],
+  "runtime": {
+    "path": "<external-absolute-actual-runtime-path>",
+    "sha256": "<frozen-file-sha256>"
+  },
+  "runtime_source_sha256": "<actual-model-service-runtime-source-sha256>",
+  "cache_policy": {
+    "path": "<external-absolute-cache-policy-path>",
+    "sha256": "<frozen-file-sha256>"
+  },
+  "cold_start_directory": "<owned-cold-start-raw-directory>",
+  "resource_observation_directory": "<owned-all-gpu-observation-directory>",
+  "max_resource_gap_seconds": 15,
+  "max_wall_clock_offset_change_seconds": 1,
+  "native_metrics": {
+    "before": {
+      "raw": {
+        "path": "<external-absolute-metrics-before-path>",
+        "sha256": "<frozen-file-sha256>"
+      },
+      "metadata": {
+        "path": "<external-absolute-metrics-before-metadata-path>",
+        "sha256": "<frozen-file-sha256>"
+      }
+    },
+    "after": {
+      "raw": {
+        "path": "<external-absolute-metrics-after-path>",
+        "sha256": "<frozen-file-sha256>"
+      },
+      "metadata": {
+        "path": "<external-absolute-metrics-after-metadata-path>",
+        "sha256": "<frozen-file-sha256>"
+      }
+    }
+  },
+  "backend_status_after": {
+    "path": "<external-absolute-actual-owned-worker-backend-status-after-path>",
+    "sha256": "<frozen-file-sha256>"
+  },
+  "backend_process_probe": {
+    "before": {
+      "path": "<external-absolute-backend-process-probe-before-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "after": {
+      "path": "<external-absolute-backend-process-probe-after-path>",
+      "sha256": "<frozen-file-sha256>"
+    }
+  },
+  "parent_stat": {
+    "before": {
+      "path": "<external-absolute-owned-parent-stat-before-path>",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "after": {
+      "path": "<external-absolute-owned-parent-stat-after-path>",
+      "sha256": "<frozen-file-sha256>"
+    }
+  }
+}
