@@ -1,0 +1,41 @@
+{
+  "schema": "agentx_qwen_explicit_id_recipe_v1",
+  "kind": "cpu_synthetic_payload_recipe_and_full_source_descriptors",
+  "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "source_manifest_sha256": "5efe3739810ef2cc0f1e8db2fa16ed0f10ac08bb34e3643ee9ea867fc4cf0962",
+  "token_pool_sha256": "ace05524ac883e2aa6e2253ffdfd73424bf169554537f4f0d776d6c050be2999",
+  "request_index_sha256": "05640716b55b4ce08227546c8031d39fe3b1b670f75acd5438f63889ae5d2736",
+  "source_geometry_profile_sha256": "a6a9777e533bab10ddbef39d85b86e7173bdcdd18f5648d0e8a78116fa321d99",
+  "requests": 98827,
+  "traces": 393,
+  "source_block_tokens": 64,
+  "mapping": {
+    "namespace": "two-byte big-endian trace ordinal; source hash_id_scope=local",
+    "key": "namespace followed by unsigned64 big-endian source hash ID",
+    "domain": "ASCII kseo-agentx-qwen-block-v1 followed by one NUL byte",
+    "digest": "SHA256(domain+key)",
+    "block": "16 alphabet IDs from digest[0:16],10 alphabet IDs from reversible key,38 ordinary pool IDs at cyclic offset int(digest[16:24],big)%pool_length",
+    "transport": "explicit prompt token IDs via native OpenAI Completions; no decode/re-encode or chat template",
+    "length": "exactly64 per source block; all source input lengths are exact multiples with matching block count",
+    "output": "preserve each original recorded output count; no clipping or flooring"
+  },
+  "target_id_geometry": "full source descriptors verified; exact ID recipe defined, full21B IDs not stored",
+  "source_text_available": false,
+  "original_semantics_preserved": false,
+  "native_context_tokens": 262144,
+  "source_budget_flags": {
+    "positive_output_and_source_budget_within_native": 68966,
+    "input_plus_original_output_over_native": 29832,
+    "output_zero": 41,
+    "output_one": 1,
+    "overlap_possible": true,
+    "meaning": "flags only; not an adopted execution/filter policy"
+  },
+  "topology_complete": false,
+  "source_selection_or_exclusion_policy_frozen": false,
+  "native_endpoint_qualification": false,
+  "curve_execution_ready": false,
+  "model_requests_sent": 0,
+  "model_measurement_credit": false,
+  "reproduction_body_sha256": "093b572d3716e483b4332e4dd53f9013b770257aeff95c5052f60bca7bd0db46"
+}
