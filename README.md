@@ -262,4 +262,4 @@ API与真实Claude缓存复用按[实际缓存引擎拓扑](docs/cache-engine-fu
 
 三小时回放采用[独立原件复算与报告确认](docs/replay-report-confirmation.md)：执行结束后另行核对整轮数据、原生计数和资源，真实 Markdown／HTML／PDF 列值一致后再确认，不把未发送请求当成已回放。
 
-当前交付另做[原生Messages上下文边界验收](docs/messages-native-boundary.md)：恰满原生长度、原输出预算超限、输入超限逐项保存原SSE／错误体和物理证明，独立审计后逐case更新报告；不能用Completions边界替代，也不能缩短预算。已提供独立的采集与只读审计入口，CPU资格不作模型实测信用。
+当前交付另做[原生Messages上下文边界验收](docs/messages-native-boundary.md)：恰满原生长度、原输出预算超限、输入超限逐项保存原SSE／错误体和物理证明，独立审计后逐case更新报告；不能用Completions边界替代，也不能缩短预算。同代码采集与只读Validator已在Day0的4×A800 TP4服务完成三项真实验证和逐项三格式报告确认；[实测范围](docs/validation/day0-native-messages-boundary-v1.json)不包含长文精度或生产通过。
