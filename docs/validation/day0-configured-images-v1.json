@@ -1,0 +1,53 @@
+{
+  "kind": "measured_Day0_current_configured_image_boundary_qualification",
+  "tested_date": "2026-11-28",
+  "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "model_runtime_source_sha256": "dc9e7bf3d9f00864f2c3ecbb7d63d68473f03ea68b7d123533df7c323f51fbb8",
+  "model_files_manifest_sha256": "63a179cb2ec4daa7f4669fd25efe78936348d770df5805155944b30961ba86d3",
+  "actual_gpu_count": 4,
+  "gpu_type": "A800",
+  "parallel_layout": "TP4",
+  "engine": "official vLLM0.34.0",
+  "configured_images_per_request": 4,
+  "collector_sha256": "a7bea012b8a9295b9f6a23fd034c2ed825065b31bbf98bc73bcb0915f8e7509c",
+  "actual_corrected_auditor_sha256": "274333ce342c212bb6620abe500c13f0225e8399733ee6778da155e2948033f8",
+  "cases": [
+    {
+      "images": 4,
+      "http_status": 200,
+      "status": "success",
+      "actual_input_tokens": 336,
+      "original_output_budget": 512,
+      "actual_output_tokens": 25,
+      "answer": {
+        "left": "red",
+        "right": "blue"
+      },
+      "ttft_seconds": 0.2743542417883873,
+      "e2e_seconds": 0.41727470606565475
+    },
+    {
+      "images": 5,
+      "http_status": 400,
+      "status": "multimodal_rejected",
+      "actual_input_tokens": null,
+      "original_output_budget": 512,
+      "actual_output_tokens": null,
+      "native_tokenizer_image_limit_error_verified": true,
+      "error_trace_id_verified": true
+    }
+  ],
+  "actual_successful_generations": 1,
+  "expected_typed_rejections": 1,
+  "total_generation_HTTP_attempts": 2,
+  "all_cases_independent_native_all4GPU_process_and_60s_drain_audited": true,
+  "all_cases_real_md_html_pdf_confirmed": true,
+  "initial_readonly_path_type_failure_preserved": true,
+  "correction_additional_model_requests": 0,
+  "this_branch_Day0_image_boundary_verified": true,
+  "best_final_image_boundary_verified": false,
+  "image300_verified": false,
+  "broad_vision_accuracy_verified": false,
+  "full_business_or_production_approval": false,
+  "scope": "Actual current Day0 source/configuration/4GPU only. Synthetic payload delivery and workflow method do not transfer another deployment physical/protocol qualification."
+}

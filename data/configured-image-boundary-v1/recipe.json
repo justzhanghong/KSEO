@@ -1,0 +1,32 @@
+{
+  "kind": "synthetic_image_fixture_and_original_payloads_not_deployment_result",
+  "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "fixture": {
+    "file": "geometric_scene.png",
+    "sha256": "49862211e86b78b8fad828c7ba5c27268a5abfe25e57c43dbf956783a09ff5e0",
+    "width": 320,
+    "height": 160,
+    "meaning": "left red square; right blue circle"
+  },
+  "payloads_file": "requests.jsonl",
+  "payloads_sha256": "d9a268e8ae5e5ac715af2128d49da88b0cd399fcc379e0c2e5732b6f72415ba3",
+  "cases": [
+    {
+      "id": "current-images-4",
+      "images": 4,
+      "input_tokens": 336,
+      "output_budget": 512,
+      "expected_http": 200
+    },
+    {
+      "id": "current-images-5-rejected",
+      "images": 5,
+      "input_tokens": null,
+      "output_budget": 512,
+      "expected_http": 400
+    }
+  ],
+  "official_count_must_be_rechecked_on_actual_deployment": true,
+  "five_image_input_tokens_unknown_after_tokenizer_rejection": true,
+  "old_measurements_reused": false
+}
