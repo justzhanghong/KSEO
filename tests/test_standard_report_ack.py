@@ -39,4 +39,14 @@ class ReportAckTests(unittest.TestCase):
         self.assertFalse(self.ack.exists());v=json.loads(self.data.read_text());v['business_current_standard_evidence']['identity']['deployment_id']='another';self.data.write_text(json.dumps(v))
         with self.assertRaisesRegex(AssertionError,'Published'):report.acknowledge(self.value,report.asset(self.data),self.files(),self.ack)
         self.assertFalse(self.ack.exists())
+    def test_later_generation_preserves_first_receipt_and_rechecks_original_artifacts(self):
+        first=report.acknowledge(self.value,report.asset(self.data),self.files(),self.ack);original=self.ack.read_bytes()
+        new=self.root/'later';new.mkdir();files={}
+        for ext,source in dict(md=self.md,html=self.html,pdf=self.pdf).items():
+            target=new/source.name;target.write_bytes(source.read_bytes()+b'\nLater case material');files[ext]=report.asset(target)
+        data=new/'data.json';data.write_bytes(self.data.read_bytes())
+        self.assertEqual(report.acknowledge(self.value,report.asset(data),files,self.ack),first)
+        self.assertEqual(self.ack.read_bytes(),original)
+        self.html.write_text('Changed old report')
+        with self.assertRaises(AssertionError):report.acknowledge(self.value,report.asset(data),files,self.ack)
 if __name__=='__main__':unittest.main()

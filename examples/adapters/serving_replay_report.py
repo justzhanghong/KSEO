@@ -1,0 +1,169 @@
+"""三小时回放报告桥接：独立重读原件，核对真实三格式后确认；不发送推理。"""
+from pathlib import Path
+import argparse,hashlib,json,math,os,subprocess,sys,uuid
+from html.parser import HTMLParser
+
+def read(p):return json.loads(Path(p).read_text())
+def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def digest(v):return hashlib.sha256(json.dumps(v,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+def asset(p):return dict(path=str(Path(p).resolve()),sha256=sha(p))
+def checked(a):
+ p=Path(a['path']);assert p.is_absolute() and asset(p)==a,'Frozen replay report asset changed';return p.resolve()
+def write(p,v):
+ p=Path(p);p.parent.mkdir(parents=True,exist_ok=True);q=p.with_name(p.name+'.'+uuid.uuid4().hex+'.tmp');q.write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n');q.replace(p)
+
+def registration(path):
+ p=Path(path).resolve();v=read(p);assert v['schema']=='serving_replay_report_registration_v1' and v['workflow'] in ('day0','best')
+ assert checked(v['consumer_source'])==Path(__file__).resolve()
+ task=read(checked(v['parent_task']));root=Path(v['parent_run']).resolve();assert read(root/'task.json')==task
+ assert task['workflow']==v['workflow'] and task['mode']=='measured' and task.get('execution_phase','full')=='full'
+ outer=read(checked(v['operator_contract']));assert outer['schema']=='selected_replay_operator_v1' and Path(outer['parent_run']).resolve()==root
+ assert outer['files']['parent_task']==v['parent_task'] and outer['files']['external_manifest']==v['validator_manifest']
+ assert outer['files']['report_consumer']==v['consumer_source'];checked(outer['files']['operator'])
+ source=read(checked(v['validator_manifest']));evaluator=Path(source['root']).resolve()
+ assert digest(source['files'])==source['source_sha256']==outer['collector_source_sha256']
+ for name,h in source['files'].items():
+  q=(evaluator/name).resolve();assert q.is_relative_to(evaluator) and sha(q)==h
+ stage=Path(v['replay_directory']).resolve();assert stage==Path(outer['replay_directory']).resolve()
+ assert stage in {root/'steps/business_acceptance/delivery/replay',root/'steps/launch_conclusion_tests/delivery/replay'}
+ assert [len(h) for h in read(checked(v['report_columns']))['headers']]==[9,8,10]
+ return p,v,task,outer,stage,evaluator
+
+def verify_closed(original,fresh,original_directory,fresh_directory,run):
+ assert original==fresh,'Independent replay report audit differs from original whole-run audit'
+ assert {a['path'] for a in original['evidence']}=={'requests.jsonl','source_evidence.json'}
+ for folder in (original_directory,fresh_directory):
+  for a in original['evidence']:assert sha(folder/a['path'])==a['sha256']
+  proof=read(folder/'source_evidence.json');assert Path(proof['run']).resolve()==run.resolve()
+  checked(proof['contract'])
+  for name,h in proof['files'].items():
+   p=(run/name).resolve();assert p.is_relative_to(run.resolve()) and sha(p)==h,'Replay original evidence changed'
+ assert sha(original_directory/'requests.jsonl')==sha(fresh_directory/'requests.jsonl')==original['requests']['sha256']
+
+def snapshot(registration_path,audit_directory):
+ p,v,task,outer,stage,evaluator=registration(registration_path);original_path=stage/'independent/audit.json'
+ if not original_path.exists():return dict(status='NOT_READY',points=[],model_requests_sent=0)
+ state=read(v['operator_state']);assert state['outer_contract_sha256']==sha(checked(v['operator_contract']))
+ assert state.get('replay_contract')==asset(stage/'contract/task.json')
+ for label in ('execution','independent_audit'):
+  terminal=Path(v['operator_state']).parent/(label+'-process.json')
+  if not terminal.exists():return dict(status='WAIT_ORIGINAL_AUDITOR_EXIT',points=[],model_requests_sent=0)
+  assert read(terminal)['actual_returncode']==0
+ config=read(checked(state['replay_contract']));original=read(original_path);identity=read(checked(config['files']['identity']))
+ assert config['schema']=='service_replay_load_v1' and config['workflow']==v['workflow'] and config['mode']=='measured' and config['concurrency']==52 and config['duration_seconds']==10800
+ assert config['files']['parent_task']==v['parent_task'] and original['identity']==identity==state['identity']
+ assert original['schema']=='replay_whole_run_audit_v1' and original['kind']=='measured' and original['role']=='evaluator' and original['raw_evidence_valid']
+ assert original['contract_sha256']==digest(config) and original['auditor_sha256']==config['files']['whole_run_auditor_source']['sha256']
+ assert checked(config['files']['whole_run_auditor_source'])==evaluator/'src/kseo/serving_replay_audit.py'
+ parent=read(checked(config['files']['parent_state_snapshot']));runtime=parent
+ for field in config['parent_binding']['runtime_path']:runtime=runtime[field]
+ for k in ('deployment_id','image','effective_config_sha256','gpu_uuids'):assert identity[k]==runtime[k]
+ for k in ('source_sha256','model_revision'):assert identity[k]==task['inputs'][k]
+ parent_run_id=parent
+ for field in config['parent_binding']['run_id_path']:parent_run_id=parent_run_id[field]
+ assert identity['workflow']==v['workflow'] and identity['parent_run_id']==parent_run_id
+ key=sha(original_path);folder=Path(audit_directory).resolve()/key;receipt=folder/'audit.json';process_record=folder.parent/(key+'-process.json')
+ if not receipt.exists():
+  assert not folder.exists() and not process_record.exists(),'Preserve incomplete report audit; do not repeat model requests'
+  folder.parent.mkdir(parents=True,exist_ok=True)
+  argv=[sys.executable,'-m','kseo.serving_replay_audit','--config',str(stage/'contract/task.json'),'--run',str(stage/'raw-run'),'--out',str(folder)]
+  with (folder.parent/(key+'.log')).open('x') as log:
+   child=subprocess.Popen(argv,cwd=evaluator,env={**os.environ,'PYTHONPATH':str(evaluator/'src'),'PYTHONDONTWRITEBYTECODE':'1'},stdout=log,stderr=subprocess.STDOUT)
+   record=dict(status='RUNNING',pid=child.pid,argv=argv);write(process_record,record);code=child.wait();write(process_record,{**record,'status':'EXITED','actual_returncode':code})
+  assert code==0,'Replay report raw audit failed; preserve data and recover reports only'
+ assert read(process_record)['actual_returncode']==0
+ fresh=read(receipt);verify_closed(original,fresh,original_path.parent,folder,stage/'raw-run')
+ source=read(checked(config['files']['source_manifest']))
+ point=dict(case_id='replay-c52-3h',audit=asset(original_path),audit_sha256=key,report_independent_audit=asset(receipt),registration=asset(p),identity=identity,
+            statistics=original['independent_statistics'],schedule=original['schedule'],native_accounting=original['native_accounting'],resource_observation=original['resource_observation'],verdict=original['replay_verdict'],canonical_requests=asset(original_path.parent/'requests.jsonl'),report_columns=v['report_columns'],source_cutoff_utc=source['source_cutoff_utc'],data_requests=original['schedule']['planned'])
+ return dict(status='INDEPENDENTLY_VERIFIED',points=[point],model_requests_sent=0)
+
+def distribution(values):
+ a=sorted(values)
+ if not a:return dict(mean=None,p50=None,p90=None,p99=None)
+ def q(p):x=(len(a)-1)*p;lo=math.floor(x);hi=math.ceil(x);return a[lo]+(a[hi]-a[lo])*(x-lo)
+ return dict(mean=math.fsum(a)/len(a),p50=q(.5),p90=q(.9),p99=q(.99))
+
+def speed_tables(point):
+ rows=[json.loads(line) for line in checked(point['canonical_requests']).read_text().splitlines() if line.strip()]
+ assert len(rows)==point['schedule']['attempted'] and len({r['id'] for r in rows})==len(rows) and all(r['identity']==point['identity'] for r in rows)
+ headers=read(checked(point['report_columns']))['headers'];assert [len(h) for h in headers]==[9,8,10]
+ buckets=[[],[],[],[],[],[]];edges=(8192,32768,65536,131072,262144)
+ for row in rows:
+  if type(row.get('input_tokens')) is int:buckets[sum(row['input_tokens']>=e for e in edges)].append(row)
+ groups=[('全部长度',rows),*zip(('<8K','8–32K','32–64K','64–128K','128–256K','≥256K'),buckets)]
+ unknown=[r for r in rows if type(r.get('input_tokens')) is not int]
+ if unknown:groups.append(('未知长度',unknown))
+ columns=[[],[],[]];window=point['schedule']['load_window_seconds'];gpus=len(set(point['identity']['gpu_uuids']));assert window==10800 and gpus>0
+ for label,group in groups:
+  good=[r for r in group if r['status']=='success'];done=[r for r in good if r['end_seconds']<=window]
+  tt=distribution([r['ttft_seconds']*1000 for r in good]);tp=distribution([(r['e2e_seconds']-r['ttft_seconds'])*1000/(r['output_tokens']-1) for r in good if r['output_tokens']>1]);ee=distribution([r['e2e_seconds'] for r in good]);quant=len(good)>=100
+  mean_sla='' if tt['mean'] is None or tp['mean'] is None else '是' if tt['mean']<=10000 and tp['mean']<=50 else '否'
+  columns[0].append([label,52,tt['mean'],tt['p90'] if quant else None,tp['mean'],tp['p90'] if quant else None,ee['mean'],ee['p90'] if quant else None,mean_sla])
+  columns[1].append([label,52,tt['p50'] if quant else None,tt['p99'] if quant else None,tp['p50'] if quant else None,tp['p99'] if quant else None,ee['p50'] if quant else None,ee['p99'] if quant else None])
+  inputs=sum(r['input_tokens'] for r in good);cache=sum(r['cache_read_tokens'] for r in good);out=sum(r['output_tokens'] for r in done);total=out+sum(r['input_tokens'] for r in done)
+  columns[2].append([label,52,len(group),len(good),sum(r['output_tokens']==256 for r in good),len(group)-len(good),f'{100*cache/inputs:.2f}%' if inputs else None,out/window,total/window,total/window/gpus])
+ return [dict(headers=h,rows=r) for h,r in zip(headers,columns)]
+
+def case_anchor(point):return 'replay-c52-3h；证据编号 '+point['audit_sha256'][:16]+'。'
+def expected_tables(point):
+ s=point['statistics'];q=point['schedule'];r=point['resource_observation'];percentage=lambda v:None if v is None else 100*v
+ summary=[['回放结论',point['verdict']],['冻结源截点（UTC）',point['source_cutoff_utc']],['计划／实际发送／未发送','／'.join(str(q[k]) for k in ('planned','attempted','unsent'))],['成功请求',s['counts'].get('success',0) if s else 0],['全部发送成功率（%）',percentage(s['success_rate_all']) if s else None],['可验收分母成功率（%）',percentage(s['success_rate']) if s else None],['最差小时成功率（%）',percentage(s['worst_hour_success_rate']) if s else None],['负载窗口（s）',q['load_window_seconds']],['含在途排空时长（s）',q['drained_seconds']],['实际峰值并发',q['peak_inflight']],['发送覆盖完整源计划','是' if q['coverage_complete'] else '否'],['原生计数一致','是' if point['native_accounting']['complete'] else '否'],['资源原件完整','是' if r['complete'] else '否'],*[['OOM' if k=='oom' else '进程重启' if k=='process_restarts' else '卡死' if k=='hangs' else '请求资源泄漏',r.get(k)] for k in ('oom','process_restarts','hangs','leaks')]]
+ hourly=[[h['hour'],h['total'],h['denominator'],h['success'],percentage(h['success_rate'])] for h in s['hourly_requests']] if s else []
+ return [dict(headers=['回放项目','实测结果'],rows=summary),dict(headers=['小时','全部请求','可验收分母','成功','成功率（%）'],rows=hourly),*speed_tables(point)]
+
+def display(value):return '' if value is None else f'{value:.2f}' if isinstance(value,float) else str(value)
+def verify_visible_tables(point,markdown,html):
+ anchor=case_anchor(point);assert markdown.count(anchor)==1
+ expected=[[[str(x) for x in t['headers']],*[list(map(display,row)) for row in t['rows']]] for t in expected_tables(point)]
+ found=[]
+ for block in markdown.split(anchor,1)[1].split('\n\n'):
+  lines=[line.strip() for line in block.splitlines() if line.strip()]
+  if len(lines)>=2 and all(line.startswith('|') for line in lines):found.append([[cell.strip() for cell in line.strip('|').split('|')] for line in lines if not set(line)<=set('|-: ')])
+  if len(found)==len(expected):break
+ assert found==expected,'Markdown replay columns or values differ from independent original'
+ class Tables(HTMLParser):
+  def __init__(self):super().__init__();self.text='';self.seen=False;self.skip=0;self.tables=[];self.current=None;self.row=None;self.cell=None
+  def handle_starttag(self,tag,attrs):
+   if tag in ('script','style'):self.skip+=1
+   if self.seen and not self.skip and len(self.tables)<len(expected):
+    if tag=='table':self.current=[]
+    elif tag=='tr' and self.current is not None:self.row=[]
+    elif tag in ('th','td') and self.row is not None:self.cell=''
+  def handle_data(self,data):
+   if self.skip:return
+   self.text=(self.text+data)[-4096:]
+   if anchor in self.text:self.seen=True
+   if self.cell is not None:self.cell+=data
+  def handle_endtag(self,tag):
+   if tag in ('script','style'):self.skip-=1
+   if self.skip:return
+   if tag in ('th','td') and self.cell is not None:self.row.append(self.cell.strip());self.cell=None
+   elif tag=='tr' and self.row is not None:self.current.append(self.row);self.row=None
+   elif tag=='table' and self.current is not None:self.tables.append(self.current);self.current=None
+ parser=Tables();parser.feed(html);assert parser.tables==expected,'HTML replay columns or values differ from independent original'
+
+def acknowledge(value,report_data,files,path):
+ assert value['status']=='INDEPENDENTLY_VERIFIED' and len(value['points'])==1 and set(files)=={'md','html','pdf'}
+ point=value['points'][0];assert checked(point['audit']) and point['audit']['sha256']==point['audit_sha256']
+ for a in [report_data,*files.values()]:checked(a)
+ published=read(checked(report_data))['business_current_replay_evidence']
+ for key in ('audit_sha256','identity','statistics','schedule','native_accounting','resource_observation','verdict','canonical_requests','report_columns'):assert published[key]==point[key],'Published replay proof differs from independent snapshot'
+ assert checked(files['pdf']).read_bytes().startswith(b'%PDF-')
+ verify_visible_tables(point,checked(files['md']).read_text(),checked(files['html']).read_text())
+ receipt=dict(schema='replay_business_report_ack_v1',audit=point['audit'],report_data=report_data,files=files,scope='Coherent current artifacts and visible tables; complete PDF visual QA remains separate')
+ path=Path(path)
+ if path.exists():
+  old=read(path);assert old['schema']==receipt['schema'] and old['audit']==point['audit'] and set(old['files'])=={'md','html','pdf'}
+  for a in [old['report_data'],*old['files'].values()]:checked(a)
+  prior=read(checked(old['report_data']))['business_current_replay_evidence']
+  for key in ('audit_sha256','identity','statistics','schedule','native_accounting','resource_observation','verdict','canonical_requests','report_columns'):assert prior[key]==point[key]
+  assert checked(old['files']['pdf']).read_bytes().startswith(b'%PDF-')
+  verify_visible_tables(point,checked(old['files']['md']).read_text(),checked(old['files']['html']).read_text())
+  return old
+ write(path,receipt)
+ return receipt
+
+def main():
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--registration',type=Path,required=True);p.add_argument('--audit-directory',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();assert not a.out.exists();write(a.out,snapshot(a.registration,a.audit_directory))
+if __name__=='__main__':main()
