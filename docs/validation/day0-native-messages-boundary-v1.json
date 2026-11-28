@@ -1,0 +1,72 @@
+{
+  "kind": "measured_Day0_native_Messages_boundary_qualification",
+  "tested_date": "2026-11-28",
+  "tested_workflow": "day0",
+  "tested_model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "gpu_type": "A800",
+  "actual_gpu_count": 4,
+  "parallel_layout": "TP4",
+  "engine": "official vLLM0.34.0",
+  "native_context_tokens": 262144,
+  "model_runtime_source_sha256": "dc9e7bf3d9f00864f2c3ecbb7d63d68473f03ea68b7d123533df7c323f51fbb8",
+  "external_module_public_commit": "450b15b0e1efbd5211be9ddb88ecf4510904b860",
+  "adapter_public_commit": "1c1a7d6de7ff2b94d9cc6bd4e46ef830bb850d01",
+  "collector_sha256": "6ce27fd01600f5895ad4c0bff29b503442fc7ea129a00ef9587761d928cd5f7b",
+  "auditor_sha256": "840aca50f75a2e20ec2adac3f66a57570be8bc01e1b803ea84c6964d85b693dc",
+  "public_dependency_modules_byte_identical": {
+    "util.py": true,
+    "serving_business_load.py": true,
+    "serving_replay_load.py": true,
+    "serving_replay_resource_audit.py": true,
+    "serving_replay_drain.py": true,
+    "serving_messages_measure.py": true,
+    "serving_replay_request_audit.py": true,
+    "serving_replay_audit.py": true,
+    "serving_acceptance.py": true
+  },
+  "cases": [
+    {
+      "case_id": "current-native-exact-2",
+      "input_tokens": 262142,
+      "original_output_budget": 2,
+      "http_status": 200,
+      "status": "success",
+      "actual_output_tokens": 2,
+      "ttft_seconds": 18.252210825681686,
+      "e2e_seconds": 18.268577963113785,
+      "error_trace_id_matches_original_request": null
+    },
+    {
+      "case_id": "current-native-original-budget-over",
+      "input_tokens": 262142,
+      "original_output_budget": 64,
+      "http_status": 400,
+      "status": "context_rejected",
+      "actual_output_tokens": null,
+      "ttft_seconds": null,
+      "e2e_seconds": 1.0476995334029198,
+      "error_trace_id_matches_original_request": true
+    },
+    {
+      "case_id": "current-native-input-over",
+      "input_tokens": 262145,
+      "original_output_budget": 2,
+      "http_status": 400,
+      "status": "context_rejected",
+      "actual_output_tokens": null,
+      "ttft_seconds": null,
+      "e2e_seconds": 1.074703898280859,
+      "error_trace_id_matches_original_request": true
+    }
+  ],
+  "native_successful_generations": 1,
+  "expected_context_rejections": 2,
+  "all_three_independent_http_native_all_GPU_process_drain_audits_passed": true,
+  "all_three_md_html_pdf_report_acknowledgements": true,
+  "this_branch_Day0_boundary_verified": false,
+  "best_final_deployment_boundary_verified": false,
+  "long_text_accuracy_verified": false,
+  "full_business_or_production_approval": false,
+  "source_measured_qualification_sha256": "37abfdea35f687718dcb247d552bf26460d518139903c3fe5474587c2b78a978",
+  "scope": "Actual Day0 source/configuration/4GPU only. Both branches share byte-identical adapters/dependencies; this is reusable tool qualification, never a transfer of another deployment physical/API/production acceptance."
+}
