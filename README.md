@@ -269,3 +269,5 @@ API与真实Claude缓存复用按[实际缓存引擎拓扑](docs/cache-engine-fu
 [当前图片配置边界步骤](docs/messages-configured-images.md)要求支持张数正常生成、上限加一张明确拒绝，并核对官方tokenizer错误、原SSE、全部GPU和请求释放；[数据配方](data/configured-image-boundary-v1/README.md)随工具交付。Day0已有当前4×A800配置的四图／五图实测；Best最终部署仍须独立验收，不移用物理通过。
 
 [标准长度有限并发阶梯](docs/finite-concurrency-ladder.md)提供独立采集／审计入口和原数据切片配方，复用有效C21并逐档报告。当前Day0仅实测C1／10条与C4／40条；Best最终部署另验，有限点不替代20分钟冷缓存饱和扫描。
+
+逐点采集先独立核验worker实际输出及进程归属，再写入非空回执指针。控制或报告失败时，已完成有效点按原部署身份保留，经独立复核后继续未测点，不重复有效并发。

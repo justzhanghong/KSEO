@@ -112,18 +112,26 @@ class BoundPoint:
         status = read(platform.mailbox/(deployment['model_command']+'.status.json'))
         assert status['status'] == 'RUNNING'
         out = self.directory/('backend-process-'+side+'.json')
+        assert not out.exists() and not (self.directory/('backend-probe-'+side+'.json')).exists()
         argv = [self.binding['remote_python'],
                 str(checked(self.binding['assets']['process_probe_source'])),
                 '--pid', str(status['pid']), '--start-ticks', str(status['start_ticks']),
                 '--gpu-uuids', ','.join(key.split(':',1)[-1] for key in self.runtime['gpu_uuids']),
                 '--out', str(out)]
+        started_wall, started_mono = time.time(), time.monotonic()
         key = platform.queue('agentx-process-'+uuid.uuid4().hex, argv, platform.config['backend']['env'])
         result = platform.wait_json(key, timeout=180)
         assert result['exit_code'] == 0 and result.get('owned_group_released') is True and result.get('root_exit_code') == 0
-        # Recompute raw process ownership independently before proceeding.
         from kseo.serving_agentx_auditor import inspect_process_probe
         inspect_process_probe(read(out), status, [key.split(':',1)[-1] for key in self.runtime['gpu_uuids']])
-        return asset(out)
+        pointer = asset(out)
+        receipt = dict(schema='agentx_backend_probe_capture_v1',side=side,case_id=self.case_id,
+                       parent_process=self.parent,model_command=deployment['model_command'],
+                       probe=pointer,worker_terminal=result,
+                       started_wall=started_wall,finished_wall=time.time(),
+                       started_monotonic=started_mono,finished_monotonic=time.monotonic())
+        write(self.directory/('backend-probe-'+side+'.json'),receipt)
+        return pointer
 
     def metrics(self, name):
         assert not (self.directory/(name+'.prom')).exists() and not (self.directory/(name+'.json')).exists()
