@@ -19,6 +19,16 @@
 
 曲线按并发顺序连线，不按横轴重排，不平滑/外推，不把未测位置当数据。每点完成即更新Best同名报告；保留速度表原列，曲线统计另表呈现。独立从raw复算完整时序、token计数、固定窗口、SSE语义、部署/数据/缓存epoch、所有缓存层和资源窗口，再形成正式结论。
 
+报告consumer完成原件及独立审计复核后，可从其`final_curve_evidence`生成可嵌入HTML/PDF的SVG：
+
+```bash
+PYTHONPATH=src python3 -m kseo.serving_curve_plot \
+  --input "$TASK_ROOT/reports/data.json" \
+  --out "$TASK_ROOT/reports/tpgs-interactivity.svg"
+```
+
+绘图入口不发模型请求、不重测并发、不更改源统计或已有SVG。它核对部署/GPU身份、各点冷缓存epoch、固定窗口、单轮唯一并发、审计摘要、横轴倒数关系和SLO标签；这些呈现检查不能代替报告consumer独立重算原始HTTP/SSE与物理证明。成功但超出SLO的点及预先约定的正常限流点标为失败；技术错误另标且断开图线，缺失横坐标的点注明未绘制，不填0或虚构饱和点。绘图只收录已核验点，全部通过或尚未成区间时仍不能宣布找到饱和点。
+
 `kseo.serving_curve.point_statistics`提供数值复算，`next_concurrency`提供先粗后细调度，最小步长4且不重复并发；只有外部独立审计已确认`measurement_verified=true`的点才能驱动下一点。该数值模块默认返回`measurement_verified=false`，CPU通过不等于GPU曲线已测，不能手改字段绕过独立审计。实际最终运行仍须另冻负载adapter及独立validator，不能把旧短case改称20分钟点。
 
 数值CLI示例（输入为冻结的逐请求JSON和同一单调时钟窗口）：

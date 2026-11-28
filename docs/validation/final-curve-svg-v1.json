@@ -1,0 +1,33 @@
+{
+  "kind": "synthetic_presentation_and_workflow_cpu_qualification",
+  "passed": true,
+  "full_cpu_tests": 722,
+  "python_source_sha256": "0fdb6ee7fb2daa92699ba7c718a54e8da89708d4a6dfb1b9687086a87611b2a9",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "readme_help_passed": true,
+  "business_contract_example_passed": true,
+  "focused_plot_tests": 6,
+  "chromium_synthetic_text_bounds_passed": true,
+  "synthetic_figure_visual_review_passed": true,
+  "new_model_requests": 0,
+  "actual_final_curve_verified": false,
+  "new_model_acceptance": false,
+  "mermaid_8_9_2_bodies_unchanged": true,
+  "scope": "SVG presentation from upstream independently audited statistics; concurrency-order lines, explicit SLO/admission and technical error marks, no invented missing coordinates. Rendering checks do not replace original raw/physical/validator evidence or prove a real final curve."
+}
