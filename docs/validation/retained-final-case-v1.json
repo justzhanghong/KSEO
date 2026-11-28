@@ -1,0 +1,33 @@
+{
+  "kind": "workflow_cpu_and_original_measured_evidence_readonly_validation",
+  "passed": true,
+  "full_cpu_tests": 704,
+  "python_source_sha256": "cca2943edca1cb1a07a2b4d3341c8b0ee1cb289ad4105c5559bc737b038c5b30",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "readme_help_passed": true,
+  "business_contract_example_passed": true,
+  "readonly_original_requests_verified": 80,
+  "service_core_source_files_unchanged": 6,
+  "new_model_requests": 0,
+  "current_final_model_acceptance": false,
+  "retained_point_is_new_deployment_measurement": false,
+  "actual_final_curve_verified": false,
+  "mermaid_8_9_2_bodies_unchanged": true,
+  "scope": "Independent re-read of completed original raw/API/cold-cache/GPU/process evidence and continuation rules; pending new deployment still needs unmeasured cases and complete final validation"
+}

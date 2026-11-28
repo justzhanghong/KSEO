@@ -167,9 +167,35 @@ def api_evidence_files(api_directory):
     return sorted(paths)
 
 
-def audit(registration_path, stop_stage, kind, case_id):
+def retrospective_binding(path, registration_path, task, root, kind, case_id):
+    """新审计合同读取已结束轮次；原任务和原失败结果不作修改。"""
+    review=read(path)
+    assert review['schema']=='serving_final_retrospective_review_v1'
+    assert review['reviewer_source']==asset(__file__)
+    assert review['original_registration']==asset(registration_path)
+    assert review['original_parent_task']==asset(read(registration_path)['task_path'])
+    assert kind==review['case_kind']=='benchmark' and case_id==review['case_id']
+    state=read(checked(review['original_state'],root))
+    assert checked(review['original_state'],root)==root/'state.json'
+    assert state['status'].endswith('_CLEANED') and state['contract_sha256']==digest(task)
+    selected=checked(review['original_selection'],root)
+    assert selected==root/'search_selection.json'
+    original=read(checked(review['original_audit']))
+    assert original['kind']=='measured' and original['role']=='evaluator' and original['passed'] is True
+    assert original['registration']==asset(registration_path) and original['case_kind']==kind and original['case_id']==case_id
+    assert original['identity']['run_id']==state['run_id']
+    assert original['raw_directory']==str(root/kind/case_id/'attempt-1')
+    for name,expected in original['evidence'].items():checked(dict(path=str(root/name),sha256=expected),root)
+    return review,original
+
+
+def audit(registration_path, stop_stage, kind, case_id, review_contract=None):
     registration, task, root, source = validate_registration(registration_path)
-    assert Path(__file__).resolve() == checked(registration['auditor_source'])
+    prior=None
+    if review_contract is None:
+        assert Path(__file__).resolve() == checked(registration['auditor_source'])
+    else:
+        review,prior=retrospective_binding(review_contract,registration_path,task,root,kind,case_id)
     assert read(root/'task.json') == task
     sys.path.insert(0, str(source/'src'))
     from kseo.serving_evaluator import audit_case, matches_report
@@ -265,13 +291,21 @@ def audit(registration_path, stop_stage, kind, case_id):
         if (name == 'kseo' or name.startswith('kseo.')) and p:
             p = Path(p).resolve()
             assert p.is_relative_to(source) and manifest['files'].get(str(p.relative_to(source))) == sha(p)
-    return dict(kind='measured', role='evaluator', passed=True, registration=asset(registration_path),
+    result=dict(kind='measured', role='evaluator', passed=True, registration=asset(registration_path),
                 identity=identity, runtime=runtime, case_kind=kind, case_id=case_id, case=case,
                 raw_directory=str(raw_dir), statistics=statistics, summary=summary, physical=physical,
                 cache_start=cold, api_passed=True, api_scope='full', evidence=evidence,
                 task_file_sha256=sha(registration['task_path']), auditor_source_sha256=sha(__file__),
                 source_sha256=task['inputs']['source_sha256'], final_model_acceptance=False,
                 scope='One current final-deployment performance or 1200-sample case; production and complete workflow acceptance remain separate')
+    if prior is not None:
+        for key in ('identity','runtime','case_kind','case_id','case','raw_directory','statistics','summary',
+                    'physical','cache_start','api_passed','api_scope','evidence','task_file_sha256','source_sha256'):
+            assert result[key]==prior[key],'Retrospective raw/physical audit differs from its frozen original: '+key
+        result.update(retrospective_review=True,review_contract=asset(review_contract),
+                      original_case_audit=review['original_audit'],original_registered_auditor=registration['auditor_source'],
+                      scope='Read-only independent review of an originally completed case; original version/GPU retained, not a new deployment measurement or original workflow completion')
+    return result
 
 
 def main():
@@ -281,9 +315,10 @@ def main():
     parser.add_argument('--kind', choices=('benchmark', 'stability'), required=True)
     parser.add_argument('--case', required=True)
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--review-contract',type=Path,help='只读复核已结束轮次的显式冻结合同；不重新发送推理请求')
     args = parser.parse_args()
     assert not args.out.exists()
-    result = audit(args.registration, args.stop_stage, args.kind, args.case)
+    result = audit(args.registration, args.stop_stage, args.kind, args.case,args.review_contract)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n')
     print(json.dumps(dict(passed=True, case=args.case, requests=result['statistics']['terminal'])), flush=True)

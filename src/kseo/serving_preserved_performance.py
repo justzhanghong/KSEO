@@ -25,7 +25,10 @@ def benchmark_scope(task, data):
     selected = scope.get('fresh_case_ids', [])
     if (not selected or len(selected) != len(set(selected)) or not set(selected) <= set(legal)):
         raise KSEOError('代表性复验case必须唯一、合法且属于完整设计')
-    coverage = {(legal[c]['body_tokens'], legal[c]['shared_prefix_ratio']) for c in selected}
+    from .serving_retained_final import retained_cases
+    retained=retained_cases(task,scope,legal)
+    if set(selected)&set(retained):raise KSEOError('已保留的有效case不得再次列入新测量')
+    coverage = {(legal[c]['body_tokens'], legal[c]['shared_prefix_ratio']) for c in [*selected,*retained]}
     if not {(length, ratio) for length in (65536, 131072) for ratio in (0, .8, .95)} <= coverage:
         raise KSEOError('最终代表性复验必须覆盖64K/128K及0%/80%/95%前缀')
     bundle = read_json(checked(scope['historical_bundle']))
@@ -42,7 +45,7 @@ def benchmark_scope(task, data):
     return selected, scope
 
 
-def audit_preserved_matrix(task, data):
+def audit_preserved_matrix(task, data, review_directory=None):
     """从旧HTTP/usage/metrics重新计算，保留每行真实版本及GPU分母。"""
     selected, scope = benchmark_scope(task, data)
     if scope is None:
@@ -82,11 +85,14 @@ def audit_preserved_matrix(task, data):
         rows.append(dict(case_id=cid, original_run_id=record['run_id'], original_inputs=record['inputs'],
                          original_gpu_count=record['gpu_count'], raw_sha256=record['raw_sha256'],
                          summary_sha256=record['summary_sha256'], statistics=fresh))
+    from .serving_retained_final import audit_retained_cases
+    retained=audit_retained_cases(task,scope,legal,review_directory)
     return dict(kind='preserved_measured', role='evaluator', passed=True,
                 scope_sha256=task['assets'][task['final_benchmark_scope_asset']]['sha256'],
                 historical_bundle_sha256=scope['historical_bundle']['sha256'],
                 historical_cases=len(rows), historical_requests=sum(row['statistics']['terminal'] for row in rows),
-                fresh_case_ids=selected, historical_rows=rows,
+                fresh_case_ids=selected, historical_rows=rows, retained_final_rows=retained,
+                representative_case_ids=[*selected,*[row['case_id'] for row in retained]],
                 current_model_performance_accepted=False, inference_requests_in_this_step=0,
                 scope='旧完整矩阵保持各行原版本及GPU数；新最终部署的代表性复验另测，不混算当前吞吐或容量')
 
@@ -102,7 +108,7 @@ def main():
     data_path = Path(task['dataset_manifest'])
     if file_digest(data_path) != task['inputs']['workload_sha256']:
         raise KSEOError('完整数据设计摘要不符')
-    result = audit_preserved_matrix(task, read_json(data_path))
+    result = audit_preserved_matrix(task, read_json(data_path), args.out.parent/'retained-reviews')
     write_json(args.out, result)
     print(json.dumps(dict(passed=True, historical_cases=result['historical_cases'],
                          fresh_cases=len(result['fresh_case_ids']), inference_requests=0)), flush=True)

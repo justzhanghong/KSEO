@@ -4,6 +4,7 @@ import argparse
 import base64
 import hashlib
 import json
+import importlib.util
 import os
 import subprocess
 import sys
@@ -11,7 +12,17 @@ import time
 import uuid
 import urllib.request
 
-import serving_final_evidence as evidence
+def load_sibling_evidence():
+    """每份冻结协议绑定同目录审计器，避免旧轮次模块缓存串入。"""
+    path=Path(__file__).resolve().with_name('serving_final_evidence.py')
+    name='_serving_final_evidence_'+hashlib.sha256(str(path).encode()).hexdigest()[:16]
+    spec=importlib.util.spec_from_file_location(name,path)
+    assert spec is not None and spec.loader is not None
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    return module
+
+
+evidence=load_sibling_evidence()
 
 
 def write(path, value):

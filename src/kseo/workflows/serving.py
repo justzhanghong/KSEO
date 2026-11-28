@@ -288,7 +288,7 @@ class ServingRunner(Runner):
         current_benchmarks,_=benchmark_scope(self.config,data)
         if self.config.get('final_benchmark_scope_asset'):
             from ..serving_preserved_performance import audit_preserved_matrix
-            historical=audit_preserved_matrix(self.config,data)
+            historical=audit_preserved_matrix(self.config,data,self.root/'steps/retained-performance-rechecks')
             saved=self.state.get('preserved_performance',{})
             checks.append(dict(name='preserved_historical_matrix_raw_recomputation',passed=historical==saved.get('audit'),details=historical))
         for kind in ('benchmark','stability'):
@@ -528,4 +528,6 @@ class ServingRunner(Runner):
         self.state['preserved_performance']=dict(audit=audited,directory=str(directory.relative_to(self.root)),
                                                  audit_sha256=file_digest(directory/'audit.json'))
         self.save();self.event('historical_performance_verified',cases=audited['historical_cases'],
-                              current_case_ids=audited['fresh_case_ids'],result_sha256=file_digest(directory/'audit.json'))
+                              current_case_ids=audited['fresh_case_ids'],
+                              retained_final_case_ids=[r['case_id'] for r in audited.get('retained_final_rows',[])],
+                              result_sha256=file_digest(directory/'audit.json'))

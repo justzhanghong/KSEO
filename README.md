@@ -197,3 +197,5 @@ API与真实Claude缓存复用按[实际缓存引擎拓扑](docs/cache-engine-fu
 标准C21持续负载增加了[原HTTP/SSE与进程窗口独立审计](docs/standard-load-audit.md)：保留实际HTTP调用截止时刻，明确有限pool的复用策略，独立区分执行完成、业务SLO和完整资源证明。指定用户的Claude采集／审计入口从自身冻结包加载KSEO，避免用户切换清除PYTHONPATH后导入失败；仍须实际完成五类任务。
 
 标准C21 case可接入[独立复算与三格式发布确认](docs/standard-report-confirmation.md)：原件再次核验、原列与可见数值校对后才继续，报告恢复保留原模型测试结果。
+
+报告或控制流程中断后，可按[有效代表case续接](docs/retained-final-cases.md)保留已完成的同配置点并独立重读全部原件，只补未完成case；原版本和GPU分母保留，不合并不同部署的容量。
