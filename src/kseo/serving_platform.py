@@ -143,6 +143,9 @@ class Platform:
         return all(self.health(url) for url in backend.get('health_urls',[backend['health_url']]))
 
     def preflight(self):
+        if self.config.get('benchmark_cache_start'):
+            from .serving_cache_start import frozen_parent_group
+            frozen_parent_group(self.config, self.task)
         validate_acceptance_targets(self.config,read_json(Path(self.config['api_acceptance_config'])),expected_input_scope=self.task.get('execution_phase','full'))
         actual=self.client.assert_owned(self.allocation)
         if actual['status']!=2:raise KSEOError('AIHub allocation is not running')

@@ -128,17 +128,17 @@ class BoundPoint:
         started_wall, started_mono = time.time(), time.monotonic()
         key = platform.queue('agentx-process-'+uuid.uuid4().hex, argv, platform.config['backend']['env'])
         result = platform.wait_json(key, timeout=180)
+        assert result['exit_code'] == 0 and result.get('owned_group_released') is True and result.get('root_exit_code') == 0
+        from kseo.serving_agentx_auditor import inspect_process_probe
+        inspect_process_probe(read(out), status, [key.split(':',1)[-1] for key in self.runtime['gpu_uuids']])
+        pointer = asset(out)
         receipt = dict(schema='agentx_backend_probe_capture_v1',side=side,case_id=self.case_id,
                        parent_process=self.parent,model_command=deployment['model_command'],
-                       probe=asset(out) if out.exists() else None,worker_terminal=result,
+                       probe=pointer,worker_terminal=result,
                        started_wall=started_wall,finished_wall=time.time(),
                        started_monotonic=started_mono,finished_monotonic=time.monotonic())
         write(self.directory/('backend-probe-'+side+'.json'),receipt)
-        assert result['exit_code'] == 0 and result.get('owned_group_released') is True and result.get('root_exit_code') == 0
-        # Recompute raw process ownership independently before proceeding.
-        from kseo.serving_agentx_auditor import inspect_process_probe
-        inspect_process_probe(read(out), status, [key.split(':',1)[-1] for key in self.runtime['gpu_uuids']])
-        return asset(out)
+        return pointer
 
     def clock(self, platform, side):
         policy = read(checked(self.binding['point_assets']['audit_policy']))

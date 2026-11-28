@@ -57,6 +57,15 @@ def group_policy(config):
     return path, group, policy
 
 
+def frozen_parent_group(config, task):
+    """Validate cold-start parent metadata before any model or remote action."""
+    path, group, policy = group_policy(config)
+    frozen = [a for a in task['assets'].values() if Path(a['path']).resolve() == path.resolve()]
+    if len(frozen) != 1 or file_digest(path) != frozen[0]['sha256']:
+        raise KSEOError('冷启动后端组必须在父任务中独立冻结')
+    return path, group, policy
+
+
 def process_snapshot(record):
     root = Path('/proc') / str(record['pid'])
     stat = (root / 'stat').read_bytes()
@@ -126,10 +135,7 @@ def held_gateway(platform, directory, deployment, policy):
 def restart_point(platform, case_id):
     if not case_id or Path(case_id).name != case_id:
         raise KSEOError('逐点冷启动缺少安全case ID')
-    path, group, policy = group_policy(platform.config)
-    frozen = [a for a in platform.task['assets'].values() if a['path'] == str(path)]
-    if len(frozen) != 1 or file_digest(path) != frozen[0]['sha256']:
-        raise KSEOError('冷启动后端组必须在父任务中独立冻结')
+    path, group, policy = frozen_parent_group(platform.config, platform.task)
     active = [d for d in platform.state['deployments'] if not d.get('stopped')]
     if len(active) != 1:
         raise KSEOError('逐点冷启动需要唯一自有部署')
@@ -189,7 +195,7 @@ def restart_point(platform, case_id):
     manifest = dict(schema='owned_volatile_backend_restart_v1', case_id=case_id, epoch=epoch,
         runtime=deployment['runtime'], previous_model_command=old, model_command=new,
         previous_process=dict(pid=previous['pid'], start_ticks=previous['start_ticks']),
-        policy=policy, group_sha256=frozen[0]['sha256'],
+        policy=policy, group_sha256=policy['group_sha256'],
         frontend_processes=deployment['local_processes'], native_metrics=native,
         files={p.name: file_digest(p) for p in directory.iterdir() if p.is_file()})
     write_json(directory / 'manifest.json', manifest)

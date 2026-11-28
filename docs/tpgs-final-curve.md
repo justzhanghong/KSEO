@@ -42,3 +42,5 @@ PYTHONPATH=src python3 -m kseo.serving_curve --input "$TASK_ROOT/contracts/curve
 源归档与Qwen显式ID配方已完成全部98827请求的独立CPU核验；下述DAG冻结了整条轨迹的原生预算选择。源out记录值作为合成目标输出预算，源API原始max_tokens未知，不据此声称原业务生成参数复现。
 
 完整[DAG与整条轨迹选择政策](../data/final-curve-agent-dag-v1/README.md)及[点采集入口／外部独立证明步骤](agentx-curve-execution.md)已提供。CPU数据和调度证明不等于实机点通过，不能手动将measurement_verified置true；[正式点独立Validator](agentx-point-auditor.md)入口已提供；完整实机物理绑定与连续控制链仍待验证。
+
+逐点控制回调须在worker实际成功、输出文件已读取且原生进程身份独立核验后，写入非空文件指针；仅凭exists检查不能签发成功回执。冷启动后端组在父任务中只登记一次，预检先核对路径唯一性与SHA256，再执行远程模型验证或启动；重复别名和错误hash均拒绝。控制或报告失败时保留已完成原件，经显式独立复核后只补未完成并发，不重复有效点。
