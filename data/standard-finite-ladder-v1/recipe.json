@@ -1,0 +1,56 @@
+{
+  "kind": "synthetic_standard_finite_cohort_recipe_not_measurement",
+  "source": "../day0-standard-100000-768-v1/requests.jsonl.gz",
+  "source_sha256": "04cf482e55a490d79b366f1bcf3c5b300bb10f222b43f9b1f677e4f89fb4af2f",
+  "source_rows": 1008,
+  "prior_actual_standard_used_indices": [
+    0,
+    209
+  ],
+  "selected_indices": [
+    256,
+    545
+  ],
+  "indices_zero_based": true,
+  "input_tokens": 100000,
+  "original_output_budget": 768,
+  "thinking": "enabled; original payload unchanged",
+  "cases": [
+    {
+      "id": "finite-i100000-o768-c1",
+      "concurrency": 1,
+      "requests": 10,
+      "source_start": 256,
+      "sha256": "82a5b1d4be03e782a0f1291c940c2f85f9cb6599176faf3d3518f1682de27880"
+    },
+    {
+      "id": "finite-i100000-o768-c4",
+      "concurrency": 4,
+      "requests": 40,
+      "source_start": 266,
+      "sha256": "9c58f5a4b99fbc08f7aaa122a48acd95c8b9889c83296a7791829750a8ecca8f"
+    },
+    {
+      "id": "finite-i100000-o768-c8",
+      "concurrency": 8,
+      "requests": 80,
+      "source_start": 306,
+      "sha256": "b172fcb49d0b127d924ed511f9669d5acd3b08a679af7f2088655591f65241d7"
+    },
+    {
+      "id": "finite-i100000-o768-c16",
+      "concurrency": 16,
+      "requests": 160,
+      "source_start": 386,
+      "sha256": "688faa281b11dff96a9c7c79736316ce7488b42ae6d6b2dacf087818d3d4c6b7"
+    }
+  ],
+  "actually_measured_current_Day0_cases": [
+    "finite-i100000-o768-c1",
+    "finite-i100000-o768-c4"
+  ],
+  "higher_cases_prepared_not_executed": true,
+  "payload_rebuild": "Select source_start..source_start+requests-1; keep original payload byte values and digest; change only external transport/source bookkeeping IDs; record original_payload_sha256,source_index,source_profile.session and offset0.",
+  "requires_current_parent_API_and_physical_scope": true,
+  "does_not_inherit_another_deployment_acceptance": true
+}

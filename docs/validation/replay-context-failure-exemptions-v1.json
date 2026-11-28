@@ -1,0 +1,20 @@
+{
+  "kind": "cpu_and_original_replay_readonly_presentation_qualification",
+  "full_cpu_tests": 507,
+  "python_source_sha256": "aba0b3d9e7a7a896b5b2cc2344a16072aea91ae64f942428468aec5c9ceb245b",
+  "focused_context_report_tests": 8,
+  "real_original_workflow": "day0",
+  "real_original_gpu_count": 4,
+  "real_original_replay_attempts": 627,
+  "real_original_success": 437,
+  "verified_context_exemptions": 59,
+  "other_failures_including429": 131,
+  "original_files_checked": 803,
+  "original_bytes_checked": 4903591588,
+  "all_original_raw_bytes_unchanged": true,
+  "original_latency_cache_throughput_unchanged": true,
+  "report_consumer_sha256": "c2c9c7e15465429685510327879948a3ee25e9eec1f62788fc08484f92eda4f6",
+  "new_model_requests": 0,
+  "actual_new_best_replay_verified": false,
+  "scope": "Typed original-budget context refusals are neither successes nor failures; ordinary400 and other errors are never silently exempted. Existing measured values and source identities remain unchanged; no business or production acceptance is granted."
+}

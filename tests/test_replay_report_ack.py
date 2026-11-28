@@ -1,6 +1,6 @@
 """CPU report artifact fixtures only; no model/GPU/PDF visual validation credit."""
 from pathlib import Path
-import copy,html,json,tempfile,unittest,sys
+import base64,copy,hashlib,html,json,tempfile,unittest,sys
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'examples/adapters'))
 import serving_replay_report as report
 
@@ -13,10 +13,11 @@ def fixture(root):
  for n in range(102):
   rows.append(dict(id='CPU-'+str(n),identity=identity,input_tokens=9000,output_tokens=256,cache_read_tokens=1000,status='success',ttft_seconds=2.,e2e_seconds=5.,start_seconds=float(n),end_seconds=n+5.))
  rows.append(dict(id='CPU-late',identity=identity,input_tokens=100000,output_tokens=768,cache_read_tokens=0,status='success',ttft_seconds=3.,e2e_seconds=900.,start_seconds=10500.,end_seconds=11400.))
- rows.append(dict(id='CPU-rejected',identity=identity,input_tokens=262145,status='context_rejected'))
+ error=json.dumps(dict(type='error',error=dict(type='invalid_request_error',code='context_length_exceeded',message='original context budget exceeded'))).encode()
+ rows.append(dict(id='CPU-rejected',identity=identity,input_tokens=262145,output_budget=1,tokenizer_verified=True,http_status=400,http_error_content_type='application/json',http_error_body_base64=base64.b64encode(error).decode(),http_error_body_sha256=hashlib.sha256(error).hexdigest(),status='context_rejected'))
  canonical.write_text(''.join(json.dumps(r)+'\n' for r in rows));audit=root/'audit.json';write(audit,dict(kind='CPU_SYNTHETIC_FIXTURE'))
- stats=dict(counts=dict(success=103,context_rejected=1),success_rate_all=103/104,success_rate=1.,worst_hour_success_rate=None,hourly_requests=[dict(hour=0,total=102,denominator=102,success=102,success_rate=1.),dict(hour=2,total=2,denominator=1,success=1,success_rate=1.)])
- point=dict(case_id='replay-c52-3h',audit=report.asset(audit),audit_sha256=report.sha(audit),identity=identity,statistics=stats,schedule=dict(planned=46848,attempted=104,unsent=46744,load_window_seconds=10800,drained_seconds=11400.,peak_inflight=52,coverage_complete=False),native_accounting=dict(complete=True),resource_observation=dict(complete=False,oom=0,process_restarts=None,hangs=None,leaks=None),verdict='证据不足',canonical_requests=report.asset(canonical),report_columns=report.asset(columns),source_cutoff_utc='CPU_FROZEN_CUTOFF')
+ stats=dict(expected_context_rejections=1,counts=dict(success=103,context_rejected=1),success_rate_all=103/104,success_rate=1.,worst_hour_success_rate=None,hourly_requests=[dict(hour=0,total=102,denominator=102,success=102,success_rate=1.),dict(hour=2,total=2,denominator=1,success=1,success_rate=1.)])
+ point=dict(native_context_tokens=262144,case_id='replay-c52-3h',audit=report.asset(audit),audit_sha256=report.sha(audit),identity=identity,statistics=stats,schedule=dict(planned=46848,attempted=104,unsent=46744,load_window_seconds=10800,drained_seconds=11400.,peak_inflight=52,coverage_complete=False),native_accounting=dict(complete=True),resource_observation=dict(complete=False,oom=0,process_restarts=None,hangs=None,leaks=None),verdict='证据不足',canonical_requests=report.asset(canonical),report_columns=report.asset(columns),source_cutoff_utc='CPU_FROZEN_CUTOFF')
  return point
 
 def artifacts(root,point):
@@ -42,6 +43,30 @@ class ReplayReportTests(unittest.TestCase):
    data,files=artifacts(root,point);value=dict(status='INDEPENDENTLY_VERIFIED',points=[point]);ack=root/'ack.json'
    report.acknowledge(value,data,files,ack);self.assertEqual(report.read(ack)['schema'],'replay_business_report_ack_v1')
    summary=report.expected_tables(point)[0]['rows'];self.assertEqual(dict(summary)['最差小时成功率（%）'],None);self.assertEqual(dict(summary)['进程重启'],None)
+
+ def test_verified_context_refusal_is_neither_success_nor_failure(self):
+  with tempfile.TemporaryDirectory() as t:
+   point=fixture(Path(t));table=report.speed_tables(point)[2]['rows'][0]
+   self.assertEqual(table[2:6],[104,103,102,0])
+   self.assertEqual(dict(report.expected_tables(point)[0]['rows'])['已证实超限拒绝（不计失败）'],1)
+
+ def test_capacity429_remains_failure_alongside_exempt_context_refusal(self):
+  with tempfile.TemporaryDirectory() as t:
+   point=fixture(Path(t));path=Path(point['canonical_requests']['path']);rows=[json.loads(x) for x in path.read_text().splitlines()]
+   rows.append(dict(id='CPU-429',identity=point['identity'],input_tokens=9000,status='http_429'))
+   path.write_text(''.join(json.dumps(x)+'\n' for x in rows));point['canonical_requests']=report.asset(path);point['schedule']['attempted']=105
+   self.assertEqual(report.speed_tables(point)[2]['rows'][0][2:6],[105,103,102,1])
+
+ def test_untyped_ordinary400_or_changed_budget_never_receives_context_exemption(self):
+  for change in ('body','budget','tokenizer','context'):
+   with self.subTest(change=change),tempfile.TemporaryDirectory() as t:
+    point=fixture(Path(t));path=Path(point['canonical_requests']['path']);rows=[json.loads(x) for x in path.read_text().splitlines()];row=rows[-1]
+    if change=='body':row['http_error_body_base64']=base64.b64encode(b'{}').decode()
+    elif change=='budget':row['input_tokens']=10
+    elif change=='tokenizer':row['tokenizer_verified']=False
+    else:point['native_context_tokens']=None
+    path.write_text(''.join(json.dumps(x)+'\n' for x in rows));point['canonical_requests']=report.asset(path)
+    with self.assertRaises(AssertionError):report.speed_tables(point)
 
  def test_visible_value_or_approved_header_cannot_be_changed(self):
   for mutation in ('number','column','html'):

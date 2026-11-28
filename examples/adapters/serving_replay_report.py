@@ -2,6 +2,7 @@
 from pathlib import Path
 import argparse,hashlib,json,math,os,subprocess,sys,uuid
 from html.parser import HTMLParser
+from kseo.serving_business import context_error_body_verified
 
 def read(p):return json.loads(Path(p).read_text())
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
@@ -74,7 +75,7 @@ def snapshot(registration_path,audit_directory):
  assert read(process_record)['actual_returncode']==0
  fresh=read(receipt);verify_closed(original,fresh,original_path.parent,folder,stage/'raw-run')
  source=read(checked(config['files']['source_manifest']))
- point=dict(case_id='replay-c52-3h',audit=asset(original_path),audit_sha256=key,report_independent_audit=asset(receipt),registration=asset(p),identity=identity,
+ point=dict(native_context_tokens=read(checked(config['files']['business_contract']))['standard']['context_tokens'],case_id='replay-c52-3h',audit=asset(original_path),audit_sha256=key,report_independent_audit=asset(receipt),registration=asset(p),identity=identity,
             statistics=original['independent_statistics'],schedule=original['schedule'],native_accounting=original['native_accounting'],resource_observation=original['resource_observation'],verdict=original['replay_verdict'],canonical_requests=asset(original_path.parent/'requests.jsonl'),report_columns=v['report_columns'],source_cutoff_utc=source['source_cutoff_utc'],data_requests=original['schedule']['planned'])
  return dict(status='INDEPENDENTLY_VERIFIED',points=[point],model_requests_sent=0)
 
@@ -84,9 +85,21 @@ def distribution(values):
  def q(p):x=(len(a)-1)*p;lo=math.floor(x);hi=math.ceil(x);return a[lo]+(a[hi]-a[lo])*(x-lo)
  return dict(mean=math.fsum(a)/len(a),p50=q(.5),p90=q(.9),p99=q(.99))
 
-def speed_tables(point):
+def exempt_context_rejection(row,context):
+ return (row.get('status')=='context_rejected' and type(context) is int and context>0
+  and type(row.get('input_tokens')) is int and row['input_tokens']>0 and row.get('tokenizer_verified') is True
+  and type(row.get('output_budget')) is int and row['output_budget']>0
+  and row['input_tokens']+row['output_budget']>context and context_error_body_verified(row))
+
+def canonical_rows(point):
  rows=[json.loads(line) for line in checked(point['canonical_requests']).read_text().splitlines() if line.strip()]
  assert len(rows)==point['schedule']['attempted'] and len({r['id'] for r in rows})==len(rows) and all(r['identity']==point['identity'] for r in rows)
+ context=point['native_context_tokens'];assert type(context) is int and context>0
+ assert sum(exempt_context_rejection(row,context) for row in rows)==point['statistics']['expected_context_rejections'],'Only byte-verified original-budget context refusals may be exempted'
+ return rows
+
+def speed_tables(point):
+ rows=canonical_rows(point)
  headers=read(checked(point['report_columns']))['headers'];assert [len(h) for h in headers]==[9,8,10]
  buckets=[[],[],[],[],[],[]];edges=(8192,32768,65536,131072,262144)
  for row in rows:
@@ -102,13 +115,14 @@ def speed_tables(point):
   columns[0].append([label,52,tt['mean'],tt['p90'] if quant else None,tp['mean'],tp['p90'] if quant else None,ee['mean'],ee['p90'] if quant else None,mean_sla])
   columns[1].append([label,52,tt['p50'] if quant else None,tt['p99'] if quant else None,tp['p50'] if quant else None,tp['p99'] if quant else None,ee['p50'] if quant else None,ee['p99'] if quant else None])
   inputs=sum(r['input_tokens'] for r in good);cache=sum(r['cache_read_tokens'] for r in good);out=sum(r['output_tokens'] for r in done);total=out+sum(r['input_tokens'] for r in done)
-  columns[2].append([label,52,len(group),len(good),sum(r['output_tokens']==256 for r in good),len(group)-len(good),f'{100*cache/inputs:.2f}%' if inputs else None,out/window,total/window,total/window/gpus])
+  columns[2].append([label,52,len(group),len(good),sum(r['output_tokens']==256 for r in good),len(group)-len(good)-sum(exempt_context_rejection(row,point['native_context_tokens']) for row in group),f'{100*cache/inputs:.2f}%' if inputs else None,out/window,total/window,total/window/gpus])
  return [dict(headers=h,rows=r) for h,r in zip(headers,columns)]
 
 def case_anchor(point):return 'replay-c52-3h；证据编号 '+point['audit_sha256'][:16]+'。'
 def expected_tables(point):
  s=point['statistics'];q=point['schedule'];r=point['resource_observation'];percentage=lambda v:None if v is None else 100*v
- summary=[['回放结论',point['verdict']],['冻结源截点（UTC）',point['source_cutoff_utc']],['计划／实际发送／未发送','／'.join(str(q[k]) for k in ('planned','attempted','unsent'))],['成功请求',s['counts'].get('success',0) if s else 0],['全部发送成功率（%）',percentage(s['success_rate_all']) if s else None],['可验收分母成功率（%）',percentage(s['success_rate']) if s else None],['最差小时成功率（%）',percentage(s['worst_hour_success_rate']) if s else None],['负载窗口（s）',q['load_window_seconds']],['含在途排空时长（s）',q['drained_seconds']],['实际峰值并发',q['peak_inflight']],['发送覆盖完整源计划','是' if q['coverage_complete'] else '否'],['原生计数一致','是' if point['native_accounting']['complete'] else '否'],['资源原件完整','是' if r['complete'] else '否'],*[['OOM' if k=='oom' else '进程重启' if k=='process_restarts' else '卡死' if k=='hangs' else '请求资源泄漏',r.get(k)] for k in ('oom','process_restarts','hangs','leaks')]]
+ canonical_rows(point)
+ summary=[['已证实超限拒绝（不计失败）',s['expected_context_rejections']],['回放结论',point['verdict']],['冻结源截点（UTC）',point['source_cutoff_utc']],['计划／实际发送／未发送','／'.join(str(q[k]) for k in ('planned','attempted','unsent'))],['成功请求',s['counts'].get('success',0) if s else 0],['全部发送成功率（%）',percentage(s['success_rate_all']) if s else None],['可验收分母成功率（%）',percentage(s['success_rate']) if s else None],['最差小时成功率（%）',percentage(s['worst_hour_success_rate']) if s else None],['负载窗口（s）',q['load_window_seconds']],['含在途排空时长（s）',q['drained_seconds']],['实际峰值并发',q['peak_inflight']],['发送覆盖完整源计划','是' if q['coverage_complete'] else '否'],['原生计数一致','是' if point['native_accounting']['complete'] else '否'],['资源原件完整','是' if r['complete'] else '否'],*[['OOM' if k=='oom' else '进程重启' if k=='process_restarts' else '卡死' if k=='hangs' else '请求资源泄漏',r.get(k)] for k in ('oom','process_restarts','hangs','leaks')]]
  hourly=[[h['hour'],h['total'],h['denominator'],h['success'],percentage(h['success_rate'])] for h in s['hourly_requests']] if s else []
  return [dict(headers=['回放项目','实测结果'],rows=summary),dict(headers=['小时','全部请求','可验收分母','成功','成功率（%）'],rows=hourly),*speed_tables(point)]
 
@@ -148,7 +162,7 @@ def acknowledge(value,report_data,files,path):
  point=value['points'][0];assert checked(point['audit']) and point['audit']['sha256']==point['audit_sha256']
  for a in [report_data,*files.values()]:checked(a)
  published=read(checked(report_data))['business_current_replay_evidence']
- for key in ('audit_sha256','identity','statistics','schedule','native_accounting','resource_observation','verdict','canonical_requests','report_columns'):assert published[key]==point[key],'Published replay proof differs from independent snapshot'
+ for key in ('audit_sha256','identity','native_context_tokens','statistics','schedule','native_accounting','resource_observation','verdict','canonical_requests','report_columns'):assert published[key]==point[key],'Published replay proof differs from independent snapshot'
  assert checked(files['pdf']).read_bytes().startswith(b'%PDF-')
  verify_visible_tables(point,checked(files['md']).read_text(),checked(files['html']).read_text())
  receipt=dict(schema='replay_business_report_ack_v1',audit=point['audit'],report_data=report_data,files=files,scope='Coherent current artifacts and visible tables; complete PDF visual QA remains separate')
@@ -157,7 +171,7 @@ def acknowledge(value,report_data,files,path):
   old=read(path);assert old['schema']==receipt['schema'] and old['audit']==point['audit'] and set(old['files'])=={'md','html','pdf'}
   for a in [old['report_data'],*old['files'].values()]:checked(a)
   prior=read(checked(old['report_data']))['business_current_replay_evidence']
-  for key in ('audit_sha256','identity','statistics','schedule','native_accounting','resource_observation','verdict','canonical_requests','report_columns'):assert prior[key]==point[key]
+  for key in ('audit_sha256','identity','native_context_tokens','statistics','schedule','native_accounting','resource_observation','verdict','canonical_requests','report_columns'):assert prior[key]==point[key]
   assert checked(old['files']['pdf']).read_bytes().startswith(b'%PDF-')
   verify_visible_tables(point,checked(old['files']['md']).read_text(),checked(old['files']['html']).read_text())
   return old
