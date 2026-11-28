@@ -6,6 +6,7 @@ import email.utils
 import hashlib
 import json
 import math
+import os
 import sys
 
 
@@ -149,6 +150,23 @@ def audit_observers(start, stop, before, after, rows, root, runtime, phase, prof
                 controller_start=start_time, controller_stop=stop_time)
 
 
+def api_evidence_files(api_directory):
+    """完整协议证据清单；仅排除真实客户端的私有配置和临时目录。"""
+    root=Path(api_directory).resolve()
+    def failed(error):
+        raise AssertionError('无法枚举API协议证据: '+str(error)) from error
+    paths=[]
+    for folder,dirs,files in os.walk(root,topdown=True,onerror=failed,followlinks=False):
+        base=Path(folder);parts=base.relative_to(root).parts
+        if len(parts)==3 and parts[0]=='clients':
+            dirs[:]=[name for name in dirs if name not in ('config','tmp')]
+        for name in dirs+files:
+            path=base/name
+            if path.is_symlink():raise AssertionError('API协议证据不能含符号链接')
+        paths.extend(base/name for name in files)
+    return sorted(paths)
+
+
 def audit(registration_path, stop_stage, kind, case_id):
     registration, task, root, source = validate_registration(registration_path)
     assert Path(__file__).resolve() == checked(registration['auditor_source'])
@@ -239,7 +257,8 @@ def audit(registration_path, stop_stage, kind, case_id):
     # Its process.json and reporting/* are not yet terminal measurement inputs.
     folders = [raw_dir, root/'steps/api', start.parent, stop, stop_stage/'physical']
     if cold_parent: folders.append(cold_parent)
-    evidence = {str(p.relative_to(root)): sha(p) for folder in folders for p in folder.rglob('*') if p.is_file()}
+    evidence = {str(p.relative_to(root)): sha(p) for folder in folders
+                for p in (api_evidence_files(folder) if folder == root/'steps/api' else sorted(folder.rglob('*'))) if p.is_file()}
     manifest = read(checked(registration['source_manifest']))
     for name, module in list(sys.modules.items()):
         p = getattr(module, '__file__', None)

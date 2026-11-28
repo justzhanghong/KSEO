@@ -411,3 +411,17 @@ class CaptureFailureTests(unittest.TestCase):
 
 
 if __name__ == '__main__': unittest.main()
+
+class FinalInventoryTests(unittest.TestCase):
+    def test_private_inventory_excludes_only_client_settings_and_scratch(self):
+        from kseo.serving_replay_load import api_evidence_files
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            for name in ['clients/text/actual/config/.claude.json','clients/text/actual/tmp/scratch',
+                         'clients/text/actual/wire-response.bin','api_raw/response.bin','config/response.bin']:
+                p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text('CPU fixture')
+            actual=[str(p.relative_to(root)) for p in e.api_evidence_files(root)]
+            self.assertEqual(actual,['api_raw/response.bin','clients/text/actual/wire-response.bin','config/response.bin'])
+            self.assertEqual(e.api_evidence_files(root),api_evidence_files(root))
+            (root/'external').symlink_to(root/'api_raw',target_is_directory=True)
+            with self.assertRaises(AssertionError):e.api_evidence_files(root)

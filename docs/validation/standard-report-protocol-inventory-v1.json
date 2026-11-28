@@ -1,0 +1,39 @@
+{
+  "kind": "workflow_cpu_protocol_artifact_validation",
+  "passed": true,
+  "full_cpu_tests": 695,
+  "python_source_sha256": "5bbd490ef403671c734ff51ac386de92b2e54319d91eca9a4bbe1e437ccfb4e4",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "readme_help_passed": true,
+  "business_contract_example_passed": true,
+  "inventory_policy": "exclude_only_client_case_phase_private_config_tmp",
+  "real_wire_missing_changed_or_symlink_rejected": true,
+  "three_format_ack_validates_visible_columns_and_values": true,
+  "mermaid_8_9_2_bodies_unchanged": true,
+  "actual_new_model_requests": 0,
+  "actual_final_curve_verified": false,
+  "scope": "CPU protocol and report tests only; existing model measurements retain original evidence and version",
+  "full_cpu_python_source_sha256": "5bbd490ef403671c734ff51ac386de92b2e54319d91eca9a4bbe1e437ccfb4e4",
+  "publication_python_source_sha256": "1b8859cc8fc1672b2740a314b5edf1ed3d9a8801cee1de6e25971d4882b2b281",
+  "post_suite_format_only_change": {
+    "file": "tests/test_final_reporting.py",
+    "ast_unchanged": true,
+    "only_change": "Remove one trailing blank line at EOF to pass git diff --check"
+  }
+}

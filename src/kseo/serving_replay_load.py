@@ -39,6 +39,23 @@ def frozen_files(config):
         if config['files'].get(name,{}).get('sha256')!=file_digest(path):raise KSEOError('实际执行源码与冻结身份不符: '+name)
 
 
+def api_evidence_files(api_directory):
+    """完整协议证据清单；仅排除真实客户端的私有配置和临时目录。"""
+    root=Path(api_directory).resolve()
+    def failed(error):
+        raise KSEOError('无法枚举API协议证据: '+str(error)) from error
+    paths=[]
+    for folder,dirs,files in os.walk(root,topdown=True,onerror=failed,followlinks=False):
+        base=Path(folder);parts=base.relative_to(root).parts
+        if len(parts)==3 and parts[0]=='clients':
+            dirs[:]=[name for name in dirs if name not in ('config','tmp')]
+        for name in dirs+files:
+            path=base/name
+            if path.is_symlink():raise KSEOError('API协议证据不能含符号链接')
+        paths.extend(base/name for name in files)
+    return sorted(paths)
+
+
 def parent_binding(config,identity):
     """独立父状态与当前API/进程共同绑定；不从READY字符串推断存活。"""
     files=config['files'];task=read_json(Path(files['parent_task']['path']));snapshot=read_json(Path(files['parent_state_snapshot']['path']))
@@ -60,7 +77,7 @@ def parent_binding(config,identity):
     if api_path.resolve()!=api_directory/'result.json' or api.get('kind')!='measured' or api.get('passed') is not True:raise KSEOError('需要同部署真实API原始验收')
     if api['identity'].get('run_id')!=run_id or any(api['identity'].get(k)!=identity[k] for k in ('model_revision','source_sha256','image')):raise KSEOError('API记录来自不同父任务/运行版本')
     evidence=read_json(Path(files['api_evidence_manifest']['path']))['files']
-    actual={str(p.relative_to(api_directory)) for p in api_directory.rglob('*') if p.is_file()}
+    actual={str(p.relative_to(api_directory)) for p in api_evidence_files(api_directory)}
     if set(evidence)!=actual:raise KSEOError('API原始证据覆盖不完整')
     for name,expected in evidence.items():
         path=(api_directory/name).resolve()
