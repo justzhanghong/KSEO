@@ -1,0 +1,143 @@
+{
+  "schema": "native_messages_boundary_recipe_v1",
+  "kind": "synthetic_input_recipe_not_current_model_result",
+  "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "native_context_tokens": 262144,
+  "base_fixture": "src/kseo/data/datasets/long-context-history/prompt-72029-historical.json",
+  "base_fixture_sha256": "331f18783c2d1a0616fcd78c40265e367ba9565ebf911d501d3f419dd9d5de14",
+  "tokenizer_files": {
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "config.json": "d1142a190531baf2bf63bb3c9841b066e051782a354a011bc63deea669f3b3f2",
+    "tokenizer_config.json": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+    "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715"
+  },
+  "material_recipe": {
+    "escape_special_token_markers": [
+      [
+        "<|",
+        "< |"
+      ],
+      [
+        "|>",
+        "| >"
+      ]
+    ],
+    "encode_add_special_tokens": false,
+    "repeat_base_token_ids": true,
+    "material_token_count": "target_input_tokens - 1024",
+    "decode_skip_special_tokens": false,
+    "decode_clean_up_tokenization_spaces": false,
+    "tail": "newline + one space-x + n repetitions of space-x",
+    "space_x_must_encode_to_one_token": true,
+    "source_text_selection": "messages[0].content if string, otherwise join content blocks of type text using newline",
+    "repeat_count": "floor(target_input_tokens / len(base_token_ids)) + 1",
+    "payload_material": "decode((base_token_ids * repeat_count)[:target_input_tokens-1024])"
+  },
+  "converter": "kseo.serving_messages.native_messages_to_chat",
+  "padding_helper": "examples/adapters/serving_prepare_messages_data.py:exact_padding",
+  "padding_oracle": "tokenizer.apply_chat_template(native_messages_to_chat(payload).messages, tokenize=True, add_generation_prompt=True, **chat_template_kwargs)",
+  "cases": [
+    {
+      "case_id": "native-exact-2",
+      "input_tokens": 262142,
+      "original_output_budget": 2,
+      "expected": "success",
+      "payload_template": {
+        "model": "qwen35-awq",
+        "max_tokens": 2,
+        "temperature": 0,
+        "thinking": {
+          "type": "enabled"
+        },
+        "system": "native-messages-v5-native-exact-2-frozen-20261127",
+        "messages": [
+          {
+            "role": "user",
+            "content": "<material>\\n x<space-x repeated n times>"
+          }
+        ]
+      },
+      "expected_payload_sha256": "decc592d49332d6c374ed6c75d80923117204fcf6e21d0fc39e33f41828c3e9e",
+      "expected_prompt_tokens_sha256": "06cf5f4f627149a139e6b482dd08eaca114a1212012cc124ef3d87e57f6b409b",
+      "exact_padding_observations": [
+        {
+          "padding": 0,
+          "actual": 261155
+        },
+        {
+          "padding": 987,
+          "actual": 262142
+        }
+      ]
+    },
+    {
+      "case_id": "native-original-budget-over",
+      "input_tokens": 262142,
+      "original_output_budget": 64,
+      "expected": "context_rejected",
+      "payload_template": {
+        "model": "qwen35-awq",
+        "max_tokens": 64,
+        "temperature": 0,
+        "thinking": {
+          "type": "enabled"
+        },
+        "system": "native-messages-v5-native-original-budget-over-frozen-20261127",
+        "messages": [
+          {
+            "role": "user",
+            "content": "<material>\\n x<space-x repeated n times>"
+          }
+        ]
+      },
+      "expected_payload_sha256": "f017d3398332f0f0cb0bc915f5e9ba9eb3177ebc2716d370603ccb3cf30346c8",
+      "expected_prompt_tokens_sha256": "837944f781f47ff702592c95507841a228fae924b0f3ce90871b853028e9e55d",
+      "exact_padding_observations": [
+        {
+          "padding": 0,
+          "actual": 261154
+        },
+        {
+          "padding": 988,
+          "actual": 262142
+        }
+      ]
+    },
+    {
+      "case_id": "native-input-over",
+      "input_tokens": 262145,
+      "original_output_budget": 2,
+      "expected": "context_rejected",
+      "payload_template": {
+        "model": "qwen35-awq",
+        "max_tokens": 2,
+        "temperature": 0,
+        "thinking": {
+          "type": "enabled"
+        },
+        "system": "native-messages-v5-native-input-over-frozen-20261127",
+        "messages": [
+          {
+            "role": "user",
+            "content": "<material>\\n x<space-x repeated n times>"
+          }
+        ]
+      },
+      "expected_payload_sha256": "c30fa0ef0b6e5de1d3a02e127f8a5e05697fb0c0325e7c744f5d9286ad3b12f5",
+      "expected_prompt_tokens_sha256": "1c098e35f435828b2fb8ed093a45ee32c2d36c894a6e4be84a763ccc6cc50f71",
+      "exact_padding_observations": [
+        {
+          "padding": 0,
+          "actual": 261156
+        },
+        {
+          "padding": 989,
+          "actual": 262145
+        }
+      ]
+    }
+  ],
+  "old_measurements_reused": false,
+  "current_service_count_tokens_required_before_every_generation": true,
+  "scope": "Deterministic reconstruction of original synthetic boundary input recipe only; no current deployment or new GPU acceptance"
+}

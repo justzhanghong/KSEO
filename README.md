@@ -205,3 +205,5 @@ API与真实Claude缓存复用按[实际缓存引擎拓扑](docs/cache-engine-fu
 三小时回放采用[独立原件复算与报告确认](docs/replay-report-confirmation.md)：执行结束后另行核对整轮数据、原生计数和资源，真实 Markdown／HTML／PDF 列值一致后再确认，不把未发送请求当成已回放。
 
 最终曲线逐点报告还提供[SVG绘图入口](docs/tpgs-final-curve.md)：从独立报告consumer核验后的数据生成HTML／PDF插图，按并发顺序连线，保留SLO超限／限流和技术错误，不将缺失坐标填0。绘图检查不替代原件审计，也不授予模型或生产验收通过。
+
+当前交付另做[原生Messages上下文边界验收](docs/messages-native-boundary.md)：恰满原生长度、原输出预算超限、输入超限逐项保存原SSE／错误体和物理证明，独立审计后逐case更新报告；不能用Completions边界替代，也不能缩短预算。已提供独立的采集与只读审计入口，CPU资格不作模型实测信用。
