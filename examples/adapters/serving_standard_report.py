@@ -145,8 +145,15 @@ def acknowledge(value,report_data,files,ack_path):
  verify_visible_tables(point,checked(files['md']).read_text(),checked(files['html']).read_text())
  receipt=dict(schema='standard_business_report_ack_v1',audit=point['audit'],report_data=report_data,files=files)
  path=Path(ack_path)
- if path.exists():assert read(path)==receipt
- else:write(path,receipt)
+ if path.exists():
+  old=read(path);assert old['schema']==receipt['schema'] and old['audit']==point['audit'] and set(old['files'])=={'md','html','pdf'}
+  for a in [old['report_data'],*old['files'].values()]:checked(a)
+  prior=read(checked(old['report_data']))['business_current_standard_evidence']
+  for key in ('audit_sha256','identity','statistics','window_performance','native_accounting','resource_observation','verdict','report_columns'):assert prior[key]==point[key]
+  assert checked(old['files']['pdf']).read_bytes().startswith(b'%PDF-')
+  verify_visible_tables(point,checked(old['files']['md']).read_text(),checked(old['files']['html']).read_text())
+  return old
+ write(path,receipt)
  return receipt
 
 

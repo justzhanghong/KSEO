@@ -1,0 +1,27 @@
+# 三小时回放结果的独立报告确认
+
+完成 C52、10800 秒回放后，先保存全部原始 HTTP/SSE、计划、调度、终态、未发送、原生指标、进程与 GPU 监控和在途排空材料，再运行冻结的独立整轮审计。采集器退出 0 只表示执行结束，不能直接写“稳定性通过”。
+
+`examples/adapters/serving_replay_report.py` 提供外部报告消费入口：
+
+```bash
+python3 examples/adapters/serving_replay_report.py \
+  --registration <frozen_replay_report_registration.json> \
+  --audit-directory <task_dir>/report_rechecks \
+  --out <task_dir>/report_snapshot.json
+```
+
+注册合同为 `serving_replay_report_registration_v1`，冻结当前父任务、运行目录、执行器合同、独立审计源码 manifest、报告消费脚本和参考速度表列。执行器合同为 `selected_replay_operator_v1`，在 `files` 内冻结 `parent_task`、`external_manifest`、`operator`、`report_consumer`，并固定 `parent_run`、`collector_source_sha256`、`replay_directory`。回放目录采用父任务 `steps/business_acceptance/delivery/replay`，Day0 也允许 `steps/launch_conclusion_tests/delivery/replay`；其中保存 `contract/task.json`、`raw-run/` 与 `independent/audit.json`。
+
+报告执行以下关键步骤：
+
+1. 核对冻结的当前父部署身份、模型源码、镜像、有效配置和 GPU 分母；原始采集与独立审计进程都必须有真实退出码 0。
+2. 在冻结的 evaluator 包内另起进程，从完整原件重新执行整轮审计。统计、源计划、原生计数和资源结论必须与初次独立审计逐项一致；不能只读取 producer 的通过标记。
+3. 生成同一内容源的 Markdown／HTML／PDF，并在数据文件写入 `business_current_replay_evidence`。正文使用 `case_anchor(point)` 和 `expected_tables(point)`，保留实际发送、未发送、发送覆盖、最差小时成功率、原生与资源维度。未知值保持空白。
+4. `acknowledge` 验证三格式 SHA、PDF 文件头，以及 Markdown／HTML 中实际可见表格的全部列和值，才生成 `replay_business_report_ack_v1`。执行器收到确认后才能继续下一个业务负载或最终验证；完整 PDF 视觉与导航验收仍单独完成。
+
+输入分桶和总体性能均使用冻结参考的三组 9／8／10 列，不自定义速度列。每桶成功样本不足 100 时不展示分位数。吞吐只计 10800 秒窗口内完成的成功请求，延迟保留在途自然排空；各桶共用同一个混合流量并发 52 和整个窗口，不能解释为各桶分别运行 52 并发。“固定256数”按实际输出计数，变长输出不能据此判为失败。超限拒绝及未发送分别保留，不冒充完整源计划已经发送。
+
+报告重试只重新读取原件和生成文档。已经独立复核并缓存的证明仍会逐文件检查原始 SHA；原始材料变化、审计失败或可见表格不一致时不确认，也不自动重发模型请求。该报告只证明回放这一项，不代替能力回归、整体验收或平台上线审批。
+
+同一case在后续报告生成时保留初次真实回执及其不可变生成目录，不用新文档路径覆盖旧回执。确认函数会同时核对新旧文档中的同一点证据和可见表格；后续case或曲线更新不会使已完成case的回执失效。

@@ -1,0 +1,89 @@
+"""CPU report artifact fixtures only; no model/GPU/PDF visual validation credit."""
+from pathlib import Path
+import copy,html,json,tempfile,unittest,sys
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'examples/adapters'))
+import serving_replay_report as report
+
+def write(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2))
+
+def fixture(root):
+ headers=[['输入长度','并发','TTFT均值（ms）','TTFT P90（ms）','TPOT均值（ms/token）','TPOT P90（ms/token）','完整耗时均值（s）','完整耗时P90（s）','满足均值SLA'],['输入长度','并发','TTFT P50（ms）','TTFT P99（ms）','TPOT P50（ms/token）','TPOT P99（ms/token）','完整耗时P50（s）','完整耗时P99（s）'],['输入长度','并发','请求数','完成数','固定256数','失败/未完成','实际缓存命中率','整机输出（tok/s）','总处理（tok/s）','每GPU总吞吐（tok/(GPU·s)）']]
+ columns=root/'columns.json';write(columns,dict(headers=headers));identity=dict(deployment_id='CPU_SYNTHETIC',source_sha256='a'*64,gpu_uuids=['CPU_GPU0','CPU_GPU1'])
+ canonical=root/'requests.jsonl';rows=[]
+ for n in range(102):
+  rows.append(dict(id='CPU-'+str(n),identity=identity,input_tokens=9000,output_tokens=256,cache_read_tokens=1000,status='success',ttft_seconds=2.,e2e_seconds=5.,start_seconds=float(n),end_seconds=n+5.))
+ rows.append(dict(id='CPU-late',identity=identity,input_tokens=100000,output_tokens=768,cache_read_tokens=0,status='success',ttft_seconds=3.,e2e_seconds=900.,start_seconds=10500.,end_seconds=11400.))
+ rows.append(dict(id='CPU-rejected',identity=identity,input_tokens=262145,status='context_rejected'))
+ canonical.write_text(''.join(json.dumps(r)+'\n' for r in rows));audit=root/'audit.json';write(audit,dict(kind='CPU_SYNTHETIC_FIXTURE'))
+ stats=dict(counts=dict(success=103,context_rejected=1),success_rate_all=103/104,success_rate=1.,worst_hour_success_rate=None,hourly_requests=[dict(hour=0,total=102,denominator=102,success=102,success_rate=1.),dict(hour=2,total=2,denominator=1,success=1,success_rate=1.)])
+ point=dict(case_id='replay-c52-3h',audit=report.asset(audit),audit_sha256=report.sha(audit),identity=identity,statistics=stats,schedule=dict(planned=46848,attempted=104,unsent=46744,load_window_seconds=10800,drained_seconds=11400.,peak_inflight=52,coverage_complete=False),native_accounting=dict(complete=True),resource_observation=dict(complete=False,oom=0,process_restarts=None,hangs=None,leaks=None),verdict='证据不足',canonical_requests=report.asset(canonical),report_columns=report.asset(columns),source_cutoff_utc='CPU_FROZEN_CUTOFF')
+ return point
+
+def artifacts(root,point):
+ tables=report.expected_tables(point);markdown=report.case_anchor(point)+'\n\n';body='<p>'+html.escape(report.case_anchor(point))+'</p>'
+ for t in tables:
+  allrows=[t['headers'],*t['rows']]
+  markdown+='| '+' | '.join(t['headers'])+' |\n|'+'|'.join('---' for _ in t['headers'])+'|\n'+''.join('| '+' | '.join(map(report.display,r))+' |\n' for r in t['rows'])+'\n'
+  body+='<table>'+''.join('<tr>'+''.join('<'+('th' if n==0 else 'td')+'>'+html.escape(report.display(c))+'</'+('th' if n==0 else 'td')+'>' for c in r)+'</tr>' for n,r in enumerate(allrows))+'</table>'
+ paths={}
+ for ext,text in [('md',markdown),('html',body),('pdf','%PDF-CPU-FIXTURE-NOT-A-REAL-RENDER')]:
+  p=root/('report.'+ext);p.write_text(text);paths[ext]=report.asset(p)
+ data=root/'data.json';write(data,dict(business_current_replay_evidence=point))
+ return report.asset(data),paths
+
+class ReplayReportTests(unittest.TestCase):
+ def test_exact_three_formats_unknown_fields_and_latency_throughput_windows(self):
+  with tempfile.TemporaryDirectory() as t:
+   root=Path(t);point=fixture(root);tables=report.speed_tables(point)
+   self.assertEqual([len(x['headers']) for x in tables],[9,8,10]);self.assertEqual(tables[0]['rows'][4][3],None)
+   self.assertEqual(tables[2]['rows'][0][8],102*(9000+256)/10800)
+   self.assertEqual(tables[2]['rows'][0][9],102*(9000+256)/10800/2)
+   self.assertEqual(tables[2]['rows'][0][4],102)
+   data,files=artifacts(root,point);value=dict(status='INDEPENDENTLY_VERIFIED',points=[point]);ack=root/'ack.json'
+   report.acknowledge(value,data,files,ack);self.assertEqual(report.read(ack)['schema'],'replay_business_report_ack_v1')
+   summary=report.expected_tables(point)[0]['rows'];self.assertEqual(dict(summary)['最差小时成功率（%）'],None);self.assertEqual(dict(summary)['进程重启'],None)
+
+ def test_visible_value_or_approved_header_cannot_be_changed(self):
+  for mutation in ('number','column','html'):
+   with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as t:
+    root=Path(t);point=fixture(root);data,files=artifacts(root,point)
+    if mutation=='html':p=Path(files['html']['path']);p.write_text(p.read_text().replace('46744','99999',1));files['html']=report.asset(p)
+    else:
+     p=Path(files['md']['path']);text=p.read_text();text=text.replace('46744','99999',1) if mutation=='number' else text.replace('TTFT均值（ms）','自定义速度列',1);p.write_text(text);files['md']=report.asset(p)
+    with self.assertRaises(AssertionError):report.acknowledge(dict(status='INDEPENDENTLY_VERIFIED',points=[point]),data,files,root/'ack.json')
+    self.assertFalse((root/'ack.json').exists())
+
+ def test_wrong_identity_or_missing_artifact_is_rejected(self):
+  for mutation in ('identity','canonical','pdf'):
+   with self.subTest(mutation=mutation),tempfile.TemporaryDirectory() as t:
+    root=Path(t);point=fixture(root);data,files=artifacts(root,point)
+    if mutation=='identity':v=report.read(data['path']);v['business_current_replay_evidence']['identity']['deployment_id']='OTHER';write(Path(data['path']),v);data=report.asset(data['path'])
+    elif mutation=='canonical':
+     p=Path(point['canonical_requests']['path']);rows=[json.loads(s) for s in p.read_text().splitlines()];rows[0]['identity']['deployment_id']='OTHER';p.write_text(''.join(json.dumps(r)+'\n' for r in rows));point['canonical_requests']=report.asset(p);write(Path(data['path']),dict(business_current_replay_evidence=point));data=report.asset(data['path'])
+    else:files.pop('pdf')
+    with self.assertRaises(AssertionError):report.acknowledge(dict(status='INDEPENDENTLY_VERIFIED',points=[point]),data,files,root/'ack.json')
+
+ def test_reaudit_pass_flags_cannot_hide_raw_mutation(self):
+  with tempfile.TemporaryDirectory() as t:
+   root=Path(t);run=root/'run';run.mkdir();raw=run/'raw.json';raw.write_text('CPU original raw');contract=root/'config.json';write(contract,dict(cpu_fixture=True));folders=[root/'first',root/'second'];proof=None
+   for d in folders:
+    d.mkdir();(d/'requests.jsonl').write_text('CPU canonical');write(d/'source_evidence.json',dict(run=str(run),files={'raw.json':report.sha(raw)},contract=report.asset(contract)))
+    value=dict(raw_evidence_valid=True,evidence=[dict(path=n,sha256=report.sha(d/n)) for n in ('requests.jsonl','source_evidence.json')],requests=dict(path='requests.jsonl',sha256=report.sha(d/'requests.jsonl')))
+    if proof is None:proof=value
+    else:self.assertEqual(proof,value)
+   report.verify_closed(proof,copy.deepcopy(proof),*folders,run)
+   raw.write_text('CPU altered raw')
+   with self.assertRaises(AssertionError):report.verify_closed(proof,copy.deepcopy(proof),*folders,run)
+
+ def test_later_generation_retains_first_ack_and_verifies_its_original_documents(self):
+  with tempfile.TemporaryDirectory() as t:
+   root=Path(t);point=fixture(root);data,files=artifacts(root,point);value=dict(status='INDEPENDENTLY_VERIFIED',points=[point]);ack=root/'ack.json'
+   first=report.acknowledge(value,data,files,ack);original=ack.read_bytes();later=root/'later';later.mkdir();newfiles={}
+   for ext,a in files.items():
+    p=later/('report.'+ext);p.write_bytes(Path(a['path']).read_bytes()+b'\nLater case material');newfiles[ext]=report.asset(p)
+   p=later/'data.json';p.write_bytes(Path(data['path']).read_bytes());newdata=report.asset(p)
+   self.assertEqual(report.acknowledge(value,newdata,newfiles,ack),first);self.assertEqual(ack.read_bytes(),original)
+   Path(files['pdf']['path']).write_text('Mutated old PDF')
+   with self.assertRaises(AssertionError):report.acknowledge(value,newdata,newfiles,ack)
+
+if __name__=='__main__':unittest.main()

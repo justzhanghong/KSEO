@@ -1,0 +1,31 @@
+{
+  "kind": "synthetic_cpu_workflow_validation",
+  "passed": true,
+  "full_cpu_tests": 710,
+  "python_source_sha256": "0619350151365e4b7e14cbaca2cfe51f792397868767a0bdee903609ff422a02",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "readme_help_passed": true,
+  "business_contract_example_passed": true,
+  "model_requests_sent": 0,
+  "current_model_acceptance": false,
+  "actual_replay_report_qualified": false,
+  "actual_final_curve_verified": false,
+  "mermaid_8_9_2_bodies_unchanged": true,
+  "scope": "Frozen whole-replay report registration, separate read-only original evidence audit, exact visible reference columns, and immutable first acknowledgements across later report generations. CPU fixtures give no real inference or PDF visual qualification."
+}

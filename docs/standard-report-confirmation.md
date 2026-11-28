@@ -33,3 +33,5 @@ snapshot的points为空时只表示尚未就绪。真实点会在独立解释器
 完成三格式渲染、实际发布并更新同一代索引后，调用acknowledge(snapshot, report_data_asset, files, ack_path)。files必须有md／html／pdf的真实path和SHA。确认器会核对发布数据与独立点完全一致，并逐表核对Markdown、HTML可见列和数值；仅保留证据编号、返回旧报告或错列错数都不能继续。PDF文件SHA和基本格式也进入确认，目录、书签和视觉质量仍需正式QA。
 
 确认schema为standard_business_report_ack_v1，包含原audit资产、report_data资产及三格式资产。执行端必须再次验证这些资产和本点统计。若仅报告失败，恢复报告消费／渲染／确认，保持原模型请求及原审计目录；禁止自动重复此case。标准负载报告确认不代签生产上线或平台能力审批。
+
+后续报告生成仍保留同一case的第一份回执，重新核对初始文档的SHA、证据和可见表格后复用，不用新生成目录改写旧回执。新旧文档任一侧变动或证据不同均不确认。
