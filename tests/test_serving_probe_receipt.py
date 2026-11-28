@@ -42,3 +42,20 @@ class Checks(unittest.TestCase):
   for expected in (32,16,8,4):
    decision=next_concurrency(seen,initial_step=64);self.assertEqual(decision['next_concurrency'],expected);self.assertGreaterEqual(decision['step'],4);seen.append(p(expected,False))
   self.assertEqual(next_concurrency(seen,initial_step=64)['status'],'NO_PASSING_POINT_AT_MINIMUM')
+
+class ProbeOutputVisibilityTests(Checks):
+ def test_delayed_file_read_retries_only_read_not_worker(self):
+  with tempfile.TemporaryDirectory()as t:
+   point,p,d=self.fixture(Path(t),dict(exit_code=0,root_exit_code=0,owned_group_released=True));original=m.read;calls=[]
+   def delayed(path):
+    if Path(path).name=='backend-process-before.json':
+     calls.append(str(path))
+     if len(calls)<3:raise FileNotFoundError(str(path))
+    return original(path)
+   with patch.object(m,'read',side_effect=delayed),patch.object(m.time,'sleep'),patch('kseo.serving_agentx_auditor.inspect_process_probe'):
+    pointer=point.probe(p,d,'before')
+   self.assertEqual(len(calls),3);self.assertEqual(m.read(Path(t)/'backend-probe-before.json')['output_visibility_attempts'],3);self.assertEqual(m.asset(pointer['path']),pointer)
+ def test_output_never_readable_times_out_without_receipt(self):
+  with tempfile.TemporaryDirectory()as t,patch.object(m,'read',side_effect=FileNotFoundError('missing')),patch.object(m.time,'monotonic',side_effect=[0,180]),patch.object(m.time,'sleep')as pause:
+   with self.assertRaises(TimeoutError):m.read_verified_probe(Path(t)/'missing.json')
+   pause.assert_not_called()
