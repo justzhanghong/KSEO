@@ -1,5 +1,5 @@
 {
-  "schema": "current_workflow_business_validation_v1",
+  "schema": "current_workflow_business_validation_v2",
   "workflow": "best",
   "record_date": "2026-11-28",
   "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
@@ -111,29 +111,129 @@
     "current_deployment_new_measurement": true,
     "scope": "Current selected deployment fresh1200"
   },
-  "report_pages": 219,
+  "report_pages": 243,
   "report_numeric_navigation_visual_checks_passed": true,
   "report_snapshot_sha256": {
-    "md": "4f33dba442795ad7701a8245ba552bbd4472b1b96485055176c4f7735821137f",
-    "html": "9dd243aedb0a9e6d56753d1c8e96f5c38f22cbd883a578841b8f9ec8bac407e3",
-    "pdf": "f4215474e98dabe3e1d0c57376410c38d4456e5c58ad1c4be84c05b11e79edbc"
+    "md": "71b4451257ec81e29a2fe842bd6afa89bc124381daf0004316566b4d6d146331",
+    "html": "5f37d4d42f5d392582f69c651681c77937662fffb976924b43e16d18329e6ac6",
+    "pdf": "2c33d9ee77cbe121213e31a605df424566180328a0b4a3052cc62d1477c9e3fe"
   },
   "original_valid_speed_cases_preserved": true,
   "new_model_requests_in_this_publication": 0,
   "platform_capability_datasets_and_thresholds_available": false,
   "platform_approval": false,
-  "whole_workflow_complete": false,
-  "remaining": [
-    "completed final20minute cold saturation curve",
-    "current native Messages three boundaries",
-    "current four-image and five-image tests",
-    "finite100000/768 concurrency ladder",
-    "current Messages429/cancellation",
-    "native worker fault and new independent recovery fullAPI/Claude5",
-    "independent whole-workflow reproduction",
-    "final attachment review",
-    "owned resource cleanup",
-    "platform capability datasets and thresholds",
-    "platform signatures"
-  ]
+  "whole_workflow_complete": true,
+  "remaining": [],
+  "document_updated_at_utc": "2026-11-28T17:34:31.655375+00:00",
+  "technical_workflow_validated": true,
+  "precision": "not_evaluated",
+  "platform_pending": [
+    "frozen capability datasets and thresholds",
+    "platform approval signatures"
+  ],
+  "final_curve": {
+    "order": [
+      64,
+      32,
+      48,
+      40,
+      36
+    ],
+    "seconds_per_point": 1200,
+    "all_layer_cold_each_point": true,
+    "attempts_per_concurrency": 1,
+    "minimum_step": 4,
+    "highest_observed_passing_concurrency": 36,
+    "four_grid_bracket": [
+      36,
+      40
+    ],
+    "exact_37_39_measured": false,
+    "x_formula": "1/P90(full_E2E_seconds/actual_output_tokens)",
+    "points": [
+      {
+        "concurrency": 64,
+        "p90_ttft_seconds": 4.406944530457258,
+        "p90_tpot_ms": 103.23305898665274,
+        "p90_interactivity_tokens_s_user": 7.375488934485747,
+        "total_tpgs": 10558.752916666666,
+        "latency_slo_pass": false
+      },
+      {
+        "concurrency": 32,
+        "p90_ttft_seconds": 2.576833076775074,
+        "p90_tpot_ms": 40.282561482178785,
+        "p90_interactivity_tokens_s_user": 17.22904915135033,
+        "total_tpgs": 7722.883541666667,
+        "latency_slo_pass": true
+      },
+      {
+        "concurrency": 48,
+        "p90_ttft_seconds": 3.115300925076008,
+        "p90_tpot_ms": 71.56308893833246,
+        "p90_interactivity_tokens_s_user": 11.360945429589258,
+        "total_tpgs": 9803.596354166666,
+        "latency_slo_pass": false
+      },
+      {
+        "concurrency": 40,
+        "p90_ttft_seconds": 2.9429164368659313,
+        "p90_tpot_ms": 56.954802516866586,
+        "p90_interactivity_tokens_s_user": 13.89621278086126,
+        "total_tpgs": 8978.3109375,
+        "latency_slo_pass": false
+      },
+      {
+        "concurrency": 36,
+        "p90_ttft_seconds": 2.9032888084650055,
+        "p90_tpot_ms": 49.24546742104284,
+        "p90_interactivity_tokens_s_user": 15.79067266202155,
+        "total_tpgs": 8520.019583333333,
+        "latency_slo_pass": true
+      }
+    ]
+  },
+  "new_messages_quota": {
+    "qualified_entrypoints": 2,
+    "requests_per_entrypoint": 40,
+    "generated_streams_intentionally_cancelled_per_entrypoint": 32,
+    "typed429_per_entrypoint": 8,
+    "all8GPU_and_native_queues_verified": true,
+    "prior_NFS_observation_failure_retained": true,
+    "sampling_gap_limit_seconds": 15
+  },
+  "independent_recovery": {
+    "runtime_source_sha256": "4711d1a63b390509059c9e99b88d11acd1e314c823b075358904a13f740ad1ee",
+    "runtime_public_commit": "450b15b0e1efbd5211be9ddb88ecf4510904b860",
+    "actual_GPU_count": 8,
+    "core_API_checks": 11,
+    "representative_body_tokens": 1024,
+    "representative_full_input_tokens": 1034,
+    "representative_output_tokens": 256,
+    "representative_concurrency": 1,
+    "representative_requests": 10,
+    "representative_success": 10,
+    "cache_read_tokens": 0,
+    "old_business_stability_or_curve_transferred": false
+  },
+  "original_full_CLI": {
+    "actual_exit_code": 2,
+    "failed_run_retained": true,
+    "reason": "Operational delivery serializer supplied str instead of Path after successful independent business audit",
+    "owned_failure_cleanup_verified": true
+  },
+  "corrected_missing_postflight": {
+    "actual_model_reproduction_adapter_exit_code": 0,
+    "actual_cleanup_adapter_exit_code": 0,
+    "actual_outer_postflight_returncode": 1,
+    "corrected_readonly_audit_returncode": 0,
+    "original_formal_evidence_independently_reaudited": true,
+    "old_formal_cases_replayed": 0,
+    "independent_new_reproduction_API_checks": 11,
+    "representative_requests": 10,
+    "representative_success": 10,
+    "all8GPU_and_cleanup_verified": true,
+    "observation_scope": "Frozen original NVML/model-log and controller timing; recovery has its separate PID/paired-clock proof"
+  },
+  "owned_service_components_cleanup_verified": true
 }

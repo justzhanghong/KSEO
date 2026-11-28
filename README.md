@@ -6,7 +6,7 @@
 
 Budgeted Serving Efficiency Optimizer，在给定硬件、模型和负载下研究、实测并比较部署方式，选择适合场景的配置并重新完成上线验证。
 
-> 2026-11-28当前验证：选定8卡配置full核心API11、真实Claude五类和1200/1200已验证；冷缓存曲线按64→32→48→40→36各一轮，最高实测达标C36、4步长边界36～40。最终Messages／图片边界及双入口真实配额／取消已验证；C21与C52业务验收均不通过，故障恢复、最终附件与清理分别记账。[查看实际计数及限制](docs/current-business-validation.md)。
+> 2026-11-29当前交付：Best技术Workflow、原生故障后的独立恢复及缺失阶段补充复现已验证；原命令的交付写入失败退出码2及清理结果原样保留，补充模型与清理适配步骤均通过；外层首次审核退出码1保留，修正只读审核退出码0。最终报告全页／导航／数值已终验。冷曲线最高实测达标C36、4网格边界36～40；C21与C52业务验收均不通过。 [实测范围及限制](docs/current-business-validation.md)／[部署经验](docs/validated-deployment-lessons.md)／[选定8卡配置](docs/selected-a800-practice.md)。
 
 ## 服务交付验收（后续Workflow通用规则）
 
