@@ -209,3 +209,5 @@ API与真实Claude缓存复用按[实际缓存引擎拓扑](docs/cache-engine-fu
 当前交付另做[原生Messages上下文边界验收](docs/messages-native-boundary.md)：恰满原生长度、原输出预算超限、输入超限逐项保存原SSE／错误体和物理证明，独立审计后逐case更新报告；不能用Completions边界替代，也不能缩短预算。同代码采集与只读Validator已有[Day0的4×A800 TP4三项实测资格](docs/validation/day0-native-messages-boundary-v1.json)；本分支Best最终部署仍须独立验收，不能移用该模型／物理通过。
 
 [当前图片配置边界步骤](docs/messages-configured-images.md)要求支持张数正常生成、上限加一张明确拒绝，并核对官方tokenizer错误、原SSE、全部GPU和请求释放；[数据配方](data/configured-image-boundary-v1/README.md)随工具交付。Day0已有当前4×A800配置的四图／五图实测；Best最终部署仍须独立验收，不移用物理通过。
+
+[标准长度有限并发阶梯](docs/finite-concurrency-ladder.md)提供独立采集／审计入口和原数据切片配方，复用有效C21并逐档报告。当前Day0仅实测C1／10条与C4／40条；Best最终部署另验，有限点不替代20分钟冷缓存饱和扫描。

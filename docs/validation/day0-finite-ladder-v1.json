@@ -1,0 +1,77 @@
+{
+  "kind": "actual_current_Day0_finite_ladder_adapter_qualification",
+  "tested_date": "2026-11-28",
+  "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "model_runtime_source_sha256": "dc9e7bf3d9f00864f2c3ecbb7d63d68473f03ea68b7d123533df7c323f51fbb8",
+  "gpu_type": "A800",
+  "actual_gpu_count": 4,
+  "parallel_layout": "TP4",
+  "engine": "official vLLM0.34.0",
+  "collector_sha256": "ad1016cd045e9af1831816b2c59aade986cc1bfda1da576763b3db2541df451a",
+  "auditor_sha256": "f179233dc43c7bd0d4824398ef44eb8c7e96a9ee00dab877d54399b2a35ea37d",
+  "adapter_bytes_and_all13_direct_modules_match_measured_source": true,
+  "points": [
+    {
+      "concurrency": 1,
+      "actual_requests": 10,
+      "success": 10,
+      "verdict": "通过",
+      "ttft_seconds": {
+        "n": 10,
+        "mean": 4.451428885012865,
+        "p50": 4.443308684974909,
+        "p90": 4.491783047839999,
+        "p99": 4.556343913711608,
+        "max": 4.563517343252897
+      },
+      "tpot_ms": {
+        "n": 10,
+        "mean": 5.273837759857694,
+        "p50": 5.272529242169282,
+        "p90": 5.284572023572947,
+        "p99": 5.290960208786046,
+        "max": 5.291670007143058
+      },
+      "cache_hit_ratio": 0.0,
+      "all4GPU_native_process_and_release_complete": true
+    },
+    {
+      "concurrency": 4,
+      "actual_requests": 40,
+      "success": 40,
+      "verdict": "不通过",
+      "ttft_seconds": {
+        "n": 40,
+        "mean": 11.220461190957575,
+        "p50": 11.245449226349592,
+        "p90": 16.314797587320207,
+        "p99": 16.387041633576153,
+        "max": 16.390643775463104
+      },
+      "tpot_ms": {
+        "n": 40,
+        "mean": 14.293569966062728,
+        "p50": 14.243664737241986,
+        "p90": 20.97122807934822,
+        "p99": 21.086907966603977,
+        "max": 21.101879614078705
+      },
+      "cache_hit_ratio": 0.0,
+      "all4GPU_native_process_and_release_complete": true
+    }
+  ],
+  "actually_measured_cohorts": 2,
+  "actually_measured_requests": 50,
+  "prepared_C8_C16_not_executed": true,
+  "current_C21_valid_result_retained_not_repeated": true,
+  "actual_first_tested_failing_concurrency": 4,
+  "concurrency2_and3_not_measured": true,
+  "not_a_saturation_point_or_production_capacity": true,
+  "all_actual_case_md_html_pdf_acknowledged": true,
+  "fresh_readonly_reproduction_in_both_branches": true,
+  "new_model_requests_in_qualification": 0,
+  "this_branch_Day0_verified": false,
+  "actual_best_final_deployment_verified": false,
+  "standard_900s_or_stability_3h_or_final_20m_curve_approval": false,
+  "scope": "Two finite current-Day0 cohorts only; all original payload/thinking/output budgets preserved. No warmup; actual cacheusage0 does not replace all-layer cold-start proof for the final Agent DAG curve."
+}
