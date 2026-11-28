@@ -29,6 +29,10 @@
     {
       "path": "<external-absolute-package-init-path>",
       "sha256": "<frozen-file-sha256>"
+    },
+    {
+      "path": "<external-absolute-serving-host-clock-module-path>",
+      "sha256": "<frozen-file-sha256>"
     }
   ],
   "runtime": {
@@ -87,6 +91,37 @@
     },
     "after": {
       "path": "<external-absolute-owned-parent-stat-after-path>",
+      "sha256": "<frozen-file-sha256>"
+    }
+  },
+  "service_platform_config": {
+    "path": "<external-absolute-service_platform_config-path>",
+    "sha256": "<frozen-file-sha256>"
+  },
+  "host_clock_policy": {
+    "profile": "owned_backend_http_date_v1",
+    "health_url": "http://owned-backend.invalid:23440/health",
+    "max_abs_offset_seconds": 15,
+    "max_offset_change_seconds": 2,
+    "max_uncertainty_seconds": 3
+  },
+  "host_clock_observations": {
+    "before": {
+      "path": "<absolute-point-directory>/host-clock-before.json",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "after": {
+      "path": "<absolute-point-directory>/host-clock-after.json",
+      "sha256": "<frozen-file-sha256>"
+    }
+  },
+  "backend_probe_capture": {
+    "before": {
+      "path": "<absolute-point-directory>/backend-probe-before.json",
+      "sha256": "<frozen-file-sha256>"
+    },
+    "after": {
+      "path": "<absolute-point-directory>/backend-probe-after.json",
       "sha256": "<frozen-file-sha256>"
     }
   }

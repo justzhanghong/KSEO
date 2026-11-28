@@ -44,12 +44,17 @@ class PolicyTests(unittest.TestCase):
  def test_predeclared_code_and_module_manifest_cannot_be_changed(self):
   with tempfile.TemporaryDirectory() as temp:
    root=Path(temp);repo=Path(a.__file__).resolve().parents[2]
-   names=['__init__','util','serving_measure','serving_cache_evaluator','serving_acceptance','serving_agentx_auditor']
+   names=['__init__','util','serving_measure','serving_cache_evaluator','serving_acceptance','serving_agentx_auditor','serving_host_clock']
    files={'src/kseo/'+name+'.py':a.sha(repo/'src/kseo'/(name+'.py')) for name in names}
    manifest=dict(root=str(repo),files=files,source_sha256=hashlib.sha256(json.dumps(files,sort_keys=True,separators=(',',':')).encode()).hexdigest())
-   mp=root/'source_manifest.json';mp.write_text(json.dumps(manifest));policy=dict(schema='agentx_audit_policy_v1',phase='best_final_curve',duration_seconds=1200,minimum_concurrency=4,concurrency_grid=4,slo=dict(p90_ttft_seconds=10,p90_tpot_ms=50),max_resource_gap_seconds=15,max_wall_clock_offset_change_seconds=1,auditor_sha256=a.sha(Path(a.__file__)))
-   pp=root/'policy.json';pp.write_text(json.dumps(policy));config=dict(assets=dict(audit_policy=dict(path=str(pp),sha256=a.sha(pp)),auditor_source=dict(path=a.__file__,sha256=a.sha(Path(a.__file__))),evaluator_source_manifest=dict(path=str(mp),sha256=a.sha(mp))))
+   mp=root/'source_manifest.json';mp.write_text(json.dumps(manifest));policy=dict(schema='agentx_audit_policy_v2',phase='best_final_curve',duration_seconds=1200,minimum_concurrency=4,concurrency_grid=4,slo=dict(p90_ttft_seconds=10,p90_tpot_ms=50),max_resource_gap_seconds=15,max_wall_clock_offset_change_seconds=1,auditor_sha256=a.sha(Path(a.__file__)))
+   policy['host_clock']={'profile': 'owned_backend_http_date_v1', 'health_url': 'http://owned-backend.invalid:23440/health', 'max_abs_offset_seconds': 15, 'max_offset_change_seconds': 2, 'max_uncertainty_seconds': 3}
+   platform=root/'platform.json';platform.write_text(json.dumps(dict(backend=dict(health_url=policy['host_clock']['health_url']))))
+   pp=root/'policy.json';pp.write_text(json.dumps(policy));config=dict(assets=dict(service_platform_config=dict(path=str(platform),sha256=a.sha(platform)),audit_policy=dict(path=str(pp),sha256=a.sha(pp)),auditor_source=dict(path=a.__file__,sha256=a.sha(Path(a.__file__))),evaluator_source_manifest=dict(path=str(mp),sha256=a.sha(mp))))
    actual,_=a.audit_policy(config);self.assertEqual(actual['max_resource_gap_seconds'],15)
+   policy['schema']='agentx_audit_policy_v1';pp.write_text(json.dumps(policy));config['assets']['audit_policy']['sha256']=a.sha(pp)
+   with self.assertRaises(AssertionError):a.audit_policy(config)
+   policy['schema']='agentx_audit_policy_v2';pp.write_text(json.dumps(policy));config['assets']['audit_policy']['sha256']=a.sha(pp)
    policy['duration_seconds']=60;pp.write_text(json.dumps(policy));config['assets']['audit_policy']['sha256']=a.sha(pp)
    with self.assertRaises(AssertionError):a.audit_policy(config)
    policy['duration_seconds']=1200;pp.write_text(json.dumps(policy));config['assets']['audit_policy']['sha256']=a.sha(pp);manifest['files'].pop('src/kseo/serving_acceptance.py');mp.write_text(json.dumps(manifest));config['assets']['evaluator_source_manifest']['sha256']=a.sha(mp)

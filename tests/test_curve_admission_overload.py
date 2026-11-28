@@ -145,17 +145,22 @@ class AdmissionCurveTests(unittest.TestCase):
             root = Path(temp)
             repo = Path(auditor.__file__).resolve().parents[2]
             files = {'src/kseo/' + name + '.py': auditor.sha(repo / 'src/kseo' / (name + '.py'))
-                     for name in ('__init__', 'util', 'serving_measure', 'serving_cache_evaluator', 'serving_acceptance', 'serving_agentx_auditor')}
+                     for name in ('__init__', 'util', 'serving_measure', 'serving_cache_evaluator', 'serving_acceptance', 'serving_agentx_auditor', 'serving_host_clock')}
             manifest = root / 'manifest.json'
             manifest.write_text(json.dumps(dict(root=str(repo), files=files,
                 source_sha256=hashlib.sha256(json.dumps(files, sort_keys=True, separators=(',', ':')).encode()).hexdigest())))
-            policy = dict(schema='agentx_audit_policy_v1', phase='best_final_curve', duration_seconds=1200,
+            policy = dict(schema='agentx_audit_policy_v2', phase='best_final_curve', duration_seconds=1200,
                           minimum_concurrency=4, concurrency_grid=4, slo=dict(p90_ttft_seconds=10, p90_tpot_ms=50),
                           max_resource_gap_seconds=15, max_wall_clock_offset_change_seconds=1,
                           auditor_sha256=auditor.sha(Path(auditor.__file__)), normal_overload_policy='kseo_admission_429_v1')
+            policy['host_clock'] = dict(profile='owned_backend_http_date_v1', health_url='http://fixture/health',
+                                       max_abs_offset_seconds=15, max_offset_change_seconds=2, max_uncertainty_seconds=3)
+            platform = root / 'platform.json'
+            platform.write_text(json.dumps(dict(backend=dict(health_url='http://fixture/health'))))
             asset = root / 'policy.json'
             asset.write_text(json.dumps(policy))
-            config = dict(assets=dict(audit_policy=dict(path=str(asset), sha256=auditor.sha(asset)),
+            config = dict(assets=dict(service_platform_config=dict(path=str(platform),sha256=auditor.sha(platform)),
+                                     audit_policy=dict(path=str(asset), sha256=auditor.sha(asset)),
                                      auditor_source=dict(path=auditor.__file__, sha256=policy['auditor_sha256']),
                                      evaluator_source_manifest=dict(path=str(manifest), sha256=auditor.sha(manifest))))
             auditor.audit_policy(config)

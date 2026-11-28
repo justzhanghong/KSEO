@@ -31,17 +31,21 @@ def audit_policy(config):
     """Bind auditor code and monitoring thresholds before the first model POST."""
     assets = config['assets']
     policy = read(checked(assets['audit_policy']))
-    assert policy['schema'] == 'agentx_audit_policy_v1'
+    assert policy['schema'] == 'agentx_audit_policy_v2'
     assert policy['phase'] == 'best_final_curve' and policy['duration_seconds'] == 1200
     assert policy['minimum_concurrency'] == policy['concurrency_grid'] == 4
     assert policy['slo'] == dict(p90_ttft_seconds=10,p90_tpot_ms=50)
     assert policy.get('normal_overload_policy', 'stop_on_any_error_v1') in ('stop_on_any_error_v1', 'kseo_admission_429_v1')
     assert all(number(policy[name]) and policy[name] > 0 for name in ('max_resource_gap_seconds','max_wall_clock_offset_change_seconds'))
+    from .serving_host_clock import policy as clock_policy
+    host = clock_policy(policy['host_clock'])
+    platform = read(checked(assets['service_platform_config']))
+    assert platform['backend']['health_url'] == host['health_url'], 'Clock route must belong to the selected backend'
     assert policy['auditor_sha256'] == assets['auditor_source']['sha256'] == sha(Path(__file__))
     checked(assets['auditor_source'])
     manifest = read(checked(assets['evaluator_source_manifest']))
     root = Path(manifest['root']).resolve()
-    required = {'src/kseo/'+name+'.py' for name in ('__init__','util','serving_measure','serving_cache_evaluator','serving_acceptance','serving_agentx_auditor')}
+    required = {'src/kseo/'+name+'.py' for name in ('__init__','util','serving_measure','serving_cache_evaluator','serving_acceptance','serving_agentx_auditor','serving_host_clock')}
     assert required <= manifest['files'].keys()
     assert hashlib.sha256(json.dumps(manifest['files'],sort_keys=True,separators=(',',':')).encode()).hexdigest() == manifest['source_sha256']
     for name, expected in manifest['files'].items():
@@ -455,6 +459,56 @@ def inspect_process_probe(probe, initial, gpu_uuids):
     return {(row['pid'],str(row['start_ticks']),row['argv_sha256']) for row in probe['critical_processes']}
 
 
+def physical_clock_evidence(config, contract, samples, metas, window, result, probes, cold):
+    """Compare remote sampling with client windows using pre-T0 owned clocks."""
+    from .serving_host_clock import paired
+    assert contract['service_platform_config'] == config['assets']['service_platform_config']
+    platform = read(checked(contract['service_platform_config']))
+    host = contract['host_clock_policy']
+    assert platform['backend']['health_url'] == host['health_url']
+    point_root = checked(contract['point_config']).parent
+    for side, item in contract['host_clock_observations'].items():
+        assert side in ('before','after') and checked(item) == point_root/('host-clock-'+side+'.json')
+    assert set(contract['host_clock_observations']) == {'before','after'}
+    clocks = paired(contract['host_clock_observations']['before'],contract['host_clock_observations']['after'],
+                    host,max_local_clock_change_seconds=contract['max_wall_clock_offset_change_seconds'])
+    offsets = [m['wall_start']-m['start_monotonic'] for m in metas]
+    origin_wall = window['origin_monotonic']+min(offsets)
+    end_wall = max(max(m['wall_end'] for m in metas),result['drained_monotonic']+max(offsets))
+    ready = read(config['observer_ready']['path'])
+    assert ready['wall_time']-clocks['lower'] <= origin_wall
+    assert samples[0]['wall_time']-clocks['lower'] <= origin_wall
+    assert samples[-1]['wall_time']-clocks['upper'] >= end_wall
+    remote_offsets = [s['wall_time']-s['monotonic'] for s in samples]
+    assert all(number(s['monotonic']) for s in samples)
+    assert max(remote_offsets)-min(remote_offsets) <= host['max_offset_change_seconds']
+    for side in ('before','after'):
+        path = checked(contract['backend_probe_capture'][side])
+        assert path == point_root/('backend-probe-'+side+'.json')
+        receipt = read(path)
+        assert receipt['schema'] == 'agentx_backend_probe_capture_v1' and receipt['side'] == side
+        assert receipt['case_id'] == config['case_id'] and receipt['parent_process'] == config['parent_process']
+        assert receipt['model_command'] == cold['model_command'] and receipt['probe'] == contract['backend_process_probe'][side]
+        terminal = receipt['worker_terminal']
+        assert terminal['exit_code'] == terminal['root_exit_code'] == 0 and terminal['owned_group_released'] is True
+        assert all(number(receipt[n]) for n in ('started_wall','finished_wall','started_monotonic','finished_monotonic'))
+        assert receipt['finished_wall'] >= receipt['started_wall'] and receipt['finished_monotonic'] >= receipt['started_monotonic']
+        low, high = clocks[side]
+        observed = probes[side]['observed_wall_time']
+        assert observed-high <= receipt['finished_wall'] and observed-low >= receipt['started_wall']
+        local_offsets = [receipt['started_wall']-receipt['started_monotonic'],receipt['finished_wall']-receipt['finished_monotonic']]
+        capture = read(checked(contract['host_clock_observations'][side]))
+        local_offsets += [capture['controller_start_wall']-capture['controller_start_monotonic'],capture['controller_end_wall']-capture['controller_end_monotonic']]
+        assert max(offsets+local_offsets)-min(offsets+local_offsets) <= contract['max_wall_clock_offset_change_seconds']
+        if side == 'before':
+            assert capture['controller_start_wall'] >= cold['ready_wall_time'] and capture['controller_end_monotonic'] <= window['origin_monotonic']
+            assert receipt['started_wall'] >= cold['ready_wall_time'] and receipt['finished_monotonic'] <= window['origin_monotonic']
+        else:
+            assert capture['controller_start_monotonic'] >= result['drained_monotonic']
+            assert receipt['started_monotonic'] >= result['drained_monotonic']
+    return clocks
+
+
 def physical_evidence(root, config, contract, numerical):
     # These helpers are imported from the externally frozen evaluator export,
     # after the caller has verified their code hashes, never from a live candidate.
@@ -466,6 +520,7 @@ def physical_evidence(root, config, contract, numerical):
     assert config['identity']['source_sha256'] == contract['runtime_source_sha256']
     assert runtime['active_gpu_count'] == config['gpu_count'] == len(set(runtime['gpu_uuids']))
     assert config['identity']['endpoint'] == runtime['endpoint'] == config['endpoint']
+    assert runtime['platform_config_sha256'] == config['assets']['service_platform_config']['sha256']
     policy = read(checked(contract['cache_policy']))
     cold_dir = Path(contract['cold_start_directory']).resolve()
     cold = audit_cache_start(cold_dir, case_id=config['case_id'], runtime=runtime, policy=policy)
@@ -488,8 +543,6 @@ def physical_evidence(root, config, contract, numerical):
     assert max(offsets)-min(offsets) <= contract['max_wall_clock_offset_change_seconds']
     origin_wall = window['origin_monotonic']+min(offsets)
     end_wall = max(max(meta['wall_end'] for meta in metas), result['drained_monotonic']+max(offsets))
-    assert read(config['observer_ready']['path'])['wall_time'] <= origin_wall
-    assert clocks[0] <= origin_wall and clocks[-1] >= end_wall
     gap = max([b-a for a,b in zip(clocks,clocks[1:])],default=0)
     assert gap <= contract['max_resource_gap_seconds']
     metrics = {}
@@ -521,10 +574,7 @@ def physical_evidence(root, config, contract, numerical):
     probes = {side: read(checked(contract['backend_process_probe'][side])) for side in ('before','after')}
     for side, probe in probes.items():
         inspect_process_probe(probe, initial, [key.split(':',1)[-1] for key in runtime['gpu_uuids']])
-        if side == 'before':
-            assert cold['ready_wall_time'] <= probe['observed_wall_time'] <= origin_wall
-        else:
-            assert probe['observed_wall_time'] >= end_wall
+    host_clocks = physical_clock_evidence(config,contract,samples,metas,window,result,probes,cold)
     identities = lambda value: {(row['pid'],str(row['start_ticks']),row['argv_sha256']) for row in value['critical_processes']}
     assert identities(probes['before']) == identities(probes['after'])
     for side in ('before','after'):
@@ -534,6 +584,7 @@ def physical_evidence(root, config, contract, numerical):
         assert fields[19] == str(config['parent_process']['start_ticks']) and fields[0] not in ('Z','X')
     return dict(cold_start=cold, resource_observation=observation,
                 resource_max_gap_seconds=gap, native_counter_deltas=deltas,
+                host_clock=host_clocks,
                 same_owned_backend_process=True, same_owned_parent=True,
                 all_layer_cold_start_verified=True)
 
@@ -547,6 +598,7 @@ def audit_point(root, contract):
     policy, evaluator_manifest = audit_policy(config)
     for name in ('max_resource_gap_seconds','max_wall_clock_offset_change_seconds'):
         assert contract[name] == policy[name], 'Post-point contract cannot relax the predeclared audit policy'
+    assert contract['host_clock_policy'] == policy['host_clock'], 'Host clock bounds must be frozen before the point'
     assert config['mode'] == 'measured' and config['phase'] == 'best_final_curve'
     assert config['duration_seconds'] == 1200 and config['identity']['workflow'] == 'best'
     assert type(config['gpu_count']) is int and config['gpu_count'] > 0

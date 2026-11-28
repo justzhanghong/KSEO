@@ -71,6 +71,10 @@
     "evaluator_source_manifest": {
       "path": "<external-absolute-evaluator_source_manifest-path>",
       "sha256": "<frozen-file-sha256>"
+    },
+    "service_platform_config": {
+      "path": "<external-absolute-service_platform_config-path>",
+      "sha256": "<frozen-file-sha256>"
     }
   },
   "cold_start_evidence": {

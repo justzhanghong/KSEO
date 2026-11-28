@@ -1,5 +1,5 @@
 {
-  "schema": "agentx_audit_policy_v1",
+  "schema": "agentx_audit_policy_v2",
   "phase": "best_final_curve",
   "duration_seconds": 1200,
   "minimum_concurrency": 4,
@@ -10,5 +10,12 @@
   },
   "max_resource_gap_seconds": 15,
   "max_wall_clock_offset_change_seconds": 1,
-  "auditor_sha256": "<frozen-auditor-source-sha256>"
+  "auditor_sha256": "<frozen-auditor-source-sha256>",
+  "host_clock": {
+    "profile": "owned_backend_http_date_v1",
+    "health_url": "http://owned-backend.invalid:23440/health",
+    "max_abs_offset_seconds": 15,
+    "max_offset_change_seconds": 2,
+    "max_uncertainty_seconds": 3
+  }
 }

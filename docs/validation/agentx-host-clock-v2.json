@@ -1,0 +1,43 @@
+{
+  "kind": "cpu_validation_scope",
+  "scope": "host-clock policy v2 and cross-host physical-window regression",
+  "measured_model_requests": 0,
+  "formal_curve_points": 0,
+  "checks": [
+    "actual localhost HTTP Date with eight-second skew",
+    "missing/duplicate Date and unowned route rejection",
+    "predeclared uncertainty/drift guards",
+    "independent RPC bracket despite thirty-second NFS visibility delay",
+    "GPU lead/tail and probe causal ownership",
+    "selected platform config SHA and enriched parent runtime binding"
+  ],
+  "limitations": [
+    "CPU fixtures do not prove an actual final deployment or twenty-minute point",
+    "real owned-service read-only qualification and formal curve are tracked separately"
+  ],
+  "passed": true,
+  "full_cpu_tests": 680,
+  "python_source_sha256": "eaf980c04edf67887114b6b04f7ddc2c6bd244aa5ac5c19645b1f22c78f81afb",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "readme_help_passed": true,
+  "business_contract_example_passed": true,
+  "mermaid_8_9_2_bodies_unchanged": true,
+  "actual_final_curve_verified": false,
+  "actual_new_evaluator_gpu_point_verified": false
+}

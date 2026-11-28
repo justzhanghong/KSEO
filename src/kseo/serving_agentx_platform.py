@@ -15,6 +15,7 @@ from kseo.serving_platform import Platform
 from kseo.serving_cache_evaluator import audit_cache_start
 from kseo.serving_agentx_auditor import metric_totals
 from kseo.serving_measure import snapshot_metrics
+from kseo import serving_host_clock as host_clock
 
 
 def read(path):
@@ -66,6 +67,11 @@ def validate(binding):
     assert binding['max_http_inflight'] >= 4
     assert binding['request_timeout_seconds'] > 1200
     assert binding['native_metrics_url'] == runtime['endpoint'].rsplit('/v1/',1)[0]+'/metrics'
+    assert binding['point_assets']['service_platform_config'] == binding['assets']['platform_config']
+    assert runtime['platform_config_sha256'] == binding['assets']['platform_config']['sha256']
+    from kseo.serving_agentx_auditor import audit_policy
+    policy, _ = audit_policy(dict(assets=binding['point_assets']))
+    host_clock.policy(policy['host_clock'])
     return task, runtime
 
 
@@ -96,7 +102,8 @@ class BoundPoint:
         # a stale parent Platform must not stop or probe the previous command.
         platform = self.factory(read(self.binding['assets']['platform_config']['path']))
         active = [d for d in platform.state['deployments'] if not d.get('stopped')]
-        assert len(active) == 1 and active[0]['runtime'] == self.runtime
+        base = {k:v for k,v in self.runtime.items() if k not in ('candidate_id','platform_config_sha256')}
+        assert len(active) == 1 and active[0]['runtime'] == base
         return platform, active[0]
 
     def parent_stat(self, side):
@@ -112,18 +119,46 @@ class BoundPoint:
         status = read(platform.mailbox/(deployment['model_command']+'.status.json'))
         assert status['status'] == 'RUNNING'
         out = self.directory/('backend-process-'+side+'.json')
+        assert not out.exists() and not (self.directory/('backend-probe-'+side+'.json')).exists()
         argv = [self.binding['remote_python'],
                 str(checked(self.binding['assets']['process_probe_source'])),
                 '--pid', str(status['pid']), '--start-ticks', str(status['start_ticks']),
                 '--gpu-uuids', ','.join(key.split(':',1)[-1] for key in self.runtime['gpu_uuids']),
                 '--out', str(out)]
+        started_wall, started_mono = time.time(), time.monotonic()
         key = platform.queue('agentx-process-'+uuid.uuid4().hex, argv, platform.config['backend']['env'])
         result = platform.wait_json(key, timeout=180)
+        receipt = dict(schema='agentx_backend_probe_capture_v1',side=side,case_id=self.case_id,
+                       parent_process=self.parent,model_command=deployment['model_command'],
+                       probe=asset(out) if out.exists() else None,worker_terminal=result,
+                       started_wall=started_wall,finished_wall=time.time(),
+                       started_monotonic=started_mono,finished_monotonic=time.monotonic())
+        write(self.directory/('backend-probe-'+side+'.json'),receipt)
         assert result['exit_code'] == 0 and result.get('owned_group_released') is True and result.get('root_exit_code') == 0
         # Recompute raw process ownership independently before proceeding.
         from kseo.serving_agentx_auditor import inspect_process_probe
         inspect_process_probe(read(out), status, [key.split(':',1)[-1] for key in self.runtime['gpu_uuids']])
         return asset(out)
+
+    def clock(self, platform, side):
+        policy = read(checked(self.binding['point_assets']['audit_policy']))
+        configured = host_clock.policy(policy['host_clock'])
+        assert platform.config['backend']['health_url'] == configured['health_url']
+        item = host_clock.capture(configured['health_url'],self.directory/('host-clock-'+side+'.json'))
+        host_clock.bounds(item,configured,max_local_clock_change_seconds=policy['max_wall_clock_offset_change_seconds'])
+        return item
+
+    def wait_resource_lead(self, directory, observation):
+        policy = read(checked(self.binding['point_assets']['audit_policy']))
+        configured = policy['host_clock']
+        low, _ = host_clock.bounds(observation,configured,max_local_clock_change_seconds=policy['max_wall_clock_offset_change_seconds'])
+        with (Path(directory)/'gpu.jsonl').open() as stream:
+            first = json.loads(next(stream))
+        target = first['wall_time']-low+configured['max_offset_change_seconds']+configured['max_uncertainty_seconds']
+        deadline = time.monotonic()+30
+        while time.time() < target:
+            assert time.monotonic() < deadline, 'Observer lead not qualified before first request'
+            time.sleep(.05)
 
     def metrics(self, name):
         assert not (self.directory/(name+'.prom')).exists() and not (self.directory/(name+'.json')).exists()
@@ -152,8 +187,12 @@ class BoundPoint:
         write(self.record, state)
         state['native_before'] = self.metrics('native-before')
         assert all(v == 0 for v in metric_totals(state['native_before']['raw']['path']).values())
+        state['clock_before'] = self.clock(platform,'before')
         state['process_before'] = self.probe(platform, deployment, 'before')
         state['parent_before'] = self.parent_stat('before')
+        self.wait_resource_lead(observation['directory'],state['clock_before'])
+        state['native_before'] = self.metrics('native-start')
+        assert all(v == 0 for v in metric_totals(state['native_before']['raw']['path']).values())
         write(self.record, state)
         point = dict(schema='agentx_curve_point_v1', mode='measured', phase='best_final_curve',
                      case_id=self.case_id, duration_seconds=1200, concurrency=self.concurrency,
@@ -209,6 +248,7 @@ class BoundPoint:
             collected = read(self.directory/'raw/result.json')
             assert collected['status'] == 'COLLECTED'
             state['native_after'] = self.wait_idle()
+            state['clock_after'] = self.clock(platform,'after')
             state['process_after'] = self.probe(platform, deployment, 'after')
             state['parent_after'] = self.parent_stat('after')
             status_path = platform.mailbox/(deployment['model_command']+'.status.json')
@@ -216,7 +256,10 @@ class BoundPoint:
             assert status['status'] == 'RUNNING'
             write(self.directory/'backend-status-after.json', status)
             state['backend_status_after'] = asset(self.directory/'backend-status-after.json')
-            self.wait_resource_tail(state['resource_observation_directory'],time.time())
+            policy = read(checked(self.binding['point_assets']['audit_policy']))
+            clocks = host_clock.paired(state['clock_before'],state['clock_after'],policy['host_clock'],
+                max_local_clock_change_seconds=policy['max_wall_clock_offset_change_seconds'])
+            self.wait_resource_tail(state['resource_observation_directory'],time.time()+clocks['upper'])
             write(self.record, state)
             result['passed'] = True
         finally:
@@ -236,6 +279,10 @@ class BoundPoint:
                         cache_policy=self.binding['assets']['cache_policy'],
                         cold_start_directory=state['cold_start_directory'],
                         resource_observation_directory=state['resource_observation_directory'],
+                        service_platform_config=self.binding['assets']['platform_config'],
+                        host_clock_policy=policy['host_clock'],
+                        host_clock_observations=dict(before=state['clock_before'],after=state['clock_after']),
+                        backend_probe_capture={side:asset(self.directory/('backend-probe-'+side+'.json')) for side in ('before','after')},
                         max_resource_gap_seconds=policy['max_resource_gap_seconds'],
                         max_wall_clock_offset_change_seconds=policy['max_wall_clock_offset_change_seconds'],
                         native_metrics=dict(before=state['native_before'], after=state['native_after']),

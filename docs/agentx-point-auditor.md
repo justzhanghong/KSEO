@@ -2,7 +2,9 @@
 
 用于Best最终稳定配置，每点1200秒。代码与CPU反例已验证，连续控制器与物理回调已有实现；完整实机点仍待执行；不能据此宣称正式曲线已通过。
 
-1. 在候选目录之外导出并冻结Validator源码，保存包含全部Python文件SHA的source_manifest；与模型服务运行源码身份分别记录。按examples/agentx-audit-policy.json冻结20分钟、4网格、P90 TTFT10秒／TPOT50毫秒、资源最大间隔及墙钟偏移变化门槛。策略文件、auditor源码、完整evaluator manifest和DAG policy的SHA必须进入点合同assets。采集器在T0前验证这些资产；独立审计器也核对同一份策略，后验合同不得放宽门槛。示例占位SHA不能启动实测。
+1. 在候选目录之外导出并冻结Validator源码，保存包含全部Python文件SHA的source_manifest；与模型服务运行源码身份分别记录。按examples/agentx-audit-policy.json的agentx_audit_policy_v2冻结20分钟、4网格、P90 TTFT10秒／TPOT50毫秒、资源最大间隔及墙钟偏移变化门槛。策略文件、auditor源码、完整evaluator manifest和DAG policy的SHA必须进入点合同assets。采集器在T0前验证这些资产；独立审计器也核对同一份策略，后验合同不得放宽门槛。示例占位SHA不能启动实测。
+
+   host_clock在T0前冻结owned_backend_http_date_v1、归属后端的health_url、最大绝对偏移、两次偏移变化和观测不确定度。service_platform_config资产绑定选中配置的backend.health_url；不能用任务分发网关或另一台机器的Date代替。示例15秒／2秒／3秒仅是预设策略，须在正式点前用所属节点的只读观测确认；不允许看完点结果后放宽。旧v1策略继续保留在原发行版本，新版本入口明确拒绝。
 2. 按原独立cache evaluator保存全部冷启动原件：旧自有进程终态、新进程、完整易失KV后端组（含启用的PD两侧、LMCache、Mooncake）、原生零计数及独立证明。模型运行时、镜像、配置、所有GPU和点cache epoch必须一致。单纯换namespace不算清空；官方算子和任务分发网关不修改。
 3. T0前启动全GPU observer，保存ready；保存原生metrics-before原文与HTTP元数据、自有父进程stat和后端进程探针。探针在所属Pod内执行下面命令，PID、start ticks及GPU来自本次归属记录：
 
@@ -13,7 +15,9 @@ PYTHONPATH=src python3 -m kseo.serving_process_probe \
 ```
 
 探针只读/proc和nvidia-smi，不发送推理或清KV。独立审计重算原stat、启动时间、命令摘要、进程父子归属与GPU计算PID；不把单次快照称为三小时稳定性。正式前后必须是同一组关键进程。
-4. 用冻结点合同运行serving_agentx_point。完整请求、源ID预算、带时刻的SSE原行、错误体、派发／树事件全部保留；准备payload后、调用HTTP前再次检查截止时间，截止后不新增POST。T1只排空在途请求；随后原生running／waiting归零，再保存metrics-after、后端进程探针、worker状态和父进程stat。连续空闲时长只按原始探针最后观测结束时刻计算，解析／落盘耗时不计入。等待observer至少有一条覆盖排空结束后的GPU样本再停止，监控必须覆盖整个1200秒及排空，不能只覆盖最后一个成功请求。
+
+每点保存host-clock-before.json／after.json，包含本机wall/monotonic收发时间、健康响应原始Date与完整响应体／SHA。按Date秒级精度及Uvicorn头缓存预留两秒，独立计算后端时钟偏移区间；过大往返或漂移即失败。另保存backend-probe-before.json／after.json，绑定本点、父进程、model_command、原探针SHA、worker真实终态及提交／完成时间。NFS状态可见性延迟只进入探针RPC时间范围，不参与推断节点时差，不修改系统时钟。
+4. 用冻结点合同运行serving_agentx_point。完整请求、源ID预算、带时刻的SSE原行、错误体、派发／树事件全部保留；准备payload后、调用HTTP前再次检查截止时间，截止后不新增POST。T1只排空在途请求；随后原生running／waiting归零，再保存metrics-after、后端进程探针、worker状态和父进程stat。连续空闲时长只按原始探针最后观测结束时刻计算，解析／落盘耗时不计入。等待observer至少有一条覆盖排空结束后的GPU样本再停止，监控必须覆盖整个1200秒及排空，不能只覆盖最后一个成功请求。GPU采样及进程探针的后端wall时间必须用独立偏移区间校正后再与控制器窗口比较，并复核GPU本地wall/monotonic漂移；准备阶段留足保守采样前沿，收尾等待校正后的采样尾部。延迟指标仍使用请求侧monotonic原时刻。
 5. 外部执行者按examples/agentx-point-audit.json收集这些不可变原件的SHA，生成审计绑定合同。该合同可在原件齐备后形成，但判定策略和代码必须来自T0前冻结资产。运行：
 
 ```bash
