@@ -29,6 +29,8 @@ def verify(config):
     for name,record in config['files'].items():
         if not Path(record['path']).is_absolute() or file_digest(Path(record['path']))!=record['sha256']:
             raise KSEOError('持续负载冻结资产不符: '+name)
+    if config.get('payload_reuse','none') not in ('none','cycle_original_pool_with_unique_ids_v1'):
+        raise KSEOError('未知标准负载pool复用策略')
     identity=read_json(Path(config['files']['identity']['path']))
     business=validate_business(read_json(Path(config['files']['business_contract']['path'])))
     manifest=read_json(Path(config['files']['payload_manifest']['path']))
@@ -44,6 +46,14 @@ def verify(config):
         if len(identity['gpu_uuids'])!=config['gpu_count']:raise KSEOError('GPU分母与父部署不符')
     if not config['endpoint'].rstrip('/').endswith('/v1/messages'):
         raise KSEOError('标准负载必须经过本部署Messages入口')
+    if config.get('drain_policy'):
+        from .serving_replay_drain import validate
+        validate(config['drain_policy'],config,read_json(Path(config['files']['parent_task']['path'])))
+    if config['mode']=='measured' and config.get('standard_audit_profile')=='raw_protocol_process_window_v2':
+        from .serving_replay_load import parent_binding
+        parent_binding(config,identity)
+        if not config.get('drain_policy') or 'resource_contract' not in config['files']:
+            raise KSEOError('v2标准负载需要原始进程/GPU窗口及排空合同')
     return identity,business,manifest
 
 class MailboxObserver:
@@ -106,7 +116,7 @@ def normalized(row,record,identity,origin,raw_relative,raw_sha):
 def run(config_path,out):
     config=read_json(config_path);identity,business,manifest=verify(config)
     out.mkdir(parents=True,exist_ok=False);write_json(out/'task.json',config)
-    raw_dir=out/'raw';raw_dir.mkdir()
+    raw_dir=out/'raw';raw_dir.mkdir();(out/'raw_not_sent').mkdir()
     observer=MailboxObserver(config['observer'],out/'observation') if config.get('observer') else None
     result=dict(schema='service_duration_result_v1',kind=config['mode'],identity=identity,
         contract_sha256=digest(config),status='PREPARING',requests=0,requested_concurrency=config['concurrency'],
@@ -124,20 +134,27 @@ def run(config_path,out):
         raise KSEOError('逐请求输入/输出合同不符')
     lock=threading.Lock();barrier=threading.Barrier(config['concurrency']+1);index=0;written=0;exhausted_at=None
     origin=None;deadline=None;metrics_before={};metrics_after={};execution_error=None
+    reuse=config.get('payload_reuse','none')=='cycle_original_pool_with_unique_ids_v1'
+    transport_namespace=uuid.uuid4().hex
     def worker():
         nonlocal index,written,exhausted_at
         barrier.wait()
         while True:
             with lock:
                 if time.perf_counter()>=deadline:return
-                if index==len(pool_rows):
+                if not reuse and index==len(pool_rows):
                     if exhausted_at is None:exhausted_at=time.perf_counter()-origin
                     return
-                row=pool_rows[index];ordinal=index;index+=1
-            record=measure_messages(row,config['endpoint'],timeout=config['request_timeout_seconds'])
+                ordinal=index;pool_index=index%len(pool_rows);source_row=pool_rows[pool_index];index+=1
+                row={**source_row,'request_id':'standard-'+transport_namespace+'-'+str(ordinal)} if reuse else source_row
+            record=measure_messages(row,config['endpoint'],timeout=config['request_timeout_seconds'],deadline_monotonic=deadline)
+            if record.get('dispatch_not_started') is True:
+                write_json(out/'raw_not_sent'/(str(ordinal).zfill(6)+'.json'),dict(ordinal=ordinal,source_pool_index=pool_index,source_request_id=source_row['request_id'],raw=record))
+                return
             raw_path=raw_dir/(str(ordinal).zfill(6)+'.json')
             write_json(raw_path,record)
             canonical=normalized(row,record,identity,origin,str(raw_path.relative_to(out)),file_digest(raw_path))
+            canonical.update(ordinal=ordinal,source_pool_index=pool_index,source_request_id=source_row['request_id'])
             with lock:
                 with (out/'requests.jsonl').open('a',encoding='utf-8') as stream:
                     stream.write(json.dumps(canonical,ensure_ascii=False,separators=(',',':'))+'\n');stream.flush()
@@ -147,7 +164,13 @@ def run(config_path,out):
                 if written%config['concurrency']==0:
                     print(json.dumps(dict(completed=written,elapsed_seconds=time.perf_counter()-origin)),flush=True)
     try:
-        if observer:result['observer_start']=observer.start()
+        if observer:
+            result['observer_start']=observer.start()
+            result['observer_start']['controller_ready_monotonic']=time.perf_counter()
+            write_json(out/'observation/controller_start.json',result['observer_start'])
+            if config['mode']=='measured' and config.get('standard_audit_profile')=='raw_protocol_process_window_v2':
+                from .serving_replay_resource_audit import audit_initial
+                result['initial_resource_verification']=audit_initial(config,out/'observation')
         for key,url in config.get('metrics_urls',{}).items():metrics_before[key]=capture_metrics(url,out/(key+'_before.prom'))
         with ThreadPoolExecutor(max_workers=config['concurrency']) as executor:
             futures=[executor.submit(worker) for _ in range(config['concurrency'])]
@@ -155,19 +178,28 @@ def run(config_path,out):
             result.update(status='RUNNING',origin_monotonic=origin,deadline_monotonic=deadline,
                 started_wall=time.time(),actual_model_requests_started=True)
             write_json(out/'result.json',result);barrier.wait()
+            while time.perf_counter()<deadline:
+                time.sleep(min(.05,max(0,deadline-time.perf_counter())))
+            result['observed_window_close_monotonic']=time.perf_counter()
             for future in futures:future.result()
         result['finished_monotonic']=time.perf_counter()
+        if config.get('drain_policy'):
+            from .serving_replay_drain import capture
+            result['drain']=capture(config['drain_policy'],out/'drain')
         for key,url in config.get('metrics_urls',{}).items():metrics_after[key]=capture_metrics(url,out/(key+'_after.prom'))
     except BaseException as exc:
         execution_error=exc;result.update(status='FAILED',error_type=type(exc).__name__)
     finally:
         if observer:
-            try:result['observation']=observer.stop()
+            try:
+                stop_requested=time.perf_counter();result['observation']=observer.stop()
+                write_json(out/'observation/controller_stop.json',dict(command=observer.key,controller_stop_requested_monotonic=stop_requested,summary_sha256=file_digest(out/'observation/summary.json')))
             except BaseException as exc:
                 result['observer_stop_error']=type(exc).__name__
                 if execution_error is None:execution_error=exc
         result.update(requests=written,payloads_used=index,payload_pool_requests=len(pool_rows),
-            payload_pool_exhausted_at_seconds=exhausted_at,metrics_before=metrics_before,metrics_after=metrics_after)
+            payload_pool_exhausted_at_seconds=exhausted_at,metrics_before=metrics_before,metrics_after=metrics_after,
+            payload_reuse_policy=config.get('payload_reuse','none'),source_pool_cycles_used=(index-1)//len(pool_rows)+1 if index else 0)
         if (out/'requests.jsonl').exists():
             result['requests_sha256']=file_digest(out/'requests.jsonl')
             try:result['independent_statistics']=requests_summary(out/'requests.jsonl',business,standard=True,expected_identity=identity)
@@ -177,7 +209,8 @@ def run(config_path,out):
         result['parent_process_verified_after']=process_live(config['parent_process']) if config.get('parent_process') else None
         result['measurement_completed']=(execution_error is None and exhausted_at is None
             and (config['mode']=='synthetic' or result['parent_process_verified_after'] is True)
-            and (observer is None or result.get('observation',{}).get('passed') is True))
+            and (observer is None or result.get('observation',{}).get('passed') is True
+                or result.get('observation',{}).get('capture_complete') is True))
         result['status']='COMPLETED' if result['measurement_completed'] else 'INCOMPLETE'
         result['thresholds_are_separate_from_execution']=True
         write_json(out/'result.json',result)

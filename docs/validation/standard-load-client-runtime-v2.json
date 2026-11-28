@@ -1,0 +1,45 @@
+{
+  "kind": "workflow_cpu_and_readonly_environment_validation",
+  "role": "evaluator",
+  "passed": true,
+  "full_cpu_tests": 688,
+  "python_source_sha256": "eb351c242aef023a8a0b4de869d52c182dd489c2830b258faa42dd213f94c9a2",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "readme_help_passed": true,
+  "business_contract_example_passed": true,
+  "actual_declared_user_import_checked": true,
+  "import_qualification_model_requests": 0,
+  "import_qualification_sha256": "a1c4cf16f632a799d7585641edece1cfbbf73f4792ee8f1b8c767c2295c238f4",
+  "standalone_adapter_sha256": {
+    "serving_capture_claude.py": "dfcc349699771a6dae5aeba265f2b2404d08bd59917c85618f2d2904a5ee1fdd",
+    "serving_audit_claude.py": "f2e6a446683a4aabcb061ac897120a4543a879d044495cd9e42b2486125303d2"
+  },
+  "standard_runtime_version": "raw_protocol_process_window_v2",
+  "actual_new_standard_model_case_verified": false,
+  "actual_repaired_claude_five_tasks_verified": false,
+  "actual_final_curve_verified": false,
+  "prior_final_entry": {
+    "core_api11_passed": true,
+    "client_requests_sent": 0,
+    "failure": "User switch cleared PYTHONPATH; exact frozen package import was missing",
+    "original_failure_retained": true
+  },
+  "mermaid_8_9_2_bodies_unchanged": true,
+  "scope": "CPU protocol/adversarial tests and actual execution-user imports; final current model validation remains separate"
+}
