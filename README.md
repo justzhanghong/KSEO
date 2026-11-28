@@ -70,7 +70,7 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
 
 本次Qwen原生最大256K（262144，含模板、输入和输出），不支持1M；标准测试输入**100000**、输出**768**、并发**21**稳态至少15分钟；3小时回放并发**52**。回放数据从外部MongoDB最近15个工作日选请求最多的8个小时冻结；收集或合成数据及其manifest/生成器随分支更新，准确标注数据类型，用Qwen tokenizer重新核对。1200样本与3小时回放分别验收，已有速度不重跑。300图能力按实际配置和测试结果声明。
 
-2026-11-27当前TP4服务的核心API11、真实Claude五类及补充API均完成独立验收，并发4有限阶梯也已补测；[实测范围、版本及未完成项](docs/current-day0-api-validation.md)。API通过不代表完整业务上线通过。
+当前实测范围和未完成项集中记录在[当前验证状态](docs/current-business-validation.md)，每份结果保留实际部署、源码和GPU数量。
 
 新交付合同在assets中冻结[业务合同](examples/service-acceptance.json)，将business_contract_asset设为该资产名称，并提供business_acceptance adapter。新Day0同时提供launch_conclusion_tests adapter，在API之后先采集上线结论依赖测试。控制器在性能/稳定性之后执行完整业务审计，独立复算业务证据，记录生产结论；旧技术合同不自动变成生产验收通过。接口及逐步执行方法见完整说明。
 
@@ -204,72 +204,23 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 
 每次workflow代码、配置或流程说明更新后普通提交并同步本分支，禁止force。开发提交说明未完成项；真实全部验收后另行登记已验收经验及交付报告。凭据、内部地址、原始运维日志、权重不提交。详见[同步与目录约定](docs/workflow-sync-policy.md)。
 
-本轮[已有速度结果使用规则](docs/measured-performance-policy.md)：126个合法case、19,980条已测请求继续有效；新增API要求不触发全量重跑，最终服务按需做代表性复验。结果保留原实际版本，API与Claude验收分别完成。
+## 详细步骤与数据
 
-流程图按GitLab使用的Mermaid 8.9.2实测兼容；[查看静态流程图](docs/diagrams/day0-workflow.svg)或[兼容性记录](docs/mermaid-8.9.2-validation.json)。
+| 工作项 | 执行说明 | 独立核对 |
+| --- | --- | --- |
+| 交付合同与上线结论 | [执行步骤](docs/business-acceptance.md) | [验收口径](docs/launch-conclusion.md) |
+| 模型服务与真实客户端 | [执行步骤](docs/api-clients-workflow.md) | [验收口径](docs/protocol-delivery-map.md) |
+| 标准负载、阶梯与回放 | [执行步骤](docs/standard-load-audit.md) | [验收口径](docs/finite-concurrency-ladder.md) |
+| 完整回放数据与独立核验 | [执行步骤](docs/replay-data-integrity.md) | [验收口径](docs/replay-report-confirmation.md) |
+| 冷缓存曲线与连续扫描 | [执行步骤](docs/agentx-curve-execution.md) | [验收口径](docs/agentx-continuous-scan.md) |
+| 边界、错误与恢复 | [执行步骤](docs/messages-native-boundary.md) | [验收口径](docs/native-failure-recovery.md) |
+| 逐case报告与已有结果 | [执行步骤](docs/continuous-reports.md) | [验收口径](docs/measured-performance-policy.md) |
+| 资源归属和清理 | [执行步骤](docs/allocation-lifecycle.md) | [验收口径](docs/preflight-recovery.md) |
 
-统一API adapter可在服务运行期间自动完成核心HTTP、真实Claude五类、补充语义/schema并绑定当前部署；[配置与调用](docs/api-clients-workflow.md)。
+完整46848条合成回放payload、独立官方tokenizer证书和清单见[回放数据](data/business-replay-target-complete-v1/README.md)；最终曲线的完整Agent DAG与原预算见[DAG数据](data/final-curve-agent-dag-v1/README.md)。源画像、合成数据、CPU数据核验、实机执行和业务验收分别记账。
 
-## 本次实测报告
+饱和点测试前按模型预设最大步长，例如64先粗扫，定位区间后按32／16／8／4细化，最小步长4。每个并发只执行一轮固定1200秒冷缓存测试，不重复有效点；点内自然缓存复用如实报告。横轴为1/Q90（完整E2E秒／实际输出token），不能用P90 TPOT的倒数替代。
 
-[上线测试报告](docs/reports/day0/report.html) · [PDF](docs/reports/day0/report.pdf) · [Markdown](docs/reports/day0/report.md) · [验收摘要](docs/reports/day0/summary.json)。两类运行配置分别列明，不把历史TP2全矩阵称为TP4新测速度。历史模型未证明新发布当天上线SLA；精度和B300留待后续。
+报告或控制中断时按[证据保留与报告恢复](docs/evidence-report-recovery.md)处理，已有有效速度与API结果保留原身份，仅补未完成工作。
 
-检索[本次独立经验](docs/day0-experience.json)：
-
-```bash
-PYTHONPATH=src python3 -m kseo knowledge --context docs/day0-context.json --extra docs/day0-experience.json --limit 20
-```
-
-已收集并随本分支交付[46,848条回放源画像](data/business-replay-v1/README.md)及15工作日/8高峰小时排名、manifest；Qwen完整payload已独立核验；Day0真实C52回放已有不通过记录，Best最终回放按本次选定部署另行验收，不能转移身份。
-
-回放源画像已补充输出预算与思考模式，见[数据说明](data/business-replay-v3/README.md)；尚不表示目标数据生成或三小时GPU回放完成。
-
-2026-11-27新增交付标准实测：官方vLLM 0.34.0、TP4/4张A800、完整输入100000、输出768、并发21，稳态900秒，210/210请求成功且长度正确，实际缓存读取为0。Mean/P90 TTFT为32.30/47.76秒，Mean/P90 TPOT为80.74/105.44毫秒；该配置此负载的性能结论为“不通过”。这不撤销旧技术验收或126个TP2有效速度case，不代表1200样本或三小时回放已经补测。详见[增量标准负载证据摘要](docs/reports/day0/standard-load-20261127.json)。
-
-回放数据生成、可重建索引与独立全量tokenizer审计见[数据流程](docs/replay-data-integrity.md)。已附6个完整会话/9条目标payload的独立CPU审计和最终曲线指定trace的全量源画像；完整46848条及3小时实机回放尚未验收。
-
-三小时回放按[逐小时验收口径](docs/business-acceptance.md#回放逐小时成功率和上下文拒绝)核对最差小时及冻结成功率分母；上下文豁免必须有真实typed错误体和完整预算超限证明，普通400不豁免。
-
-源画像[回放采集入口](docs/replay-load.md)已接入完整数据证明、父部署/API绑定、到达及会话调度和SSE原始材料；真实模式固定52/10800。执行完成与覆盖/业务通过分别记账；Day0完整三小时执行与独立whole-run收据已形成，不通过结果保持；Best最终回放按实际部署另验。
-
-完整46848条目标合成payload（238分片）已随分支交付：[数据及当前独立审计状态](data/business-replay-target-complete-v1/README.md)。原始manifest未改为独立通过；新整轮验收器会另核对全计划、raw SSE、逐小时成功率、原生计数、进程与排空证据，不能把CPU／短时采集当三小时稳定性。
-
-完整46848条官方tokenizer独立核验已通过，外部[全量证书](data/business-replay-target-complete-v1/independent-audit-v1/dataset_audit.json)与逐请求证明已随分支交付；原manifest保留生成时pending，不将CPU数据核验写成三小时服务通过。
-
-用于Best最终曲线的[393条完整匿名源trace](data/final-curve-source-frozen-v1/README.md)已随工具交付：98827条请求、独立原字节／元数据核验及CPU恢复示例。目标Qwen映射和正式曲线仍待最终配置完成，不把源数据核验当模型实测。 [Qwen普通token池](data/final-curve-target-token-pool-v1/README.md)已完成官方分词器逐ID CPU核对；它只供后续映射使用，不是已完成的目标trace或曲线负载。
-
-模型启动与清理须核验整个自有进程组，并另查全部GPU是否释放，详见[分配与通信临时目录](docs/allocation-lifecycle.md)。父进程退出0不能单独作为清理成功依据。
-
-API错误验收须覆盖模型服务和统一入口的后端400／429／500、分词器失败、流内error及资源释放；CPU故障检查与真实部署结果分别记账，见[模型服务协议](docs/messages-model-service.md#错误路径与状态码)。
-
-本次独立A800 TP4部署已完成[限定范围实机验证](docs/validation/day0-messages-runtime-v6.json)：full API11、真实Claude五类、404四项与1200互异样本。随后完成[真实原生500／流内错误、同配置恢复及Messages429／取消释放](docs/native-failure-recovery.md)；恢复部署另验full API11及真实Claude五类。三小时、完整能力和生产上线结论仍分别记账。
-
-最终曲线已有[完整Agent DAG与明确范围的数据资产](data/final-curve-agent-dag-v1/README.md)，保留全部393条源trace，正式选择215条完整合法流程／14436请求；[Qwen ID配方](data/final-curve-target-recipe-v1/README.md)保留原预算。[执行步骤与采集入口](docs/agentx-curve-execution.md)覆盖逐点全层冷缓存、固定1200秒、自然排空及独立审计顺序；DAG／调度／HTTP组件已做CPU验证，点Validator入口已提供，连续扫描与Platform物理回调已有实现及CPU资格，完整实机20分钟链路仍待验证，不作为已测曲线或生产容量证明。
-
-已完成的C52三小时回放原始证据有效，合规请求成功率57.92%，覆盖与监控门槛未满足，业务验收不通过；处理规则见[三小时回放经验](docs/day0-business-replay-lessons.md)。不把执行结束当作上线通过，不将该部署信用转移给修复版。
-
-[正式点独立审计步骤](docs/agentx-point-auditor.md)补充了点前代码／门槛冻结、原HTTP/SSE与源预算重算、同组进程和全GPU窗口核对。采集器不能自行给measurement_verified，完整实机20分钟及连续曲线尚待完成。
-
-[连续粗到细扫描](docs/agentx-continuous-scan.md)已提供 `serving_agentx_scan` 和 `serving_agentx_platform`：每点冷启动、1200秒采集、独立审计、报告确认后再进入下一并发；报告可单独恢复，禁止重复已核验有效点。完整实机曲线仍待最终配置验证。
-
-API与真实Claude缓存复用按[实际缓存引擎拓扑](docs/cache-engine-functional-validation.md)预先冻结固定功能请求序列；最终暖请求仍须真实命中。功能填充结束后，性能点重新清空全部KV；不作为性能预热。
-
-原生DP2×TP4／EP8已完成[实机局部数值与核心API资格](docs/native-dp-compatibility.md)，来源为BSEO；该记录不含新速度、真实Claude多引擎或最终稳定性／曲线通过。最终饱和扫描按模型预冻结大步长粗扫，再细化32／16／8／4，每并发只测一轮冷缓存1200秒。
-
-最终粗到细扫描可在测试前冻结[正常准入过载的独立识别](docs/agentx-admission-overload.md)：符合原HTTP严格规则的容量429仍是不达标点，保留全部错误分母；其余错误立即停测。每并发一轮冷缓存1200秒、最小步长4的规则不变。
-
-标准C21持续负载增加了[原HTTP/SSE与进程窗口独立审计](docs/standard-load-audit.md)：保留实际HTTP调用截止时刻，明确有限pool的复用策略，独立区分执行完成、业务SLO和完整资源证明。指定用户的Claude采集／审计入口从自身冻结包加载KSEO，避免用户切换清除PYTHONPATH后导入失败；仍须实际完成五类任务。
-
-标准C21 case可接入[独立复算与三格式发布确认](docs/standard-report-confirmation.md)：原件再次核验、原列与可见数值校对后才继续，报告恢复保留原模型测试结果。
-
-三小时回放采用[独立原件复算与报告确认](docs/replay-report-confirmation.md)：执行结束后另行核对整轮数据、原生计数和资源，真实 Markdown／HTML／PDF 列值一致后再确认，不把未发送请求当成已回放。
-
-当前交付另做[原生Messages上下文边界验收](docs/messages-native-boundary.md)：恰满原生长度、原输出预算超限、输入超限逐项保存原SSE／错误体和物理证明，独立审计后逐case更新报告；不能用Completions边界替代，也不能缩短预算。同代码采集与只读Validator已在Day0的4×A800 TP4服务完成三项真实验证和逐项三格式报告确认；[实测范围](docs/validation/day0-native-messages-boundary-v1.json)不包含长文精度或生产通过。
-
-[当前图片配置边界步骤](docs/messages-configured-images.md)要求支持张数正常生成、上限加一张明确拒绝，并核对官方tokenizer错误、原SSE、全部GPU和请求释放；[数据配方](data/configured-image-boundary-v1/README.md)随工具交付。Day0已有当前4×A800配置的四图／五图实测；Best最终部署仍须独立验收，不移用物理通过。
-
-[标准长度有限并发阶梯](docs/finite-concurrency-ladder.md)提供独立采集／审计入口和原数据切片配方，复用有效C21并逐档报告。当前Day0仅实测C1／10条与C4／40条；Best最终部署另验，有限点不替代20分钟冷缓存饱和扫描。
-
-逐点采集先独立核验worker实际输出及进程归属，再写入非空回执指针。控制或报告失败时，已完成有效点按原部署身份保留，经独立复核后继续未测点，不重复有效并发。
-
-远程worker成功后若共享文件系统暂未显示输出，控制器只在180秒内等待该原文件可读，再独立核验进程；不重新提交worker命令或模型请求，超时仍停止。
+流程图保留GitLab Mermaid 8.9.2已验证语法，也可[查看静态流程图](docs/diagrams/day0-workflow.svg)；[兼容性记录](docs/mermaid-8.9.2-validation.json)。
