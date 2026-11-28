@@ -207,3 +207,5 @@ API与真实Claude缓存复用按[实际缓存引擎拓扑](docs/cache-engine-fu
 最终曲线逐点报告还提供[SVG绘图入口](docs/tpgs-final-curve.md)：从独立报告consumer核验后的数据生成HTML／PDF插图，按并发顺序连线，保留SLO超限／限流和技术错误，不将缺失坐标填0。绘图检查不替代原件审计，也不授予模型或生产验收通过。
 
 当前交付另做[原生Messages上下文边界验收](docs/messages-native-boundary.md)：恰满原生长度、原输出预算超限、输入超限逐项保存原SSE／错误体和物理证明，独立审计后逐case更新报告；不能用Completions边界替代，也不能缩短预算。同代码采集与只读Validator已有[Day0的4×A800 TP4三项实测资格](docs/validation/day0-native-messages-boundary-v1.json)；本分支Best最终部署仍须独立验收，不能移用该模型／物理通过。
+
+[当前图片配置边界步骤](docs/messages-configured-images.md)要求支持张数正常生成、上限加一张明确拒绝，并核对官方tokenizer错误、原SSE、全部GPU和请求释放；[数据配方](data/configured-image-boundary-v1/README.md)随工具交付。Day0已有当前4×A800配置的四图／五图实测；Best最终部署仍须独立验收，不移用物理通过。
