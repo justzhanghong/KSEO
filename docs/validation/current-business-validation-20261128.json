@@ -1,0 +1,139 @@
+{
+  "schema": "current_workflow_business_validation_v1",
+  "workflow": "best",
+  "record_date": "2026-11-28",
+  "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "runtime_source_sha256": "4711d1a63b390509059c9e99b88d11acd1e314c823b075358904a13f740ad1ee",
+  "runtime_public_commit": "450b15b0e1efbd5211be9ddb88ecf4510904b860",
+  "vllm": "0.34.0",
+  "gpu_count": 8,
+  "layout": "DP2xTP4+EP8",
+  "native_context_tokens": 262144,
+  "one_million_supported": false,
+  "configured_image_limit": 4,
+  "image300_verified": false,
+  "standard": {
+    "input_tokens": 100000,
+    "original_output_budget": 768,
+    "concurrency": 21,
+    "duration_seconds": 900,
+    "requests": 315,
+    "counts": {
+      "success": 315
+    },
+    "latencies": {
+      "ttft_seconds": {
+        "n": 315,
+        "mean": 29.15029854308518,
+        "p50": 28.864630088210106,
+        "p90": 46.25806102454663,
+        "p99": 50.18120947964489,
+        "max": 52.10526933148503
+      },
+      "tpot_ms": {
+        "n": 315,
+        "mean": 43.624955444358676,
+        "p50": 44.19531362833069,
+        "p90": 65.61568983414027,
+        "p99": 71.63060427741712,
+        "max": 73.89591883921406
+      },
+      "e2e_seconds": {
+        "n": 315,
+        "mean": 62.610639368908274,
+        "p50": 62.83340119197965,
+        "p90": 64.9736180022359,
+        "p99": 65.50868066310882,
+        "max": 65.63576909527183
+      },
+      "input_tokens": {
+        "n": 315,
+        "mean": 100000.0,
+        "p50": 100000.0,
+        "p90": 100000.0,
+        "p99": 100000.0,
+        "max": 100000
+      },
+      "output_tokens": {
+        "n": 315,
+        "mean": 768.0,
+        "p50": 768.0,
+        "p90": 768.0,
+        "p99": 768.0,
+        "max": 768
+      },
+      "output_tps": {
+        "n": 315,
+        "mean": 27.207661939320083,
+        "p50": 22.626833433284343,
+        "p90": 44.48740787227358,
+        "p99": 57.02233465086519,
+        "max": 57.14810495485757
+      }
+    },
+    "cache_hit_ratio": 0.0,
+    "production_verdict": "不通过"
+  },
+  "replay": {
+    "concurrency": 52,
+    "duration_seconds": 10800,
+    "requests": 1092,
+    "counts": {
+      "success": 661,
+      "context_rejected": 117,
+      "http_429": 314
+    },
+    "expected_context_rejections": 117,
+    "eligible_denominator": 975,
+    "eligible_success_rate": 0.6779487179487179,
+    "all_request_success_rate": 0.6053113553113553,
+    "planned": 46848,
+    "unsent": 45756,
+    "coverage_complete": false,
+    "drained_seconds": 14201.331493332982,
+    "retries": 0,
+    "physical_window": {
+      "complete": true,
+      "oom": 0,
+      "process_restarts": 0,
+      "hangs": 0,
+      "leaks": 0
+    },
+    "generic_memory_leaks": "not_exhaustively_verified",
+    "production_verdict": "不通过"
+  },
+  "actual_full_core_API_cases": 11,
+  "actual_authorized_Claude_cases": 5,
+  "current_native_Messages_and_configured_images_verified": false,
+  "stability1200": {
+    "samples": 1200,
+    "success": 1200,
+    "current_deployment_new_measurement": true,
+    "scope": "Current selected deployment fresh1200"
+  },
+  "report_pages": 219,
+  "report_numeric_navigation_visual_checks_passed": true,
+  "report_snapshot_sha256": {
+    "md": "4f33dba442795ad7701a8245ba552bbd4472b1b96485055176c4f7735821137f",
+    "html": "9dd243aedb0a9e6d56753d1c8e96f5c38f22cbd883a578841b8f9ec8bac407e3",
+    "pdf": "f4215474e98dabe3e1d0c57376410c38d4456e5c58ad1c4be84c05b11e79edbc"
+  },
+  "original_valid_speed_cases_preserved": true,
+  "new_model_requests_in_this_publication": 0,
+  "platform_capability_datasets_and_thresholds_available": false,
+  "platform_approval": false,
+  "whole_workflow_complete": false,
+  "remaining": [
+    "completed final20minute cold saturation curve",
+    "current native Messages three boundaries",
+    "current four-image and five-image tests",
+    "finite100000/768 concurrency ladder",
+    "current Messages429/cancellation",
+    "native worker fault and new independent recovery fullAPI/Claude5",
+    "independent whole-workflow reproduction",
+    "final attachment review",
+    "owned resource cleanup",
+    "platform capability datasets and thresholds",
+    "platform signatures"
+  ]
+}
