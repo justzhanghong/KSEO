@@ -38,6 +38,23 @@ def checked(value):
     return Path(value['path'])
 
 
+def read_verified_probe(path, timeout=180):
+    """Wait only for this successful worker output; never requeue work."""
+    deadline = time.monotonic() + timeout
+    attempts = 0
+    while True:
+        attempts += 1
+        try:
+            value = read(path)
+            pointer = asset(path)
+            return value, pointer, attempts
+        except FileNotFoundError:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError('Successful worker probe output did not become readable')
+            time.sleep(min(.2, remaining))
+
+
 def validate(binding):
     assert binding['schema'] == 'agentx_platform_binding_v1'
     assert binding['identity']['workflow'] == 'best'
@@ -130,11 +147,11 @@ class BoundPoint:
         result = platform.wait_json(key, timeout=180)
         assert result['exit_code'] == 0 and result.get('owned_group_released') is True and result.get('root_exit_code') == 0
         from kseo.serving_agentx_auditor import inspect_process_probe
-        inspect_process_probe(read(out), status, [key.split(':',1)[-1] for key in self.runtime['gpu_uuids']])
-        pointer = asset(out)
+        snapshot, pointer, visibility_attempts = read_verified_probe(out)
+        inspect_process_probe(snapshot, status, [key.split(':',1)[-1] for key in self.runtime['gpu_uuids']])
         receipt = dict(schema='agentx_backend_probe_capture_v1',side=side,case_id=self.case_id,
                        parent_process=self.parent,model_command=deployment['model_command'],
-                       probe=pointer,worker_terminal=result,
+                       probe=pointer,output_visibility_attempts=visibility_attempts,worker_terminal=result,
                        started_wall=started_wall,finished_wall=time.time(),
                        started_monotonic=started_mono,finished_monotonic=time.monotonic())
         write(self.directory/('backend-probe-'+side+'.json'),receipt)
