@@ -1,0 +1,35 @@
+{
+  "kind": "workflow_cpu_and_original_protocol_readonly_qualification",
+  "passed": true,
+  "full_cpu_tests": 504,
+  "python_source_sha256": "f0f85214616f86a55fcf55c88bee65f08e53a0c6ef49e3a96a80f25e9048c2e8",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "readme_help_passed": true,
+  "business_contract_example_passed": true,
+  "focused_boundary_tests": 7,
+  "physical_checks_in_cpu_tests": "mocked; no GPU qualification",
+  "original_protocol_cases_readonly_checked": 3,
+  "original_protocol_results_exact": true,
+  "source_recipe_reconstructable": true,
+  "new_model_requests": 0,
+  "current_deployment_boundary_verified": false,
+  "new_full_workflow_or_production_acceptance": false,
+  "mermaid_8_9_2_bodies_unchanged": true,
+  "scope": "Reusable current native Messages collector and separate read-only Validator; exact original budgets/errors/count/admission plus frozen physical observer, per-case report acknowledgement required externally. Original protocol reuse and CPU checks do not prove current GPU boundary or production rollout."
+}
