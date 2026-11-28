@@ -1,0 +1,138 @@
+{
+  "schema": "current_workflow_business_validation_v1",
+  "workflow": "day0",
+  "record_date": "2026-11-28",
+  "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
+  "runtime_source_sha256": "dc9e7bf3d9f00864f2c3ecbb7d63d68473f03ea68b7d123533df7c323f51fbb8",
+  "runtime_public_commit": "04c9312",
+  "vllm": "0.34.0",
+  "gpu_count": 4,
+  "layout": "TP4",
+  "native_context_tokens": 262144,
+  "one_million_supported": false,
+  "configured_image_limit": 4,
+  "image300_verified": false,
+  "standard": {
+    "input_tokens": 100000,
+    "original_output_budget": 768,
+    "concurrency": 21,
+    "duration_seconds": 900,
+    "requests": 210,
+    "counts": {
+      "success": 210
+    },
+    "latencies": {
+      "ttft_seconds": {
+        "n": 210,
+        "mean": 29.538021175545595,
+        "p50": 31.138798385858536,
+        "p90": 40.49390169084072,
+        "p99": 78.37057389911263,
+        "max": 86.43740324676037
+      },
+      "tpot_ms": {
+        "n": 210,
+        "mean": 85.02732985021862,
+        "p50": 82.29902383508319,
+        "p90": 105.98933314309592,
+        "p99": 115.41772100433339,
+        "max": 115.49207147555681
+      },
+      "e2e_seconds": {
+        "n": 210,
+        "mean": 94.75398317066332,
+        "p50": 94.24811043962836,
+        "p90": 99.02164201252162,
+        "p99": 141.1276566692814,
+        "max": 148.93346060067415
+      },
+      "input_tokens": {
+        "n": 210,
+        "mean": 100000.0,
+        "p50": 100000.0,
+        "p90": 100000.0,
+        "p99": 100000.0,
+        "max": 100000
+      },
+      "output_tokens": {
+        "n": 210,
+        "mean": 768.0,
+        "p50": 768.0,
+        "p90": 768.0,
+        "p99": 768.0,
+        "max": 768
+      },
+      "output_tps": {
+        "n": 210,
+        "mean": 12.465700984997099,
+        "p50": 12.15081242038752,
+        "p90": 14.235850444628094,
+        "p99": 35.07369235207817,
+        "max": 54.68188538993961
+      }
+    },
+    "cache_hit_ratio": 0.0,
+    "production_verdict": "不通过"
+  },
+  "replay": {
+    "concurrency": 52,
+    "duration_seconds": 10800,
+    "requests": 627,
+    "counts": {
+      "success": 437,
+      "context_rejected": 59,
+      "http_429": 131
+    },
+    "expected_context_rejections": 59,
+    "eligible_denominator": 568,
+    "eligible_success_rate": 0.7693661971830986,
+    "all_request_success_rate": 0.696969696969697,
+    "planned": 46848,
+    "unsent": 46221,
+    "coverage_complete": false,
+    "drained_seconds": 14253.24707462266,
+    "retries": 0,
+    "physical_window": {
+      "complete": true,
+      "oom": 0,
+      "process_restarts": 0,
+      "hangs": 0,
+      "leaks": 0
+    },
+    "generic_memory_leaks": "not_exhaustively_verified",
+    "production_verdict": "不通过"
+  },
+  "actual_full_core_API_cases": 11,
+  "actual_authorized_Claude_cases": 5,
+  "current_native_Messages_and_configured_images_verified": true,
+  "stability1200": {
+    "samples": 1200,
+    "success": 1200,
+    "current_deployment_new_measurement": false,
+    "scope": "Explicit same-source/config/model/image/GPU equivalence to earlier prefault1200; recovered deployment separately verified fullAPI/Claude5"
+  },
+  "report_pages": 50,
+  "report_numeric_navigation_visual_checks_passed": true,
+  "report_snapshot_sha256": {
+    "md": "66deebe4ba8961942aabc7bbbf7f5a841f1fabec36da88db4817b2bbe4c9da8a",
+    "html": "115d1e76e1bf646d3a074721f0b259f5816ef896476d9680070411f4e0057a00",
+    "pdf": "3863ea659ebf75b6ae1096296987609c555d12d464860a85c377880f4cbd62b4"
+  },
+  "original_valid_speed_cases_preserved": true,
+  "new_model_requests_in_this_publication": 0,
+  "platform_capability_datasets_and_thresholds_available": false,
+  "platform_approval": false,
+  "whole_workflow_complete": false,
+  "remaining": [
+    "independent whole-workflow reproduction",
+    "final attachment review",
+    "owned resource cleanup",
+    "platform capability datasets and thresholds",
+    "platform signatures"
+  ],
+  "protocol_requirements": {
+    "current_deployment": 17,
+    "same_source_prefault_and_independent_recovery_lineage": 1,
+    "not_a_new_fault_in_recovered_deployment": true
+  }
+}
