@@ -179,4 +179,43 @@ class ParentBindingTests(unittest.TestCase):
                 with patch('kseo.serving_acceptance.audit_api',return_value=dict(passed=True)):
                     with self.assertRaises(KSEOError):load.parent_binding(config,identity)
 
+
+class ProtocolInventoryTests(unittest.TestCase):
+    """CPU metadata only; no real model request or GPU validation."""
+    fixture=ParentBindingTests.fixture
+    def test_private_claude_config_is_excluded_without_dropping_protocol_files(self):
+        with tempfile.TemporaryDirectory() as t:
+            config,identity=self.fixture(Path(t));api=Path(config['api_directory'])
+            private=api/'clients/cache/cold/config';private.mkdir(parents=True)
+            (private/'.claude.json').write_text('CPU private settings')
+            scratch=private.parent/'tmp';scratch.mkdir();(scratch/'scratch').write_text('CPU tmp')
+            wire=private.parent/'wire-response.bin';wire.write_text('CPU protocol response')
+            proof=Path(config['files']['api_evidence_manifest']['path'])
+            files={str(p.relative_to(api)):file_digest(p) for p in load.api_evidence_files(api)}
+            self.assertIn('clients/cache/cold/wire-response.bin',files)
+            self.assertFalse(any('/config/' in n or '/tmp/' in n for n in files))
+            proof.write_text(json.dumps(dict(files=files)));private.chmod(0);scratch.chmod(0)
+            try:
+                with patch('kseo.serving_acceptance.audit_api',return_value=dict(passed=True)):
+                    self.assertTrue(load.parent_binding(config,identity)['parent_process_live'])
+            finally:private.chmod(0o700);scratch.chmod(0o700)
+
+    def test_wire_tamper_or_undeclared_protocol_file_fails_before_parent_api_audit(self):
+        for mode in ('changed','additional'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as t:
+                config,identity=self.fixture(Path(t));api=Path(config['api_directory'])
+                if mode=='changed':(api/'result.json').write_text((api/'result.json').read_text()+' ')
+                else:(api/'new-wire-response.bin').write_text('undeclared protocol data')
+                with patch('kseo.serving_acceptance.audit_api') as audit:
+                    with self.assertRaisesRegex(KSEOError,'SHA|覆盖'):load.parent_binding(config,identity)
+                    audit.assert_not_called()
+
+    def test_private_exclusion_cannot_hide_protocol_symlink_or_generic_config(self):
+        with tempfile.TemporaryDirectory() as t:
+            api=Path(t)/'api';(api/'config').mkdir(parents=True)
+            generic=api/'config/response.bin';generic.write_text('protocol data')
+            self.assertIn(generic,load.api_evidence_files(api))
+            (api/'link').symlink_to(generic)
+            with self.assertRaisesRegex(KSEOError,'符号链接'):load.api_evidence_files(api)
+
 if __name__=='__main__':unittest.main()

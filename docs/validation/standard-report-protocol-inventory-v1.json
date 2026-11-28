@@ -1,0 +1,32 @@
+{
+  "kind": "workflow_cpu_protocol_artifact_validation",
+  "passed": true,
+  "full_cpu_tests": 491,
+  "python_source_sha256": "87209e7352fb786c1ea288bebcb0df91b30d7c24bfc27a3d3a036d850f6cd7dd",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "readme_help_passed": true,
+  "business_contract_example_passed": true,
+  "inventory_policy": "exclude_only_client_case_phase_private_config_tmp",
+  "real_wire_missing_changed_or_symlink_rejected": true,
+  "three_format_ack_validates_visible_columns_and_values": true,
+  "mermaid_8_9_2_bodies_unchanged": true,
+  "actual_new_model_requests": 0,
+  "actual_final_curve_verified": false,
+  "scope": "CPU protocol and report tests only; existing model measurements retain original evidence and version"
+}

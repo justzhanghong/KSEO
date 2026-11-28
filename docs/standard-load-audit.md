@@ -25,3 +25,5 @@ PYTHONPATH="$VALIDATOR_ROOT/src" python3 -m kseo.serving_standard_audit \
 ## 指定用户的Claude运行环境
 
 切换到合同指定用户时，sudo等工具可能清除PYTHONPATH。随发行包交付的serving_capture_claude.py及serving_audit_claude.py会优先加载自身冻结包的src，并关闭字节码落盘，防止误用另一套已安装KSEO。采集与独立审计均须绑定该包的SHA、实际用户和Claude副本SHA。单纯导入检查只证明运行环境，必须继续真实文本、图文、工具、缓存和流式任务；导入成功不能当作客户端验收。
+
+完整 API 证据清单保留原始 HTTP/SSE、调用与执行记录、配置合同、指标和独立审计。仅排除 `clients/<case>/<phase>/config/` 与 `tmp/` 中的客户端私有配置和临时材料；其他文件必须完整覆盖并逐文件核对 SHA。无法读取协议材料、目录中出现符号链接或原始响应发生变动均拒绝验收。私有配置的排除不代表任何协议或模型测试通过。
