@@ -59,6 +59,14 @@ Runner原有环境提供运行目录、阶段、身份和`benchmark-<case_id>`�
 
 交付报告平台调用consumer的`snapshot(registration_asset, published_keys, audit_directory)`，从FIFO队列取至多一个新case，在独立解释器重跑相同冻结Validator，再渲染报告。保留每点的`case_kind`、`case_id`、`identity`、`runtime`、`statistics`和`case_audit_sha256`；将完整snapshot写入报告数据的`final_deployment_evidence`。Markdown和HTML列出case ID及审计SHA前16位，速度表使用约定原列。
 
+### 后续请求追加辅助访问日志
+
+最后一个性能点结束后，同一后端可能继续执行1200样本测试，并向模型服务访问日志追加内容。消费者对该点的统计、API、冷缓存、GPU／进程和逐请求原件继续逐项核对；只对该点冷启动目录内以`model_service_requests.jsonl`结尾的辅助访问日志允许精确前缀核验。
+
+原审计与独立复算的所有非日志字段必须完全相同，其余原件仍须匹配整文件SHA。原审计和独立复算各自记录的日志SHA，必须分别对应当前日志中逐字节相同的前缀；消费者在独立审计目录保存不可变前缀副本，并返回`auxiliary_access_log_prefixes`。任一原字节改写、其它原件改变、错误case目录或稳定性日志均不能使用该例外。
+
+报告保留该字段及其适用范围，说明已测点原件的只读复核。日志、原合同、原统计与已有发布确认均不改写；该复核不增加请求数，也不作为新模型测量。已运行的旧协议保持冻结，不能通过升级分支重标原速度来源。
+
 三个格式及数据均成功生成、发布索引已指向同一代文件后，调用`acknowledge`写入不可变确认。执行端复核三个文件SHA、注册SHA及该点的统计和运行身份，不能仅凭“报告完成”标志继续。发布确认不代替最终PDF目录/书签、页面及视觉QA。
 
 等待报告时可修复消费者并继续原等待。需要单独恢复报告发布时，保留原运行环境后执行：

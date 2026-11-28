@@ -4,6 +4,7 @@ import json
 import hashlib
 import importlib.util
 import os
+import re
 import subprocess
 import sys
 import uuid
@@ -19,6 +20,48 @@ def load_sibling_evidence():
 
 
 evidence=load_sibling_evidence()
+
+
+def exact_log_prefix(path, expected, directory):
+    """只恢复与原SHA完全相同的字节前缀；不改原访问日志。"""
+    assert re.fullmatch('[0-9a-f]{64}', expected)
+    data=Path(path).read_bytes();hasher=hashlib.sha256();length=0;found=False
+    for line in data.splitlines(keepends=True):
+        hasher.update(line);length+=len(line)
+        if hasher.hexdigest()==expected:found=True;break
+    if not found:
+        # An original hash can have been captured between two appends.
+        hasher=hashlib.sha256();length=0
+        for value in data:
+            hasher.update(bytes([value]));length+=1
+            if hasher.hexdigest()==expected:found=True;break
+    assert found and length>0, 'Original access-log bytes are not an exact SHA256 prefix'
+    directory=Path(directory);directory.mkdir(parents=True,exist_ok=True)
+    out=directory/(expected+'.prefix')
+    if out.exists():assert out.read_bytes()==data[:length]
+    else:out.write_bytes(data[:length]);out.chmod(0o444)
+    assert evidence.sha(out)==expected
+    # Avoid changing snapshot fingerprints whenever a later request appends.
+    return dict(prefix=evidence.asset(out),bytes=length)
+
+
+def verify_case_evidence(original, result, root, prefix_directory):
+    """数值、协议及物理证明严格相同，仅辅助访问日志允许精确前缀。"""
+    assert {k:v for k,v in result.items() if k!='evidence'}=={k:v for k,v in original.items() if k!='evidence'}, 'Report-side recomputation disagrees with producer-independent audit'
+    assert set(result['evidence'])==set(original['evidence'])
+    root=Path(root).resolve();reviews=[]
+    for name,expected in original['evidence'].items():
+        target=(root/name).resolve();assert target.is_relative_to(root) and target.is_file() and not (root/name).is_symlink()
+        fresh=result['evidence'][name];current=evidence.sha(target)
+        if current==expected==fresh:continue
+        allowed=root/'steps'/('cache_start-'+original['case_id'])/'selected-platform'
+        assert (original['case_kind']=='benchmark' and target.is_relative_to(allowed)
+                and target.name.endswith('model_service_requests.jsonl')), 'Non-auxiliary case evidence changed'
+        before=exact_log_prefix(target,expected,prefix_directory)
+        after=exact_log_prefix(target,fresh,prefix_directory)
+        reviews.append(dict(source=name,original=before,independent=after,
+            scope='原统计与全部协议/冷缓存/物理原件不变；辅助访问日志的原完整字节仍为精确SHA256前缀，不是新模型测量'))
+    return reviews
 
 
 def verify_request(path, registration_asset):
@@ -58,16 +101,15 @@ def proof(path, registration_asset, audit_directory):
                 stdout=log, stderr=subprocess.STDOUT)
         assert process.returncode == 0, 'Independent report audit failed; do not acknowledge or run the next case'
     result = evidence.read(out)
-    assert result == original, 'Report-side recomputation disagrees with producer-independent audit'
-    for name, expected in result['evidence'].items():
-        target = (root/name).resolve()
-        assert target.is_relative_to(root) and evidence.sha(target) == expected
-    return dict(case_audit=request['case_audit'], case_audit_sha256=request['case_audit']['sha256'],
+    prefixes=verify_case_evidence(original,result,root,audit_directory/(request['case_audit']['sha256']+'-prefixes'))
+    value=dict(case_audit=request['case_audit'], case_audit_sha256=request['case_audit']['sha256'],
                 report_independent_audit=evidence.asset(out), registration=registration_asset,
                 case_kind=result['case_kind'], case_id=result['case_id'], case=result['case'],
                 identity=result['identity'], runtime=result['runtime'], statistics=result['statistics'],
                 summary=result['summary'], raw_directory=result['raw_directory'],
                 cache_start=result['cache_start'], physical=result['physical'], api_passed=result['api_passed'])
+    if prefixes:value['auxiliary_access_log_prefixes']=prefixes
+    return value
 
 
 def snapshot(registration_asset, published_keys, audit_directory):
