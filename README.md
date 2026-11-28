@@ -6,7 +6,7 @@
 
 Budgeted Serving Efficiency Optimizer，在给定硬件、模型和负载下研究、实测并比较部署方式，选择适合场景的配置并重新完成上线验证。
 
-> 2026-11-28当前验证：选定8卡配置已完成full核心API11、真实Claude五类和新一轮1200/1200样本；C21标准负载与C52三小时回放业务验收均不通过。最终冷缓存曲线正在执行，其余最终边界、故障恢复、复现与清理仍待完成。[查看实际计数、源码身份及限制](docs/current-business-validation.md)。
+> 2026-11-28当前验证：选定8卡配置full核心API11、真实Claude五类和1200/1200已验证；冷缓存曲线按64→32→48→40→36各一轮，最高实测达标C36、4步长边界36～40。最终Messages／图片边界及双入口真实配额／取消已验证；C21与C52业务验收均不通过，故障恢复、最终附件与清理分别记账。[查看实际计数及限制](docs/current-business-validation.md)。
 
 ## 服务交付验收（后续Workflow通用规则）
 
@@ -54,6 +54,8 @@ kseo serving-report "$TASK_ROOT/runs/best"
 扩展实验的候选保留各自冻结合同、负载和raw身份。扩展方案进入最终选择时，按[扩展实验到最终部署](docs/extension-selection.md)接续。优化归档完成归属清理后，可通过[独立交接合同](docs/final-handoff.md)进入新的full部署：原始raw重新审核，所选官方参数保持一致，不重跑已经有效的三组比较，不修改旧运行状态。
 
 选中配置重新部署并完成完整API、性能验证、新一轮1200互异样本、独立raw复算与新部署复现，输出最佳实践及测试报告。默认执行全部合法矩阵；用户已接受历史完整速度时，须冻结[显式速度保留合同](docs/measured-performance-policy.md#显式最终速度合同)，独立重算旧raw并另测64K／128K×三种前缀等当前代表case。两类结果保持各自版本和GPU数，不重复全矩阵，不转移上线通过状态。 独立复现先做API验收，再清空本次复现部署的全部KV并独立监控测速，保留新cache epoch；API请求不作为性能预热。`pause.request`支持trial／case边界暂停；`kseo serving-resume <run_dir>`恢复，`kseo serving-cleanup <run_dir>`按归属清理。
+
+真实配额与取消按[逐引擎队列和全部GPU的验收步骤](docs/messages-quota.md)执行；模型服务和统一入口各保留一个实际队列、独立审核与逐项报告。
 
 ## Workflow关键步骤
 
