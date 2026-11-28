@@ -1,5 +1,5 @@
 {
-  "schema": "current_workflow_business_validation_v1",
+  "schema": "current_workflow_business_validation_v2",
   "workflow": "day0",
   "record_date": "2026-11-28",
   "model": "cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit",
@@ -111,28 +111,44 @@
     "current_deployment_new_measurement": false,
     "scope": "Explicit same-source/config/model/image/GPU equivalence to earlier prefault1200; recovered deployment separately verified fullAPI/Claude5"
   },
-  "report_pages": 50,
+  "report_pages": 53,
   "report_numeric_navigation_visual_checks_passed": true,
   "report_snapshot_sha256": {
-    "md": "66deebe4ba8961942aabc7bbbf7f5a841f1fabec36da88db4817b2bbe4c9da8a",
-    "html": "115d1e76e1bf646d3a074721f0b259f5816ef896476d9680070411f4e0057a00",
-    "pdf": "3863ea659ebf75b6ae1096296987609c555d12d464860a85c377880f4cbd62b4"
+    "md": "c3c2c299f1f9a8355e93ed5b380a7c92ab3fcce0b89141638046766bf313acd2",
+    "html": "4df5127b44e7eea3dd64d31868068220187a5cea02b0b91f65240bca674d4e3a",
+    "pdf": "281d2ebad6e44326cf190a037635e1e6ce7ec7382c3bc56c56b410c7b2210a58"
   },
   "original_valid_speed_cases_preserved": true,
   "new_model_requests_in_this_publication": 0,
   "platform_capability_datasets_and_thresholds_available": false,
   "platform_approval": false,
-  "whole_workflow_complete": false,
-  "remaining": [
-    "independent whole-workflow reproduction",
-    "final attachment review",
-    "owned resource cleanup",
-    "platform capability datasets and thresholds",
-    "platform signatures"
-  ],
+  "whole_workflow_complete": true,
+  "remaining": [],
   "protocol_requirements": {
     "current_deployment": 17,
     "same_source_prefault_and_independent_recovery_lineage": 1,
     "not_a_new_fault_in_recovered_deployment": true
-  }
+  },
+  "document_updated_at_utc": "2026-11-28T17:31:21.335004+00:00",
+  "technical_workflow_validated": true,
+  "precision": "not_evaluated",
+  "platform_pending": [
+    "frozen capability datasets and thresholds",
+    "platform approval signatures"
+  ],
+  "independent_delivery_reproduction": {
+    "runtime_source_sha256": "6173c9de37054288b18379b6d294499b67786f29b947324422c637adf108934c",
+    "runtime_public_commit": "43e3a88caf34655d67c47605265988163f673fcc",
+    "actual_GPU_count": 4,
+    "core_API_checks": 11,
+    "representative_body_tokens": 1024,
+    "representative_full_input_tokens": 1034,
+    "representative_output_tokens": 256,
+    "representative_concurrency": 1,
+    "representative_requests": 10,
+    "representative_success": 10,
+    "cache_read_tokens": 0,
+    "old_business_stability_or_curve_transferred": false
+  },
+  "owned_resource_cleanup_verified": true
 }

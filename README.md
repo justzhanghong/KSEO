@@ -6,7 +6,7 @@
 
 Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验收、性能测试和稳定性验证。给定模型、官方recipe、资源及外部任务合同，完成可追溯的上线流程。
 
-> 2026-11-28当前交付：原恢复部署full核心API11、真实Claude五类及原生Messages／图片边界已验证；交付包新部署API与代表性能case复现、附件核对和归属清理已完成。C21与C52业务验收均不通过，1200保留同源码配置的显式等价证据。[查看实际验证及限制](docs/current-business-validation.md)。
+> 2026-11-29当前交付：Day0技术Workflow及交付包复现已验证，53页报告全页／导航终验与自有资源释放已完成。C21与C52业务验收均不通过；平台能力及签字留空，精度未评估。 [实测范围及限制](docs/current-business-validation.md)／[部署经验](docs/validated-deployment-lessons.md)／[选定8卡配置](docs/selected-a800-practice.md)。
 
 当前恢复部署的100000／768、C21／900秒实测210/210成功，Mean/P90 TTFT为29.54/40.49秒，Mean/P90 TPOT为85.03/105.99毫秒。C52回放627条中成功437、已证实上下文拒绝59、429为131，计划46848条仍有46221条未发送。两项业务结论均为“不通过”；[完整口径与未完成项](docs/current-business-validation.md)另行列明。历史配置结果保留在后文，126个既有TP2有效速度不重测、不改身份。
 
