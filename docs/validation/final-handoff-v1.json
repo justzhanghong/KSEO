@@ -1,0 +1,52 @@
+{
+  "kind": "workflow_cpu_and_preserved_evidence_validation",
+  "role": "evaluator",
+  "passed": true,
+  "full_cpu_tests": 654,
+  "python_source_sha256": "2aba220aa50c722a7a921ef2c918a446e4a126650d12040b9816db4f13868cd2",
+  "runtime_source_sha256": "c51dc07e66f50d5936e5f6cfe6d59fc3c1f8522d7ea4ea0a030926a891dd0796",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "helpers_help_passed": true,
+  "business_contract_example_passed": true,
+  "archived_optimization": {
+    "raw_audit_passed": true,
+    "source_sha256": "490a2af488ee8b4b9e73cecf9d6a111512b7977f89be8c5c620802a31aad10aa",
+    "source_task_sha256": "b7e36f85643330b6d54a1873dc80a796f0745ef17f5916fc5676bbddb84978d8",
+    "source_inventory_sha256": "9f6fe07adf2611f3b12e8783d931ee0c1b712a66fb8f41868f92206c04001eba",
+    "audit_sha256": "e048adcc34ed89ab6a58161013599b049e8e53559b1dadf5bfc004f53790fa7b",
+    "source_run_status": "PAUSED_CLEANED",
+    "actual_points": 12,
+    "actual_requests": 960,
+    "selection_scope": "one_original_cohort_only_not_global_winner"
+  },
+  "historical_matrix": {
+    "raw_audit_passed": true,
+    "cases": 126,
+    "requests": 19980,
+    "original_gpu_count": 2,
+    "audit_sha256": "88225ec4f042b62dffb4bc9b73c1e54ca17bc1e90a2fef90c4b338ed0c1a5842",
+    "current_deployment_acceptance": false
+  },
+  "actual_model_requests_in_this_qualification": 0,
+  "final_deployment_verified": false,
+  "final_20minute_curve_verified": false,
+  "final_goal_accepted": false,
+  "running_frozen_tasks_unchanged": true,
+  "mermaid_8_9_2_bodies_unchanged": true
+}

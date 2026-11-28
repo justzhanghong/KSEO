@@ -90,3 +90,7 @@ bundle使用service_acceptance_evidence_v1、contract_sha256（规范JSON摘要�
 协议收据cases须覆盖合同全部清单；能力收据需平台冻结合同和两个评测集。缺失area默认业务证据不足，不修改既有技术accepted。原始请求不得重试覆盖，失败修复用新合同/轮次；本模块不替平台签署上线审批。使用python3 -m kseo.serving_business --contract <contract> --bundle <bundle> --identity <parent-deployment-identity> --out <audit>可独立复核。完整业务结论由报告第0章和平台复核共同交付。
 
 业务bundle和逐请求记录必须与父Workflow当前deploy步骤的部署ID、模型revision、源码、镜像、有效配置和GPU身份一致；不能借用另一部署的结果。独立CLI须另传--identity，由父部署记录提供，不由候选bundle自证。
+
+## 优化归档进入最终部署
+
+优化合同保持≤100000输入，全部trial完成并归属清理后，通过[final_handoff_asset](final-handoff.md)由独立子进程复算原归档，建立新的full最终合同。单配置`final_validation`只调度生命周期，不重新搜索；原测量身份与当前部署分列。用户已接受历史完整速度时，另冻结[final_benchmark_scope_asset](measured-performance-policy.md#显式最终速度合同)，独立重算旧矩阵、另做当前64K/128K×三类前缀代表复验；缺省仍跑全部合法case。full API、真实Claude五类、1200、三小时和最终冷曲线由新部署完成。

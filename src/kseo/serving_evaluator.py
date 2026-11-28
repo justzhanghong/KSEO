@@ -278,8 +278,16 @@ def audit_optimization_api_inputs(config):
     return issues
 
 
-def audit_search(root,config,task,result):
+def audit_search(root,config,task,result,*,archive_evidence=None):
     """独立读取全部候选 raw；不调用搜索器的聚合、排名或统计实现。"""
+    if archive_evidence is not None:
+        # Only the external handoff contract may provide these assets. It does
+        # not replace any original performance/API/oracle/cold/GPU evidence.
+        if set(archive_evidence) != {'review','selection'}:raise ValueError('invalid archived review assets')
+        for asset in archive_evidence.values():
+            path=Path(asset['path'])
+            if not path.is_absolute() or hashlib.sha256(path.read_bytes()).hexdigest()!=asset['sha256']:
+                raise ValueError('archived review asset changed')
     manifest_path=Path(task['dataset_manifest']);data=json.loads(manifest_path.read_text());by_id={c['id']:c for c in data['cases']}
     case_ids=config['representative_cases'];issues=[];audited=[]
     isolated=config.get('point_cache_isolation',False)
@@ -289,7 +297,10 @@ def audit_search(root,config,task,result):
         try:
             evidence=result.get('terminal_review',{}).get('evidence',{})
             path=(root/evidence.get('path','')).resolve()
-            if not path.is_relative_to(root.resolve()) or not path.is_file():raise ValueError('review path')
+            if archive_evidence is None:
+                if not path.is_relative_to(root.resolve()) or not path.is_file():raise ValueError('review path')
+            elif evidence!=archive_evidence['review'] or path!=Path(archive_evidence['review']['path']).resolve():
+                raise ValueError('review is not the frozen external archive asset')
             raw=path.read_bytes();review=json.loads(raw)
             canonical=json.dumps(dict(identity=result['identity'],config_sha256=hashlib.sha256(json.dumps(config,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest(),candidates=result['candidates']),sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()
             if (hashlib.sha256(raw).hexdigest()!=evidence.get('sha256')
@@ -419,7 +430,9 @@ def audit_search(root,config,task,result):
         valid=[c for c in audited if c['valid']];frontier=[c for c in valid if not any(dominates(other,c) for other in valid if c['id']!=other['id'])]
         policy=config['final_selection'];case_id=policy['case_id'];metric=policy['metric'];direction=policy['direction']
         if metric not in directions or direction not in ('min','max'):raise ValueError('invalid frozen scenario selection')
-        selected=sorted(frontier,key=lambda c:((1 if direction=='min' else -1)*c['measurements'][case_id][metric],c['id']))[0]['id'];saved=json.loads((root/'search_selection.json').read_text())
+        selected=sorted(frontier,key=lambda c:((1 if direction=='min' else -1)*c['measurements'][case_id][metric],c['id']))[0]['id']
+        saved_path=Path(archive_evidence['selection']['path']) if archive_evidence is not None else root/'search_selection.json'
+        saved=json.loads(saved_path.read_text())
         if result.get('selected')!=selected or saved.get('candidate_id')!=selected or set(saved.get('pareto',[]))!={c['id'] for c in frontier}:issues.append('threshold_free_selection_mismatch')
     return dict(passed=not issues,issues=sorted(set(issues)),candidates=audited,role='evaluator',
                 cache_start_protocol='independent_per_case_owned_volatile_group' if isolated else 'original_contract_not_relabelled_cold',

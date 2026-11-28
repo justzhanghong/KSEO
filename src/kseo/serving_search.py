@@ -233,6 +233,8 @@ class Search:
         return {**review,'evidence':dict(path='search_terminal_review.json',sha256=file_digest(path))}
 
     def run(self):
+        if self.config.get('execution_phase')=='final_validation':
+            raise KSEOError('最终交接只执行已选择配置的生命周期，不重新发起搜索')
         from .workflows.serving import pareto
         by_id={c['id']:c for c in self.data['cases']};cases=[by_id[c] for c in self.config['representative_cases']]
         from .serving_execution_policy import validate_representatives

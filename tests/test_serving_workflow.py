@@ -31,6 +31,7 @@ class ServingContractTests(unittest.TestCase):
     def test_interrupted_case_cannot_silently_retry_with_warm_cache(self):
         with tempfile.TemporaryDirectory() as tmp:
             runner=object.__new__(ServingRunner);runner.root=Path(tmp);runner.state={}
+            runner.config=dict(workflow='day0')
             runner._dataset=Mock(return_value=(Path(tmp)/'manifest.json',dict(cases=[dict(id='case',capability='SUPPORTED')])))
             runner._adapter=Mock()
             raw=Path(tmp)/'benchmark/case/attempt-1/raw.jsonl';raw.parent.mkdir(parents=True);raw.write_text('partial evidence')
