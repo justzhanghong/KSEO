@@ -169,6 +169,8 @@ API输入范围按[阶段规则](docs/api-input-scope.md)冻结：Best优化的�
 
 故意取消压力请求后，workflow先只读观察原网关，确认全部已登记后端健康、冷却结束且请求归零，再进入下一项API语义测试。每次观测与超时失败均保留；不会重试已失败case来覆盖结果。详见[API阶段隔离](docs/api-recovery.md)。
 
+完整业务协议按[18项交付清单](docs/protocol-delivery-map.md)逐条核对，故障与恢复部署分别保留身份。
+
 核心HTTP与真实客户端结果分别记账，并通过统一API adapter串联；集成方式见[API与客户端workflow](docs/api-clients-workflow.md)。模型服务层的图像／thinking与准入透传保留原实现，结果按实际部署和独立raw审计确认。
 
 可选的[Messages速度测试](docs/messages-performance.md)使用同后端usage与原始SSE独立审计；默认completions结果继续有效，新协议需单独冻结并真实验证。
