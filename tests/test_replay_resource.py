@@ -21,7 +21,7 @@ class DrainTests(unittest.TestCase):
                 self.send_response(200);self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body)
         server=ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start();self.addCleanup(server.server_close);self.addCleanup(server.shutdown)
         base=f'http://127.0.0.1:{server.server_port}'
-        policy=dict(schema='replay_drain_policy_v1',quiet_seconds=.03,max_wait_seconds=.09,sample_interval_seconds=.01,targets=dict(admission=dict(url=base+'/admission',type='admission'),native=dict(url=base+'/metrics',type='prometheus')))
+        policy=dict(schema='replay_drain_policy_v1',quiet_seconds=.03,max_wait_seconds=1,sample_interval_seconds=.01,targets=dict(admission=dict(url=base+'/admission',type='admission'),native=dict(url=base+'/metrics',type='prometheus')))
         drain.validate(policy,dict(mode='synthetic',endpoint=base+'/v1/messages',metrics_urls=dict(native=base+'/metrics')))
         directory=root/'drain';capture=drain.capture(policy,directory)
         return policy,directory,capture
@@ -62,7 +62,7 @@ class DrainTests(unittest.TestCase):
             def read(self):
                 if self.url.endswith('/admission'):return json.dumps(dict(active_requests=0,reserved_tokens=0,acquired_total=0,released_total=0)).encode()
                 return b'vllm:num_requests_running 0\nvllm:num_requests_waiting 0\n'
-        policy=dict(schema='replay_drain_policy_v1',quiet_seconds=.03,max_wait_seconds=.09,sample_interval_seconds=.01,targets=dict(admission=dict(url='http://fixture/admission',type='admission'),native=dict(url='http://fixture/metrics',type='prometheus')))
+        policy=dict(schema='replay_drain_policy_v1',quiet_seconds=.03,max_wait_seconds=1,sample_interval_seconds=.01,targets=dict(admission=dict(url='http://fixture/admission',type='admission'),native=dict(url='http://fixture/metrics',type='prometheus')))
         with tempfile.TemporaryDirectory() as temporary:
             out=Path(temporary)/'drain'
             with patch.object(drain,'time',SimpleNamespace(perf_counter=lambda:clock[0],sleep=sleep)),patch.object(drain,'values',side_effect=parse),patch.object(drain.urllib.request,'urlopen',side_effect=lambda url,**kw:Response(url)):

@@ -255,3 +255,5 @@ API与真实Claude缓存复用按[实际缓存引擎拓扑](docs/cache-engine-fu
 原生DP2×TP4／EP8已完成[实机局部数值与核心API资格](docs/native-dp-compatibility.md)，来源为BSEO；该记录不含新速度、真实Claude多引擎或最终稳定性／曲线通过。最终饱和扫描按模型预冻结大步长粗扫，再细化32／16／8／4，每并发只测一轮冷缓存1200秒。
 
 最终粗到细扫描可在测试前冻结[正常准入过载的独立识别](docs/agentx-admission-overload.md)：符合原HTTP严格规则的容量429仍是不达标点，保留全部错误分母；其余错误立即停测。每并发一轮冷缓存1200秒、最小步长4的规则不变。
+
+标准C21持续负载增加了[原HTTP/SSE与进程窗口独立审计](docs/standard-load-audit.md)：保留实际HTTP调用截止时刻，明确有限pool的复用策略，独立区分执行完成、业务SLO和完整资源证明。指定用户的Claude采集／审计入口从自身冻结包加载KSEO，避免用户切换清除PYTHONPATH后导入失败；仍须实际完成五类任务。

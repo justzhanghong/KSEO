@@ -8,6 +8,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
+
+# User-switching launchers may clear PYTHONPATH. Bind helpers to this exact
+# frozen export rather than a different installed KSEO package.
+sys.dont_write_bytecode = True
+_source_root = Path(__file__).resolve().parents[2]
+if (_source_root/'src/kseo/__init__.py').is_file():
+    sys.path.insert(0,str(_source_root/'src'))
 import pwd
 import signal
 import subprocess
