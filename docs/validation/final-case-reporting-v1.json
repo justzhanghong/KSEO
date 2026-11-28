@@ -1,0 +1,51 @@
+{
+  "kind": "workflow_external_reporting_validation",
+  "role": "evaluator",
+  "passed": true,
+  "full_cpu_tests": 672,
+  "python_source_sha256": "4d139686e534a3a307f8d9c3b1163ed0c71a964c751a718e0bf0f3dbdfb7e9c6",
+  "readme_demos": [
+    {
+      "name": "pipeline",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "grid",
+      "returncode": 0,
+      "status": "COMPLETED"
+    },
+    {
+      "name": "agent",
+      "returncode": 0,
+      "status": "COMPLETED"
+    }
+  ],
+  "readme_help_passed": true,
+  "business_contract_example_passed": true,
+  "external_adapter_sha256": {
+    "serving_final_evidence.py": "fa25eb5fc5511910d9a9250b7fdf87742da9c8b379c3904792b00ae07b0b1d59",
+    "serving_final_report_bridge.py": "d5ffa68e7eca33294829e76c82349e88b250c4817afb1ffdccdf90f9bc8ac9c3",
+    "serving_final_report_consumer.py": "41a9db1d8dda0a676bb877ce333910edbedb49c7a1d831698eb4e3bf2ffd3d50"
+  },
+  "runtime_source_sha256_unchanged": "c51dc07e66f50d5936e5f6cfe6d59fc3c1f8522d7ea4ea0a030926a891dd0796",
+  "readonly_qualification": {
+    "passed": true,
+    "actual_gpus": 8,
+    "original_model_source_sha256": "491ea1bd3431f3c2845062bb07d37b3c4ad7dca31e657f95af7bbfdd3ae4f8de",
+    "client_evaluator_source_sha256": "c51dc07e66f50d5936e5f6cfe6d59fc3c1f8522d7ea4ea0a030926a891dd0796",
+    "qualification_sha256": "7eb1923d921b32b0fe72cf7685b09e9367b99b003bd4b8aa6cc987db629afd52",
+    "model_requests_sent": 0,
+    "parent_sampling": "Original live CLI explicitly sampled; complete final bridge entry not invoked"
+  },
+  "one_new_case_per_report_publication": true,
+  "three_artifact_sha_and_statistics_ack_checked": true,
+  "report_only_does_not_restart_model": true,
+  "failed_pretest_capture_preserved": true,
+  "host_clock_observation": "Independent owned health HTTP Date; NFS completion visibility not included as clock uncertainty",
+  "actual_final_case_verified": false,
+  "actual_final_curve_verified": false,
+  "final_goal_accepted": false,
+  "real_case_and_curve_qa_still_required": true,
+  "mermaid_8_9_2_bodies_unchanged": true
+}

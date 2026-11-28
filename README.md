@@ -87,6 +87,8 @@ graph TD
 
 每个case完成即更新报告。参考线不控制循环结束；没有已验证收益时可保留基线，但仍完成最终验证。以上是完整验收流程；统一API adapter已提供，最终通过以各合同的当前实测记录为准。
 
+最终full部署可按[逐case报告发布](docs/final-case-reports.md)接入外部冻结adapter：点前后核验实际进程和全GPU窗口，原HTTP／冷缓存独立复算后，由报告端再次审核并确认MD／HTML／PDF与发布索引，再进入下一点。报告可单独恢复，不重跑已有模型请求；CPU检查和实际部署验证分别记录。
+
 协议转换只在vLLM模型服务入口执行，任务分发网关使用原文件逐字节副本；架构与配置见[模型服务层协议](docs/messages-model-service.md)。
 
 **TPGS曲线逐点清KV：**首点及每个并发档位均需重启或以独立核验的等价方法，清空全部实例GPU KVCache及启用的LMCache／Mooncake池。点内自然复用照实记录，不能沿用上一并发的缓存。BSEO最终性能入口要求显式`cache_start` adapter；新的实测候选搜索要求`point_cache_isolation=true`，每点独立清KV、监控并核对请求时序；[配置、范围与拒绝规则](docs/tpgs-cold-start.md)。既有速度保留原缓存协议，不冒称新曲线点。 后端重启时，在计时外暂停并恢复本测试部署自有网关的同一进程，避免重入探针预置KV；网关源码和配置保持冻结。

@@ -11,6 +11,10 @@ class WholeRunAuditTests(unittest.TestCase):
     def fixture(self):
         fixture=fixtures.ReplayLoadTests('test_end_to_end_retains_original_payloads_full_plan_and_raw_error');fixture.setUp();self.addCleanup(fixture.doCleanups)
         path,config,source=fixture.contract();config['cache_profile']='vllm_automatic_prefix_cache_v1'
+        # This fixture checks four original SSE records, not deadline admission.
+        # Keep NFS/logging jitter from dropping its last 1.5s scheduled request;
+        # real measured replay remains fixed at 52/10800 in production guards.
+        config['duration_seconds']=6
         config['files']['whole_run_auditor_source']=dict(path=str(Path(audit.__file__).resolve()),sha256=file_digest(Path(audit.__file__)))
         path.write_text(json.dumps(config));out=fixture.root/'run';load.run(path,out)
         return path,config,out,fixture.root
