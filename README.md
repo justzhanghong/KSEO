@@ -16,7 +16,7 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
 
 单实例参数重点参考[InferenceX B300 (vLLM) 六个单机复现点](examples/single-node-kv/reference/inferencex-b300-vllm/README.md)，当前模板采用C64的TP8/DCP8/EP8＋4-token DSpark＋CUDA Graph作为待实测候选；与多机PD参考分开保存。真实采样、图文、Dynamo版本及Mooncake共享池的差异见[参数说明](examples/single-node-kv/README.md#单实例参数的重要参考inferencex-b300-vllm)。
 
-已收到的单台B300规格为2×Intel 6767P、4TB内存、8 GPU、4×7.68T NVMe、8×800Gbps CX8，当前标记为用户报告、未实测。新增[4TB资源候选与核验步骤](examples/single-node-kv/hardware/b300-hardware.md)：整机共享CPU KV池先设2TiB、host预留768GiB；GPU、NUMA、磁盘和网络拓扑到位后冻结。
+已收到的单台B300规格为2×Intel 6767P、4TB内存、8 GPU、4×7.68T NVMe、8×800Gbps CX8，RDMA网络补充为RoCEv2，当前标记为用户报告、未实测。新增[4TB资源候选与核验步骤](examples/single-node-kv/hardware/b300-hardware.md)：整机共享CPU KV池先设2TiB、host预留768GiB；GPU、NUMA、磁盘和网络拓扑到位后冻结。
 
 最新资源策略：[总预算5台、当前可用3台B300，昼夜3↔1，vLLM与本机Mooncake CPU池联动启停](examples/single-node-kv/elastic/README.md)。北京时间每天07:00–22:00目标3台，22:00–次日07:00目标1台；退役2台核验CPU/GPU和segment释放后交还其他用户。固定原生API入口与常驻控制面保留在一台。已提供策略和离线计划；真实跨机执行、提前量和资源交还仍待到机验收。
 
@@ -122,6 +122,10 @@ Day0固定Gateway端口**19180**、每个Instance服务端口**19181**。统一[
 ```
 
 **Day0上线验收优先，公开参数仅参考，不要求复现测试。** 与上线结论要求冲突的参考配置（如`language-model-only`）应丢弃或调整，记录原因并重新冻结；不为对齐参考禁用图文、裁剪上下文或放弃真实采样。当前服务的API、业务、稳定性和独立原始记录审计照常完成；详见[单机部署的取舍规则](examples/single-node-kv/README.md#day0上线优先参考配置按验收取舍)。
+
+## 报告模板：复制后填数据
+
+[MD／HTML／PDF模板与填写核查步骤](templates/README.md)已随本分支提供。先复制`templates/day0/report-template.*`，以MD为唯一编辑源，每完成一个case更新数据、核对分母/单位/缓存/窗口/GPU/版本及原始证据，再同步生成HTML/PDF。第0章结论、当前实测和历史来源分别填写；未测留空，模板不提供验收通过信用。
 
 ## 服务交付验收（后续Workflow通用规则）
 

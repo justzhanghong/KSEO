@@ -11,7 +11,7 @@
 
 ## 生命周期与控制面放置
 
-原生Frontend、发现/事件服务和Mooncake Master放在夜间保留的节点，独立于2台可退役机器。所有模型worker使用同一Dynamo服务发现范围和同一个Mooncake Store集群；每台provider向共享Master注册。3个独立单机准备包各自创建的UUID namespace、Docker bridge和Master，不会自动合并为这个拓扑。实际跨机服务发现、可达地址和网络配置需在执行器接入时冻结。
+原生Frontend、发现/事件服务和Mooncake Master放在夜间保留的节点，独立于2台可退役机器。所有模型worker使用同一Dynamo服务发现范围和同一个Mooncake Store集群；每台provider向共享Master注册。3个独立单机准备包各自创建的UUID namespace、Docker bridge和Master，不会自动合并为这个拓扑。跨机RDMA网络按用户确认的RoCEv2准备；实际服务发现、可达地址、NIC/GPU/NUMA/GID映射和网络配置需在执行器接入时冻结。
 
 每台的“模型副本＋本机provider”作为一个资源生命周期单元，按顺序联动。同步生命周期不要求同时给两个进程发送终止信号。
 

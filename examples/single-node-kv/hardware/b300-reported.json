@@ -44,7 +44,10 @@
     "aggregate_nominal_gbps_arithmetic": 6400,
     "effective_bandwidth_measured": null,
     "ethernet_or_infiniband_measured": null,
-    "port_and_hca_mapping_measured": null
+    "port_and_hca_mapping_measured": null,
+    "rdma_protocol_reported": "RoCEv2",
+    "link_layer_reported": "Ethernet",
+    "rdma_verification_status": "reported_not_measured"
   },
   "deployment_candidate": {
     "shared_pool_size_gib": 2048,

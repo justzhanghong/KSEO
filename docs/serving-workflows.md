@@ -28,7 +28,7 @@ kseo best "$TASK_ROOT/contracts/best.json" --run-dir "$TASK_ROOT/runs/best"
 
 模型环境中的数据adapter位于 `examples/adapters/`，它们可使用该模型的实际tokenizer。核心控制器仅使用Python标准库。显式token prompt采用实际chat template包裹正文，并保留默认thinking前缀；不重新解释历史模型的token计数。所有设计行、能力边界、来源、种子和摘要都进入manifest。
 
-CPU单测和README示例用于协议与恢复验证，不能证明真实模型上线。完整交付还需在真实资源上完成两阶段性能、各1200稳定性、独立复现、恢复演练及指定经验分支交付。
+CPU单测和README示例用于协议与恢复验证，不能证明真实模型上线。完整交付仍需真实资源上的性能、1200稳定性、业务与API验收、独立raw审计、恢复演练及指定经验分支交付。Day0不要求公开基准或新部署复现，不自动调用参考benchmark；Best复现按其独立合同执行。
 
 Day0的上线结论依赖阶段还执行适用于任意目标视觉模型的[图片限流流程](day0-image-admission.md)，每次重建来源与模型合同，不绑定历史示例参数：官方云厂商条件调研、最严格限制集合、失败后逐轮张数下调25%并恢复验证，直到无崩溃且合法请求通过；1图仍失败则明确不通过。运行Agent使用显式外部合同及独立Validator执行，各档不覆盖原件；本次文档补充没有新增自动模型请求或新的CLI阶段。最终限流在模型服务层落实，任务分发网关保持原样。
 

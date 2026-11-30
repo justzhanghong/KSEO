@@ -8,7 +8,7 @@
 | 内存 | 4TB | TB/TiB口径、实际总字节数、MemAvailable、NUMA分布、模型加载峰值 |
 | GPU | 8张；当前目标为B300 | 每卡型号/显存、GPU UUID、NVLink/NVSwitch及CPU/PCIe拓扑 |
 | 本地盘 | 4×7.68T NVMe SSD | 若每盘按十进制TB计，标称合计30.72TB；实际可用量、RAID/文件系统、挂载点及带宽另测 |
-| 网络 | 8×800Gbps CX8 | HCA/端口清单、实际协商速率、Ethernet/InfiniBand、RoCE/IB配置、GPU/NUMA亲和关系及端到端带宽 |
+| 网络 | 8×800Gbps CX8；用户补充RDMA为RoCEv2（Ethernet） | HCA/端口、GID类型/索引、IP/VLAN/MTU、实际协商速率、GPU/NUMA亲和及端到端带宽 |
 
 CPU核心数、GPU显存和互联方式均不从型号或“8卡”推定为已经验证。网络标称速率算术合计为6400Gbps（6.4Tbps），不能当作单请求、单GPU、Mooncake或跨机有效带宽。NVMe标称总量也不能当作文件系统可用量。
 
@@ -32,7 +32,7 @@ CPU核心数、GPU显存和互联方式均不从型号或“8卡”推定为已�
 
 ## CX8、NUMA与本地盘的使用边界
 
-当前单机准备脚本仍使用独立Docker bridge和TCP，CX8规格不会自动改变协议。将来配置RDMA时，先确认实际运行的是Ethernet/RoCE还是InfiniBand、端口是否同网可达、设备权限和网络命名空间能否访问原生Mooncake传输；再按实测GPU—NIC—NUMA映射选择HCA与绑定。原始参考中的EFA及其他机器的mlx5编号不直接套用；需要RDMA配置时另行冻结原生部署，不修改Attention/MoE或任务分发网关。
+用户已明确RDMA网络为RoCEv2，跨机vLLM／Mooncake路径据此准备；这是用户报告，尚未实测。当前单机准备脚本使用独立Docker bridge和TCP；正式跨机RoCEv2部署需核对各端口的GID v2类型/索引、IP/VLAN/MTU、驱动/固件、PFC/ECN等网络配置、端到端可达性及容器原生设备访问，再按实测GPU—NIC—NUMA映射选择HCA与绑定。GID索引、网卡名及网络参数不预先写死。原始参考中的EFA及其他机器的mlx5编号不直接套用；需要RDMA配置时另行冻结原生部署，不修改Attention/MoE或任务分发网关。
 
 双socket与4TB容量不能替代内存带宽和NUMA验证。根据实际GPU/NIC归属测试provider内存放置和传输，记录跨socket流量；不提前写死NUMA节点、CPU核心列表或“每GPU一张网卡”的映射。
 

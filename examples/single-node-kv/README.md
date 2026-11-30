@@ -49,11 +49,11 @@ Kimi的TP8副本占用一组8卡，不会把它自动改成两份TP4。单机8�
 
 ## 已收到的B300单机硬件规格
 
-用户提供：**2×Intel 6767P、4TB内存、8×B300、4×7.68T NVMe SSD、8×800Gbps CX8**。这是已收到的单机规格，实机尚未到位验证；见[硬件记录与资源预算](hardware/b300-hardware.md)及[结构化原始记录](hardware/b300-reported.json)。内存TB/TiB口径、单卡显存、NUMA、GPU互联、磁盘可用量、CX8协议与端口拓扑均待实机核验。
+用户提供：**2×Intel 6767P、4TB内存、8×B300、4×7.68T NVMe SSD、8×800Gbps CX8**。这是已收到的单机规格，实机尚未到位验证；见[硬件记录与资源预算](hardware/b300-hardware.md)及[结构化原始记录](hardware/b300-reported.json)。内存TB/TiB口径、单卡显存、NUMA、GPU互联、磁盘可用量、CX8端口拓扑均待实机核验；用户已补充RDMA采用RoCEv2。
 
 面向这批规格，优先从`kimi-b300-4tb-dynamo-vllm.json`准备Kimi候选；独立vLLM对照选择`kimi-b300-4tb-vllm.json`。两者保持同一C64引擎参数和完整上下文，独立CPU共享池初始**2048GiB（2TiB，整池一次分配）**、每GPU requester缓冲1GiB、host预留768GiB。按当前8卡串行策略，预检预算为`2048 + 8×1 + 768 = 2824GiB`，实际仍以本机`MemAvailable`和模型加载峰值核定；这是资源候选，不代表已经证实内存够用或配置最优。通用64GiB池模板保留作流程对照。
 
-8×800Gbps为标称链路规格，不能直接作为Mooncake实测带宽；当前单机脚本仍为TCP隔离网络。RDMA、NUMA绑定和跨机共享池需按实测NIC/GPU映射另行冻结，详见硬件文档。当前不自动启用NVMe KV层。
+8×800Gbps为标称链路规格，不能直接作为Mooncake实测带宽；当前单机脚本仍为TCP隔离网络。跨机RDMA按用户确认的RoCEv2设计，NUMA绑定和共享池需按实测NIC/GPU/GID映射另行冻结，详见硬件文档。当前不自动启用NVMe KV层。
 
 ## 负载感知配置与验收范围
 
