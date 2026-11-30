@@ -8,6 +8,8 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
 
 所有测试步骤均为通用流程，以当次任务合同中的目标模型、tokenizer／processor、运行时、资源和业务要求为准。下文Qwen3.5-35B的Prompt、参数和实测只用于展示如何跑通流程，不是新模型的默认配置或验收结果；新模型重新冻结自身能力和限制。
 
+**重点参考示例：[Kimi-K3.1-Pro / B300 六个 InferenceX 测试点](examples/kimi-k31-b300/README.md)。** 六份入口、原始recipe、版本/digest、并发和来源摘要已备齐，默认离线检查，可生成独立准备包。对应1P1D、1P2D、1P3D两档并发、2P3D、4P5D；最后一项需9台八卡B300，超出6台预算。原点含DSpark合成接受率，真实解码候选单独记账。当前未部署、未压测；机器到位后按用户后续要求执行，不能视为生产验收结果。
+
 **业务验收测整个 Gateway 的推理能力。** 客户端统一访问 Gateway，其后可挂接 Instance 1…N，在允许资源内通过多个实例满足整体吞吐和耗时要求。并发21／52均为Gateway入口的总并发，TTFT、TPOT、成功率和吞吐依据该入口端到端实测；单实例结果保留其范围。完整步骤、拓扑冻结及监控要求见[整个Gateway业务验收](docs/gateway-business-acceptance.md)。任务分发网关保持原样。
 
 Day0固定Gateway端口**19180**、每个Instance服务端口**19181**。统一[Instance部署入口](src/kseo/serving_day0_deploy.py)为每次启动创建`$TASK_ROOT/instances/日期_时间_UUID/`独立目录，时间精确到秒；stdout/stderr、状态及配置互相隔离。同端口的多个Instance使用不同机器或独立网络命名空间，不能在同一空间冲突绑定，也不能自动改端口。用法及所有子脚本路径约束见[部署步骤](docs/gateway-business-acceptance.md#固定端口与共享磁盘隔离)。
@@ -21,6 +23,7 @@ Day0固定Gateway端口**19180**、每个Instance服务端口**19181**。统一[
 | 验收 / 测试 | 对象 | 必须测量或核对的范围 |
 | --- | --- | --- |
 | 官方recipe、权重/tokenizer校验、模型启动与smoke | Instance | 逐实例模型身份、用卡、启动参数及实际推理；单机跑通不代表业务容量通过 |
+| Kimi-K3.1-Pro/B300六点重点参考复现 | Instance | 一个逻辑Instance可包含多台P/D及共享KV；原AgentX并发/3600秒与版本分别冻结，六点均未执行；不替代Gateway业务验收 |
 | 固定端口、成员注册、版本与资源冻结 | 两者 | Gateway 19180；所有Instance 19181及原有路由配置；完整拓扑、总卡数和健康 |
 | `/metrics`、`/v1/metrics`、`/v1/messages`及完整协议 | 两者 | Gateway入口HTTP/SSE/usage/缓存/TTFT/ITL/错误实际可用；逐实例原生计量与协议兼容性，避免聚合重复计数 |
 | Claude Code真实文本、图文、工具、缓存复用、流式 | 两者 | 客户端连接Gateway完成五类真实任务；关联后端记录并确认全部可路由Instance兼容，直连检查作补充 |

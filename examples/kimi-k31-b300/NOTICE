@@ -1,0 +1,3 @@
+Reference recipe snapshots originate from SemiAnalysisAI/InferenceX, inferencex-e2e, commit e8a5d3ad815e96c34ee21355617687b0cde00a5b.
+Copyright 2025 SemiAnalysis LLC, Advanced Micro Devices, NVIDIA CORPORATION.
+Licensed under Apache-2.0; see UPSTREAM_LICENSE. source.recipe.yaml preserves the published config.yaml text. recipe.json is a JSON reserialization by KSEO; generated candidate recipes change synthetic acceptance settings. No upstream skills are installed or invoked.

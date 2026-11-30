@@ -1,0 +1,329 @@
+{
+  "name": "inferencex-b300-dsxe_14",
+  "schema": 2,
+  "model": {
+    "path": "hf:moonshotai/Kimi-K3.1-Pro",
+    "container": "vllm/vllm-openai:kimi-k31-mc-dbbc9e3@sha256:0507dd0ba274bdb5bb8223f3248c0772db2a9517cfd1c06f132ec2989713635e",
+    "precision": "fp4"
+  },
+  "identity": {
+    "model": {
+      "repo": "moonshotai/Kimi-K3.1-Pro"
+    },
+    "container": {
+      "image": "vllm/vllm-openai:kimi-k31-mc-dbbc9e3@sha256:0507dd0ba274bdb5bb8223f3248c0772db2a9517cfd1c06f132ec2989713635e"
+    },
+    "frameworks": {
+      "vllm": "0.1.dev25356+gdbbc9e310",
+      "dynamo": "229be5cff1156859b0e3e43b598ee800b2f81ccc"
+    }
+  },
+  "dynamo": {
+    "install": true,
+    "source": {
+      "rev": "229be5cff1156859b0e3e43b598ee800b2f81ccc"
+    }
+  },
+  "observability": {
+    "tachometer": {
+      "enabled": false
+    }
+  },
+  "slurm": {
+    "time_limit": "04:00:00"
+  },
+  "health_check": {
+    "max_attempts": 720,
+    "interval_seconds": 10
+  },
+  "resources": {
+    "gpu_type": "b300",
+    "gpus_per_node": 8
+  },
+  "services": [
+    {
+      "name": "etcd",
+      "type": "etcd",
+      "placement": {
+        "node": "infra"
+      }
+    },
+    {
+      "name": "nats",
+      "type": "nats",
+      "placement": {
+        "node": "infra"
+      },
+      "options": {
+        "max_payload_mb": 32
+      }
+    },
+    {
+      "name": "mooncake-master",
+      "type": "mooncake-master",
+      "args": [
+        "--default_kv_lease_ttl=60000",
+        "--eviction_high_watermark_ratio=0.95",
+        "--eviction_ratio=0.10"
+      ],
+      "options": {
+        "store_config": {
+          "metadata_server": "P2PHANDSHAKE",
+          "global_segment_size": "190GB",
+          "local_buffer_size": "4GB",
+          "protocol": "efa",
+          "mode": "embedded",
+          "enable_offload": false
+        }
+      }
+    }
+  ],
+  "frontend": {
+    "type": "dynamo",
+    "enable_multiple_frontends": false,
+    "args": {
+      "router-mode": "least-loaded",
+      "router-session-affinity-ttl-secs": 1
+    },
+    "env": {
+      "DYN_ROUTER_ACTIVE_REQUEST_EXPIRY_SECS": "3600",
+      "DYN_TOKENIZER_CACHE_BYTES": "8589934592",
+      "DYN_TCP_REQUEST_TIMEOUT": "120",
+      "DYN_DISABLE_OPENAI_STRICT_SCHEMA_VALIDATION": "1"
+    }
+  },
+  "engine": {
+    "type": "vllm",
+    "connector": null,
+    "dp_launch_mode": "per_node"
+  },
+  "roles": {
+    "prefill": {
+      "nodes": 1,
+      "workers": 1,
+      "gpus": 8,
+      "env": {
+        "DYN_TCP_REQUEST_TIMEOUT": "120",
+        "VLLM_USE_DIRECT_DCP_A2A": "1",
+        "VLLM_USE_DIRECT_DCP_Q_GATHER": "1",
+        "VLLM_USE_DIRECT_DCP_KV_GATHER": "1",
+        "VLLM_ALLREDUCE_USE_FLASHINFER": "1",
+        "VLLM_KIMI_K3_SHARD_SP_SHARED_EXPERT": "0",
+        "DYN_REQUEST_PLANE": "tcp",
+        "ETCD_LEASE_TTL": "600",
+        "VLLM_RPC_TIMEOUT": "600000",
+        "TILELANG_CLEANUP_TEMP_FILES": "1",
+        "VLLM_USE_NCCL_SYMM_MEM": "0",
+        "NCCL_CUMEM_ENABLE": "1",
+        "NCCL_MNNVL_ENABLE": "0",
+        "NCCL_NVLS_ENABLE": "1",
+        "VLLM_SERVER_DEV_MODE": "1",
+        "VLLM_USE_V2_MODEL_RUNNER": "1",
+        "VLLM_USE_RUST_FRONTEND": "1",
+        "VLLM_MOONCAKE_LOAD_RECV_THREADS": "4",
+        "VLLM_MOONCAKE_STORE_SELECTIVE_LEASE": "1",
+        "MC_SLICE_SIZE": "1048576",
+        "MC_MAX_MR_SIZE": "68719476736",
+        "MC_EFA_NIC_SELECTION": "local",
+        "MC_MS_FILTERS": "rdmap86s0,rdmap87s0,rdmap101s0,rdmap102s0,rdmap116s0,rdmap117s0,rdmap131s0,rdmap132s0,rdmap146s0,rdmap147s0,rdmap161s0,rdmap162s0,rdmap176s0,rdmap177s0,rdmap191s0,rdmap192s0",
+        "FI_EFA_ENABLE_SHM_TRANSFER": "0",
+        "NIXL_DISABLE_CUDA_ADDR_WA": "1",
+        "NCCL_P2P_LEVEL": "NVL",
+        "MC_ENABLE_DEST_DEVICE_AFFINITY": "1",
+        "WITH_NVIDIA_PEERMEM": "0",
+        "NCCL_NET_PLUGIN": "none",
+        "NCCL_TUNER_PLUGIN": "ofi",
+        "UCX_MEMTYPE_REG_WHOLE": "n",
+        "UCX_TCP_AF_PRIO": "inet",
+        "VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS": "1800",
+        "VLLM_SSM_CONV_STATE_LAYOUT": "DS",
+        "TOKENSPEED_MLA_FP16_PARTIALS": "0",
+        "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+        "NCCL_DEBUG": "WARN",
+        "VLLM_ENABLE_GEMM_RS": "1",
+        "DYN_BACKEND_ADMISSION_ENGINE_REQUEST_LIMIT": "1024",
+        "DYN_BACKEND_ADMISSION_ENGINE_REQUEST_WAITING_LIMIT": "1024"
+      },
+      "args": {
+        "kv-transfer-config": "{\"kv_connector\":\"MultiConnector\",\"kv_role\":\"kv_both\",\"kv_load_failure_policy\":\"recompute\",\"kv_connector_extra_config\":{\"connectors\":[{\"kv_connector\":\"NixlConnector\",\"kv_role\":\"kv_both\",\"kv_load_failure_policy\":\"fail\",\"kv_buffer_device\":\"cuda\",\"kv_connector_extra_config\":{\"backends\":[\"LIBFABRIC\"],\"enforce_handshake_compat\":false,\"enable_cross_layers_blocks\":false}},{\"kv_connector\":\"MooncakeStoreConnector\",\"kv_role\":\"kv_both\",\"kv_load_failure_policy\":\"recompute\",\"kv_connector_extra_config\":{\"load_async\":true,\"lookup_async\":true,\"enable_cross_layers_blocks\":false,\"enable_offload\":false,\"lookup_timeout_s\":60,\"store_tp_size\":1,\"store_chunk_size\":4096}}]}}",
+        "served-model-name": "moonshotai/Kimi-K3.1-Pro",
+        "prefix-match-unit": 1408,
+        "load-format": "fastsafetensors",
+        "kv-cache-dtype": "fp8",
+        "attention-config": "{\"indexer_kv_dtype\":\"mxfp4\"}",
+        "mamba-ssm-cache-dtype": "float32",
+        "mamba-cache-dtype": "float32",
+        "gpu-memory-utilization": 0.97,
+        "tensor-parallel-size": 8,
+        "decode-context-parallel-size": 8,
+        "dcp-comm-backend": "a2a",
+        "cp-kv-cache-interleave-size": 1,
+        "no-enable-flashinfer-autotune": true,
+        "trust-remote-code": true,
+        "enforce-eager": true,
+        "stream-interval": 10,
+        "language-model-only": true,
+        "enable-prefix-caching": true,
+        "enable-expert-parallel": true,
+        "moe-backend": "deep_gemm_mega_moe",
+        "max-num-seqs": 32,
+        "max-async-kv-loads-per-step": 4,
+        "long-prefill-token-threshold": 4096,
+        "speculative-config": "{\"model\": \"Inferact/Kimi-K3.1-Pro-DSpark\", \"revision\": \"e4e6e6261e9f8b6d5f249f9627eb6b109d762d5f\", \"method\": \"dspark\", \"num_speculative_tokens\": 4, \"draft_sample_method\": \"probabilistic\", \"rejection_sample_method\": \"synthetic\", \"synthetic_acceptance_length\": 3.46}"
+      }
+    },
+    "decode": {
+      "nodes": 2,
+      "workers": 2,
+      "gpus": 8,
+      "env": {
+        "DYN_TCP_REQUEST_TIMEOUT": "120",
+        "VLLM_USE_DIRECT_DCP_A2A": "1",
+        "VLLM_USE_DIRECT_DCP_Q_GATHER": "1",
+        "VLLM_USE_DIRECT_DCP_KV_GATHER": "1",
+        "VLLM_ALLREDUCE_USE_FLASHINFER": "1",
+        "VLLM_KIMI_K3_SHARD_SP_SHARED_EXPERT": "0",
+        "DYN_REQUEST_PLANE": "tcp",
+        "ETCD_LEASE_TTL": "600",
+        "VLLM_RPC_TIMEOUT": "600000",
+        "TILELANG_CLEANUP_TEMP_FILES": "1",
+        "VLLM_USE_NCCL_SYMM_MEM": "0",
+        "NCCL_CUMEM_ENABLE": "1",
+        "NCCL_MNNVL_ENABLE": "0",
+        "NCCL_NVLS_ENABLE": "1",
+        "VLLM_SERVER_DEV_MODE": "1",
+        "VLLM_USE_V2_MODEL_RUNNER": "1",
+        "VLLM_USE_RUST_FRONTEND": "1",
+        "VLLM_MOONCAKE_LOAD_RECV_THREADS": "4",
+        "VLLM_MOONCAKE_STORE_SELECTIVE_LEASE": "1",
+        "MC_SLICE_SIZE": "1048576",
+        "MC_MAX_MR_SIZE": "68719476736",
+        "MC_EFA_NIC_SELECTION": "local",
+        "MC_MS_FILTERS": "rdmap86s0,rdmap87s0,rdmap101s0,rdmap102s0,rdmap116s0,rdmap117s0,rdmap131s0,rdmap132s0,rdmap146s0,rdmap147s0,rdmap161s0,rdmap162s0,rdmap176s0,rdmap177s0,rdmap191s0,rdmap192s0",
+        "FI_EFA_ENABLE_SHM_TRANSFER": "0",
+        "NIXL_DISABLE_CUDA_ADDR_WA": "1",
+        "NCCL_P2P_LEVEL": "NVL",
+        "MC_ENABLE_DEST_DEVICE_AFFINITY": "1",
+        "WITH_NVIDIA_PEERMEM": "0",
+        "NCCL_NET_PLUGIN": "none",
+        "NCCL_TUNER_PLUGIN": "ofi",
+        "UCX_MEMTYPE_REG_WHOLE": "n",
+        "UCX_TCP_AF_PRIO": "inet",
+        "VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS": "1800",
+        "VLLM_SSM_CONV_STATE_LAYOUT": "DS",
+        "TOKENSPEED_MLA_FP16_PARTIALS": "0",
+        "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+        "NCCL_DEBUG": "WARN",
+        "VLLM_ENABLE_GEMM_RS": "0"
+      },
+      "args": {
+        "kv-transfer-config": "{\"kv_connector\":\"MultiConnector\",\"kv_role\":\"kv_both\",\"kv_load_failure_policy\":\"recompute\",\"kv_connector_extra_config\":{\"connectors\":[{\"kv_connector\":\"NixlConnector\",\"kv_role\":\"kv_both\",\"kv_load_failure_policy\":\"fail\",\"kv_buffer_device\":\"cuda\",\"kv_connector_extra_config\":{\"backends\":[\"LIBFABRIC\"],\"enforce_handshake_compat\":false,\"enable_cross_layers_blocks\":false}},{\"kv_connector\":\"MooncakeStoreConnector\",\"kv_role\":\"kv_both\",\"kv_load_failure_policy\":\"recompute\",\"kv_connector_extra_config\":{\"load_async\":true,\"lookup_async\":true,\"enable_cross_layers_blocks\":false,\"enable_offload\":false,\"lookup_timeout_s\":60,\"store_tp_size\":1,\"store_chunk_size\":4096}}]}}",
+        "served-model-name": "moonshotai/Kimi-K3.1-Pro",
+        "prefix-match-unit": 1408,
+        "load-format": "fastsafetensors",
+        "kv-cache-dtype": "fp8",
+        "attention-config": "{\"indexer_kv_dtype\":\"mxfp4\"}",
+        "mamba-ssm-cache-dtype": "float32",
+        "mamba-cache-dtype": "float32",
+        "gpu-memory-utilization": 0.95,
+        "tensor-parallel-size": 8,
+        "decode-context-parallel-size": 8,
+        "dcp-comm-backend": "a2a",
+        "cp-kv-cache-interleave-size": 1,
+        "no-enable-flashinfer-autotune": true,
+        "trust-remote-code": true,
+        "stream-interval": 10,
+        "language-model-only": true,
+        "enable-prefix-caching": true,
+        "additional-config": "{\"decode_backend\":\"latency_specialized\"}",
+        "use-replayssm": true,
+        "max-num-seqs": 64,
+        "max-cudagraph-capture-size": 320,
+        "compilation-config": "{\"cudagraph_capture_sizes\":[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165,170,175,180,185,190,195,200,205,210,215,220,225,230,235,240,245,250,255,260,265,270,275,280,285,290,295,300,305,310,315,320]}",
+        "max-async-kv-loads-per-step": 2,
+        "speculative-config": "{\"model\": \"Inferact/Kimi-K3.1-Pro-DSpark\", \"revision\": \"e4e6e6261e9f8b6d5f249f9627eb6b109d762d5f\", \"method\": \"dspark\", \"num_speculative_tokens\": 4, \"draft_sample_method\": \"probabilistic\", \"rejection_sample_method\": \"synthetic\", \"synthetic_acceptance_length\": 3.46}"
+      }
+    }
+  },
+  "sbatch_directives": {
+    "mem": "0"
+  },
+  "srun_options": {
+    "mem": "0",
+    "container-remap-root": "",
+    "container-workdir": "/infmax-workspace"
+  },
+  "telemetry": {
+    "collector_join_timeout_seconds": 12,
+    "dcgm_exporter": {
+      "port": 9401,
+      "container_image": "dcgm-exporter",
+      "command": "dcgm-exporter --collect-interval=1000 --address :{port} -f /configs/dcgm-counters-noprof.csv"
+    },
+    "enabled": true,
+    "collect_interval_ms": 1000,
+    "storage_subdir": "power",
+    "startup_timeout_seconds": 120,
+    "request_timeout_seconds": 2,
+    "required": true
+  },
+  "benchmark": {
+    "placement": {
+      "node": "head"
+    },
+    "env": {
+      "AIPERF_USE_DYNAMO_CONV_AWARE_ROUTING": "0",
+      "AIPERF_HTTP_X_DYNAMO_SESSION_ID_FROM_CORRELATION_ID": "true",
+      "AIPERF_DYNAMO_SESSION_TIMEOUT_SECONDS": "14400",
+      "RESULT_DIR": "/logs/agentic",
+      "AIPERF_DATASET_MMAP_CACHE_DIR": "/aiperf_mmap_cache",
+      "HF_HUB_CACHE": "/hf_hub_cache",
+      "IS_MULTINODE": "true",
+      "ENABLE_AGENTX_POWER": "1",
+      "REQUIRE_POWER": "0",
+      "SPEC_ALGORITHM": "dspark",
+      "SPEC_DRAFT_MODEL": "Inferact/Kimi-K3.1-Pro-DSpark"
+    },
+    "type": "custom",
+    "command": "bash /infmax-workspace/benchmarks/srt_agentic.sh",
+    "concurrencies": [
+      64
+    ],
+    "stream_output": true
+  },
+  "post_eval": {
+    "command": [
+      "env",
+      "HF_HUB_OFFLINE=0",
+      "HF_DATASETS_OFFLINE=0",
+      "TRANSFORMERS_OFFLINE=0",
+      "MODEL_PATH=/model",
+      "bash",
+      "{infmax_workspace}/benchmarks/multi_node/srt_eval.sh",
+      "{endpoint}",
+      "{infmax_workspace}"
+    ],
+    "passthrough_env": [
+      "AIPERF_DYNAMO_SESSION_TIMEOUT_SECONDS",
+      "AIPERF_EXPERIMENTAL_FAST",
+      "AIPERF_HTTP_X_DYNAMO_SESSION_ID_FROM_CORRELATION_ID",
+      "AIPERF_USE_DYNAMO_CONV_AWARE_ROUTING",
+      "CONC",
+      "ENABLE_AGENTX_POWER",
+      "EVAL_CONC",
+      "EVAL_ENDPOINT_READY_TIMEOUT_SECONDS",
+      "EVAL_FRAMEWORK",
+      "EVAL_MODEL_STABILIZATION_SECONDS",
+      "EVAL_ONLY",
+      "EVAL_SRT_RECIPE",
+      "IS_AGENTIC",
+      "OPENAI_API_KEY",
+      "PREFILL_DWDP_SIZE",
+      "REQUIRE_POWER",
+      "SCENARIO_TYPE",
+      "SGLANG_TORCH_PROFILER_DIR",
+      "VLLM_ENGINE_READY_TIMEOUT_S",
+      "VLLM_TORCH_PROFILER_DIR"
+    ]
+  }
+}
