@@ -42,6 +42,9 @@ class LoadTests(unittest.TestCase):
             image='mock@sha256:'+'c'*64,effective_config_sha256='d'*64,gpu_uuids=['synthetic-GPU'])
         self.business=json.loads((R/'examples/service-acceptance.json').read_text())
         self.business['standard'].update(context_tokens=32,input_tokens=5,output_tokens=3,concurrency=2,steady_seconds=1)
+        self.business['standard_cache_speed'].update(
+            input_tokens=5, output_tokens=3,
+            concurrencies=[2, self.business['replay']['concurrency']], cache_hit_tolerance_tokens=0)
         write_json(self.root/'business.json',self.business);write_json(self.root/'identity.json',self.identity)
         self.rows=[dict(request_id=f'fixture-{i}',input_tokens=5,tokenizer_verified=True,prompt_tokens_sha256=str(i).zfill(64),
                        payload=dict(model='mock',max_tokens=3,messages=[dict(role='user',content='CPU fixture')])) for i in range(200)]

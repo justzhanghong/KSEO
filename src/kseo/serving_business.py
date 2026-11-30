@@ -47,6 +47,17 @@ def validate_contract(value):
         raise KSEOError('成功率无效或将分位数误作门槛')
     if value.get('rate_denominator') not in ('all_sent', 'eligible_sent'):
         raise KSEOError('必须冻结成功率分母')
+    cache = value.get('standard_cache_speed')
+    if cache is not None:
+        if (cache.get('input_tokens') != standard['input_tokens']
+                or cache.get('output_tokens') != standard['output_tokens']
+                or cache.get('cache_hit_ratios') != [0, .8, .95]
+                or cache.get('concurrencies') != [standard['concurrency'], value['replay']['concurrency']]
+                or cache.get('requests_per_concurrency') != 3):
+            raise KSEOError('业务shape缓存测速必须覆盖0%/80%/95%、21/52对应入口并发及3倍样本')
+        tolerance = cache.get('cache_hit_tolerance_tokens')
+        if type(tolerance) is not int or not 0 <= tolerance <= standard['input_tokens'] * .02:
+            raise KSEOError('缓存命中容差须按运行时粒度冻结，最大为完整输入的2%')
     return value
 
 def artifact(root, record):
@@ -165,6 +176,49 @@ def requests_summary(path, contract, *, standard=False, expected_identity=None):
         hourly_requests=hourly,worst_hour_success_rate=min(hour_rates) if all(r is not None for r in hour_rates) else None,
         hourly_success_threshold_passed=hourly_passed,thresholds_passed=passed)
 
+def audit_standard_cache(contract, record, root, identity):
+    """独立复算业务shape有限缓存档；完成测速与满足性能SLO分别记账。"""
+    if not record:
+        return dict(verdict='证据不足', cases=[])
+    receipt = read_json(artifact(root, record))
+    if (receipt.get('role') != 'evaluator' or receipt.get('kind') != 'measured'
+            or receipt.get('identity') != identity):
+        raise KSEOError('业务缓存测速缺少独立measured身份')
+    policy = contract['standard_cache_speed']
+    cases = receipt.get('cases', [])
+    expected = {(c, r) for c in policy['concurrencies'] for r in policy['cache_hit_ratios']}
+    keys = [(c.get('concurrency'), c.get('target_cache_hit_ratio')) for c in cases]
+    if len(keys) != len(expected) or set(keys) != expected:
+        raise KSEOError('业务shape缓存测速档位缺失或重复')
+    results = []
+    for case in cases:
+        proofs = case.get('evidence', [])
+        if not proofs:
+            raise KSEOError('缓存测速须保留清空、预热、原始响应及全体成员证据')
+        for proof in proofs:
+            artifact(root, proof)
+        path = artifact(root, case['requests'])
+        rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+        summary = requests_summary(path, contract, standard=True, expected_identity=identity)
+        target = case['target_cache_hit_ratio']
+        success = [r for r in rows if r['status'] == 'success']
+        tolerance = 0 if target == 0 else policy['cache_hit_tolerance_tokens']
+        cache_ok = bool(success) and all(
+            abs(r['cache_read_tokens'] - policy['input_tokens'] * target) <= tolerance for r in success)
+        shape_ok = all(r.get('input_tokens') == policy['input_tokens']
+                       and r.get('output_budget') == policy['output_tokens'] for r in rows)
+        evidence_ok = all(case.get(k) is True for k in (
+            'gateway_topology_verified', 'all_members_cache_reset_verified', 'warmup_excluded'))
+        complete = (summary['sent'] == 3 * case['concurrency'] and shape_ok and cache_ok
+                    and summary['fixed_length_success'] == len(success)
+                    and summary['peak_inflight'] == case['concurrency'] and evidence_ok)
+        results.append(dict(concurrency=case['concurrency'], target_cache_hit_ratio=target,
+                            coverage_complete=complete, cache_target_verified=cache_ok,
+                            statistics=summary, slo_passed=summary['thresholds_passed']))
+    return dict(verdict='通过' if all(c['coverage_complete'] for c in results) else '证据不足',
+                cases=results, finite_speed_tests_only=True, replaces_900s_standard=False)
+
+
 def audit_bundle(contract, bundle, root, *, expected_identity=None):
     validate_contract(contract)
     if bundle.get('schema')!='service_acceptance_evidence_v1' or bundle.get('contract_sha256')!=digest(contract):
@@ -215,6 +269,11 @@ def audit_bundle(contract, bundle, root, *, expected_identity=None):
             if receipt.get('frozen_platform_contract_verified') is not True or set(receipt.get('datasets',[]))!=set(contract['capability_datasets']):
                 raise KSEOError('能力评测集和阈值未冻结或未完成')
         results[area]=result
+    if contract.get('standard_cache_speed') is not None:
+        cache = audit_standard_cache(contract, bundle.get('areas', {}).get('standard_cache_speed'), root, identity)
+        results['standard_load']['cache_speed'] = cache
+        if cache['verdict'] != '通过' and results['standard_load']['verdict'] != '不通过':
+            results['standard_load']['verdict'] = '证据不足'
     verdicts=[r['verdict'] for r in results.values()]
     overall='不通过' if '不通过' in verdicts else '证据不足' if '证据不足' in verdicts else '通过'
     if overall=='通过' and expected_identity is None:overall='证据不足'

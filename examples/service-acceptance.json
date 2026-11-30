@@ -69,5 +69,20 @@
   "best_selection": "threshold_free_pareto_with_per_point_all_layer_cold_start",
   "platform_approval_required": true,
   "raw_schema": "service_request_v1",
-  "image_capacity_requirement": "declare supported limit; 300+ requires actual evidence; never infer from one image"
+  "image_capacity_requirement": "declare supported limit; 300+ requires actual evidence; never infer from one image",
+  "standard_cache_speed": {
+    "input_tokens": 100000,
+    "output_tokens": 768,
+    "concurrencies": [
+      21,
+      52
+    ],
+    "cache_hit_ratios": [
+      0,
+      0.8,
+      0.95
+    ],
+    "requests_per_concurrency": 3,
+    "cache_hit_tolerance_tokens": 1024
+  }
 }

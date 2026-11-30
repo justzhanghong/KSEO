@@ -61,7 +61,10 @@ def validate_contract(config):
         from ..serving_business import validate_contract as validate_business
         asset=config['assets'][name]
         if file_digest(Path(asset['path']))!=asset['sha256']:raise KSEOError('业务合同资产摘要不符')
-        validate_business(read_json(Path(asset['path'])))
+        business = validate_business(read_json(Path(asset['path'])))
+        if (config['workflow']=='day0' and config.get('finite_samples_per_concurrency')==3
+                and not business.get('standard_cache_speed')):
+            raise KSEOError('新Day0业务交付须冻结业务shape的0%/80%/95%缓存测速')
         if config['workflow']=='day0' and 'launch_conclusion_tests' not in config['adapters']:
             raise KSEOError('新Day0交付须提供launch_conclusion_tests，先测上线结论依赖项')
     return config
