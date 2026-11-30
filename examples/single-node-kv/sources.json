@@ -2,6 +2,11 @@
   "dynamo_commit": "229be5cff1156859b0e3e43b598ee800b2f81ccc",
   "dynamo_release": "v1.7.0-kimi-k3.1-pro-dev.1",
   "source_date": "2026-11-30",
+  "routing_documentation_checked": "2026-11-30",
+  "routing_documentation": [
+    "https://docs.nvidia.com/dynamo/dev/knowledge-base/modular-components/router/routing-concepts",
+    "https://docs.nvidia.com/dynamo/dev/knowledge-base/modular-components/router/offloading-support-matrix"
+  ],
   "official_recipe_url": "https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro?hardware=b300&kv_offload=kv_store_distributed_mooncake",
   "official_dynamo_release": "https://github.com/ai-dynamo/dynamo/releases/tag/v1.7.0-kimi-k3.1-pro-dev.1",
   "references": [
@@ -34,6 +39,11 @@
       "path": "vendor/dynamo/LICENSE",
       "sha256": "aeeca3d74a13b91d17ab9211c407b8d94a77bf8d9e5750c467818d3066b8adcf",
       "url": "https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/LICENSE"
+    },
+    {
+      "path": "vendor/dynamo/examples/backends/vllm/launch/agg_router.sh",
+      "sha256": "9089ba8327f2a791e1ac7843364599734e12a5a566f871f6c9f65af0b5869f26",
+      "url": "https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/examples/backends/vllm/launch/agg_router.sh"
     }
   ]
 }

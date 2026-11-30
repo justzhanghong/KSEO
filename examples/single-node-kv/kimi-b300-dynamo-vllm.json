@@ -1,6 +1,9 @@
 {
   "schema": "single_node_cpu_kv_v1",
   "backend": "dynamo-vllm",
+  "routing": {
+    "mode": "kv"
+  },
   "execution_strategy": "sequential",
   "image": "kseo-kimi-mooncake:1.7.0-dev1-mc0314",
   "base_image": "nvcr.io/nvidia/ai-dynamo/vllm-runtime:1.7.0-kimi-k3.1-pro-dev.1",
@@ -23,8 +26,11 @@
       "--load-format",
       "fastsafetensors",
       "--no-enable-flashinfer-autotune",
-      "--enable-auto-tool-choice",
-      "--tool-call-parser",
+      "--enable-multimodal",
+      "--frontend-decoding",
+      "--dyn-tool-call-parser",
+      "kimi_k3",
+      "--dyn-reasoning-parser",
       "kimi_k3",
       "--reasoning-parser",
       "kimi_k3",

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040" role="img" aria-labelledby="title desc">
+  <title id="title">Kimi-K3.1 多实例服务：负载与GPU缓存感知、任务分发、跨实例KV共享</title>
+  <desc id="desc">客户端访问Dynamo原生Frontend 19180。kv路由综合实例负载与GPU前缀缓存，向多个vLLM实例分发任务；各实例上报GPU KV事件，并通过MooncakeStoreConnector读写共享CPU KV池。Frontend不查询Mooncake共享池。每个Kimi TP8实例独占一组8卡B300。图为目标拓扑，单机脚本中Kimi实例串行切换，小模型支持双实例并行，尚未实机验收。</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f3f7fc"/><stop offset="1" stop-color="#edf5f6"/></linearGradient>
+    <linearGradient id="router" x2="1" y2="1"><stop stop-color="#123b64"/><stop offset="1" stop-color="#1b557d"/></linearGradient>
+    <marker id="request" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#2876b9"/></marker>
+    <marker id="event" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#a36b1a"/></marker>
+    <marker id="store" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#0b8b83"/></marker>
+    <style>
+      text{font-family:"Noto Sans CJK SC","WenQuanYi Zen Hei","Microsoft YaHei",sans-serif;fill:#19324a}
+      .small{font-size:18px}.body{font-size:21px}.heading{font-size:27px;font-weight:700}.muted{fill:#5e7285}.white{fill:#fff}
+      .request{fill:none;stroke:#2876b9;stroke-width:4}.event{fill:none;stroke:#a36b1a;stroke-width:3;stroke-dasharray:9 7}.store{fill:none;stroke:#0b8b83;stroke-width:4}
+    </style>
+  </defs>
+  <rect width="1600" height="1040" rx="24" fill="url(#bg)"/>
+  <text x="60" y="64" font-size="36" font-weight="800">Kimi-K3.1 · 多实例部署架构</text>
+  <text x="60" y="101" class="body muted">DSEO / Day0 参考方案：原生组件编排，部署与业务验收待实机完成</text>
+  <rect x="1250" y="38" width="290" height="44" rx="22" fill="#e0eaf4"/>
+  <text x="1395" y="67" text-anchor="middle" class="small" font-weight="700">B300 · TP8 / Instance</text>
+
+  <rect x="60" y="190" width="235" height="218" rx="20" fill="#fff" stroke="#c7d7e6" stroke-width="2"/>
+  <text x="87" y="233" class="heading">客户端</text>
+  <text x="87" y="274" class="body">AI Coding / Agent</text>
+  <text x="87" y="311" class="small muted">文本 · 图文 · 工具调用</text>
+  <text x="87" y="342" class="small muted">多轮缓存复用 · 流式</text>
+  <text x="87" y="378" class="small" fill="#2876b9">请求与响应经统一入口</text>
+  <path d="M295 282H349" class="request" marker-end="url(#request)"/>
+
+  <rect x="350" y="150" width="490" height="310" rx="24" fill="url(#router)"/>
+  <text x="382" y="193" class="heading white">Dynamo 原生 Frontend</text>
+  <text x="382" y="230" class="body" style="fill:#d9eaff">统一服务入口 :19180</text>
+  <rect x="382" y="253" width="426" height="45" rx="10" fill="#2b648d"/>
+  <text x="595" y="283" text-anchor="middle" class="body white" font-weight="700">--router-mode kv</text>
+  <text x="382" y="333" class="body white">① 负载感知：prefill / decode</text>
+  <text x="382" y="373" class="body white">② 缓存感知：GPU 前缀重合</text>
+  <text x="382" y="418" class="small" style="fill:#d9eaff">综合两者选择实例 → 原生任务分发</text>
+
+  <path d="M840 282H936V620H979" class="request" marker-end="url(#request)"/>
+  <path d="M936 282V220H979" class="request" marker-end="url(#request)"/>
+  <path d="M936 420H979" class="request" marker-end="url(#request)"/>
+  <text x="859" y="178" class="small" fill="#2876b9">任务分发</text>
+
+  <g>
+    <rect x="980" y="150" width="540" height="140" rx="18" fill="#fff" stroke="#b5b0d5" stroke-width="2"/>
+    <rect x="980" y="150" width="9" height="140" rx="4" fill="#7862a8"/>
+    <text x="1008" y="187" class="heading">Instance A · vLLM</text>
+    <text x="1008" y="221" class="small muted">Kimi-K3.1-Pro · TP8 · 独占一组 8×B300</text>
+    <rect x="1008" y="242" width="168" height="30" rx="8" fill="#eeeaf7"/>
+    <text x="1092" y="263" text-anchor="middle" class="small">本地 GPU KV</text>
+    <text x="1200" y="263" class="small muted">独立日志 / 状态 / 事件</text>
+  </g>
+  <g>
+    <rect x="980" y="350" width="540" height="140" rx="18" fill="#fff" stroke="#b5b0d5" stroke-width="2"/>
+    <rect x="980" y="350" width="9" height="140" rx="4" fill="#7862a8"/>
+    <text x="1008" y="387" class="heading">Instance B · vLLM</text>
+    <text x="1008" y="421" class="small muted">Kimi-K3.1-Pro · TP8 · 独占一组 8×B300</text>
+    <rect x="1008" y="442" width="168" height="30" rx="8" fill="#eeeaf7"/>
+    <text x="1092" y="463" text-anchor="middle" class="small">本地 GPU KV</text>
+    <text x="1200" y="463" class="small muted">独立日志 / 状态 / 事件</text>
+  </g>
+  <text x="1240" y="532" text-anchor="middle" font-size="31" class="muted">···</text>
+  <g>
+    <rect x="980" y="550" width="540" height="140" rx="18" fill="#fff" stroke="#b5b0d5" stroke-width="2"/>
+    <rect x="980" y="550" width="9" height="140" rx="4" fill="#7862a8"/>
+    <text x="1008" y="587" class="heading">Instance N · vLLM</text>
+    <text x="1008" y="621" class="small muted">实际实例数与资源配比按任务合同冻结</text>
+    <rect x="1008" y="642" width="168" height="30" rx="8" fill="#eeeaf7"/>
+    <text x="1092" y="663" text-anchor="middle" class="small">本地 GPU KV</text>
+    <text x="1200" y="663" class="small muted">独立日志 / 状态 / 事件</text>
+  </g>
+
+  <path d="M980 275H890V520H625V461" class="event" marker-end="url(#event)"/>
+  <path d="M980 475H890" class="event"/>
+  <path d="M980 675H890V520" class="event"/>
+  <text x="374" y="558" class="body" style="fill:#976219">GPU KV events → 路由缓存索引</text>
+  <text x="374" y="591" class="small muted">官方 ZMQ 事件桥接 / 原生事件平面</text>
+  <text x="374" y="628" class="small muted">Mooncake 共享池命中不进入此路由索引</text>
+  <text x="374" y="657" class="small muted">实际事件应用、负载选择与缓存命中分别验收</text>
+
+  <path d="M1520 220H1560V815H1519" class="store" marker-start="url(#store)" marker-end="url(#store)"/>
+  <path d="M1520 420H1560" class="store" marker-start="url(#store)"/>
+  <path d="M1520 620H1560" class="store" marker-start="url(#store)"/>
+  <text x="1578" y="442" text-anchor="middle" class="small" style="fill:#087d76" transform="rotate(90 1578 442)">原生 MooncakeStoreConnector · PUT / GET</text>
+
+  <rect x="350" y="735" width="1170" height="163" rx="22" fill="#e3f3ef" stroke="#89c9bc" stroke-width="2"/>
+  <text x="382" y="778" class="heading" style="fill:#126c61">Mooncake · 跨实例共享 CPU KV 池</text>
+  <text x="382" y="817" class="body">Master 管理元数据；独立 provider 持有内存，实例退出后池仍保留</text>
+  <text x="382" y="852" class="small muted">相同模型 / tokenizer / TP-DCP / KV 布局 / cache prefix → A 写入，B 或 N 可复用</text>
+  <text x="382" y="880" class="small muted">实测凭据：新实例实际 cached usage + Store GET 字节 + 池连续性 + 正确输出</text>
+
+  <rect x="60" y="473" width="235" height="203" rx="18" fill="#fff" stroke="#c7d7e6"/>
+  <text x="83" y="511" class="body" font-weight="700">整体服务验收</text>
+  <text x="83" y="549" class="small muted">推理 API：19180</text>
+  <text x="83" y="580" class="small muted">worker 指标：19181</text>
+  <text x="83" y="611" class="small muted">入口总并发：21 / 52</text>
+  <text x="83" y="642" class="small muted">端到端时延与吞吐实测</text>
+
+  <path d="M65 755H120" class="request" marker-end="url(#request)"/>
+  <text x="65" y="787" class="small muted">请求分发</text>
+  <path d="M65 816H120" class="event" marker-end="url(#event)"/>
+  <text x="65" y="848" class="small muted">GPU 缓存事件</text>
+  <path d="M65 875H120" class="store" marker-start="url(#store)" marker-end="url(#store)"/>
+  <text x="149" y="881" class="small muted">共享 KV</text>
+
+  <rect x="60" y="932" width="1480" height="77" rx="14" fill="#fff" stroke="#cad8e5"/>
+  <text x="82" y="961" class="small" font-weight="700">图示为多实例目标拓扑，当前脚本为单机准备；多机网络与池配置另行冻结。</text>
+  <text x="82" y="990" class="small muted">单机 8×B300：Kimi TP8 实例 A/B 串行切换验证共享 KV；小模型双实例并行验证负载与缓存分发。尚未部署或实测。</text>
+</svg>

@@ -24,6 +24,9 @@ with patch.dict(sys.modules, {"manage": mod}):
     SPEC = importlib.util.spec_from_file_location("single_node_reuse", EXAMPLE / "check_reuse.py")
     probe = importlib.util.module_from_spec(SPEC)
     SPEC.loader.exec_module(probe)
+SPEC = importlib.util.spec_from_file_location("single_node_container", EXAMPLE / "container_app.py")
+container_app = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(container_app)
 
 
 class SingleNodeKVTests(unittest.TestCase):
@@ -70,6 +73,9 @@ class SingleNodeKVTests(unittest.TestCase):
             text = json.dumps([{"Id": "sha256:" + "a" * 64, "RepoDigests": ["cpu@sha256:" + "b" * 64]}])
         elif argv[1] == "run":
             text = json.dumps({"packages": {"vllm": "CPU-fixture", "mooncake-transfer-engine": "0.3.14", "ai-dynamo": "CPU-fixture"},
+                               "routing": {"mode": argv[argv.index("--router-mode") + 1], "cli_supported": True,
+                                           "kv_event_bridge_supported": True}
+                                   if "--dynamo" in argv else None,
                                "scope": "CPU fixture only"})
         elif argv[0] == "nvidia-smi":
             text = "0, GPU-CPU-FIXTURE-0\n1, GPU-CPU-FIXTURE-1" if "--query-gpu=index,uuid" in argv else ""
@@ -118,11 +124,132 @@ class SingleNodeKVTests(unittest.TestCase):
             self.assertEqual(services["a"]["ports"], ["127.0.0.21:19181:19181"])
             self.assertEqual(services["b"]["ports"], ["127.0.0.22:19181:19181"])
 
+    def test_load_aware_routing_is_explicit_frozen_and_not_shared_pool_aware(self):
+        for name in ["kimi-b300-dynamo-vllm.json", "two-instance-dynamo-vllm.json"]:
+            config = json.loads((EXAMPLE / name).read_text())
+            self.assertEqual(config["routing"], {"mode": "kv"})
+        config = self.config()
+        for mode in ["kv", "least-loaded", "round-robin"]:
+            config["routing"]["mode"] = mode
+            run = mod.prepare(config, self.root)
+            manifest = mod.load_run(run)
+            frontend = json.loads((run / "compose.json").read_text())["services"]["frontend"]
+            self.assertEqual(frontend["command"][-2:], ["--router-mode", mode])
+            self.assertFalse(manifest["routing"]["shared_pool_aware"])
+            self.assertEqual(manifest["routing"]["kv_aware"], mode == "kv")
+            self.assertEqual(manifest["routing"]["load_distribution_acceptance"], "not_tested")
+            self.assertEqual(manifest["routing"]["configured_workers"], ["a", "b"])
+        manifest["routing"]["mode"] = "least-loaded"
+        mod.write_json(run / "manifest.json", manifest)
+        with self.assertRaisesRegex(ValueError, "路由合同"):
+            mod.load_run(run)
+
+    def test_unsupported_or_worker_overridden_routing_is_rejected(self):
+        base = self.config()
+        for value in [None, {}, {"mode": "unsupported"}, {"mode": "least-loaded", "shared_cache_type": "hicache"}]:
+            config = copy.deepcopy(base)
+            if value is None:
+                config.pop("routing")
+            else:
+                config["routing"] = value
+            with self.assertRaisesRegex(ValueError, "routing"):
+                mod.validate(config)
+        base["engine"]["extra_args"] = ["--router-mode", "kv"]
+        with self.assertRaises(ValueError):
+            mod.validate(base)
+        config = self.config("vllm")
+        config["routing"] = {"mode": "least-loaded"}
+        with self.assertRaisesRegex(ValueError, "没有Dynamo路由"):
+            mod.validate(config)
+
+    def test_native_routing_help_check_fails_closed_and_does_not_start_workers(self):
+        for code, output in [(0, "least-loaded round-robin"), (1, "least-loaded"), (0, "round-robin only")]:
+            result = subprocess.CompletedProcess([], code, output, "CPU fixture")
+            with patch.object(container_app.subprocess, "run", return_value=result) as calls:
+                if code == 0 and "least-loaded" in output:
+                    evidence = container_app.routing_capability("least-loaded")
+                    self.assertTrue(evidence["cli_supported"])
+                    self.assertEqual(evidence["load_distribution_acceptance"], "not_tested")
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "native Dynamo CLI"):
+                        container_app.routing_capability("least-loaded")
+                self.assertEqual(calls.call_args.args[0][1:],
+                                 ["-m", "dynamo.frontend", "--router-mode", "least-loaded", "--help"])
+
+    def test_kv_routing_publishes_native_events_with_independent_endpoints(self):
+        run, manifest = self.prepared()
+        services = json.loads((run / "compose.json").read_text())["services"]
+        endpoints = set()
+        for name in ["a", "b"]:
+            argv = services[name]["command"]
+            events = json.loads(argv[argv.index("--kv-events-config") + 1])
+            self.assertTrue(events["enable_kv_cache_events"])
+            self.assertEqual(events["publisher"], "zmq")
+            endpoints.add(events["endpoint"])
+            self.assertEqual(services[name]["environment"]["DYN_EVENT_PLANE"], "nats")
+            self.assertEqual(services[name]["environment"]["PYTHONHASHSEED"], "0")
+        self.assertEqual(len(endpoints), 2)
+        self.assertEqual(services["frontend"]["environment"]["DYN_EVENT_PLANE"], "nats")
+        self.assertEqual(manifest["routing"]["kv_event_ingestion_acceptance"], "not_tested")
+
+    def test_kimi_native_worker_uses_dynamo_frontend_parsers(self):
+        config = json.loads((EXAMPLE / "kimi-b300-dynamo-vllm.json").read_text())
+        argv = mod.worker_args(config)
+        self.assertIn("--enable-multimodal", argv)
+        for flag in ["--dyn-tool-call-parser", "--dyn-reasoning-parser"]:
+            self.assertEqual(argv[argv.index(flag) + 1], "kimi_k3")
+        self.assertNotIn("--tool-call-parser", argv)
+        self.assertNotIn("--enable-auto-tool-choice", argv)
+        standalone = mod.worker_args(json.loads((EXAMPLE / "kimi-b300-vllm.json").read_text()))
+        self.assertIn("--tool-call-parser", standalone)
+        self.assertNotIn("--dyn-tool-call-parser", standalone)
+
+    def test_kv_cli_capability_requires_worker_event_flag_and_native_bridge(self):
+        package = self.root / "dynamo-vllm"
+        package.mkdir()
+        origin = package / "__init__.py"
+        origin.write_text("")
+        from types import SimpleNamespace
+        spec = SimpleNamespace(origin=str(origin))
+        source = package / "main.py"
+        source.write_text("setup_kv_event_publisher KvEventPublisher enable_kv_cache_events")
+        def help_command(argv, **kwargs):
+            return subprocess.CompletedProcess(argv, 0, "kv least-loaded" if argv[2] == "dynamo.frontend"
+                                               else "--kv-events-config", "")
+        with patch.object(container_app.subprocess, "run", side_effect=help_command), patch.object(container_app.importlib.util, "find_spec", return_value=spec):
+            evidence = container_app.routing_capability("kv")
+            self.assertTrue(evidence["kv_event_bridge_supported"])
+            source.write_text("native bridge absent")
+            with self.assertRaisesRegex(RuntimeError, "bridge unavailable"):
+                container_app.routing_capability("kv")
+        with patch.object(container_app.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "kv", "")):
+            with self.assertRaisesRegex(RuntimeError, "lacks --kv-events-config"):
+                container_app.routing_capability("kv")
+
+    def test_preflight_requires_matching_native_router_capability(self):
+        for routing in [None, {"mode": "round-robin", "cli_supported": True},
+                        {"mode": "least-loaded", "cli_supported": False}]:
+            run, manifest = self.prepared()
+            def fake(run, argv, check=True):
+                result = self.fake_command(run, argv, check)
+                if argv[1] == "run":
+                    value = json.loads(result.stdout)
+                    if routing is None:
+                        value.pop("routing")
+                    else:
+                        value["routing"] = routing
+                    result.stdout = json.dumps(value)
+                return result
+            with patch.object(mod, "command", side_effect=fake), patch.object(mod, "available_memory", return_value=1024 * mod.GIB):
+                with self.assertRaisesRegex(ValueError, "禁止静默回退"):
+                    mod.preflight(run, manifest)
+            self.assertNotIn("preflight", mod.load_run(run))
+
     def test_instance_identity_is_shared_but_logs_and_lookup_sockets_are_isolated(self):
         run, manifest = self.prepared()
         services = json.loads((run / "compose.json").read_text())["services"]
         self.assertNotEqual(manifest["instances"]["a"]["directory"], manifest["instances"]["b"]["directory"])
-        configs = [json.loads(s["command"][-1]) for s in [services["a"], services["b"]]]
+        configs = [json.loads(s["command"][s["command"].index("--kv-transfer-config") + 1]) for s in [services["a"], services["b"]]]
         self.assertEqual(configs[0]["kv_connector_extra_config"]["cache_prefix"], configs[1]["kv_connector_extra_config"]["cache_prefix"])
         self.assertNotEqual(configs[0]["kv_connector_extra_config"]["lookup_rpc_port"], configs[1]["kv_connector_extra_config"]["lookup_rpc_port"])
         for spec in services.values():
@@ -220,6 +347,7 @@ class SingleNodeKVTests(unittest.TestCase):
     def test_start_sequential_worker_requires_old_one_stopped(self):
         run, manifest = self.prepared()
         manifest["config"]["execution_strategy"] = "sequential"
+        manifest["routing"] = mod.routing_contract(manifest["config"])
         manifest["preflight"] = {"passed": True, "docker_daemon_id": "cpu-daemon-id"}
         mod.write_json(run / "manifest.json", manifest)
         current = [self.container(manifest, role) for role in ["master", "provider", "etcd", "nats", "frontend", "a"]]

@@ -1,14 +1,20 @@
-# 单机CPU KV offloading与跨实例复用
+# 负载感知Dynamo → vLLM → Mooncake跨实例共享KV
 
 提供 **原生vLLM** 和 **原生Dynamo＋vLLM** 两套配置。当前仅准备并做CPU检查，未拉取/构建镜像、下载模型或启动GPU服务。后续机器到位后按用户要求执行。
 
-**Kimi-K3.1部署使用原生Dynamo Frontend，不接自研Gateway。** 客户端直接访问Dynamo的19180入口；其后是一台机器上的vLLM worker A/B，CPU共享KV由独立Mooncake Store provider持有。Frontend、workers、Master、provider及etcd/NATS均为原生组件，本工具只编排生命周期、参数和证据，不实现HTTP网关或修改Attention/MoE。
+**Day0默认路径：负载与GPU缓存感知Dynamo → vLLM → Mooncake跨实例共享KV。** Kimi-K3.1使用原生Dynamo Frontend，不接自研Gateway。客户端直接访问19180入口，Dynamo用原生`kv`模式综合负载和GPU前缀缓存选择worker；vLLM负责推理及KV读写，独立Mooncake Store provider持有共享CPU KV。Frontend、workers、Master、provider及etcd/NATS均为原生组件，本工具只编排生命周期、参数和证据，不实现HTTP网关或修改Attention/MoE。
 
 ```text
-客户端 → 原生Dynamo Frontend :19180 → vLLM worker A ─┐
-                                    vLLM worker B ─┴─ Mooncake CPU KV池
-                         worker系统/metrics端口 :19181
+客户端 → 原生Dynamo Frontend :19180 ─┬→ vLLM worker A ─┐
+          kv模式：负载＋GPU缓存     └→ vLLM worker B ─┴↔ Mooncake CPU共享KV池
+                                     系统/metrics :19181   独立provider持有内存
 ```
+
+![Kimi-K3.1多实例目标架构：Dynamo负载与GPU缓存感知、任务分发、Mooncake跨实例KV共享](../../assets/kimi-k31-dynamo-mooncake.png)
+
+[SVG矢量原图](../../assets/kimi-k31-dynamo-mooncake.svg)
+
+图中是多个Kimi逻辑实例的目标拓扑，每实例独占一组8卡B300，实际实例数按资源合同冻结。当前脚本范围为单机：单机8卡Kimi A/B串行切换，小模型可双实例并行；图不表示已经完成多机部署。
 
 | 配置 | 用途 | 接收模型请求的入口 |
 | --- | --- | --- |
@@ -19,12 +25,43 @@
 
 Kimi的TP8副本占用一组8卡，不会把它自动改成两份TP4。单机8卡通过 **A停止、CPU池保留、B用同一组GPU重新启动** 验证跨进程/实例复用；不把串行切换称为双副本并发。并行示例使用Qwen2.5-0.5B等小模型，正式模型能否并发由实际显存和资源合同决定。
 
+## 负载感知配置与验收范围
+
+两份Dynamo模板均显式配置：
+
+```json
+"routing": {"mode": "kv"}
+```
+
+生成的原生Frontend启动命令为：
+
+```bash
+python3 -m dynamo.frontend --http-port 19180 --router-mode kv
+```
+
+按[官方路由定义](https://docs.nvidia.com/dynamo/dev/knowledge-base/modular-components/router/routing-concepts)，`kv`模式综合候选worker的缓存前缀重合、预估prefill/decode负载选择实例。worker启用`--kv-events-config`，ZMQ事件由官方Dynamo vLLM桥接到原生事件平面；每实例使用独立事件端口与网络空间，`PYTHONHASHSEED=0`保持哈希一致。复用冻结版本的[官方双worker KV路由示例](https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/examples/backends/vllm/launch/agg_router.sh)所用配置，参考原件保存在`vendor/dynamo/`。
+
+这里的路由缓存感知范围为**worker的GPU缓存**。Mooncake在实例执行请求时查找和加载共享CPU KV，Frontend不查询Mooncake共享池；当前[官方支持矩阵](https://docs.nvidia.com/dynamo/dev/knowledge-base/modular-components/router/offloading-support-matrix)仍将vLLM共享池索引列为待完成，不将SGLang的HiCache参数套用到这里。此处文档描述核对于2026-11-30；Kimi hybrid/Mamba事件、恢复与性能仍须实机验证。
+
+`prepare`将路由模式、负载信号、缓存感知范围、实例清单、串行/并行策略和待验状态写入`manifest.json.routing`；`status`同时返回这些信息。后续`preflight`在CPU侧检查原生Frontend路由CLI、worker的KV事件参数与官方事件桥接源码，保存完整help和源码摘要，缺失即停止。禁止静默退化到纯负载或轮询。CLI和源码支持只证明能力入口存在，不证明事件生效或实际分发通过。需做对照时，复制配置、改为`least-loaded`（活动连接数量）或`round-robin`并重新prepare；不修改现有冻结包或通过worker额外参数覆盖路由/事件。对照不发布KV事件，避免将其称为缓存感知。
+
+| 检查 | 对象 | 真实执行后所需证据 |
+| --- | --- | --- |
+| 原生路由与事件能力预检 | Frontend/worker镜像 | `preflight.capability.routing`中的选项、两份完整help及事件桥接源码摘要；无模型验收信用 |
+| GPU缓存事件生效 | Frontend与全部worker | 用独立nonce前缀真实请求后，Frontend原生KV事件应用计数增加；结合worker缓存/驱逐记录核对。缺事件或hybrid能力不符即记失败或证据不足，禁止称为已完成缓存感知 |
+| 多worker负载与缓存分发 | Frontend与全部worker | 至少两个独立GPU worker同时注册可用；并发请求及逐worker请求/活动负载原件相互核对；验证空载且缓存不同时的前缀倾向，再核对缓存丰富实例忙时仍综合负载选择，保存实际选中worker证据 |
+| 跨实例共享KV | vLLM与Mooncake | A退出后新B恢复同前缀，真实cached usage、B的Store GET字节和池连续性证据；使用下文`check_reuse.py` |
+| 业务性能与API | Frontend整体及全部worker | 按Day0合同逐项验收，包括总C21/52、100000/768三档缓存、真实Claude Code和稳定性 |
+
+负载分发不要求各worker请求数严格相等；若只运行单个TP8 worker，只能完成入口和复用检查，多worker分发仍记未测。并行小模型启动步骤见下文第5步；真实负载分发case为有限单轮时，样本数固定3×入口并发，原始响应、Frontend/全部worker的前后metrics及日志均写入任务目录。不能以容器健康或总请求成功数替代路由策略的实际证据。
+
 ## 复用的官方内容
 
 - [官方Dynamo单机聚合示例](https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/examples/backends/vllm/launch/agg.sh)、公共helpers及[etcd/NATS配置](https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/dev/docker-compose.yml)以原字节保存在`vendor/dynamo/`；来源、SHA256和许可证见[sources.json](sources.json)、[NOTICE](NOTICE)。不安装或调用上游skill。
 - 使用[官方Kimi专用Dynamo镜像](https://github.com/ai-dynamo/dynamo/releases/tag/v1.7.0-kimi-k3.1-pro-dev.1)：`nvcr.io/nvidia/ai-dynamo/vllm-runtime:1.7.0-kimi-k3.1-pro-dev.1`，Dynamo源码`229be5cff1156859b0e3e43b598ee800b2f81ccc`。它是官方预发布快照，未做生产QA；版本选择不代表生产验收通过。
 - [Dockerfile](Dockerfile)仅在官方base上安装固定`mooncake-transfer-engine==0.3.14`，用`--no-deps`保留原vLLM/Dynamo依赖栈。构建先解析base RepoDigest，部署再记录最终Image ID、实际包版本和connector源码摘要，所有容器按Image ID运行。兼容性预检不通过就停止，不自动换版本或改源码。
 - 生成的`agg_worker.sh`复用官方启动逻辑，只做两项受校验的launch改动：去除小模型演示专用的约1.1GB GPU KV固定上限；将原生Frontend独立启动，以便一个Frontend管理多个worker。`MAX_MODEL_LEN`取冻结的完整模型上下文，`MAX_CONCURRENT_SEQS`取任务参数。保留官方`--enforce-eager`作为功能基线，后续性能优化另行冻结配置。
+- Kimi的Dynamo模板使用官方worker的`--dyn-tool-call-parser kimi_k3`、`--dyn-reasoning-parser kimi_k3`以及多模态/Frontend decoding选项；原生vLLM对照保留其自身API解析参数。解析选择由官方worker发布给原生Frontend；CPU检查不代表真实工具、图文或思考输出已经通过。
 - 原生vLLM参数基于[官方B300 KV Store recipe](https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro?hardware=b300&kv_offload=kv_store_distributed_mooncake)。本例将其`embedded`改成官方支持的`standalone-store`，由独立SDK provider承担CPU内存，避免实例退出时其贡献内存随之丢失。provider使用[官方SDK setup/put/get接口](https://github.com/kvcache-ai/Mooncake/blob/main/docs/source/getting_started/quick-start.md)，进程持续存活；Master仅管理元数据。
 
 ## 现在可运行：离线准备
@@ -70,7 +107,7 @@ bash "$EXAMPLE/deploy.sh" prepare \
    bash "$RUN/assets/deploy.sh" status --run-dir "$RUN"
    ```
 
-   预检验证模型全部文件、上下文、可用RAM、镜像和原生connector能力；不以CPU预检替代GPU验证。缺镜像时明确失败，不隐式pull。`start-pool`在Dynamo模式同时启动etcd/NATS和一个原生Frontend；`start-instance`启动官方worker，自动发现无需自研Gateway。启动前核对已登记GPU占用和本机计算进程，不终止其他任务。Compose readiness只表示进程健康，状态始终保留`production_acceptance=not_tested`。
+   预检验证模型全部文件、上下文、可用RAM、镜像、原生connector及所选路由/事件能力；不以CPU预检替代GPU验证。缺镜像时明确失败，不隐式pull。`start-pool`在Dynamo模式同时启动etcd/NATS和一个`kv`原生Frontend；`start-instance`启动官方worker及KV事件发布，自动发现无需自研Gateway。启动前核对已登记GPU占用和本机计算进程，不终止其他任务。Compose readiness只表示进程健康，状态始终保留`production_acceptance=not_tested`。
 
 5. 串行更换实例并保留共享池：
 
@@ -80,6 +117,15 @@ bash "$EXAMPLE/deploy.sh" prepare \
    ```
 
    原模型进程和其GPU KV已释放，独立provider不停止。并行配置允许对不相交GPU启动A/B；每个容器独立网络命名空间，19181通过不同bind IP访问。Dynamo模式19181是worker系统/原生引擎metrics端口，推理请求统一走19180；不把worker metrics当作模型推理API。
+
+   使用`two-instance-dynamo-vllm.json`准备的并行小模型包时，在A仍运行的情况下执行以下命令即可同时启动B，然后通过19180验收原生负载分发。Kimi串行配置会拒绝这个操作：
+
+   ```bash
+   bash "$RUN/assets/deploy.sh" start-instance --run-dir "$RUN" --instance b
+   bash "$RUN/assets/deploy.sh" status --run-dir "$RUN"
+   ```
+
+   两个worker使用同一模型身份、cache prefix和CPU池，GPU及日志独立。准备做下文串行复用诊断前先停止B，确保只有A运行。并行任务收尾需分别停止A和B，再停止池。
 
 6. 最后按归属停止。停止池前强制检查全部worker已停止；不执行全局`pkill`、Docker prune或清理其他项目。
 

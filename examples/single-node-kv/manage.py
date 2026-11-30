@@ -46,6 +46,13 @@ def validate(config: dict) -> None:
         raise ValueError("不支持的单机配置")
     if config["execution_strategy"] not in ("sequential", "concurrent"):
         raise ValueError("execution_strategy必须为sequential或concurrent")
+    if config["backend"] == "dynamo-vllm":
+        routing = config.get("routing", {})
+        if (not isinstance(routing, dict) or set(routing) != {"mode"} or
+                routing["mode"] not in ("kv", "least-loaded", "round-robin")):
+            raise ValueError("routing必须显式选择kv、least-loaded或round-robin")
+    elif "routing" in config:
+        raise ValueError("原生vLLM对照没有Dynamo路由，不能配置routing")
     if config["pool"]["protocol"] != "tcp":
         raise ValueError("本单机隔离网络示例使用TCP；RDMA须另行冻结原生部署，不自动替换")
     if any(type(config["pool"][k]) is not int or config["pool"][k] <= 0 for k in
@@ -61,7 +68,7 @@ def validate(config: dict) -> None:
     protected = ("--model", "--port", "--host", "--kv-transfer", "--max-model-len",
                  "--tensor-parallel", "--decode-context", "--gpu-memory", "--kv-cache",
                  "--served-model", "--api-key", "--speculative", "--cpu-offload", "--mamba-cache-mode",
-                 "--no-enable-prefix-caching", "--prefix-caching-hash-algo", "--disable-log-stats")
+                 "--no-enable-prefix-caching", "--prefix-caching-hash-algo", "--disable-log-stats", "--router-", "--kv-events")
     args = engine["extra_args"]
     if not isinstance(args, list) or any(not isinstance(x, str) for x in args):
         raise ValueError("extra_args必须是argv字符串数组")
@@ -158,6 +165,21 @@ def directories(path: Path) -> None:
         (path / name).mkdir(parents=True, exist_ok=True)
 
 
+def routing_contract(config: dict) -> dict | None:
+    if config["backend"] != "dynamo-vllm":
+        return None
+    mode = config["routing"]["mode"]
+    return {"frontend": "dynamo.frontend", "api_port": 19180, "mode": mode,
+            "load_signal": {"kv": "projected_prefill_decode_load", "least-loaded": "active_connections"}.get(mode),
+            "kv_aware": mode == "kv", "kv_event_scope": "worker_gpu" if mode == "kv" else None,
+            "shared_pool_aware": False,
+            "kv_event_ingestion_acceptance": "not_tested" if mode == "kv" else "not_enabled",
+            "execution_strategy": config["execution_strategy"],
+            "configured_workers": [item["name"] for item in config["instances"]],
+            "load_distribution_acceptance": "not_tested",
+            "cross_instance_kv_acceptance": "not_tested"}
+
+
 def service(run: Path, manifest: dict, role: str, directory: Path, command: list[str], health: list[str]) -> dict:
     directories(directory)
     return {"image": manifest["config"]["image"], "pull_policy": "never", "runtime": "nvidia",
@@ -189,6 +211,10 @@ def instance_service(run: Path, manifest: dict, item: dict, instance_dir: Path, 
     write_json(instance_dir / "mooncake.json", mooncake)
     args = worker_args(config) + ["--kv-transfer-config", json.dumps(kv, separators=(",", ":"))]
     if config["backend"] == "dynamo-vllm":
+        if config["routing"]["mode"] == "kv":
+            events = {"publisher": "zmq", "topic": "kv-events", "endpoint": f"tcp://*:{20080 + index}",
+                      "enable_kv_cache_events": True}
+            args += ["--kv-events-config", json.dumps(events, separators=(",", ":"))]
         command = ["bash", "/assets/vendor/dynamo/examples/backends/vllm/launch/agg_worker.sh",
                    "--model", "/model", *args]
         health = ["http-health", "http://127.0.0.1:19181/health"]
@@ -207,6 +233,7 @@ def instance_service(run: Path, manifest: dict, item: dict, instance_dir: Path, 
         "MOONCAKE_CONFIG_PATH": "/run/mooncake.json", "VLLM_ENGINE_READY_TIMEOUT_S": "7200",
         "ETCD_ENDPOINTS": "http://etcd:2379", "NATS_SERVER": "nats://nats:4222",
         "DYN_NAMESPACE": manifest["project"], "DYN_REQUEST_PLANE": "tcp",
+        "DYN_EVENT_PLANE": "nats",
         "DYN_SYSTEM_PORT": "19181", "DYN_HTTP_PORT": "19180",
         "MAX_MODEL_LEN": str(config["model"]["native_context_length"]),
         "MAX_CONCURRENT_SEQS": str(config["engine"]["max_num_seqs"])})
@@ -230,7 +257,8 @@ def prepare(config: dict, task_root: Path) -> Path:
     prefix = "kseo-" + hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
     manifest = {"schema": "single_node_kv_run_v1", "id": identifier, "project": "kseokv-" + identifier,
                 "task_root": str(task_root), "run_dir": str(run), "config": config, "cache_prefix": prefix,
-                "identity": identity, "execution_status": "prepared_not_executed", "production_acceptance": "not_tested"}
+                "identity": identity, "routing": routing_contract(config),
+                "execution_status": "prepared_not_executed", "production_acceptance": "not_tested"}
     launch = run / "assets/vendor/dynamo/examples/backends/vllm/launch/agg.sh"
     text = launch.read_text()
     demo_cap = ': "${_PROFILE_OVERRIDE_VLLM_KV_CACHE_BYTES:=1119388000}"'
@@ -269,10 +297,10 @@ def prepare(config: dict, task_root: Path) -> Path:
             "volumes": [f"{run / 'assets/vendor/dynamo/dev/nats-server.conf'}:/etc/nats/nats-server.conf:ro", f"{nats_dir}:/run"],
             "command": ["-c", "/etc/nats/nats-server.conf", "-sd", "/run/data", "-l", "/run/process.log"]}
         frontend = service(run, manifest, "frontend", run / "infra/frontend",
-            ["python3", "-m", "dynamo.frontend", "--http-port", "19180", "--router-mode", "round-robin"],
+            ["python3", "-m", "dynamo.frontend", "--http-port", "19180", "--router-mode", config["routing"]["mode"]],
             ["http-health", "http://127.0.0.1:19180/live"])
         frontend["environment"].update({"ETCD_ENDPOINTS": "http://etcd:2379", "NATS_SERVER": "nats://nats:4222",
-            "DYN_NAMESPACE": manifest["project"], "DYN_REQUEST_PLANE": "tcp"})
+            "DYN_NAMESPACE": manifest["project"], "DYN_REQUEST_PLANE": "tcp", "DYN_EVENT_PLANE": "nats"})
         frontend["ports"] = ["19180:19180"]
         frontend["volumes"].append(f"{Path(config['model']['path'])}:/model:ro")
         frontend["depends_on"] = {"etcd": {"condition": "service_started"}, "nats": {"condition": "service_started"}}
@@ -297,6 +325,8 @@ def load_run(run: Path) -> dict:
             digest(run / "compose.json") != manifest["compose_sha256"]):
         raise ValueError("准备包路径、归属或Compose摘要不符")
     validate(manifest["config"])
+    if manifest.get("routing") != routing_contract(manifest["config"]):
+        raise ValueError("路由合同与冻结配置不一致，请重新prepare")
     if digest(Path(__file__)) != manifest["source_sha256"]["manage.py"]:
         raise ValueError("控制器已更新；请使用该准备包assets/deploy.sh，或重新prepare")
     for name, expected in manifest["source_sha256"].items():
@@ -399,12 +429,18 @@ def preflight(run: Path, manifest: dict) -> None:
             "--volume", f"{run / 'assets'}:/assets:ro", "--entrypoint", "python3",
             images[config["image"]]["Id"], "/assets/container_app.py", "capabilities"]
     if config["backend"] == "dynamo-vllm":
-        args += ["--dynamo"]
+        args += ["--dynamo", "--router-mode", config["routing"]["mode"]]
     if config["engine"]["hybrid"]:
         args += ["--hybrid"]
     capability = json.loads(command(run, args).stdout.strip().splitlines()[-1])
     if capability["packages"]["mooncake-transfer-engine"] != config["mooncake_version"]:
         raise ValueError("实际Mooncake版本与配置不符")
+    if config["backend"] == "dynamo-vllm":
+        routing = capability.get("routing") or {}
+        if routing.get("mode") != config["routing"]["mode"] or routing.get("cli_supported") is not True:
+            raise ValueError("镜像未提供所选原生Dynamo路由能力；禁止静默回退到轮询")
+        if config["routing"]["mode"] == "kv" and routing.get("kv_event_bridge_supported") is not True:
+            raise ValueError("镜像未提供原生KV事件桥接能力；禁止静默回退到纯负载路由")
     for value in compose["services"].values():
         value["image"] = images[value["image"]]["Id"]
     manifest["identity"]["resolved_image_id"] = images[config["image"]]["Id"]
@@ -439,7 +475,8 @@ def action(run: Path, operation: str, instance: str | None = None) -> dict:
         if manifest.get("preflight", {}).get("docker_daemon_id", daemon) != daemon:
             raise ValueError("本机Docker daemon身份已改变，不能操作原部署")
         if operation == "status":
-            return {"containers": containers(run, manifest), "production_acceptance": "not_tested"}
+            return {"containers": containers(run, manifest), "routing": manifest["routing"],
+                    "production_acceptance": "not_tested"}
         if operation.startswith("start") and not manifest.get("preflight", {}).get("passed"):
             raise ValueError("先执行preflight并冻结真实模型/镜像身份")
         current = containers(run, manifest)
@@ -506,7 +543,8 @@ def action(run: Path, operation: str, instance: str | None = None) -> dict:
         else:
             raise ValueError("未知操作")
         write_json(run / "manifest.json", manifest)
-        return {"operation": operation, "containers": containers(run, manifest), "production_acceptance": "not_tested"}
+        return {"operation": operation, "containers": containers(run, manifest), "routing": manifest["routing"],
+                "production_acceptance": "not_tested"}
 
 
 def build_image(task_root: Path, base: str, tag: str, version: str) -> Path:

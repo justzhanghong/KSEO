@@ -10,12 +10,41 @@ import os
 from pathlib import Path
 import signal
 import socket
+import subprocess
+import sys
 import threading
 import urllib.request
 import uuid
 
 
-def capabilities(dynamo: bool, hybrid: bool) -> dict:
+def routing_capability(mode: str) -> dict:
+    if mode not in ("kv", "least-loaded", "round-robin"):
+        raise RuntimeError("unsupported routing mode")
+    argv = [sys.executable, "-m", "dynamo.frontend", "--router-mode", mode, "--help"]
+    result = subprocess.run(argv, capture_output=True, text=True, timeout=120, check=False)
+    if result.returncode != 0 or mode not in result.stdout:
+        raise RuntimeError(f"native Dynamo CLI does not advertise {mode}: {result.stderr[-1000:]}")
+    evidence = {"mode": mode, "cli_supported": True, "argv": argv,
+            "help_stdout": result.stdout, "help_stderr": result.stderr,
+            "load_distribution_acceptance": "not_tested"}
+    if mode == "kv":
+        argv = [sys.executable, "-m", "dynamo.vllm", "--help"]
+        result = subprocess.run(argv, capture_output=True, text=True, timeout=120, check=False)
+        if result.returncode != 0 or "--kv-events-config" not in result.stdout:
+            raise RuntimeError("native Dynamo vLLM CLI lacks --kv-events-config")
+        spec = importlib.util.find_spec("dynamo.vllm")
+        source = Path(spec.origin).parent / "main.py" if spec and spec.origin else None
+        if source is None or not source.is_file() or any(marker not in source.read_text() for marker in
+                ["setup_kv_event_publisher", "KvEventPublisher", "enable_kv_cache_events"]):
+            raise RuntimeError("native Dynamo vLLM KV event bridge unavailable")
+        evidence["worker_cli"] = {"argv": argv, "help_stdout": result.stdout, "help_stderr": result.stderr}
+        evidence["native_kv_event_bridge_sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
+        evidence["kv_event_bridge_supported"] = True
+        evidence["kv_event_ingestion_acceptance"] = "not_tested"
+    return evidence
+
+
+def capabilities(dynamo: bool, hybrid: bool, router_mode: str | None = None) -> dict:
     # Read installed source; do not instantiate a model, CUDA context or connector.
     spec = importlib.util.find_spec("vllm")
     if spec is None or spec.origin is None:
@@ -42,7 +71,10 @@ def capabilities(dynamo: bool, hybrid: bool) -> dict:
                    importlib.util.find_spec("dynamo.frontend") is None or
                    importlib.util.find_spec("dynamo.vllm") is None):
         raise RuntimeError("official Dynamo frontend/vLLM modules unavailable")
-    return {"packages": packages, "native_connector_source_sha256": {
+    if dynamo and router_mode is None:
+        raise RuntimeError("Dynamo routing mode must be frozen explicitly")
+    return {"packages": packages, "routing": routing_capability(router_mode) if dynamo else None,
+        "native_connector_source_sha256": {
         str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
         "scope": "CPU import/source capability check; not a GPU correctness test"}
 
@@ -85,6 +117,7 @@ def main() -> None:
     cap = sub.add_parser("capabilities")
     cap.add_argument("--dynamo", action="store_true")
     cap.add_argument("--hybrid", action="store_true")
+    cap.add_argument("--router-mode", choices=["kv", "least-loaded", "round-robin"])
     pool = sub.add_parser("provider")
     pool.add_argument("--config", type=Path, required=True)
     sub.add_parser("provider-health")
@@ -94,7 +127,7 @@ def main() -> None:
     http.add_argument("url")
     args = parser.parse_args()
     if args.action == "capabilities":
-        print(json.dumps(capabilities(args.dynamo, args.hybrid)))
+        print(json.dumps(capabilities(args.dynamo, args.hybrid, args.router_mode)))
     elif args.action == "provider":
         provider(json.loads(args.config.read_text()), Path("/run/state"))
     elif args.action == "provider-health":
