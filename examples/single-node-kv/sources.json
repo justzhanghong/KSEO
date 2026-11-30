@@ -45,5 +45,25 @@
       "sha256": "9089ba8327f2a791e1ac7843364599734e12a5a566f871f6c9f65af0b5869f26",
       "url": "https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/examples/backends/vllm/launch/agg_router.sh"
     }
-  ]
+  ],
+  "native_speculative_decoding": {
+    "recipe_url": "https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro?hardware=b300&kv_offload=kv_store_distributed_mooncake&features=tool_calling,reasoning,spec_decoding",
+    "draft_repo": "Inferact/Kimi-K3.1-Pro-DSpark",
+    "draft_revision": "e4e6e6261e9f8b6d5f249f9627eb6b109d762d5f",
+    "num_speculative_tokens": 4,
+    "rejection_sample_method": "standard",
+    "checked_date": "2026-11-30",
+    "gpu_validation": "not_tested",
+    "attention_backend": "TOKENSPEED_MLA"
+  },
+  "single_instance_reference": {
+    "catalog": "reference/inferencex-b300-vllm/catalog.json",
+    "label": "B300 (vLLM)",
+    "selected_id": 448044,
+    "selected_concurrency": 64,
+    "reference_image": "vllm/vllm-openai:kimi-k31-mc@sha256:f81998764e8594d71b40788c5285ae112acf9230129d5d0d238b5df83da5acf6",
+    "reference_vllm": "0.1.dev24218+g78e9a0c28",
+    "checked_date": "2026-11-30",
+    "status": "candidate_not_gpu_validated"
+  }
 }

@@ -44,7 +44,21 @@ def routing_capability(mode: str) -> dict:
     return evidence
 
 
-def capabilities(dynamo: bool, hybrid: bool, router_mode: str | None = None) -> dict:
+def speculative_capability(root: Path, method: str) -> dict:
+    config = root / "config/speculative.py"
+    implementations = sorted(root.rglob("*dspark*.py"))
+    if method != "dspark" or not config.is_file() or not implementations:
+        raise RuntimeError("installed vLLM lacks native DSpark implementation")
+    text = config.read_text()
+    if any(marker not in text for marker in ["dspark", "num_speculative_tokens", "rejection_sample_method", "standard"]):
+        raise RuntimeError("installed vLLM lacks native DSpark standard rejection config")
+    return {"method": method, "native_supported": True, "rejection_sample_method": "standard",
+            "source_sha256": {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
+                              for p in [config, *implementations]}, "runtime_acceptance": "not_tested"}
+
+
+def capabilities(dynamo: bool, hybrid: bool, router_mode: str | None = None,
+                 speculative_method: str | None = None) -> dict:
     # Read installed source; do not instantiate a model, CUDA context or connector.
     spec = importlib.util.find_spec("vllm")
     if spec is None or spec.origin is None:
@@ -74,6 +88,7 @@ def capabilities(dynamo: bool, hybrid: bool, router_mode: str | None = None) -> 
     if dynamo and router_mode is None:
         raise RuntimeError("Dynamo routing mode must be frozen explicitly")
     return {"packages": packages, "routing": routing_capability(router_mode) if dynamo else None,
+        "speculative": speculative_capability(root, speculative_method) if speculative_method else None,
         "native_connector_source_sha256": {
         str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
         "scope": "CPU import/source capability check; not a GPU correctness test"}
@@ -118,6 +133,7 @@ def main() -> None:
     cap.add_argument("--dynamo", action="store_true")
     cap.add_argument("--hybrid", action="store_true")
     cap.add_argument("--router-mode", choices=["kv", "least-loaded", "round-robin"])
+    cap.add_argument("--speculative-method", choices=["dspark"])
     pool = sub.add_parser("provider")
     pool.add_argument("--config", type=Path, required=True)
     sub.add_parser("provider-health")
@@ -127,7 +143,7 @@ def main() -> None:
     http.add_argument("url")
     args = parser.parse_args()
     if args.action == "capabilities":
-        print(json.dumps(capabilities(args.dynamo, args.hybrid, args.router_mode)))
+        print(json.dumps(capabilities(args.dynamo, args.hybrid, args.router_mode, args.speculative_method)))
     elif args.action == "provider":
         provider(json.loads(args.config.read_text()), Path("/run/state"))
     elif args.action == "provider-health":

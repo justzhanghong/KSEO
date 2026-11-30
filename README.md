@@ -8,13 +8,15 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
 
 所有测试步骤均为通用流程，以当次任务合同中的目标模型、tokenizer／processor、运行时、资源和业务要求为准。下文Qwen3.5-35B的Prompt、参数和实测只用于展示如何跑通流程，不是新模型的默认配置或验收结果；新模型重新冻结自身能力和限制。
 
-**Kimi-K3.1新的单机部署入口：[负载与GPU缓存感知Dynamo → vLLM → Mooncake跨实例共享KV](examples/single-node-kv/README.md)。** Kimi客户端直接访问原生Dynamo Frontend 19180，默认`kv`模式综合负载与GPU前缀缓存选择vLLM worker，**不接自研Gateway**；复用官方Kimi镜像与聚合/KV路由示例，独立Mooncake CPU池在实例退出后保留。保留`least-loaded`和轮询对照；缓存路由、负载分发和共享KV分别验收，当前未启用Mooncake共享池命中感知路由。提供Kimi TP8串行切换、小模型同机双实例并行及原生vLLM对照。当前仅准备和CPU校验，部署、真实分发、跨实例命中和完整API均待实机验收。Kimi这条架构约定优先于下文历史Qwen的自研Gateway路径；业务指标仍衡量实际交付入口及全部worker的整体能力。
+**Kimi-K3.1新的单机部署入口：[负载与GPU缓存感知Dynamo → vLLM → Mooncake跨实例共享KV](examples/single-node-kv/README.md)。** Kimi客户端直接访问原生Dynamo Frontend 19180，默认`kv`模式综合负载与GPU前缀缓存选择vLLM worker，**不接自研Gateway**；复用官方Kimi镜像与聚合/KV路由示例，独立Mooncake CPU池在实例退出后保留。保留`least-loaded`和轮询对照；缓存路由、负载分发和共享KV分别验收，当前未启用Mooncake共享池命中感知路由。Kimi默认启用原生DSpark投机解码（4个draft tokens、真实standard rejection），冻结本地草稿权重；提供TP8串行切换、小模型同机双实例并行及原生vLLM对照。当前仅准备和CPU校验，部署、真实分发、跨实例命中和完整API均待实机验收。Kimi这条架构约定优先于下文历史Qwen的自研Gateway路径；业务指标仍衡量实际交付入口及全部worker的整体能力。
 
 ![Kimi-K3.1多实例目标架构：负载与GPU缓存感知、任务分发、KV跨实例共享](assets/kimi-k31-dynamo-mooncake.png)
 
 [SVG矢量原图](assets/kimi-k31-dynamo-mooncake.svg)
 
-[图示配色规范](assets/PALETTE.md)：以`#AF2E3D`为主色，其他颜色仅用于必要的区分与对比。
+单实例参数重点参考[InferenceX B300 (vLLM) 六个单机复现点](examples/single-node-kv/reference/inferencex-b300-vllm/README.md)，当前模板采用C64的TP8/DCP8/EP8＋4-token DSpark＋CUDA Graph作为待实测候选；与多机PD参考分开保存。真实采样、图文、Dynamo版本及Mooncake共享池的差异见[参数说明](examples/single-node-kv/README.md#单实例参数的重要参考inferencex-b300-vllm)。
+
+[图示配色规范](assets/PALETTE.md)：仅Dynamo、vLLM、Mooncake组件使用固定色，其余使用黑灰色，保持白底。
 
 该图展示多实例目标拓扑；当前单机脚本中，Kimi TP8使用A/B串行切换，小模型使用独立GPU双实例并行。多机Kimi部署须另行冻结网络、池及资源配置。
 

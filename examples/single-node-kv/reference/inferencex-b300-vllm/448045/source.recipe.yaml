@@ -1,0 +1,135 @@
+schema: 2
+name: kimik3.1-fp4-b300-vllm-agentic_c6
+model:
+  path: hf:moonshotai/Kimi-K3.1-Pro
+  container: vllm/vllm-openai:kimi-k31-mc@sha256:f81998764e8594d71b40788c5285ae112acf9230129d5d0d238b5df83da5acf6
+  precision: fp4
+resources:
+  gpu_type: b300
+  gpus_per_node: 8
+frontend:
+  type: vllm
+  enable_multiple_frontends: false
+observability:
+  enabled: false
+  tachometer:
+    enabled: false
+engine:
+  type: vllm
+  connector:
+health_check:
+  interval_seconds: 10
+  max_attempts: 720
+roles:
+  agg:
+    nodes: 1
+    workers: 1
+    gpus: 8
+    args:
+      served-model-name: moonshotai/Kimi-K3.1-Pro
+      tensor-parallel-size: 8
+      decode-context-parallel-size: 8
+      dcp-comm-backend: a2a
+      cp-kv-cache-interleave-size: 1
+      trust-remote-code: true
+      language-model-only: true
+      load-format: fastsafetensors
+      kv-cache-dtype: fp8
+      attention-config: '{"indexer_kv_dtype":"mxfp4","tokenspeed_mla_min_split_kv":32}'
+      mamba-ssm-cache-dtype: float32
+      use-replayssm: true
+      no-enable-flashinfer-autotune: true
+      enable-prefix-caching: true
+      max-num-batched-tokens: 16384
+      gpu-memory-utilization: 0.9
+      stream-interval: 10
+      disable-uvicorn-access-log: true
+      kv-transfer-config: '{"kv_connector":"SimpleCPUOffloadConnector","kv_role":"kv_both","kv_connector_extra_config":{"cpu_bytes_to_use_per_rank":281125000000,"lazy_offload":false}}'
+      max-num-seqs: 6
+      additional-config: '{"decode_backend":"latency_specialized"}'
+      compilation-config: '{"cudagraph_mode":"FULL_DECODE_ONLY","cudagraph_capture_sizes":[5,10,15,20,25,30]}'
+      speculative-config: '{"method": "dspark", "model": "Inferact/Kimi-K3.1-Pro-DSpark-preview", "revision": "6a2ef20a05efe88aabbf9ecaa12d020c3b0edf94",
+        "attention_backend": "TOKENSPEED_MLA", "num_speculative_tokens": 4, "draft_sample_method": "probabilistic", "rejection_sample_method":
+        "synthetic", "synthetic_acceptance_length": 3.19}'
+    env:
+      VLLM_ENGINE_READY_TIMEOUT_S: '7200'
+      PYTHONUNBUFFERED: '1'
+      PYTHONHASHSEED: '42'
+      VLLM_HTTP_TIMEOUT_KEEP_ALIVE: '900'
+      VLLM_USE_V2_MODEL_RUNNER: '1'
+      VLLM_USE_DIRECT_DCP_A2A: '1'
+      VLLM_USE_DIRECT_DCP_Q_GATHER: '1'
+      VLLM_USE_DIRECT_DCP_KV_GATHER: '1'
+      VLLM_ALLREDUCE_USE_FLASHINFER: '1'
+      VLLM_KIMI_K3_SHARD_SP_SHARED_EXPERT: '0'
+      VLLM_USE_NCCL_SYMM_MEM: '0'
+      VLLM_ENABLE_GEMM_RS: '0'
+      TOKENSPEED_MLA_FP16_PARTIALS: '0'
+benchmark:
+  env:
+    AIPERF_REQUIRED_SERVER_METRIC_PREFIX: 'vllm:'
+    KV_OFFLOADING: dram
+    TOTAL_CPU_DRAM_GB: '2249'
+    CONC: '6'
+    MODEL: moonshotai/Kimi-K3.1-Pro
+    REQUIRE_POWER: '0'
+    ENABLE_AGENTX_POWER: '1'
+    SPEC_ALGORITHM: dspark
+    SPEC_DRAFT_MODEL: Inferact/Kimi-K3.1-Pro-DSpark-preview
+    RESULT_FILENAME: 
+      kimik3.1_tp8_conc6_kvdram-vllm-simple_spec-mtp_fp4_vllm_tp8-pp1-dcp8-pcp1-ep1-dpafalse_disagg-false-2ed873b7612085339bbf
+    RUN_EVAL: 'false'
+    EVAL_ONLY: 'false'
+    FRAMEWORK: vllm
+    MODEL_PREFIX: kimik3.1
+    PRECISION: fp4
+    DURATION: '3600'
+    TP: '8'
+    PP_SIZE: '1'
+    PCP_SIZE: '1'
+    AGENTIC_OUTPUT_DIR: /logs
+    RESULT_DIR: /logs/agentic
+  type: custom
+  command: bash /infmax-workspace/benchmarks/srt_agentic.sh
+  concurrencies:
+    - 6
+  stream_output: true
+telemetry:
+  enabled: true
+  storage_subdir: power
+  startup_timeout_seconds: 300
+  required: false
+srun_options:
+  container-workdir: /infmax-workspace
+  gpus-per-node: '8'
+post_eval:
+  command:
+    - bash
+    - '{infmax_workspace}/benchmarks/single_node/srt_eval.sh'
+    - '{endpoint}'
+    - /logs/infx-eval-exit-code
+  passthrough_env:
+    - AIPERF_DYNAMO_SESSION_TIMEOUT_SECONDS
+    - AIPERF_EXPERIMENTAL_FAST
+    - AIPERF_FAILED_REQUEST_THRESHOLD
+    - AIPERF_HTTP_X_DYNAMO_SESSION_ID_FROM_CORRELATION_ID
+    - AIPERF_USE_DYNAMO_CONV_AWARE_ROUTING
+    - CONC
+    - DCP_SIZE
+    - DP_ATTENTION
+    - ENABLE_AGENTX_POWER
+    - EP_SIZE
+    - EVAL_ENDPOINT_READY_TIMEOUT_SECONDS
+    - EVAL_FRAMEWORK
+    - EVAL_MODEL_STABILIZATION_SECONDS
+    - EVAL_ONLY
+    - IS_AGENTIC
+    - OPENAI_API_KEY
+    - PCP_SIZE
+    - PP_SIZE
+    - REQUIRE_POWER
+    - SCENARIO_TYPE
+    - SGLANG_TORCH_PROFILER_DIR
+    - TP
+    - VLLM_ENGINE_READY_TIMEOUT_S
+    - VLLM_TORCH_PROFILER_DIR

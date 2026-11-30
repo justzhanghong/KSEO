@@ -53,21 +53,55 @@ def validate(config: dict) -> None:
             raise ValueError("routing必须显式选择kv、least-loaded或round-robin")
     elif "routing" in config:
         raise ValueError("原生vLLM对照没有Dynamo路由，不能配置routing")
+    reference = config.get("service_reference")
+    if reference is not None:
+        path = Path(reference["path"])
+        target = HERE / path
+        if (path.is_absolute() or ".." in path.parts or not target.is_file() or
+                digest(target) != reference["sha256"] or
+                reference.get("status") != "candidate_not_gpu_validated"):
+            raise ValueError("单实例复现参考摘要不符，禁止混用参考身份")
     if config["pool"]["protocol"] != "tcp":
         raise ValueError("本单机隔离网络示例使用TCP；RDMA须另行冻结原生部署，不自动替换")
     if any(type(config["pool"][k]) is not int or config["pool"][k] <= 0 for k in
            ["size_gib", "client_buffer_gib_per_gpu", "host_reserve_gib"]):
         raise ValueError("池、每卡缓冲和host预留必须为正整数GiB")
     engine = config["engine"]
+    if type(engine.get("enforce_eager", True)) is not bool:
+        raise ValueError("enforce_eager必须为布尔值")
+    allowed_env = {"VLLM_ENGINE_READY_TIMEOUT_S", "VLLM_HTTP_TIMEOUT_KEEP_ALIVE", "VLLM_USE_V2_MODEL_RUNNER",
+                   "VLLM_USE_DIRECT_DCP_A2A", "VLLM_USE_DIRECT_DCP_Q_GATHER", "VLLM_USE_DIRECT_DCP_KV_GATHER",
+                   "VLLM_ALLREDUCE_USE_FLASHINFER", "VLLM_KIMI_K3_SHARD_SP_SHARED_EXPERT", "VLLM_USE_NCCL_SYMM_MEM",
+                   "VLLM_ENABLE_GEMM_RS", "TOKENSPEED_MLA_FP16_PARTIALS"}
+    environment = engine.get("environment", {})
+    if (not isinstance(environment, dict) or set(environment) - allowed_env or
+            any(not isinstance(v, str) or not re.fullmatch(r"[0-9]+", v) for v in environment.values())):
+        raise ValueError("engine.environment仅接受冻结的原生性能开关，不能覆盖路由、GPU或模型身份")
     if (type(engine["tp"]) is not int or engine["tp"] < 1 or type(engine["dcp"]) is not int or
             engine["dcp"] < 1 or engine["tp"] % engine["dcp"] or
             not 0 < engine["gpu_memory_utilization"] < 1 or engine["max_num_seqs"] < 1):
         raise ValueError("TP/DCP或显存参数无效")
     if config["model"]["native_context_length"] < 1:
         raise ValueError("必须冻结完整原生上下文，不能默认为4096")
+    speculative = engine.get("speculative")
+    if speculative is not None:
+        if (not isinstance(speculative, dict) or set(speculative) -
+                {"method", "num_speculative_tokens", "draft_sample_method", "draft_model", "attention_backend"} or
+                not {"method", "num_speculative_tokens", "draft_sample_method", "draft_model"} <= set(speculative) or
+                speculative["method"] != "dspark" or
+                type(speculative["num_speculative_tokens"]) is not int or speculative["num_speculative_tokens"] < 1 or
+                speculative["draft_sample_method"] not in ("probabilistic", "greedy")):
+            raise ValueError("speculative仅接受原生DSpark及真实采样参数，禁止合成接受率")
+        if "attention_backend" in speculative and speculative["attention_backend"] != "TOKENSPEED_MLA":
+            raise ValueError("草稿attention_backend仅支持冻结参考中的TOKENSPEED_MLA")
+        draft = speculative["draft_model"]
+        if (not isinstance(draft, dict) or set(draft) != {"path", "revision", "manifest", "repo_id"} or
+                any(not isinstance(draft[key], str) or not draft[key] for key in draft) or
+                not re.fullmatch(r"[0-9a-f]{40}", draft["revision"])):
+            raise ValueError("DSpark草稿模型必须冻结repo_id、完整revision、本地路径和文件清单")
     protected = ("--model", "--port", "--host", "--kv-transfer", "--max-model-len",
                  "--tensor-parallel", "--decode-context", "--gpu-memory", "--kv-cache",
-                 "--served-model", "--api-key", "--speculative", "--cpu-offload", "--mamba-cache-mode",
+                 "--served-model", "--api-key", "--speculative", "--cpu-offload", "--mamba-cache-mode", "--enforce-eager", "--max-num-seqs",
                  "--no-enable-prefix-caching", "--prefix-caching-hash-algo", "--disable-log-stats", "--router-", "--kv-events")
     args = engine["extra_args"]
     if not isinstance(args, list) or any(not isinstance(x, str) for x in args):
@@ -120,8 +154,8 @@ def freeze_model(model_dir: Path, out: Path) -> None:
     write_json(out, {"schema": "model_files_sha256_v1", "files": files})
 
 
-def check_model(config: dict) -> dict:
-    model = config["model"]
+def check_model(config: dict, draft: bool = False) -> dict:
+    model = config["engine"]["speculative"]["draft_model"] if draft else config["model"]
     root, path = Path(model["path"]), Path(model["manifest"])
     if (not root.is_absolute() or not path.is_absolute() or not path.is_file() or not root.is_dir() or
             not model["revision"] or model["revision"].startswith("SET_")):
@@ -143,10 +177,24 @@ def check_model(config: dict) -> dict:
         raise ValueError("模型清单必须覆盖所有文件和权重")
     hf = json.loads((root / "config.json").read_text())
     native = hf.get("text_config", hf).get("max_position_embeddings")
-    if native != model["native_context_length"]:
+    if not draft and native != model["native_context_length"]:
         raise ValueError("配置的完整上下文与实际模型config不符；不自动裁剪上下文")
+    if draft and "DSparkDraftModel" not in hf.get("architectures", []):
+        raise ValueError("草稿模型config未声明原生DSparkDraftModel架构")
     return {"manifest_sha256": digest(path), "revision": model["revision"], "files": len(expected),
             "native_context_length": native}
+
+
+def speculative_config(config: dict) -> dict | None:
+    spec = config["engine"].get("speculative")
+    if spec is None:
+        return None
+    result = {"method": spec["method"], "model": "/draft-model", "revision": spec["draft_model"]["revision"],
+            "num_speculative_tokens": spec["num_speculative_tokens"],
+            "draft_sample_method": spec["draft_sample_method"], "rejection_sample_method": "standard"}
+    if "attention_backend" in spec:
+        result["attention_backend"] = spec["attention_backend"]
+    return result
 
 
 def worker_args(config: dict) -> list[str]:
@@ -157,6 +205,11 @@ def worker_args(config: dict) -> list[str]:
             "--kv-cache-dtype", engine["kv_cache_dtype"], "--enable-prefix-caching"]
     if engine["hybrid"]:
         args += ["--mamba-cache-mode", "all"]
+    if engine.get("enforce_eager", True):
+        args += ["--enforce-eager"]
+    spec = speculative_config(config)
+    if spec is not None:
+        args += ["--speculative-config", json.dumps(spec, separators=(",", ":"))]
     return args + engine["extra_args"]
 
 
@@ -221,10 +274,12 @@ def instance_service(run: Path, manifest: dict, item: dict, instance_dir: Path, 
     else:
         command = ["vllm", "serve", "/model", "--host", "0.0.0.0", "--port", "19181", "--enable-prompt-tokens-details",
                    "--max-model-len", str(config["model"]["native_context_length"]),
-                   "--max-num-seqs", str(config["engine"]["max_num_seqs"]), "--enforce-eager", *args]
+                   "--max-num-seqs", str(config["engine"]["max_num_seqs"]), *args]
         health = ["http-health", "http://127.0.0.1:19181/health"]
     result = service(run, manifest, item["name"], instance_dir, command, health)
     result["volumes"].append(f"{Path(config['model']['path'])}:/model:ro")
+    if config["engine"].get("speculative") is not None:
+        result["volumes"].append(f"{Path(config['engine']['speculative']['draft_model']['path'])}:/draft-model:ro")
     result["ipc"] = "host"
     result["ports"] = [f"{item['bind_ip']}:19181:19181"]
     result["deploy"] = {"resources": {"reservations": {"devices": [
@@ -237,6 +292,7 @@ def instance_service(run: Path, manifest: dict, item: dict, instance_dir: Path, 
         "DYN_SYSTEM_PORT": "19181", "DYN_HTTP_PORT": "19180",
         "MAX_MODEL_LEN": str(config["model"]["native_context_length"]),
         "MAX_CONCURRENT_SEQS": str(config["engine"]["max_num_seqs"])})
+    result["environment"].update(config["engine"].get("environment", {}))
     return result
 
 
@@ -254,18 +310,32 @@ def prepare(config: dict, task_root: Path) -> Path:
     identity = {"image": config["image"], "model_revision": config["model"]["revision"],
                 "model_manifest_sha256": digest(Path(config["model"]["manifest"])) if Path(config["model"]["manifest"]).is_file() else None,
                 "served_name": config["model"]["served_name"], "engine": config["engine"]}
+    if "service_reference" in config:
+        identity["service_reference"] = config["service_reference"]
+    spec = config["engine"].get("speculative")
+    if spec is not None:
+        draft = spec["draft_model"]
+        draft_identity = {"repo_id": draft["repo_id"], "revision": draft["revision"],
+                          "manifest_sha256": digest(Path(draft["manifest"])) if Path(draft["manifest"]).is_file() else None}
+        identity["engine"] = {**config["engine"], "speculative": {**spec, "draft_model": draft_identity}}
+        identity["draft_model"] = draft_identity
     prefix = "kseo-" + hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
     manifest = {"schema": "single_node_kv_run_v1", "id": identifier, "project": "kseokv-" + identifier,
                 "task_root": str(task_root), "run_dir": str(run), "config": config, "cache_prefix": prefix,
                 "identity": identity, "routing": routing_contract(config),
+                "speculative": {"enabled": spec is not None, "native_config": speculative_config(config),
+                                "runtime_acceptance": "not_tested"},
                 "execution_status": "prepared_not_executed", "production_acceptance": "not_tested"}
     launch = run / "assets/vendor/dynamo/examples/backends/vllm/launch/agg.sh"
     text = launch.read_text()
     demo_cap = ': "${_PROFILE_OVERRIDE_VLLM_KV_CACHE_BYTES:=1119388000}"'
-    if text.count(demo_cap) != 1 or text.count("python -m dynamo.frontend &") != 1:
+    eager_launch = 'python -m "$WORKER_MODULE" --model "$MODEL" --enforce-eager'
+    if (text.count(demo_cap) != 1 or text.count("python -m dynamo.frontend &") != 1 or
+            text.count(eager_launch) != 1):
         raise ValueError("官方agg.sh已变化，禁止静默套用launch改动")
     adapted = text.replace(demo_cap, "unset _PROFILE_OVERRIDE_VLLM_KV_CACHE_BYTES # KSEO: use native GPU memory profiling")
     adapted = adapted.replace("python -m dynamo.frontend &", ": # KSEO: one shared native frontend is managed separately")
+    adapted = adapted.replace(eager_launch, eager_launch.removesuffix(" --enforce-eager"))
     adapted = adapted.replace("# Aggregated serving on a single GPU.", "# KSEO derivative: worker-only; shared native frontend; remove demo KV byte cap.")
     (launch.parent / "agg_worker.sh").write_text(adapted)
     manifest["source_sha256"] = {str(p.relative_to(run / "assets")): digest(p)
@@ -327,6 +397,10 @@ def load_run(run: Path) -> dict:
     validate(manifest["config"])
     if manifest.get("routing") != routing_contract(manifest["config"]):
         raise ValueError("路由合同与冻结配置不一致，请重新prepare")
+    expected_spec = {"enabled": manifest["config"]["engine"].get("speculative") is not None,
+                     "native_config": speculative_config(manifest["config"]), "runtime_acceptance": "not_tested"}
+    if manifest.get("speculative") != expected_spec:
+        raise ValueError("投机解码合同与冻结配置不一致，请重新prepare")
     if digest(Path(__file__)) != manifest["source_sha256"]["manage.py"]:
         raise ValueError("控制器已更新；请使用该准备包assets/deploy.sh，或重新prepare")
     for name, expected in manifest["source_sha256"].items():
@@ -412,6 +486,9 @@ def preflight(run: Path, manifest: dict) -> None:
     model_identity = check_model(manifest["config"])
     if model_identity["manifest_sha256"] != manifest["identity"]["model_manifest_sha256"]:
         raise ValueError("prepare后模型清单改变，请重新prepare")
+    draft_identity = check_model(manifest["config"], draft=True) if manifest["config"]["engine"].get("speculative") else None
+    if draft_identity and draft_identity["manifest_sha256"] != manifest["identity"]["draft_model"]["manifest_sha256"]:
+        raise ValueError("prepare后草稿模型清单改变，请重新prepare")
     available = available_memory()
     config = manifest["config"]
     gpu_count = (sum(len(x["gpus"]) for x in config["instances"]) if config["execution_strategy"] == "concurrent"
@@ -432,9 +509,15 @@ def preflight(run: Path, manifest: dict) -> None:
         args += ["--dynamo", "--router-mode", config["routing"]["mode"]]
     if config["engine"]["hybrid"]:
         args += ["--hybrid"]
+    if config["engine"].get("speculative"):
+        args += ["--speculative-method", config["engine"]["speculative"]["method"]]
     capability = json.loads(command(run, args).stdout.strip().splitlines()[-1])
     if capability["packages"]["mooncake-transfer-engine"] != config["mooncake_version"]:
         raise ValueError("实际Mooncake版本与配置不符")
+    if config["engine"].get("speculative"):
+        support = capability.get("speculative") or {}
+        if support.get("method") != config["engine"]["speculative"]["method"] or support.get("native_supported") is not True:
+            raise ValueError("镜像未提供原生DSpark能力；禁止静默关闭投机解码")
     if config["backend"] == "dynamo-vllm":
         routing = capability.get("routing") or {}
         if routing.get("mode") != config["routing"]["mode"] or routing.get("cli_supported") is not True:
@@ -453,7 +536,7 @@ def preflight(run: Path, manifest: dict) -> None:
     manifest.update(compose_sha256=digest(run / "compose.json"),
                     preflight={"passed": True, "scope": "identity_and_CPU_capability_only",
                                "docker_daemon_id": daemon,
-                               "model": model_identity, "images": images, "capability": capability,
+                               "model": model_identity, "draft_model": draft_identity, "images": images, "capability": capability,
                                "memory_required_bytes": required, "memory_available_bytes": available},
                     execution_status="preflight_passed_model_not_started")
     write_json(run / "manifest.json", manifest)
@@ -476,6 +559,7 @@ def action(run: Path, operation: str, instance: str | None = None) -> dict:
             raise ValueError("本机Docker daemon身份已改变，不能操作原部署")
         if operation == "status":
             return {"containers": containers(run, manifest), "routing": manifest["routing"],
+                    "speculative": manifest["speculative"],
                     "production_acceptance": "not_tested"}
         if operation.startswith("start") and not manifest.get("preflight", {}).get("passed"):
             raise ValueError("先执行preflight并冻结真实模型/镜像身份")
@@ -510,6 +594,8 @@ def action(run: Path, operation: str, instance: str | None = None) -> dict:
             identity = check_model(config)
             if identity != manifest["preflight"]["model"]:
                 raise ValueError("实际权重身份已改变")
+            if config["engine"].get("speculative") and check_model(config, draft=True) != manifest["preflight"]["draft_model"]:
+                raise ValueError("实际草稿模型身份已改变")
             gpu_lines = command(run, ["nvidia-smi", "--query-gpu=index,uuid", "--format=csv,noheader,nounits"]).stdout.splitlines()
             mapping = {int(x.split(",")[0].strip()): x.split(",")[1].strip() for x in gpu_lines if x.strip()}
             if not set(item["gpus"]) <= set(mapping):
@@ -544,6 +630,7 @@ def action(run: Path, operation: str, instance: str | None = None) -> dict:
             raise ValueError("未知操作")
         write_json(run / "manifest.json", manifest)
         return {"operation": operation, "containers": containers(run, manifest), "routing": manifest["routing"],
+                "speculative": manifest["speculative"],
                 "production_acceptance": "not_tested"}
 
 

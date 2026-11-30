@@ -18,8 +18,8 @@
 
 | 配置 | 用途 | 接收模型请求的入口 |
 | --- | --- | --- |
-| `kimi-b300-dynamo-vllm.json` | Kimi默认参考：TP8；A/B复用同一组8卡，串行切换 | 原生Dynamo Frontend 19180 |
-| `kimi-b300-vllm.json` | 同一CPU池方案的原生vLLM对照 | 当前活动实例原生vLLM 19181 |
+| `kimi-b300-dynamo-vllm.json` | Kimi默认候选：单机InferenceX C64的TP8/DCP8/EP8、原生DSpark；A/B复用同一组8卡，串行切换 | 原生Dynamo Frontend 19180 |
+| `kimi-b300-vllm.json` | 同一CPU池及DSpark方案的原生vLLM对照 | 当前活动实例原生vLLM 19181 |
 | `two-instance-dynamo-vllm.json` | 小模型双TP1 worker、独占不同GPU，可同时运行 | 同一个原生Dynamo Frontend 19180 |
 | `two-instance-vllm.json` | 小模型双TP1原生服务，可同时运行 | 不同bind IP各自19181 |
 
@@ -60,9 +60,49 @@ python3 -m dynamo.frontend --http-port 19180 --router-mode kv
 - [官方Dynamo单机聚合示例](https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/examples/backends/vllm/launch/agg.sh)、公共helpers及[etcd/NATS配置](https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/dev/docker-compose.yml)以原字节保存在`vendor/dynamo/`；来源、SHA256和许可证见[sources.json](sources.json)、[NOTICE](NOTICE)。不安装或调用上游skill。
 - 使用[官方Kimi专用Dynamo镜像](https://github.com/ai-dynamo/dynamo/releases/tag/v1.7.0-kimi-k3.1-pro-dev.1)：`nvcr.io/nvidia/ai-dynamo/vllm-runtime:1.7.0-kimi-k3.1-pro-dev.1`，Dynamo源码`229be5cff1156859b0e3e43b598ee800b2f81ccc`。它是官方预发布快照，未做生产QA；版本选择不代表生产验收通过。
 - [Dockerfile](Dockerfile)仅在官方base上安装固定`mooncake-transfer-engine==0.3.14`，用`--no-deps`保留原vLLM/Dynamo依赖栈。构建先解析base RepoDigest，部署再记录最终Image ID、实际包版本和connector源码摘要，所有容器按Image ID运行。兼容性预检不通过就停止，不自动换版本或改源码。
-- 生成的`agg_worker.sh`复用官方启动逻辑，只做两项受校验的launch改动：去除小模型演示专用的约1.1GB GPU KV固定上限；将原生Frontend独立启动，以便一个Frontend管理多个worker。`MAX_MODEL_LEN`取冻结的完整模型上下文，`MAX_CONCURRENT_SEQS`取任务参数。保留官方`--enforce-eager`作为功能基线，后续性能优化另行冻结配置。
+- 生成的`agg_worker.sh`复用官方启动逻辑，做三项受校验的launch改动：去除小模型演示约1.1GB GPU KV固定上限；将原生Frontend独立启动；将固定`--enforce-eager`移交`engine.enforce_eager`控制。原始官方文件不改。Kimi按单机复现关闭eager，保留CUDA Graph；小模型配置未指定时仍默认eager。`MAX_MODEL_LEN`取完整原生上下文，`MAX_CONCURRENT_SEQS`取冻结参数。
 - Kimi的Dynamo模板使用官方worker的`--dyn-tool-call-parser kimi_k3`、`--dyn-reasoning-parser kimi_k3`以及多模态/Frontend decoding选项；原生vLLM对照保留其自身API解析参数。解析选择由官方worker发布给原生Frontend；CPU检查不代表真实工具、图文或思考输出已经通过。
 - 原生vLLM参数基于[官方B300 KV Store recipe](https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro?hardware=b300&kv_offload=kv_store_distributed_mooncake)。本例将其`embedded`改成官方支持的`standalone-store`，由独立SDK provider承担CPU内存，避免实例退出时其贡献内存随之丢失。provider使用[官方SDK setup/put/get接口](https://github.com/kvcache-ai/Mooncake/blob/main/docs/source/getting_started/quick-start.md)，进程持续存活；Master仅管理元数据。
+
+## 单实例参数的重要参考：InferenceX B300 vLLM
+
+使用用户指定[模型页](https://inferencex.semianalysis.com/infx/inference/kimi-k31-pro)中 **B300 (vLLM)** 的复现配置；与`examples/kimi-k31-b300`中已有的 **B300 (Dynamo vLLM)** 多机PD六点分别保存。单实例原始配置、结构化JSON及SHA256见[独立目录](reference/inferencex-b300-vllm/README.md)，来源于2026-11-12、InferenceX commit `75b1a3c7b745ddf77f79d00fc3a4c939bbcf8774`。
+
+| 原始点ID | 基准并发 | TP / DCP / EP | max-num-seqs | GPU占比 | DSpark tokens | CUDA Graph |
+| --- | --- | --- | --- | --- | --- | --- |
+| 448041 | 1 | 8 / 8 / 1 | 2 | 0.90 | 4 | FULL_DECODE_ONLY，5/10 |
+| 448045 | 6 | 8 / 8 / 1 | 6 | 0.90 | 4 | FULL_DECODE_ONLY，5到30、步长5 |
+| 448040 | 12 | 8 / 8 / 1 | 96 | 0.95 | 3 | mixed，原始capture列表最大4096 |
+| 448042 | 24 | 8 / 8 / 1 | 96 | 0.95 | 3 | 同上 |
+| 448043 | 48 | 8 / 8 / 8 | 48 | 0.97 | 4 | FULL_DECODE_ONLY，5到240、步长5 |
+| 448044 | 64 | 8 / 8 / 8 | 64 | 0.97 | 4 | FULL_DECODE_ONLY，5到320、步长5 |
+
+两份Kimi服务模板先采用 **448044 / C64** 的单实例引擎参数作为待实测候选，容纳业务入口C21/52；C64是参考负载，`max-num-seqs=64`是实例调度上限，两者均不代表本地已经达到业务容量，也不把入口并发平均除以实例数。选择最佳配置仍需业务负载下真实测试。
+
+该候选保留TP8＋DCP8（A2A、interleave=1）＋EP8、`deep_gemm_mega_moe`、FP8 MLA KV、MXFP4 indexer（`tokenspeed_mla_min_split_kv=16`）、FP32 KDA/RecoverSSM、`latency_specialized` decode、16384批token、prefill调度间隔8、stream interval 10、GPU占比0.97和完整decode图capture列表。原始性能环境变量通过受限`engine.environment`注入，仅作用于worker；图参数不会被演示脚本的eager覆盖。所有开关及来源身份进入manifest与缓存身份。stream interval 10会合并流式token，实际ITL/TPOT按交付文档口径验收，不能用客户端chunk间隔冒充逐token ITL。
+
+| 项目 | 原始单机复现 | 本服务候选及原因 |
+| --- | --- | --- |
+| 镜像 | `vllm/vllm-openai:kimi-k31-mc@sha256:f81998764e8594d71b40788c5285ae112acf9230129d5d0d238b5df83da5acf6`；原始指纹`0.1.dev24218+g78e9a0c28` | 独立vLLM对照以该digest构建；Dynamo继续使用官方Kimi专用runtime，属于另一个待验版本组合，不能声称与原始benchmark等价 |
+| KV offload | SimpleCPUOffloadConnector；C64每rank 374875000000 bytes，共约2.999TB，实例独占 | 原生MooncakeStoreConnector＋独立CPU provider；池64GiB只是流程占位，实机按RAM冻结，不能将原始容量或命中速度套用到共享池 |
+| DSpark | preview草稿`6a2ef20a05efe88aabbf9ecaa12d020c3b0edf94`，synthetic接受长度3.19（3-token点为2.88，以原始JSON为准） | 官方K3.1草稿固定`e4e6e6261e9f8b6d5f249f9627eb6b109d762d5f`，4 tokens、真实standard rejection；接受率和输出重新测，不能沿用synthetic速度 |
+| API/图文 | language-model-only、原生vLLM frontend | 保留图文模型；Dynamo用官方Frontend/worker parser、KV事件。保留vision会改变显存余量，0.97能否成立需验收，不自动缩短上下文 |
+| 哈希 | PYTHONHASHSEED=42 | 所有worker统一为0，沿用官方Dynamo KV事件示例；缓存命名空间独立冻结 |
+| 负载/状态 | AgentX公开trace，3600秒，历史外部测量 | 业务入口21/52、完整100000/768三档缓存及其余Day0验收；目前仅脚本候选，无本地实测信用 |
+
+官方[单机EP AgentX preset](https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro?hardware=b300&strategy=single_node_tep&preset=b300_agentx_ep)可交叉参考，但原始复现还含`tokenspeed_mla_min_split_kv=16`等差异，以本目录冻结原件核对。官方recipe自然采样示例使用block rejection；本服务候选明确使用standard，属于记录在案的采样差异。
+
+Dynamo专用runtime是否支持上述优化开关、DSpark＋RecoverSSM＋图与Mooncake恢复的完整组合，尚未做镜像/实机验证。机器到位后先核对原生CLI、source及镜像版本，再做正确性、长上下文和冷缓存测试；缺能力即停止并记录，不改核心算子、不静默丢参或关闭投机。需要换镜像或调整显存参数时新建冻结候选，不能覆盖当前身份。
+
+## 原生投机解码：Kimi默认开启
+
+两份Kimi模板默认启用官方vLLM原生DSpark。按上文单机B300 vLLM参考C64点，默认`num_speculative_tokens=4`、`draft_sample_method=probabilistic`、草稿`attention_backend=TOKENSPEED_MLA`；标准拒绝采样显式设置为`standard`。草稿模型使用[Inferact/Kimi-K3.1-Pro-DSpark](https://huggingface.co/Inferact/Kimi-K3.1-Pro-DSpark/tree/e4e6e6261e9f8b6d5f249f9627eb6b109d762d5f)，冻结revision为`e4e6e6261e9f8b6d5f249f9627eb6b109d762d5f`。当前官方Dynamo镜像的[发布说明](https://github.com/ai-dynamo/dynamo/releases/tag/v1.7.0-kimi-k3.1-pro-dev.1)也提供原生DSpark部署示例。
+
+`engine.speculative`为独立配置项，草稿权重通过只读`/draft-model`挂载；控制器生成原生`--speculative-config`，不使用自研算子。目标模型与草稿模型均需完整文件清单，镜像、两份权重身份、投机参数及实际版本共同进入部署和缓存身份。调整草稿或投机参数须重新prepare；修改模型目录后再次启动会重新校验，不复用旧证明。
+
+预检检查实际镜像的原生DSpark配置和实现源码，并保存摘要。缺能力、草稿文件或身份不符时停止，禁止静默关闭投机解码。镜像CPU检查只证明入口存在；Kimi hybrid/Mamba、GPU缓存路由、Mooncake共享KV与DSpark的组合仍须实机验收。原生源码不做适配；出现组合问题时记录失败及版本，不以降级冒充当前配置通过。
+
+正式测试记录实际draft/accepted/verification计数和接受率、正确输出、TTFT/TPOT与吞吐，验证长上下文、工具/思考输出和新实例恢复共享前缀。缺失计数记证据不足；启用参数不等于获得加速或通过正确性。推理服务使用真实标准采样，历史InferenceX的synthetic acceptance仅保留在原始参考，不进入本配置。
 
 ## 现在可运行：离线准备
 
@@ -80,23 +120,30 @@ bash "$EXAMPLE/deploy.sh" prepare \
 
 以下是未来实际操作入口，**本次不执行**。实际启动需要本机Docker Compose v2、NVIDIA Container Toolkit、足够GPU/CPU内存、完整本地模型及平台权限。
 
-1. 固定任务根目录，下载并物化模型snapshot，核对官方revision。所有配置、日志、清单、缓存和中间结果放在`TASK_ROOT`；不自动下载模型。生成完整权重/tokenizer/config SHA256清单：
+1. 固定任务根目录，预置并物化目标与草稿模型snapshot，核对官方revision。所有配置、日志、清单、缓存和中间结果放在`TASK_ROOT`；不自动下载模型。生成完整权重/tokenizer/config SHA256清单：
 
    ```bash
    bash "$EXAMPLE/deploy.sh" freeze-model --model-dir "$MODEL_DIR" \
      --out "$TASK_ROOT/contracts/model-files.json"
+   # Kimi默认启用DSpark，草稿模型也需完整清单
+   bash "$EXAMPLE/deploy.sh" freeze-model --model-dir "$DRAFT_MODEL_DIR" \
+     --out "$TASK_ROOT/contracts/draft-model-files.json"
    ```
 
-2. 生成含Mooncake SDK的模型运行镜像；这一步会下载官方base。原生vLLM和Dynamo两种模式可共用这份镜像，API入口由配置选择。Dynamo模式另需提前拉取官方示例的`bitnamilegacy/etcd:3.6.1`与`nats:2.11.4`，实际Image ID也在预检冻结。
+2. 生成含Mooncake SDK的模型运行镜像；这一步会下载官方base。Dynamo候选使用官方Kimi Dynamo base；独立vLLM对照使用下文冻结的InferenceX镜像，分别构建，不能把二者版本视为相同。Dynamo模式另需提前拉取官方示例的`bitnamilegacy/etcd:3.6.1`与`nats:2.11.4`，实际Image ID也在预检冻结。
 
    ```bash
    bash "$EXAMPLE/deploy.sh" build-image --task-root "$TASK_ROOT"
+   # 独立vLLM参考镜像另行构建；不带Dynamo frontend
+   bash "$EXAMPLE/deploy.sh" build-image --task-root "$TASK_ROOT" \
+     --base-image vllm/vllm-openai:kimi-k31-mc@sha256:f81998764e8594d71b40788c5285ae112acf9230129d5d0d238b5df83da5acf6 \
+     --tag kseo-kimi-inferencex-mooncake:f819987-mc0314
    # 仅Dynamo模式需要；将命令输出保存到TASK_ROOT日志
    docker pull bitnamilegacy/etcd:3.6.1 > "$TASK_ROOT/etcd-pull.log" 2>&1
    docker pull nats:2.11.4 > "$TASK_ROOT/nats-pull.log" 2>&1
    ```
 
-3. 复制所选JSON到`$TASK_ROOT/contracts/`，填写`model.path`、真实`revision`和`manifest`，按实际RAM调整池大小及每卡缓冲。`native_context_length`必须与实际`config.json`一致，不裁剪到4096以迁就示例；Kimi示例1048576仍须实际核对。选择GPU归属和串行/并行策略，然后重新`prepare`。记录输出目录为`RUN`；预填占位的演示包不能直接启动。
+3. 复制所选JSON到`$TASK_ROOT/contracts/`，填写`model.path`、真实`revision`和`manifest`。Kimi另填`engine.speculative.draft_model.path`和`manifest`，保留冻结的草稿revision；小模型双实例示例未配置DSpark。按实际RAM调整池大小及每卡缓冲。`native_context_length`必须与实际`config.json`一致，不裁剪到4096以迁就示例；Kimi示例1048576仍须实际核对。选择GPU归属和串行/并行策略，然后重新`prepare`。记录输出目录为`RUN`；预填占位的演示包不能直接启动。
 
 4. 使用该准备包的冻结控制器执行预检，再启动独立池和实例A：
 

@@ -30,4 +30,8 @@
 
 - Day0新的Dynamo＋vLLM＋Mooncake路径默认显式kv模式，综合负载与worker GPU前缀缓存；原生KV事件发布、CLI与事件桥接能力预检须通过，不静默回退。least-loaded/round-robin仅作另行冻结的对照。共享池由vLLM原生connector读写，不宣称Dynamo已感知Mooncake共享池命中。配置、事件应用、真实多worker分发、跨实例KV复用和业务验收分别记录；单TP8串行切换不能替代多worker负载分发验证。
 
-- 新增或更新的Workflow图示统一使用用户指定六色，优先最深色#AF2E3D；仅为区分对比对象或连线语义时使用其余颜色。色号与规则见assets/PALETTE.md；SVG与README展示的PNG保持一致。
+- 新增或更新的Workflow图示只对Dynamo、vLLM、Mooncake组件使用固定色；其余标题、正文、连线和图例使用黑/灰，白底，无装饰底色或渐变。组件色从用户六色色板选择，Dynamo优先#AF2E3D。规则见assets/PALETTE.md；SVG和PNG保持一致。
+
+- 原生支持投机解码的正式部署默认开启。Kimi单机模板使用官方DSpark和真实standard rejection，冻结草稿模型revision及完整文件清单，原生能力缺失或组合测试失败时明确记账，不静默关闭或使用synthetic acceptance替代。实际接受率、输出正确性、长上下文及共享KV恢复须单独验收。
+
+- Kimi单实例参数以用户指定InferenceX模型页的B300 (vLLM)聚合单机复现为重要参考，独立保存来源与SHA；不要与Dynamo vLLM多机PD点混同。真实服务参数、图文、镜像版本、草稿和共享池差异明确记账，保留图配置且不被演示脚本固定eager覆盖。当前模板为待实机验证候选，不能声称复现了原始synthetic性能。

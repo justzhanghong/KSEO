@@ -55,6 +55,21 @@ class SingleNodeKVTests(unittest.TestCase):
         run = mod.prepare(config, self.root)
         return run, mod.load_run(run)
 
+    def with_draft(self, config):
+        draft = self.root / "draft-model"
+        draft.mkdir(exist_ok=True)
+        (draft / "config.json").write_text(json.dumps({"architectures": ["DSparkDraftModel"]}))
+        (draft / "model.safetensors").write_text("CPU draft fixture only")
+        manifest = self.root / "draft-model-files.json"
+        if not manifest.exists():
+            with contextlib.redirect_stdout(io.StringIO()):
+                mod.freeze_model(draft, manifest)
+        config["engine"]["speculative"] = {
+            "method": "dspark", "num_speculative_tokens": 5, "draft_sample_method": "probabilistic",
+            "draft_model": {"path": str(draft), "manifest": str(manifest),
+                            "repo_id": "CPUFixture/DSpark", "revision": "c" * 40}}
+        return config
+
     def container(self, manifest, role, active=True, owner=None):
         return {"Id": "cpu-container-" + role, "RestartCount": 0,
                 "Config": {"Labels": {mod.LABEL: owner or manifest["id"],
@@ -76,6 +91,8 @@ class SingleNodeKVTests(unittest.TestCase):
                                "routing": {"mode": argv[argv.index("--router-mode") + 1], "cli_supported": True,
                                            "kv_event_bridge_supported": True}
                                    if "--dynamo" in argv else None,
+                               "speculative": {"method": "dspark", "native_supported": True}
+                                   if "--speculative-method" in argv else None,
                                "scope": "CPU fixture only"})
         elif argv[0] == "nvidia-smi":
             text = "0, GPU-CPU-FIXTURE-0\n1, GPU-CPU-FIXTURE-1" if "--query-gpu=index,uuid" in argv else ""
@@ -203,6 +220,143 @@ class SingleNodeKVTests(unittest.TestCase):
         standalone = mod.worker_args(json.loads((EXAMPLE / "kimi-b300-vllm.json").read_text()))
         self.assertIn("--tool-call-parser", standalone)
         self.assertNotIn("--dyn-tool-call-parser", standalone)
+
+    def test_kimi_defaults_use_native_dspark_and_standard_acceptance(self):
+        for name in ["kimi-b300-dynamo-vllm.json", "kimi-b300-vllm.json"]:
+            config = json.loads((EXAMPLE / name).read_text())
+            spec = mod.speculative_config(config)
+            self.assertEqual(spec["method"], "dspark")
+            self.assertEqual(spec["rejection_sample_method"], "standard")
+            self.assertEqual(spec["model"], "/draft-model")
+            self.assertEqual(len(spec["revision"]), 40)
+            self.assertNotIn("synthetic", json.dumps(spec))
+
+    def test_single_instance_reference_preserves_sources_and_engine_tuning(self):
+        root = EXAMPLE / "reference/inferencex-b300-vllm"
+        catalog = json.loads((root / "catalog.json").read_text())
+        self.assertEqual([c["concurrency"] for c in catalog["cases"]], [1, 6, 12, 24, 48, 64])
+        for case in catalog["cases"]:
+            self.assertEqual(case["nodes"], 1)
+            self.assertEqual(mod.digest(root / str(case["id"]) / "source.recipe.yaml"), case["source_recipe_sha256"])
+            self.assertEqual(mod.digest(root / str(case["id"]) / "recipe.json"), case["recipe_json_sha256"])
+        reference = json.loads((root / "448044/recipe.json").read_text())["roles"]["agg"]
+        for backend in ["vllm", "dynamo-vllm"]:
+            config = json.loads((EXAMPLE / f"kimi-b300-{backend}.json").read_text())
+            mod.validate(config)
+            argv = mod.worker_args(config)
+            for flag in ["tensor-parallel-size", "decode-context-parallel-size", "kv-cache-dtype", "moe-backend", "attention-config", "compilation-config"]:
+                self.assertEqual(argv[argv.index("--" + flag) + 1], str(reference["args"][flag]))
+            self.assertEqual(config["engine"]["max_num_seqs"], 64)
+            self.assertIn("--enable-expert-parallel", argv)
+            self.assertNotIn("--language-model-only", argv)
+            self.assertNotIn("--enforce-eager", argv)
+            self.assertEqual(mod.speculative_config(config)["num_speculative_tokens"], 4)
+            self.assertEqual(config["engine"]["environment"]["VLLM_USE_V2_MODEL_RUNNER"], "1")
+
+    def test_eager_and_performance_env_are_frozen_in_actual_worker_launch(self):
+        for backend in ["vllm", "dynamo-vllm"]:
+            config = self.config(backend)
+            eager = mod.load_run(mod.prepare(config, self.root))
+            config["engine"].update(enforce_eager=False, environment={"VLLM_USE_V2_MODEL_RUNNER": "1"})
+            run = mod.prepare(config, self.root)
+            manifest = mod.load_run(run)
+            self.assertNotEqual(eager["cache_prefix"], manifest["cache_prefix"])
+            worker = json.loads((run / "compose.json").read_text())["services"]["a"]
+            self.assertNotIn("--enforce-eager", worker["command"])
+            self.assertEqual(worker["environment"]["VLLM_USE_V2_MODEL_RUNNER"], "1")
+            self.assertNotIn('"$MODEL" --enforce-eager', (run / "assets/vendor/dynamo/examples/backends/vllm/launch/agg_worker.sh").read_text())
+        config["engine"]["enforce_eager"] = True
+        self.assertIn("--enforce-eager", mod.worker_args(config))
+
+    def test_performance_env_cannot_override_ownership_or_routing(self):
+        config = self.config()
+        for env in [{"PYTHONHASHSEED": "42"}, {"NVIDIA_VISIBLE_DEVICES": "all"}, {"DYN_NAMESPACE": "other"}, {"VLLM_USE_V2_MODEL_RUNNER": True}]:
+            config["engine"]["environment"] = env
+            with self.assertRaises(ValueError):
+                mod.validate(config)
+        del config["engine"]["environment"]
+        config["engine"]["extra_args"] += ["--enforce-eager"]
+        with self.assertRaises(ValueError):
+            mod.validate(config)
+
+    def test_draft_weights_are_readonly_and_freeze_into_identity(self):
+        for backend in ["vllm", "dynamo-vllm"]:
+            config = self.with_draft(self.config(backend))
+            run = mod.prepare(config, self.root)
+            manifest = mod.load_run(run)
+            self.assertTrue(manifest["speculative"]["enabled"])
+            services = json.loads((run / "compose.json").read_text())["services"]
+            for name in ["a", "b"]:
+                self.assertIn(str(self.root / "draft-model") + ":/draft-model:ro", services[name]["volumes"])
+                argv = services[name]["command"]
+                native = json.loads(argv[argv.index("--speculative-config") + 1])
+                self.assertEqual(native["rejection_sample_method"], "standard")
+            manifest = self.preflight(run, manifest)
+            self.assertEqual(manifest["preflight"]["draft_model"]["revision"], "c" * 40)
+            self.assertEqual(manifest["speculative"]["runtime_acceptance"], "not_tested")
+
+    def test_speculative_parameters_and_draft_manifest_change_cache_identity(self):
+        config = self.with_draft(self.config())
+        first = mod.load_run(mod.prepare(config, self.root))
+        config["engine"]["speculative"]["num_speculative_tokens"] = 6
+        second = mod.load_run(mod.prepare(config, self.root))
+        self.assertNotEqual(first["cache_prefix"], second["cache_prefix"])
+        config["engine"]["speculative"]["num_speculative_tokens"] = 5
+        (self.root / "draft-model/model.safetensors").write_text("different CPU draft weights")
+        other = self.root / "draft-other-manifest.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            mod.freeze_model(self.root / "draft-model", other)
+        config["engine"]["speculative"]["draft_model"]["manifest"] = str(other)
+        third = mod.load_run(mod.prepare(config, self.root))
+        self.assertNotEqual(first["cache_prefix"], third["cache_prefix"])
+
+    def test_changed_draft_blocks_preflight_and_running_instance_start(self):
+        config = self.with_draft(self.config())
+        run = mod.prepare(config, self.root)
+        manifest = self.preflight(run, mod.load_run(run))
+        (self.root / "draft-model/model.safetensors").write_text("changed CPU fixture")
+        infra = [self.container(manifest, role) for role in ["master", "provider", "frontend", "etcd", "nats"]]
+        with patch.object(mod, "local_docker", return_value="cpu-daemon-id"), patch.object(mod, "containers", return_value=infra), patch.object(mod, "command", side_effect=self.fake_command), patch.object(mod, "compose_command") as compose:
+            with self.assertRaisesRegex(ValueError, "校验失败"):
+                mod.action(run, "start-instance", "a")
+            compose.assert_not_called()
+
+    def test_synthetic_or_unfrozen_speculation_is_rejected(self):
+        base = self.with_draft(self.config())
+        for field, value in [("method", "unknown"), ("num_speculative_tokens", True),
+                             ("synthetic_acceptance_length", 4.16), ("rejection_sample_method", "synthetic")]:
+            config = copy.deepcopy(base)
+            config["engine"]["speculative"][field] = value
+            with self.assertRaises(ValueError):
+                mod.validate(config)
+        base["engine"]["speculative"]["draft_model"]["revision"] = "SET_REVISION"
+        with self.assertRaises(ValueError):
+            mod.validate(base)
+
+    def test_native_dspark_source_capability_is_required(self):
+        root = self.root / "cpu-vllm"
+        (root / "config").mkdir(parents=True)
+        (root / "config/speculative.py").write_text("dspark num_speculative_tokens rejection_sample_method standard")
+        implementation = root / "dspark.py"
+        implementation.write_text("CPU source marker only")
+        support = container_app.speculative_capability(root, "dspark")
+        self.assertTrue(support["native_supported"])
+        self.assertEqual(support["runtime_acceptance"], "not_tested")
+        implementation.unlink()
+        with self.assertRaisesRegex(RuntimeError, "native DSpark"):
+            container_app.speculative_capability(root, "dspark")
+        config = self.with_draft(self.config())
+        run = mod.prepare(config, self.root)
+        def missing(run, argv, check=True):
+            result = self.fake_command(run, argv, check)
+            if argv[1] == "run":
+                value = json.loads(result.stdout)
+                value["speculative"] = None
+                result.stdout = json.dumps(value)
+            return result
+        with patch.object(mod, "command", side_effect=missing), patch.object(mod, "available_memory", return_value=1024 * mod.GIB):
+            with self.assertRaisesRegex(ValueError, "禁止静默关闭"):
+                mod.preflight(run, mod.load_run(run))
 
     def test_kv_cli_capability_requires_worker_event_flag_and_native_bridge(self):
         package = self.root / "dynamo-vllm"
