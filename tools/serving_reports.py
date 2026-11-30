@@ -25,7 +25,7 @@ REQUIRED_API = ['dual_metrics', 'messages_nonstream', 'messages_stream', 'cache_
 EXPECTED_HEADERS = [
     ['输入长度', '并发', 'TTFT均值（ms）', 'TTFT P90（ms）', 'TPOT均值（ms/token）', 'TPOT P90（ms/token）', '完整耗时均值（s）', '完整耗时P90（s）', '满足均值SLA'],
     ['输入长度', '并发', 'TTFT P50（ms）', 'TTFT P99（ms）', 'TPOT P50（ms/token）', 'TPOT P99（ms/token）', '完整耗时P50（s）', '完整耗时P99（s）'],
-    ['输入长度', '并发', '请求数', '完成数', '固定256数', '失败/未完成', '实际缓存命中率', '整机输出（tok/s）', '总处理（tok/s）', '每GPU总吞吐（tok/(GPU·s)）']]
+    ['输入长度', '并发', '请求数', '完成数', '固定256数', '失败/未完成', '实际缓存命中率', '整机输出（tok/s）', '总处理（tok/s）', '每GPU总吞吐（tok/s）']]
 
 
 def read(path):

@@ -180,3 +180,5 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 报告或控制中断时按[证据保留与报告恢复](docs/evidence-report-recovery.md)处理，已有有效速度与API结果保留原身份，仅补未完成工作。
 
 流程图保留GitLab Mermaid 8.9.2已验证语法，也可[查看静态流程图](docs/diagrams/best-workflow.svg)；[兼容性记录](docs/mermaid-8.9.2-validation.json)。
+
+固定输入长度、不同缓存命中率与并发的速度三表，逐列遵守`docs/report-speed-columns.json`，包括原文“每GPU总吞吐（tok/s）”；不能自行改列名、顺序或单位。HTML使用左侧固定章节目录，窄屏可展开；PDF使用左侧原生分层书签目录，导出时设置`PageMode=UseOutlines`请求默认展开，并保留页内可点击目录和真实页码。阅读器自身的显示偏好可能覆盖默认面板设置。

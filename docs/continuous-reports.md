@@ -132,3 +132,5 @@ python3 tools/serving_audit_routes.py \
 ## 可复制的空白模板
 
 [报告模板](../templates/README.md)附带本Workflow的MD/HTML/PDF三件套与复制、填数、同步渲染命令。第0章、业务性能、固定列速度表、完整协议/Claude、稳定性、数据合理性和部署建议均已预留。采用手填路径时只编辑MD，每case核对原始数据后同步HTML/PDF；已有持续报告任务继续从原件自动生成，不能让两种方式并发覆盖同名文件。
+
+固定输入长度、不同缓存命中率与并发的速度三表，逐列遵守`docs/report-speed-columns.json`，包括原文“每GPU总吞吐（tok/s）”；不能自行改列名、顺序或单位。HTML使用左侧固定章节目录，窄屏可展开；PDF使用左侧原生分层书签目录，导出时设置`PageMode=UseOutlines`请求默认展开，并保留页内可点击目录和真实页码。阅读器自身的显示偏好可能覆盖默认面板设置。
