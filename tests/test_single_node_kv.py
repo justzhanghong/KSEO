@@ -231,6 +231,15 @@ class SingleNodeKVTests(unittest.TestCase):
             self.assertEqual(len(spec["revision"]), 40)
             self.assertNotIn("synthetic", json.dumps(spec))
 
+    def test_day0_rejects_copied_text_only_benchmark_flag(self):
+        for backend in ["vllm", "dynamo-vllm"]:
+            for flag in ["--language-model-only", "--language-model-only=true"]:
+                config = self.config(backend)
+                config["engine"]["extra_args"].append(flag)
+                with self.assertRaisesRegex(ValueError, "上线验收优先"):
+                    mod.prepare(config, self.root)
+        self.assertFalse((self.root / "single-node-kv").exists())
+
     def test_single_instance_reference_preserves_sources_and_engine_tuning(self):
         root = EXAMPLE / "reference/inferencex-b300-vllm"
         catalog = json.loads((root / "catalog.json").read_text())

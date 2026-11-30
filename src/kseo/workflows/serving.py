@@ -47,7 +47,9 @@ def validate_contract(config):
     # No implicit wall/GPU-hour/candidate limit; accounting is still recorded.
     for name in ('max_wall_seconds','max_gpu_hours','max_candidates'):
         if config.get('budget',{}).get(name) is not None:raise KSEOError('serving_v1 不设总时间、GPU小时或候选上限；使用显式 pause')
-    for name in ('preflight','deploy','api','cleanup','reproduce','resume_health','observe_start','observe_stop'):
+    required_adapters=('preflight','deploy','api','cleanup','resume_health','observe_start','observe_stop')
+    if config['workflow']=='best':required_adapters+=('reproduce',)
+    for name in required_adapters:
         if name not in config.get('adapters',{}):raise KSEOError('缺少真实 adapter: '+name)
     for adapter in config['adapters'].values():validate_command(adapter)
     if not config.get('assets'):raise KSEOError('必须独立冻结合同与 validator 资产')
@@ -312,7 +314,8 @@ class ServingRunner(Runner):
                         audit=read_json(out/'audit.json')
                         if audit['passed'] is not True:raise KSEOError('独立复算失败')
                         self.state['independent_audit']=audit;self.save()
-                    if 'reproduce' not in self.state['results']:
+                    # Day0验收当前服务，不将公开基准或新部署复现作为上线前置。
+                    if self.config['workflow']=='best' and 'reproduce' not in self.state['results']:
                         self._adapter('reproduce')
                     if 'cleanup' not in self.state['results']:self._adapter('cleanup')
                     lease['clean']=True;self.state['status']='COMPLETED';self.state['finished_at']=now();self.save();self.event('workflow_complete')

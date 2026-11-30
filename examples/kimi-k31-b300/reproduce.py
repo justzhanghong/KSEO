@@ -220,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("inspect", help="默认：离线显示来源与资源，不执行模型请求")
     prep = sub.add_parser("prepare", help="仅写准备包，不安装、不下载、不部署、不压测")
     prep.add_argument("--task-root", type=Path, required=True)
-    prep.add_argument("--available-nodes", type=int, default=5)
+    prep.add_argument("--available-nodes", type=int, default=3)
     prep.add_argument("--profile", choices=["published-synthetic", "real-decoding-candidate"], default="published-synthetic")
     bench = sub.add_parser("benchmark", help="未来对已部署 Instance 执行原始 AgentX 测试")
     bench.add_argument("--run-dir", type=Path, required=True)

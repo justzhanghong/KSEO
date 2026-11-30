@@ -27,11 +27,25 @@
 
 Kimi的TP8副本占用一组8卡，不会把它自动改成两份TP4。单机8卡通过 **A停止、CPU池保留、B用同一组GPU重新启动** 验证跨进程/实例复用；不把串行切换称为双副本并发。并行示例使用Qwen2.5-0.5B等小模型，正式模型能否并发由实际显存和资源合同决定。
 
-## 生产资源策略：五台昼夜联动
+## Day0上线优先，参考配置按验收取舍
 
-最新预计资源为**5台**，每天按北京时间执行：**07:00–22:00目标5台；22:00–次日07:00目标1台**。每台的vLLM与本机Mooncake CPU provider同步生命周期，退役4台同时释放GPU和CPU池，核验后交还其他用户。控制面和Master驻留夜间保留节点。当前每机2TiB候选对应名义CPU池10TiB↔2TiB；允许退役缓存失效，缺失前缀回退重算。
+**Day0不要求做公开基准复现或另起新部署复现。** InferenceX六点、AgentX trace和recipe参数用于选择上线候选，不是前置测试、完成条件或必须达到的速度。默认部署流程不会调用六点benchmark；只有用户另行明确要求时才独立执行。
 
-完整顺序、资源交还条件、时间口径及离线入口见[五台昼夜策略](elastic/README.md)。跨机联动执行器和实机验收仍待完成；下面单机A/B保留池是缓存复用诊断，不是生产退役流程。日间固定5台，不再采用此前1–6台弹性范围。
+先完成报告第0章“上线结论”所需的当前服务测试：原生Frontend整体及全部worker的API、真实Claude Code文本/图文/工具/缓存/流式，业务100000/768在总C21/52下的0%/80%/95%缓存速度、C21稳态、C52三小时、能力和边界；再按通用流程补剩余性能及1200稳定性，保留独立raw重算和逐case报告。
+
+配置优先级是**上线总结/业务合同 → 当前模型与官方运行时实际能力 → 公开性能参考**。冲突的参考项丢弃或调整，保存原始来源、冲突原因、实际参数和新摘要后继续验收，不能为了对齐公开数字降低业务要求。例如：
+
+- `language-model-only`会禁用图文，正式配置不使用；`prepare`会拒绝该开关。原始参考文件中的同名字段保留作来源记录，不进入服务命令。
+- synthetic接受率不用于真实服务；原生支持时开启真实DSpark，并验收输出正确性。
+- 显存占比0.97、CUDA Graph、stream interval 10等仅为候选。若影响图文、完整上下文、启动稳定性或真实流式计时，应调整/移除冲突项并重新冻结，不能反向删减验收范围。
+
+“可重新部署的交付包”指保留实际版本、配置及证据，不要求为交付包额外跑一轮复现。对当前部署的独立审计、完整API及业务测试仍须完成；历史有效结果保留原身份。
+
+## 生产资源策略：当前三台昼夜联动
+
+总预算**5台**，当前可用**3台**，先按北京时间每天执行：**07:00–22:00目标3台；22:00–次日07:00目标1台**。其余2台预算不计入当前可用资源。每台的vLLM与本机Mooncake CPU provider同步生命周期，退役2台同时释放GPU和CPU池，核验后交还其他用户。控制面和Master驻留夜间保留节点。当前每机2TiB候选对应名义CPU池6TiB↔2TiB；允许退役缓存失效，缺失前缀回退重算。
+
+完整顺序、资源交还条件、时间口径及离线入口见[三台昼夜策略](elastic/README.md)。跨机联动执行器和实机验收仍待完成；下面单机A/B保留池是缓存复用诊断，不是生产退役流程。日间固定3台，覆盖此前5↔1与1–6台建议。
 
 ## 已收到的B300单机硬件规格
 
@@ -76,13 +90,13 @@ python3 -m dynamo.frontend --http-port 19180 --router-mode kv
 - [官方Dynamo单机聚合示例](https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/examples/backends/vllm/launch/agg.sh)、公共helpers及[etcd/NATS配置](https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/dev/docker-compose.yml)以原字节保存在`vendor/dynamo/`；来源、SHA256和许可证见[sources.json](sources.json)、[NOTICE](NOTICE)。不安装或调用上游skill。
 - 使用[官方Kimi专用Dynamo镜像](https://github.com/ai-dynamo/dynamo/releases/tag/v1.7.0-kimi-k3.1-pro-dev.1)：`nvcr.io/nvidia/ai-dynamo/vllm-runtime:1.7.0-kimi-k3.1-pro-dev.1`，Dynamo源码`229be5cff1156859b0e3e43b598ee800b2f81ccc`。它是官方预发布快照，未做生产QA；版本选择不代表生产验收通过。
 - [Dockerfile](Dockerfile)仅在官方base上安装固定`mooncake-transfer-engine==0.3.14`，用`--no-deps`保留原vLLM/Dynamo依赖栈。构建先解析base RepoDigest，部署再记录最终Image ID、实际包版本和connector源码摘要，所有容器按Image ID运行。兼容性预检不通过就停止，不自动换版本或改源码。
-- 生成的`agg_worker.sh`复用官方启动逻辑，做三项受校验的launch改动：去除小模型演示约1.1GB GPU KV固定上限；将原生Frontend独立启动；将固定`--enforce-eager`移交`engine.enforce_eager`控制。原始官方文件不改。Kimi按单机复现关闭eager，保留CUDA Graph；小模型配置未指定时仍默认eager。`MAX_MODEL_LEN`取完整原生上下文，`MAX_CONCURRENT_SEQS`取冻结参数。
+- 生成的`agg_worker.sh`复用官方启动逻辑，做三项受校验的launch改动：去除小模型演示约1.1GB GPU KV固定上限；将原生Frontend独立启动；将固定`--enforce-eager`移交`engine.enforce_eager`控制。原始官方文件不改。Kimi当前候选参考单机参数关闭eager、保留CUDA Graph；小模型配置未指定时仍默认eager。`MAX_MODEL_LEN`取完整原生上下文，`MAX_CONCURRENT_SEQS`取冻结参数。
 - Kimi的Dynamo模板使用官方worker的`--dyn-tool-call-parser kimi_k3`、`--dyn-reasoning-parser kimi_k3`以及多模态/Frontend decoding选项；原生vLLM对照保留其自身API解析参数。解析选择由官方worker发布给原生Frontend；CPU检查不代表真实工具、图文或思考输出已经通过。
 - 原生vLLM参数基于[官方B300 KV Store recipe](https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro?hardware=b300&kv_offload=kv_store_distributed_mooncake)。本例将其`embedded`改成官方支持的`standalone-store`，由独立SDK provider承担CPU内存，避免实例退出时其贡献内存随之丢失。provider使用[官方SDK setup/put/get接口](https://github.com/kvcache-ai/Mooncake/blob/main/docs/source/getting_started/quick-start.md)，进程持续存活；Master仅管理元数据。
 
 ## 单实例参数的重要参考：InferenceX B300 vLLM
 
-使用用户指定[模型页](https://inferencex.semianalysis.com/infx/inference/kimi-k31-pro)中 **B300 (vLLM)** 的复现配置；与`examples/kimi-k31-b300`中已有的 **B300 (Dynamo vLLM)** 多机PD六点分别保存。单实例原始配置、结构化JSON及SHA256见[独立目录](reference/inferencex-b300-vllm/README.md)，来源于2026-11-12、InferenceX commit `75b1a3c7b745ddf77f79d00fc3a4c939bbcf8774`。
+仅将用户指定[模型页](https://inferencex.semianalysis.com/infx/inference/kimi-k31-pro)中 **B300 (vLLM)** 的复现配置作为参数参考，不要求重跑公开测试；与`examples/kimi-k31-b300`中已有的 **B300 (Dynamo vLLM)** 多机PD六点分别保存。单实例原始配置、结构化JSON及SHA256见[独立目录](reference/inferencex-b300-vllm/README.md)，来源于2026-11-12、InferenceX commit `75b1a3c7b745ddf77f79d00fc3a4c939bbcf8774`。
 
 | 原始点ID | 基准并发 | TP / DCP / EP | max-num-seqs | GPU占比 | DSpark tokens | CUDA Graph |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -95,7 +109,7 @@ python3 -m dynamo.frontend --http-port 19180 --router-mode kv
 
 Kimi服务模板先采用 **448044 / C64** 的单实例引擎参数作为待实测候选，容纳业务入口C21/52；C64是参考负载，`max-num-seqs=64`是实例调度上限，两者均不代表本地已经达到业务容量，也不把入口并发平均除以实例数。选择最佳配置仍需业务负载下真实测试。
 
-该候选保留TP8＋DCP8（A2A、interleave=1）＋EP8、`deep_gemm_mega_moe`、FP8 MLA KV、MXFP4 indexer（`tokenspeed_mla_min_split_kv=16`）、FP32 KDA/RecoverSSM、`latency_specialized` decode、16384批token、prefill调度间隔8、stream interval 10、GPU占比0.97和完整decode图capture列表。原始性能环境变量通过受限`engine.environment`注入，仅作用于worker；图参数不会被演示脚本的eager覆盖。所有开关及来源身份进入manifest与缓存身份。stream interval 10会合并流式token，实际ITL/TPOT按交付文档口径验收，不能用客户端chunk间隔冒充逐token ITL。
+当前候选暂取TP8＋DCP8（A2A、interleave=1）＋EP8、`deep_gemm_mega_moe`、FP8 MLA KV、MXFP4 indexer（`tokenspeed_mla_min_split_kv=16`）、FP32 KDA/RecoverSSM、`latency_specialized` decode、16384批token、prefill调度间隔8、stream interval 10、GPU占比0.97和完整decode图capture列表。原始性能环境变量通过受限`engine.environment`注入，仅作用于worker；图参数不会被演示脚本的eager覆盖。所有开关及来源身份进入manifest与缓存身份。stream interval 10会合并流式token，实际ITL/TPOT按交付文档口径验收，不能用客户端chunk间隔冒充逐token ITL。
 
 | 项目 | 原始单机复现 | 本服务候选及原因 |
 | --- | --- | --- |
@@ -106,9 +120,9 @@ Kimi服务模板先采用 **448044 / C64** 的单实例引擎参数作为待实�
 | 哈希 | PYTHONHASHSEED=42 | 所有worker统一为0，沿用官方Dynamo KV事件示例；缓存命名空间独立冻结 |
 | 负载/状态 | AgentX公开trace，3600秒，历史外部测量 | 业务入口21/52、完整100000/768三档缓存及其余Day0验收；目前仅脚本候选，无本地实测信用 |
 
-官方[单机EP AgentX preset](https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro?hardware=b300&strategy=single_node_tep&preset=b300_agentx_ep)可交叉参考，但原始复现还含`tokenspeed_mla_min_split_kv=16`等差异，以本目录冻结原件核对。官方recipe自然采样示例使用block rejection；本服务候选明确使用standard，属于记录在案的采样差异。
+官方[单机EP AgentX preset](https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro?hardware=b300&strategy=single_node_tep&preset=b300_agentx_ep)可交叉参考，但原始复现还含`tokenspeed_mla_min_split_kv=16`等差异，仅用于核对参考来源；实际上线以业务合同和所选官方运行时为准。官方recipe自然采样示例使用block rejection；本服务候选明确使用standard，属于记录在案的采样差异。
 
-Dynamo专用runtime是否支持上述优化开关、DSpark＋RecoverSSM＋图与Mooncake恢复的完整组合，尚未做镜像/实机验证。机器到位后先核对原生CLI、source及镜像版本，再做正确性、长上下文和冷缓存测试；缺能力即停止并记录，不改核心算子、不静默丢参或关闭投机。需要换镜像或调整显存参数时新建冻结候选，不能覆盖当前身份。
+Dynamo专用runtime是否支持上述优化开关、DSpark＋RecoverSSM＋图与Mooncake恢复的完整组合，尚未做镜像/实机验证。机器到位后先核对原生CLI、source及镜像版本，再做正确性、长上下文和冷缓存测试；若只是参考性能开关不受支持或挤占图文/长上下文资源，记录原因后丢弃或调整冲突项，采用官方支持的配置新建冻结候选继续上线；不要求保留原点参数或达到其速度。业务必需能力缺失则如实记未通过，不改核心算子、不静默关闭原生投机或裁剪上下文/输出预算。实际镜像、参数与证据独立冻结，不能覆盖当前身份。
 
 ## 原生投机解码：Kimi默认开启
 
@@ -224,4 +238,4 @@ python3 "$RUN/assets/check_reuse.py" --run-dir "$RUN" \
 
 正式交付以Kimi的**原生Dynamo Frontend整体**为业务验收对象，按既有合同补100000/768的0%/80%/95%、总C21/52、长上下文、API、真实Claude Code五类任务和稳定性，逐case更新正式报告。`/metrics`、`/v1/metrics`、`/v1/messages`、缓存及计时逐项验收；原生接口未验证的项目如实留待验，不能为补接口再加自研Gateway，也不能将worker metrics当成入口协议通过。
 
-历史Qwen自研Gateway实测、原始InferenceX六点复现和本单机候选分别保留身份。新模型流程仍通用，本例的Kimi参数不是其他模型的默认值。
+历史Qwen自研Gateway实测、原始InferenceX六点参考和本单机候选分别保留身份。原始六点测试不是Day0必做项。新模型流程仍通用，本例的Kimi参数不是其他模型的默认值。

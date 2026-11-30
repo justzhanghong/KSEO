@@ -106,6 +106,8 @@ def validate(config: dict) -> None:
     args = engine["extra_args"]
     if not isinstance(args, list) or any(not isinstance(x, str) for x in args):
         raise ValueError("extra_args必须是argv字符串数组")
+    if any(x == "--language-model-only" or x.startswith("--language-model-only=") for x in args):
+        raise ValueError("Day0上线验收优先于复现参数；禁止language-model-only禁用图文")
     if any(x.startswith(protected) or "synthetic_acceptance" in x for x in args):
         raise ValueError("extra_args不能覆盖身份、端口、预算、缓存或启用合成接受率")
     instances = config["instances"]

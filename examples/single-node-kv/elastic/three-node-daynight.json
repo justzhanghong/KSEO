@@ -3,9 +3,13 @@
   "timezone": "Asia/Shanghai",
   "day_start": "07:00",
   "night_start": "22:00",
-  "nodes": ["b300-01", "b300-02", "b300-03", "b300-04", "b300-05"],
+  "nodes": [
+    "b300-01",
+    "b300-02",
+    "b300-03"
+  ],
   "anchor": "b300-01",
-  "day_replicas": 5,
+  "day_replicas": 3,
   "night_replicas": 1,
   "gpus_per_replica": 8,
   "pool_gib_per_node": 2048,
@@ -18,5 +22,6 @@
   "native_planner_actuation": "disabled_until_coupled_lifecycle_validated",
   "prewarm_lead_seconds": null,
   "drain_lead_seconds": null,
-  "node_binding_status": "logical_names_not_bound_to_hosts"
+  "node_binding_status": "logical_names_not_bound_to_hosts",
+  "total_budget_nodes": 5
 }

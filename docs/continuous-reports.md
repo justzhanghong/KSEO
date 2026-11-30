@@ -79,7 +79,7 @@ PDF 渲染失败时保留上次已交付文档及本次失败过程。当前转�
 
 ## 最终验收绑定
 
-测试过程中可持续生成报告。最终模型验收由独立 Validator 在完整合法矩阵、1200互异样本、API、真实 Claude 五类、独立复核、复现与清理全部完成后签发，不要求人工批准。其机器可读记录可通过 `acceptance_report` 与固定的 `acceptance_sha256` 输入。
+测试过程中可持续生成报告。最终模型验收由独立 Validator 在完整合法矩阵、1200互异样本、API、真实 Claude 五类、独立复核与清理全部完成后签发，不要求人工批准。Day0不要求公开基准或新部署复现；参考配置与第0章业务要求冲突时按上线要求调整并冻结实际配置。Best附加测试按其独立合同执行。其机器可读记录可通过 `acceptance_report` 与固定的 `acceptance_sha256` 输入。
 
 外部验收记录须为 `kind=measured`、`status=COMPLETED`，全部 `acceptance_gates` 为真、`independent_audit.passed=true`，并给出与当前原始材料完全相等的 `report_measurements` 与 `api_binding_sha256`。这两个绑定值见生成过程的 `evidence.json`。报告程序仍独立检查完整合法矩阵、单个1200样本稳定性结果、11项核心 API 和同部署真实客户端五类，缺失或矛盾时保持未完成。外部通过标记不能填补缺失的实测结果。
 

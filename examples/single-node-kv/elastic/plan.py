@@ -33,6 +33,8 @@ def validate(policy: dict) -> None:
     if (type(policy["day_replicas"]) is not int or policy["day_replicas"] != len(nodes) or
             type(policy["night_replicas"]) is not int or policy["night_replicas"] != 1):
         raise ValueError("日间必须使用全部节点，夜间固定保留一个完整副本")
+    if type(policy.get("total_budget_nodes")) is not int or policy["total_budget_nodes"] < len(nodes):
+        raise ValueError("总预算必须覆盖当前可用节点；预算不等于可分配节点")
     if any(type(policy[key]) is not int or policy[key] < 1 for key in
            ["gpus_per_replica", "pool_gib_per_node", "api_port"]):
         raise ValueError("GPU、池容量和端口必须为正整数")
@@ -64,6 +66,7 @@ def decide(policy: dict, at: datetime) -> dict:
     count = len(active)
     return {"schema": "coupled_daynight_plan_v1", "local_time": local.isoformat(),
             "timezone": policy["timezone"], "phase": "day" if day else "night",
+            "total_budget_nodes": policy["total_budget_nodes"], "available_node_count": len(policy["nodes"]),
             "api_port": policy["api_port"], "desired_replicas": count,
             "desired_gpu_count": count * policy["gpus_per_replica"],
             "nominal_pool_gib": count * policy["pool_gib_per_node"],
@@ -107,7 +110,7 @@ def prepare(policy_path: Path, task_root: Path, at: datetime) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--policy", type=Path, default=HERE / "five-node-daynight.json")
+    parser.add_argument("--policy", type=Path, default=HERE / "three-node-daynight.json")
     parser.add_argument("--at", help="带UTC偏移的ISO时间；默认当前时间")
     parser.add_argument("--task-root", type=Path, help="填写时写入独立离线准备包；否则仅打印计划")
     args = parser.parse_args(argv)

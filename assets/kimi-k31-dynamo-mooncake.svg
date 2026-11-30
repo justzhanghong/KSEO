@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1040" viewBox="0 0 1600 1040" role="img" aria-labelledby="title desc">
   <title id="title">Kimi-K3.1 多实例服务：负载与GPU缓存感知、任务分发、跨实例KV共享</title>
-  <desc id="desc">客户端访问原生Dynamo Frontend 19180，由负载与GPU前缀缓存感知路由分发到Kimi TP8实例。预计5台B300，北京时间07:00至22:00目标5个副本，夜间目标1个。每台Mooncake CPU provider与本机vLLM有序启停，退役缓存失效并回退重算。控制面驻留保留节点，其他4台核验CPU/GPU与segment释放后交还。策略与离线计划已准备，跨机执行及资源交还尚未实机验收。</desc>
+  <desc id="desc">客户端访问原生Dynamo Frontend 19180，由负载与GPU前缀缓存感知路由分发到Kimi TP8实例。总预算5台B300，当前可用3台，北京时间07:00至22:00目标3个副本，夜间目标1个。每台Mooncake CPU provider与本机vLLM有序启停，退役缓存失效并回退重算。控制面驻留保留节点，其他2台核验CPU/GPU与segment释放后交还。策略与离线计划已准备，跨机执行及资源交还尚未实机验收。</desc>
   <defs>
     <marker id="request" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0 0L10 5L0 10Z" fill="#444444" />
@@ -19,7 +19,7 @@
   </defs>
   <rect width="1600" height="1040" rx="24" fill="#FFFFFF" />
   <text x="60" y="64" font-size="36" font-weight="800">Kimi-K3.1 · 多实例部署架构</text>
-  <text x="60" y="101" class="body muted">5台 B300 · 07:00–22:00 目标5台；22:00–次日07:00 目标1台 · 待实机验收</text>
+  <text x="60" y="101" class="body muted">预算5台 / 当前3台 · 07:00–22:00 目标3台；22:00–次日07:00 目标1台 · 待实机验收</text>
   <rect x="1250" y="38" width="290" height="44" rx="22" fill="#FFFFFF" stroke="#B0B0B0" stroke-width="1" />
   <text x="1395" y="67" text-anchor="middle" class="small" font-weight="700">B300 · TP8 / Instance</text>
   <rect x="60" y="190" width="235" height="218" rx="20" fill="#FFFFFF" stroke="#B0B0B0" stroke-width="2" />
@@ -59,11 +59,10 @@
     <text x="1092" y="463" text-anchor="middle" class="small">本地 GPU KV</text>
     <text x="1200" y="463" class="small muted">DSpark · 本机 CPU provider</text>
   </g>
-  <text x="1240" y="532" text-anchor="middle" font-size="31" class="muted">···</text>
   <g>
     <rect x="980" y="550" width="540" height="140" rx="18" fill="#FFFFFF" stroke="#CB5979" stroke-width="2" />
     <rect x="980" y="550" width="9" height="140" rx="4" fill="#CB5979" />
-    <text x="1008" y="587" class="heading">Instance 5 · vLLM（伸缩）</text>
+    <text x="1008" y="587" class="heading">Instance 3 · vLLM（伸缩）</text>
     <text x="1008" y="621" class="small muted">每实例 TP8；实际硬件、网络与身份到机后冻结</text>
     <rect x="1008" y="642" width="168" height="30" rx="8" fill="#FFFFFF" stroke="#B0B0B0" stroke-width="1" />
     <text x="1092" y="663" text-anchor="middle" class="small">本地 GPU KV</text>
@@ -83,7 +82,7 @@
   <rect x="350" y="735" width="1170" height="163" rx="22" fill="#FFFFFF" stroke="#E97F68" stroke-width="2" />
   <text x="382" y="778" class="heading" style="fill:#222222">Mooncake · 分布式 CPU KV 共享池</text>
   <text x="382" y="817" class="body">Master 驻留常驻节点；各机 provider 随本机 vLLM 有序启停</text>
-  <text x="382" y="852" class="small muted">日间 5×2TiB → 夜间 1×2TiB；退役 KV 失效，缺失前缀回退重算（待实测）</text>
+  <text x="382" y="852" class="small muted">日间 3×2TiB → 夜间 1×2TiB；退役 KV 失效，缺失前缀回退重算（待实测）</text>
   <text x="382" y="880" class="small muted">验收：跨实例复用、原生排空/卸载、缓存失效恢复、CPU/GPU 资源交还</text>
   <rect x="60" y="473" width="235" height="203" rx="18" fill="#FFFFFF" stroke="#B0B0B0" />
   <text x="83" y="511" class="body" font-weight="700">整体服务验收</text>
@@ -98,6 +97,6 @@
   <path d="M65 875H120" class="store" marker-start="url(#store)" marker-end="url(#store)" />
   <text x="149" y="881" class="small muted">共享 KV</text>
   <rect x="60" y="932" width="1480" height="77" rx="14" fill="#FFFFFF" stroke="#B0B0B0" />
-  <text x="82" y="961" class="small" font-weight="700">每台 vLLM 与 CPU provider 同生命周期；退役4台释放本任务资源后交还其他用户。</text>
+  <text x="82" y="961" class="small" font-weight="700">每台 vLLM 与 CPU provider 同生命周期；退役2台释放本任务资源后交还其他用户。</text>
   <text x="82" y="990" class="small muted">昼夜策略与离线计划已准备；跨机执行、启动/排空提前量和资源交还待到机验收。单机 A/B 保留池仅用于诊断。</text>
 </svg>

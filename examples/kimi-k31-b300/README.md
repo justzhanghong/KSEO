@@ -1,23 +1,23 @@
 # Kimi-K3.1-Pro：B300 六点复现参考
 
-这是 Day0 的重点参考示例，**目前只准备脚本和配置，六个点均未执行**。后续 B300 到位后，根据用户届时要求部署；不自动申请机器、下载权重/镜像、启动服务或压测。DSEO 流程继续适用于任意模型。
+这是 Day0 的可选参数参考，**不要求执行六点复现，也不是上线前置或完成门槛**；**目前只准备脚本和配置，六个点均未执行**。后续 B300 到位后，根据用户届时要求部署；不自动申请机器、下载权重/镜像、启动服务或压测。DSEO 流程继续适用于任意模型。
 
 取自 [InferenceX 图表](https://inferencex.semianalysis.com/infx/inference?g_model=Kimi-K3.1-Pro)中 Agentic Traces、B300、best 曲线；2026-11-30 的[图表接口](https://inferencex.semianalysis.com/api/v1/views/inference?model=Kimi-K3.1-Pro&scenario=agentic-traces&gpus=b300&metric=tpPerGpu&allPoints=true&best=true)恰有下列六点，均为 Dynamo + vLLM。不是从全部 B300 原始点任意挑六种组合。
 
-| 入口脚本 | 原始点 ID | P/D 配比 | 八卡 B300 台数 | 总 GPU | 原始并发 | 5台预算 |
+| 入口脚本 | 原始点 ID | P/D 配比 | 八卡 B300 台数 | 总 GPU | 原始并发 | 当前3台可用资源 |
 | --- | --- | --- | --- | --- | --- | --- |
 | [01_1p1d_c1.sh](01_1p1d_c1.sh) | [448203](https://inferencex.semianalysis.com/api/v1/reproduce?id=448203) | 1P1D | 2 | 16 | 1 | 可容纳 |
 | [02_1p2d_c64.sh](02_1p2d_c64.sh) | [448204](https://inferencex.semianalysis.com/api/v1/reproduce?id=448204) | 1P2D | 3 | 24 | 64 | 可容纳 |
-| [03_1p3d_c20.sh](03_1p3d_c20.sh) | [448205](https://inferencex.semianalysis.com/api/v1/reproduce?id=448205) | 1P3D | 4 | 32 | 20 | 可容纳 |
-| [04_1p3d_c48.sh](04_1p3d_c48.sh) | [448206](https://inferencex.semianalysis.com/api/v1/reproduce?id=448206) | 1P3D | 4 | 32 | 48 | 可容纳 |
-| [05_2p3d_c264.sh](05_2p3d_c264.sh) | [448207](https://inferencex.semianalysis.com/api/v1/reproduce?id=448207) | 2P3D | 5 | 40 | 264 | 可容纳 |
+| [03_1p3d_c20.sh](03_1p3d_c20.sh) | [448205](https://inferencex.semianalysis.com/api/v1/reproduce?id=448205) | 1P3D | 4 | 32 | 20 | 不足，仅参考 |
+| [04_1p3d_c48.sh](04_1p3d_c48.sh) | [448206](https://inferencex.semianalysis.com/api/v1/reproduce?id=448206) | 1P3D | 4 | 32 | 48 | 不足，仅参考 |
+| [05_2p3d_c264.sh](05_2p3d_c264.sh) | [448207](https://inferencex.semianalysis.com/api/v1/reproduce?id=448207) | 2P3D | 5 | 40 | 264 | 不足，仅参考 |
 | [06_4p5d_c660.sh](06_4p5d_c660.sh) | [448208](https://inferencex.semianalysis.com/api/v1/reproduce?id=448208) | 4P5D | 9 | 72 | 660 | 不足，仍保留完整参考 |
 
-448205/448206 共用配比和部署 fingerprint，但原始并发分别20/48，保留两个入口。六点不是推荐先后顺序，也不是实测资源最优结论。4P5D不可压缩成5台后仍标为原点。
+448205/448206 共用配比和部署 fingerprint，但原始并发分别20/48，保留两个入口。六点不是推荐先后顺序，也不是实测资源最优结论。超出当前资源的参考点不可压缩到3台后仍标为原点。
 
 已收到单台目标机的[硬件规格与核验项](../single-node-kv/hardware/b300-hardware.md)：2×Intel 6767P、4TB内存、8 GPU、4×7.68T NVMe、8×800Gbps CX8。它是用户报告，尚未实测；原始六点的EFA、host DRAM和网络参数保持来源身份，实际CX8/RDMA映射及容量在机器到位后重新冻结。
 
-当前预计可用机器预算更新为5台，准备入口默认`--available-nodes 5`。实际生产伸缩按[五台昼夜联动策略](../single-node-kv/elastic/README.md)执行；历史六个参考点的原始台数、并发和测量条件保持原身份，不自动视为昼夜服务副本配置。
+总预算为5台，当前可用3台，准备入口默认`--available-nodes 3`。实际生产伸缩先按[三台昼夜联动策略](../single-node-kv/elastic/README.md)执行；历史六个参考点的原始台数、并发和测量条件保持原身份，不自动视为昼夜服务副本配置。
 
 ## 现在可以执行：离线检查和准备
 
@@ -29,11 +29,11 @@ bash examples/kimi-k31-b300/02_1p2d_c64.sh
 
 # TASK_ROOT 使用本任务固定绝对目录；每次生成 日期_秒级时间_UUID 隔离包
 bash examples/kimi-k31-b300/02_1p2d_c64.sh prepare \
-  --task-root "$TASK_ROOT" --available-nodes 5
+  --task-root "$TASK_ROOT" --available-nodes 3
 
-# 一次备齐全部六点；9台的点标注资源不足，但保留配置，不会执行
+# 可选：离线备齐六点；超过3台的点标注资源不足，不会执行
 for script in examples/kimi-k31-b300/0*.sh; do
-  bash "$script" prepare --task-root "$TASK_ROOT" --available-nodes 5
+  bash "$script" prepare --task-root "$TASK_ROOT" --available-nodes 3
 done
 
 # 真实解码候选：去除合成接受率，产生新的候选身份
@@ -48,7 +48,7 @@ bash examples/kimi-k31-b300/02_1p2d_c64.sh prepare \
 - `published-synthetic`：保留公开原始 recipe。448203使用DSpark **7 speculative tokens / synthetic_acceptance_length=4.16**；448204–448208使用 **4 speculative tokens / 3.46**，逐角色值另见catalog。这是合成接受率的性能参考，不是实际解码正确性、精度或生产服务能力证明。
 - `real-decoding-candidate`：只移除各 P/D role 的 `rejection_sample_method=synthetic` 与 `synthetic_acceptance_length`，保留 draft、并行及官方 connector，记录改动和新配置摘要。其兼容性、真实接受率及答案均待实机验证，结果不能直接对照为公开原点的精确复现。
 
-源 recipe 使用 `language-model-only`，不覆盖图文；不能据此宣称完成 Day0 API/Claude 五类任务。部署不修改官方 Attention/MoE 核心算子。另行启用视觉、协议转换或变更网络/并行参数必须冻结为新候选，并回到通用 Day0 验收。
+源 recipe 使用 `language-model-only`，不覆盖图文；它只保留在原始参考和独立参考测试包，不得作为Day0上线配置。部署不修改官方 Attention/MoE 核心算子。另行启用视觉、协议转换或变更网络/并行参数必须冻结为新候选，并回到通用 Day0 验收。
 
 ## 已冻结的公开条件
 
@@ -60,9 +60,9 @@ bash examples/kimi-k31-b300/02_1p2d_c64.sh prepare \
 - NIXL 的 LIBFABRIC P/D 通信 + Mooncake Store KV 共享；源配置含 EFA 专用参数、NIC 名称及190GB全局segment。实际服务器的互联、内存、网卡及存储尚未到位，不能假设原配置可直接用于 IB/RoCE。
 - 原始主模型 revision 和 AgentX wheel 版本未从原点证明完整冻结，在 catalog 中保留 `null`。后续必须采集实际模型 revision、文件清单、AgentX版本/可执行文件摘要；不能假称原始身份已完整验证。
 
-## 后续到机后的步骤（本次不执行）
+## 仅在另行要求公开参考测试时执行（本次不执行）
 
-1. 按用户新要求选点，核对实际台数、GPU、互联和内存。先冻结模型文件、draft 和网络身份；保留原配置及所有改动。5台时第六点仅作参考。
+1. 按用户新要求选点，核对实际台数、GPU、互联和内存。先冻结模型文件、draft 和网络身份；保留原配置及所有改动。当前3台时，第3–6点仅作参考。Day0上线直接使用满足业务能力的服务候选与通用验收，不先执行此处流程。
 2. 使用[固定版本 InferenceX 生产者](https://github.com/SemiAnalysisAI/InferenceX/tree/e8a5d3ad815e96c34ee21355617687b0cde00a5b/inferencex-e2e)及其 srt-slurm 子模块 `2d9079c678e059c41d9186bbb7b14a16c414b8bc`。原生路径是 Slurm + Pyxis/enroot；Dynamo源码安装、etcd/NATS、Mooncake master、worker、configs挂载、telemetry均由官方 recipe 生命周期负责。原生产者还应用自身 `runners/srt-slurm/patches/`，复制 recipes/configs 并执行 `make setup`，不可只复制一条 worker 命令。
 3. 按[官方安装说明](https://github.com/NVIDIA/srt-slurm/blob/2d9079c678e059c41d9186bbb7b14a16c414b8bc/docs/installation.md)填写外部 `srtslurm.yaml`：account、partition、8卡、模型路径、镜像和输出目录。全部安装/cache/输出在任务目录下，固定实例日期_秒_UUID目录。使用 `srtctl dry-run -f <recipe>`核对渲染，尤其确认配置未因未知字段被忽略。**本次没有执行这些命令。**
 4. 若走原生生产者完整复现，`srtctl apply -f <recipe>`会提交任务并运行 recipe 自带 benchmark/post_eval；这是部署及压测动作，只在后续用户要求下执行。若使用本站六个独立 AgentX 入口，则对已按同一配置部署的服务测试，避免再执行一次 recipe 自带 benchmark。AIHub/Docker 环境须届时按机器落实官方等价启动，不能把 Slurm recipe 当作已完成的 AIHub adapter。
@@ -104,8 +104,8 @@ InferenceX图表默认轴和本例原始1小时preset均不改写成用户的20�
 机器资源和网络部署 Kimi-K3.1-Pro。先核对公开原点ID、台数与版本，说明
 synthetic 接受率的限制，并按我的选择冻结公开参考或真实解码候选。
 只有收到本次部署要求后才执行部署；Kimi使用原生Dynamo Frontend，
-不接自研Gateway，不修改官方Attention/MoE。原始六点与正式交付入口
-业务验收分别测试、分别报告。
+不接自研Gateway，不修改官方Attention/MoE。无需执行原始六点或新部署复现，直接完成正式交付入口的业务验收；
+冲突的参考参数（如language-model-only）丢弃，记录原因并冻结实际配置。
 日志/缓存/中间结果全部写入我指定的 TASK_ROOT，逐实例日期_秒_UUID隔离。
 先完成上线结论依赖测试，100000/768 的0%/80%/95%缓存速度不得遗漏。
 每完成一个case更新报告，每次Workflow更新同步GitLab和GitHub day0_deploy。
