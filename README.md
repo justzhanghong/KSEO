@@ -6,6 +6,8 @@
 
 Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验收、性能测试和稳定性验证。给定模型、官方recipe、资源及外部任务合同，完成可追溯的上线流程。
 
+所有测试步骤均为通用流程，以当次任务合同中的目标模型、tokenizer／processor、运行时、资源和业务要求为准。下文Qwen3.5-35B的Prompt、参数和实测只用于展示如何跑通流程，不是新模型的默认配置或验收结果；新模型重新冻结自身能力和限制。
+
 > 2026-11-29当前交付：Day0技术Workflow及交付包复现已验证，53页报告全页／导航终验与自有资源释放已完成。C21与C52业务验收均不通过；平台能力及签字留空，精度未评估。 [实测范围及限制](docs/current-business-validation.md)／[部署经验](docs/validated-deployment-lessons.md)／[选定8卡配置](docs/selected-a800-practice.md)。
 
 当前恢复部署的100000／768、C21／900秒实测210/210成功，Mean/P90 TTFT为29.54/40.49秒，Mean/P90 TPOT为85.03/105.99毫秒。C52回放627条中成功437、已证实上下文拒绝59、429为131，计划46848条仍有46221条未发送。两项业务结论均为“不通过”；[完整口径与未完成项](docs/current-business-validation.md)另行列明。历史配置结果保留在后文，126个既有TP2有效速度不重测、不改身份。
@@ -52,6 +54,7 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
   - 同一交付配置完成 1200 个互异样本的稳定性测试，保留每条请求和服务异常记录。
   - 按 docs/business-acceptance.md 完成100000/768、并发21、至少15分钟稳态，输入分桶和并发阶梯；从外部MongoDB最近15工作日挑请求最多8小时，冻结数据并以并发52回放至少3小时；保留背压和未发送数。
   - 补齐thinking、usage、停止原因、取消、错误、256K边界与图片上限；平台冻结能力集后完成同模型参考/候选回归，否则生产结论保持证据不足。
+  - 图片限流按 docs/day0-image-admission.md：先收集阿里云、腾讯云、火山引擎、百度智能云、华为云的官方图片限制，逐项取最严格条件并结合本模型上限；实测不通过时每轮仅将张数降为max(1, floor(原张数×0.75))，直到无崩溃且合法请求通过。单图仍失败则判图片能力不通过，各档保留原始失败并逐case更新报告。
   - 独立 Validator 从 raw 复算，完成新部署的 API 与代表性能 case 复现，以及受控暂停/恢复演练。
   - 用户已确认有效的既有速度结果继续使用，标明实际版本；新增 API 或客户端要求只做必要代表复验，不触发全量重跑。
 
@@ -71,6 +74,8 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
 本次Qwen原生最大256K（262144，含模板、输入和输出），不支持1M；标准测试输入**100000**、输出**768**、并发**21**稳态至少15分钟；3小时回放并发**52**。回放数据从外部MongoDB最近15个工作日选请求最多的8个小时冻结；收集或合成数据及其manifest/生成器随分支更新，准确标注数据类型，用Qwen tokenizer重新核对。1200样本与3小时回放分别验收，已有速度不重跑。300图能力按实际配置和测试结果声明。
 
 当前实测范围和未完成项集中记录在[当前验证状态](docs/current-business-validation.md)，每份结果保留实际部署、源码和GPU数量。
+
+Day0新增适用于任意待交付视觉模型的[图片限流测试](docs/day0-image-admission.md)：每次交付重新官方调研 → 最严格条件集合并与目标模型／processor／运行时／资源求交 → 每轮图片张数下调25%，直至不崩溃并通过合法请求验收。2026-11-30的[五家云厂商来源与组合基线](examples/day0-image-limits.json)仅是带日期的示例快照，10图不是固定默认值；Qwen3.5及其历史4图配置只作为跑通流程的示例。降档向下取整，可降至1；未执行新GPU测试，不将流程更新计作新实测通过。
 
 新交付合同在assets中冻结[业务合同](examples/service-acceptance.json)，将business_contract_asset设为该资产名称，并提供business_acceptance adapter。新Day0同时提供launch_conclusion_tests adapter，在API之后先采集上线结论依赖测试。控制器在性能/稳定性之后执行完整业务审计，独立复算业务证据，记录生产结论；旧技术合同不自动变成生产验收通过。接口及逐步执行方法见完整说明。
 
@@ -212,6 +217,7 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 | --- | --- | --- |
 | 交付合同与上线结论 | [执行步骤](docs/business-acceptance.md) | [验收口径](docs/launch-conclusion.md) |
 | 模型服务与真实客户端 | [执行步骤](docs/api-clients-workflow.md) | [验收口径](docs/protocol-delivery-map.md) |
+| Day0图片限流与25%降档 | [执行步骤](docs/day0-image-admission.md) | [云厂商来源及组合基线](examples/day0-image-limits.json) |
 | 标准负载、阶梯与回放 | [执行步骤](docs/standard-load-audit.md) | [验收口径](docs/finite-concurrency-ladder.md) |
 | 完整回放数据与独立核验 | [执行步骤](docs/replay-data-integrity.md) | [验收口径](docs/replay-report-confirmation.md) |
 | 冷缓存曲线与连续扫描 | [执行步骤](docs/agentx-curve-execution.md) | [验收口径](docs/agentx-continuous-scan.md) |

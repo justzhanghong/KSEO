@@ -1,0 +1,205 @@
+{
+  "schema": "day0_image_limits_policy_snapshot_v1",
+  "researched_on": "2026-11-30",
+  "kind": "researched_policy",
+  "local_GPU_validation": "not_evaluated_for_this_policy",
+  "scope": "Online image-understanding inputs only; URL and Base64 source limits retain their own scopes; conservative local envelope; not a universal vendor standard",
+  "units": {
+    "MB_policy_bytes": 1000000,
+    "MiB_bytes": 1048576,
+    "MB_vendor_ambiguity": "decimal adopted conservatively for local policy"
+  },
+  "sources": [
+    {
+      "id": "aliyun",
+      "vendor": "阿里云",
+      "product": "百炼Qwen3.5/VL图像理解",
+      "url": "https://docs.bailian.console.aliyun.com/zh/model-studio/vision",
+      "limits": {
+        "max_images_url": 256,
+        "max_images_base64": 250,
+        "min_width_exclusive_px": 10,
+        "min_height_exclusive_px": 10,
+        "max_aspect_ratio": 200,
+        "url_image_max_MiB": 200,
+        "base64_data_URI_max_MiB_openai": 50,
+        "base64_data_URI_exclusive_max_MiB_anthropic": 32,
+        "request_max_MiB_openai": 128,
+        "request_max_MiB_anthropic": 64,
+        "request_max_MiB_dashscope_domain": 16
+      },
+      "note": "For the named Qwen3.5/VL family; scope by interface/domain; higher counts in video sections excluded"
+    },
+    {
+      "id": "tencent",
+      "vendor": "腾讯云",
+      "product": "数据万象视觉理解大模型图片分析",
+      "url": "https://cloud.tencent.com.cn/document/product/460/36620",
+      "document_updated": "2026-09-03",
+      "limits": {
+        "max_images": 10,
+        "image_max_MB": 10,
+        "max_width_px": 7680,
+        "max_height_px": 4320,
+        "max_text_part_characters": 1024,
+        "default_QPS": 1,
+        "formats": [
+          "JPEG",
+          "PNG",
+          "WEBP",
+          "BMP",
+          "AVIF",
+          "HEIF",
+          "GIF"
+        ]
+      },
+      "note": "Image-analysis API only, not a claim about every Hunyuan model; QPS is not concurrent requests"
+    },
+    {
+      "id": "volcengine",
+      "vendor": "火山引擎",
+      "product": "方舟非DeepSeek-V4.1-Flash图像理解",
+      "url": "https://docs.volcengine.com/docs/ark/image-understanding?lang=zh",
+      "limits": {
+        "max_images": null,
+        "max_images_rule": "context_bound",
+        "image_max_MB_url": 10,
+        "image_max_MB_base64": 10,
+        "request_max_MB_base64": 64,
+        "min_width_exclusive_px": 14,
+        "min_height_exclusive_px": 14,
+        "max_pixels": 36000000,
+        "max_aspect_ratio": 150
+      },
+      "note": "24/125 images in documentation are context examples, not fixed caps; image bytes and encoding scope must be retained"
+    },
+    {
+      "id": "baidu",
+      "vendor": "百度智能云",
+      "product": "千帆视觉理解API",
+      "url": "https://cloud.baidu.com/doc/qianfan-api/s/ymwbl48ky",
+      "document_updated": "2026-11-11",
+      "limits": {
+        "max_images": null,
+        "request_max_bytes": null,
+        "image_max_MB": 10,
+        "min_short_edge_px": 5,
+        "max_image_url_UTF8_bytes": 1024
+      },
+      "note": "Missing universal numeric caps remain unknown; no OCR or image-generation limits imported"
+    },
+    {
+      "id": "huawei",
+      "vendor": "华为云",
+      "product": "MaaS DeepSeek-V4.1-Flash图像理解API",
+      "url": "https://support.huaweicloud.com/model-call-maas/model-call-011.html",
+      "document_updated": "2026-11-27",
+      "limits": {
+        "max_images": 600,
+        "max_edge_px": 8192,
+        "max_edge_px_when_images_at_least_15": 4096,
+        "total_original_images_max_MiB": 64,
+        "url_image_max_MiB": 32,
+        "max_url_characters": 8192,
+        "request_max_MiB_base64": 48,
+        "formats": [
+          "JPEG",
+          "PNG",
+          "GIF",
+          "WEBP"
+        ]
+      },
+      "note": "Model-specific API limit; console single-image experience is excluded; its context window is not assigned to the target model"
+    }
+  ],
+  "strict_policy": {
+    "derivation": "min applicable known upper limits; max lower limits; simultaneous conjunction; conservative format subset; then intersect target deployment limits",
+    "max_images_cloud": 10,
+    "initial_images_rule": "min(max_images_cloud, target model/processor/runtime/frozen deployment cap, count feasible within complete budgets)",
+    "max_original_image_bytes": 10000000,
+    "max_total_original_image_bytes": 67108864,
+    "max_serialized_JSON_UTF8_bytes": 16777216,
+    "request_body_source": "aliyun DashScope-domain 16MiB selected as conservative cross-interface envelope",
+    "exclusive_max_base64_data_URI_bytes": 33554432,
+    "min_width_px": 15,
+    "min_height_px": 15,
+    "max_width_px": 7680,
+    "max_height_px": 4320,
+    "max_pixels": 33177600,
+    "max_aspect_ratio": 150,
+    "formats": [
+      "JPEG",
+      "PNG"
+    ],
+    "max_image_url_UTF8_bytes": 1024,
+    "max_text_part_characters": 1024,
+    "max_QPS": 1,
+    "max_inflight": "required_in_external_contract",
+    "requests_per_case": "required_in_external_contract",
+    "observation_seconds": "required_in_external_contract",
+    "complete_input_plus_original_output_and_thinking_budget": "must fit actual target context without truncation",
+    "unknown_quotas": "unknown; never treat as unlimited",
+    "url_and_base64": "validate both supported transports separately",
+    "gateway_mutation_allowed": false
+  },
+  "fallback": {
+    "retained_fraction": {
+      "numerator": 3,
+      "denominator": 4
+    },
+    "rounding": "floor",
+    "next_count": "max(1, floor(current_count * 3 / 4))",
+    "minimum_images": 1,
+    "examples": [
+      [
+        10,
+        7,
+        5,
+        3,
+        2,
+        1
+      ],
+      [
+        4,
+        3,
+        2,
+        1
+      ]
+    ],
+    "lower_only_image_count": true,
+    "other_load_parameters_frozen": true,
+    "preserve_failed_attempts": true,
+    "recover_owned_services_and_verify_release_before_next_case": true,
+    "stop_when": "first complete observation with no crash and independent legal-request validation passed",
+    "single_image_failure": "stop; image capability failed; never claim success at zero images",
+    "invalid_test_failure": "retain evidence and diagnose; not an image-capacity boundary",
+    "same_valid_case_repeated": false,
+    "curve_minimum_step_rule_applies": false
+  },
+  "evidence": {
+    "required": [
+      "source URLs/date/scope",
+      "limits and derivation",
+      "all deployment and data identities",
+      "image manifest/hash/order/size/dimensions/detail",
+      "rate/inflight/count/duration/cache policy",
+      "original HTTP/SSE and semantic audit",
+      "GPU/process/OOM/restart/hang/queue evidence",
+      "typed over-limit error and resource release",
+      "per-case MD/HTML/PDF confirmation"
+    ],
+    "business_acceptance_separate": true,
+    "prior_4_image_result_not_relabelled": true
+  },
+  "reuse_policy": {
+    "model_agnostic": true,
+    "named_vendor_models": "official source scope only; never target-model binding",
+    "refresh_official_sources_each_delivery": true,
+    "rederive_all_limits_each_delivery": true,
+    "hardcoded_target_model": null,
+    "hardcoded_target_images": null,
+    "hardcoded_target_context": null,
+    "snapshot_numbers_are_defaults": false,
+    "example_model": "Qwen3.5 is historical illustration only; not used to choose a new target model or starting cap"
+  }
+}
