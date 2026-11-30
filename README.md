@@ -16,6 +16,8 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
 
 单实例参数重点参考[InferenceX B300 (vLLM) 六个单机复现点](examples/single-node-kv/reference/inferencex-b300-vllm/README.md)，当前模板采用C64的TP8/DCP8/EP8＋4-token DSpark＋CUDA Graph作为待实测候选；与多机PD参考分开保存。真实采样、图文、Dynamo版本及Mooncake共享池的差异见[参数说明](examples/single-node-kv/README.md#单实例参数的重要参考inferencex-b300-vllm)。
 
+已收到的单台B300规格为2×Intel 6767P、4TB内存、8 GPU、4×7.68T NVMe、8×800Gbps CX8，当前标记为用户报告、未实测。新增[4TB资源候选与核验步骤](examples/single-node-kv/hardware/b300-hardware.md)：整机共享CPU KV池先设2TiB、host预留768GiB；GPU、NUMA、磁盘和网络拓扑到位后冻结。
+
 [图示配色规范](assets/PALETTE.md)：仅Dynamo、vLLM、Mooncake组件使用固定色，其余使用黑灰色，保持白底。
 
 该图展示多实例目标拓扑；当前单机脚本中，Kimi TP8使用A/B串行切换，小模型使用独立GPU双实例并行。多机Kimi部署须另行冻结网络、池及资源配置。

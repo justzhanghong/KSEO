@@ -1,0 +1,59 @@
+{
+  "schema": "b300_reported_hardware_v1",
+  "source": "user_provided_server_spec",
+  "received_date": "2026-11-30",
+  "scope": "single_server",
+  "verification_status": "reported_not_measured",
+  "original_description": [
+    "Intel 6767P *2",
+    "4TB Memory",
+    "8* GPU",
+    "4* 7.68T NVMe SSD",
+    "8*800Gbps CX8"
+  ],
+  "cpu": {
+    "model_reported": "Intel 6767P",
+    "sockets_reported": 2,
+    "cores_measured": null,
+    "numa_topology_measured": null
+  },
+  "memory": {
+    "capacity_reported": "4TB",
+    "bytes_measured": null,
+    "unit_basis_confirmed": false,
+    "memavailable_bytes_measured": null
+  },
+  "gpu": {
+    "model_context": "B300",
+    "count_reported": 8,
+    "per_gpu_memory_bytes_measured": null,
+    "interconnect_measured": null
+  },
+  "storage": {
+    "type_reported": "NVMe SSD",
+    "count_reported": 4,
+    "capacity_per_device_reported": "7.68T",
+    "total_nominal_tb_if_decimal": 30.72,
+    "usable_bytes_measured": null,
+    "raid_or_filesystem_measured": null
+  },
+  "network": {
+    "model_reported": "CX8",
+    "count_reported": 8,
+    "speed_per_unit_gbps_reported": 800,
+    "aggregate_nominal_gbps_arithmetic": 6400,
+    "effective_bandwidth_measured": null,
+    "ethernet_or_infiniband_measured": null,
+    "port_and_hca_mapping_measured": null
+  },
+  "deployment_candidate": {
+    "shared_pool_size_gib": 2048,
+    "client_buffer_gib_per_gpu": 1,
+    "max_simultaneously_running_gpus": 8,
+    "host_reserve_gib": 768,
+    "preflight_memory_required_gib": 2824,
+    "transport": "tcp",
+    "rdma_status": "not_configured_pending_topology",
+    "gpu_model_test": "not_tested"
+  }
+}

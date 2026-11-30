@@ -1,0 +1,134 @@
+{
+  "schema": "single_node_cpu_kv_v1",
+  "backend": "dynamo-vllm",
+  "routing": {
+    "mode": "kv"
+  },
+  "execution_strategy": "sequential",
+  "image": "kseo-kimi-mooncake:1.7.0-dev1-mc0314",
+  "base_image": "nvcr.io/nvidia/ai-dynamo/vllm-runtime:1.7.0-kimi-k3.1-pro-dev.1",
+  "mooncake_version": "0.3.14",
+  "model": {
+    "path": "/ABSOLUTE/PATH/TO/Kimi-K3.1-Pro",
+    "revision": "SET_RESOLVED_MODEL_REVISION",
+    "manifest": "/ABSOLUTE/TASK_ROOT/contracts/model-files.json",
+    "served_name": "moonshotai/Kimi-K3.1-Pro",
+    "native_context_length": 1048576
+  },
+  "engine": {
+    "tp": 8,
+    "dcp": 8,
+    "max_num_seqs": 64,
+    "gpu_memory_utilization": 0.97,
+    "kv_cache_dtype": "fp8",
+    "hybrid": true,
+    "speculative": {
+      "method": "dspark",
+      "num_speculative_tokens": 4,
+      "draft_sample_method": "probabilistic",
+      "draft_model": {
+        "repo_id": "Inferact/Kimi-K3.1-Pro-DSpark",
+        "revision": "e4e6e6261e9f8b6d5f249f9627eb6b109d762d5f",
+        "path": "/ABSOLUTE/PATH/TO/Kimi-K3.1-Pro-DSpark",
+        "manifest": "/ABSOLUTE/TASK_ROOT/contracts/draft-model-files.json"
+      },
+      "attention_backend": "TOKENSPEED_MLA"
+    },
+    "extra_args": [
+      "--dcp-comm-backend",
+      "a2a",
+      "--cp-kv-cache-interleave-size",
+      "1",
+      "--load-format",
+      "fastsafetensors",
+      "--attention-config",
+      "{\"indexer_kv_dtype\":\"mxfp4\",\"tokenspeed_mla_min_split_kv\":16}",
+      "--mamba-ssm-cache-dtype",
+      "float32",
+      "--use-replayssm",
+      "--no-enable-flashinfer-autotune",
+      "--max-num-batched-tokens",
+      "16384",
+      "--stream-interval",
+      "10",
+      "--disable-uvicorn-access-log",
+      "--enable-expert-parallel",
+      "--moe-backend",
+      "deep_gemm_mega_moe",
+      "--prefill-schedule-interval",
+      "8",
+      "--additional-config",
+      "{\"decode_backend\":\"latency_specialized\"}",
+      "--compilation-config",
+      "{\"cudagraph_mode\":\"FULL_DECODE_ONLY\",\"cudagraph_capture_sizes\":[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165,170,175,180,185,190,195,200,205,210,215,220,225,230,235,240,245,250,255,260,265,270,275,280,285,290,295,300,305,310,315,320]}",
+      "--enable-multimodal",
+      "--frontend-decoding",
+      "--dyn-tool-call-parser",
+      "kimi_k3",
+      "--dyn-reasoning-parser",
+      "kimi_k3",
+      "--reasoning-parser",
+      "kimi_k3",
+      "--override-generation-config",
+      "{\"temperature\":1.0,\"top_p\":0.95}"
+    ],
+    "enforce_eager": false,
+    "environment": {
+      "VLLM_ENGINE_READY_TIMEOUT_S": "7200",
+      "VLLM_HTTP_TIMEOUT_KEEP_ALIVE": "900",
+      "VLLM_USE_V2_MODEL_RUNNER": "1",
+      "VLLM_USE_DIRECT_DCP_A2A": "1",
+      "VLLM_USE_DIRECT_DCP_Q_GATHER": "1",
+      "VLLM_USE_DIRECT_DCP_KV_GATHER": "1",
+      "VLLM_ALLREDUCE_USE_FLASHINFER": "1",
+      "VLLM_KIMI_K3_SHARD_SP_SHARED_EXPERT": "0",
+      "VLLM_USE_NCCL_SYMM_MEM": "0",
+      "VLLM_ENABLE_GEMM_RS": "0",
+      "TOKENSPEED_MLA_FP16_PARTIALS": "0"
+    }
+  },
+  "pool": {
+    "size_gib": 2048,
+    "client_buffer_gib_per_gpu": 1,
+    "host_reserve_gib": 768,
+    "protocol": "tcp"
+  },
+  "startup_timeout_seconds": 7200,
+  "instances": [
+    {
+      "name": "a",
+      "gpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bind_ip": "0.0.0.0"
+    },
+    {
+      "name": "b",
+      "gpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bind_ip": "0.0.0.0"
+    }
+  ],
+  "service_reference": {
+    "kind": "inferencex_b300_single_instance",
+    "id": 448044,
+    "path": "reference/inferencex-b300-vllm/448044/recipe.json",
+    "sha256": "3f5f84ce6a4a042b7d851cba61e8aaf03ca981dc069554a07ed93379fbffd6a1",
+    "status": "candidate_not_gpu_validated"
+  }
+}
