@@ -24,6 +24,7 @@ class ReportTemplateTests(unittest.TestCase):
             self.assertIn('0.3 数据合理性核查', text)
             headers = [mod.table_cells(line) for line in text.splitlines() if line.startswith('| 输入长度 |')]
             self.assertEqual(headers, mod.EXPECTED_HEADERS * 3)
+            self.assertEqual(headers[2][-1], '每GPU总吞吐（tok/s）')
             for suffix in ['.html', '.pdf']:
                 self.assertTrue(path.with_suffix(suffix).is_file())
             self.assertTrue(path.with_suffix('.pdf').read_bytes().startswith(b'%PDF-'))

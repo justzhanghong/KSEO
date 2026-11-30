@@ -110,7 +110,7 @@ def prepare(policy_path: Path, task_root: Path, at: datetime) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--policy", type=Path, default=HERE / "three-node-daynight.json")
+    parser.add_argument("--policy", type=Path, default=HERE / "five-node-daynight.json")
     parser.add_argument("--at", help="带UTC偏移的ISO时间；默认当前时间")
     parser.add_argument("--task-root", type=Path, help="填写时写入独立离线准备包；否则仅打印计划")
     args = parser.parse_args(argv)

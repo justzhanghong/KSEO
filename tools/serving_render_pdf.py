@@ -6,11 +6,80 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import select
 import signal
 import subprocess
 import sys
 import time
+
+
+def open_outline_sidebar(content):
+    """为Chromium传统xref输出追加Catalog更新，默认显示原生左侧书签。
+
+    不重写页面、字体、链接或书签对象；遇到未知PDF格式明确失败。
+    """
+    if not content.startswith(b'%PDF-'):
+        raise ValueError('输入不是PDF')
+    final = re.search(rb'startxref\s+(\d+)\s+%%EOF\s*$', content)
+    if not final:
+        raise ValueError('PDF缺少完整xref终结记录')
+    previous = int(final[1])
+    tail = content[previous:]
+    if not tail.startswith(b'xref\n') and not tail.startswith(b'xref\r\n'):
+        raise ValueError('仅支持Chromium传统xref表，不猜测压缩xref格式')
+    trailer = re.search(rb'\btrailer\s*<<(.*?)>>\s*startxref', tail, re.S)
+    if not trailer or re.search(rb'/(?:Encrypt|XRefStm)\b', trailer[1]):
+        raise ValueError('PDF trailer格式未知或加密，不能设置目录栏')
+    root = re.search(rb'/Root\s+(\d+)\s+(\d+)\s+R\b', trailer[1])
+    size = re.search(rb'/Size\s+(\d+)\b', trailer[1])
+    if not root or not size or int(size[1]) <= int(root[1]):
+        raise ValueError('PDF缺少有效Catalog引用或Size')
+    number, generation = int(root[1]), int(root[2])
+    lines = tail.splitlines()
+    index, position = 1, None
+    while index < len(lines) and lines[index].strip() != b'trailer':
+        section = re.fullmatch(rb'(\d+)\s+(\d+)\s*', lines[index])
+        if not section:
+            raise ValueError('PDF xref分段格式未知')
+        first, count = int(section[1]), int(section[2])
+        if index + count >= len(lines):
+            raise ValueError('PDF xref不完整')
+        if first <= number < first + count:
+            entry = re.fullmatch(rb'(\d{10})\s+(\d{5})\s+n\s*', lines[index + 1 + number - first])
+            if not entry or int(entry[2]) != generation:
+                raise ValueError('Catalog xref引用无效')
+            position = int(entry[1])
+            break
+        index += count + 1
+    if position is None or not 0 <= position < previous:
+        raise ValueError('当前xref未提供有效Catalog位置')
+    start = re.match(str(number).encode() + b' ' + str(generation).encode() + rb' obj\s*', content[position:])
+    end = content.find(b'\nendobj', position)
+    if not start or end < position:
+        raise ValueError('Catalog对象边界无效')
+    catalog = content[position + start.end():end].strip()
+    if (not catalog.startswith(b'<<') or not catalog.endswith(b'>>') or b'\nstream' in catalog or
+            not re.search(rb'/Type\s*/Catalog\b', catalog) or
+            not re.search(rb'/Outlines\s+\d+\s+\d+\s+R\b', catalog)):
+        raise ValueError('PDF没有可用的原生书签Catalog')
+    mode = re.search(rb'/PageMode\s*/([A-Za-z0-9]+)\b', catalog)
+    if mode and mode[1] == b'UseOutlines':
+        return content
+    if mode:
+        catalog = catalog[:mode.start()] + b'/PageMode /UseOutlines' + catalog[mode.end():]
+    elif b'/PageMode' in catalog:
+        raise ValueError('Catalog PageMode不是受支持的名称值')
+    else:
+        catalog = b'<< /PageMode /UseOutlines\n' + catalog[2:]
+    result = content + b'\n'
+    offset = len(result)
+    result += f'{number} {generation} obj\n'.encode() + catalog + b'\nendobj\n'
+    xref = len(result)
+    result += f'xref\n{number} 1\n{offset:010d} {generation:05d} n \ntrailer\n<<'.encode()
+    inherited = re.sub(rb'/Prev\s+\d+\b', b'', trailer[1])
+    result += inherited + f'\n/Prev {previous}>>\nstartxref\n{xref}\n%%EOF\n'.encode()
+    return result
 
 
 class Pipe:
@@ -109,8 +178,11 @@ def render(html, pdf, work, chrome, chrome_args, ipc_dir):
         content = base64.b64decode(data['data'])
         if not content.startswith(b'%PDF-'):
             raise RuntimeError('Chromium没有返回PDF')
+        proof['chromium_pdf_sha256'] = hashlib.sha256(content).hexdigest()
+        content = open_outline_sidebar(content)
         pdf.write_bytes(content)
         proof.update(passed=True, pdf_sha256=hashlib.sha256(content).hexdigest(), outline='native Chromium document outline',
+            page_mode='UseOutlines', sidebar='native PDF bookmark pane requested on open',
             navigation_scope='保留HTML内部链接，页脚使用实际分页；导航/全部页视觉验收须另行完成')
     finally:
         browser.close()

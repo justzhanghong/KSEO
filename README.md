@@ -18,13 +18,13 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
 
 已收到的单台B300规格为2×Intel 6767P、4TB内存、8 GPU、4×7.68T NVMe、8×800Gbps CX8，RDMA网络补充为RoCEv2，当前标记为用户报告、未实测。新增[4TB资源候选与核验步骤](examples/single-node-kv/hardware/b300-hardware.md)：整机共享CPU KV池先设2TiB、host预留768GiB；GPU、NUMA、磁盘和网络拓扑到位后冻结。
 
-最新资源策略：[总预算5台、当前可用3台B300，昼夜3↔1，vLLM与本机Mooncake CPU池联动启停](examples/single-node-kv/elastic/README.md)。北京时间每天07:00–22:00目标3台，22:00–次日07:00目标1台；退役2台核验CPU/GPU和segment释放后交还其他用户。固定原生API入口与常驻控制面保留在一台。已提供策略和离线计划；真实跨机执行、提前量和资源交还仍待到机验收。
+最新资源策略：[总预算5台、当前可用5台B300，昼夜5↔1，vLLM与本机Mooncake CPU池联动启停](examples/single-node-kv/elastic/README.md)。北京时间每天07:00–22:00目标5台，22:00–次日07:00目标1台；退役4台核验CPU/GPU和segment释放后交还其他用户。固定原生API入口与常驻控制面保留在一台。已提供策略和离线计划；真实跨机执行、提前量和资源交还仍待到机验收。
 
 [图示配色规范](assets/PALETTE.md)：仅Dynamo、vLLM、Mooncake组件使用固定色，其余使用黑灰色，保持白底。
 
 该图展示多实例目标拓扑；当前单机脚本中，Kimi TP8使用A/B串行切换，小模型使用独立GPU双实例并行。多机Kimi部署须另行冻结网络、池及资源配置。
 
-**重点参考示例：[Kimi-K3.1-Pro / B300 六个 InferenceX 测试点](examples/kimi-k31-b300/README.md)。** 六份入口、原始recipe、版本/digest、并发和来源摘要已备齐，默认离线检查，可生成独立准备包。对应1P1D、1P2D、1P3D两档并发、2P3D、4P5D；最后一项需9台八卡B300，超出当前3台可用资源。原点含DSpark合成接受率，真实解码候选单独记账。当前未部署、未压测；机器到位后按用户后续要求执行，不能视为生产验收结果。
+**重点参考示例：[Kimi-K3.1-Pro / B300 六个 InferenceX 测试点](examples/kimi-k31-b300/README.md)。** 六份入口、原始recipe、版本/digest、并发和来源摘要已备齐，默认离线检查，可生成独立准备包。对应1P1D、1P2D、1P3D两档并发、2P3D、4P5D；最后一项需9台八卡B300，超出当前5台可用资源。原点含DSpark合成接受率，真实解码候选单独记账。当前未部署、未压测；机器到位后按用户后续要求执行，不能视为生产验收结果。
 
 **业务验收测整个 Gateway 的推理能力。** 客户端统一访问 Gateway，其后可挂接 Instance 1…N，在允许资源内通过多个实例满足整体吞吐和耗时要求。并发21／52均为Gateway入口的总并发，TTFT、TPOT、成功率和吞吐依据该入口端到端实测；单实例结果保留其范围。完整步骤、拓扑冻结及监控要求见[整个Gateway业务验收](docs/gateway-business-acceptance.md)。任务分发网关保持原样。
 
@@ -294,3 +294,5 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 报告或控制中断时按[证据保留与报告恢复](docs/evidence-report-recovery.md)处理，已有有效速度与API结果保留原身份，仅补未完成工作。
 
 流程图保留GitLab Mermaid 8.9.2已验证语法，也可[查看静态流程图](docs/diagrams/day0-workflow.svg)；[兼容性记录](docs/mermaid-8.9.2-validation.json)。
+
+固定输入长度、不同缓存命中率与并发的速度三表，逐列遵守`docs/report-speed-columns.json`，包括原文“每GPU总吞吐（tok/s）”；不能自行改列名、顺序或单位。HTML使用左侧固定章节目录，窄屏可展开；PDF使用左侧原生分层书签目录，导出时设置`PageMode=UseOutlines`请求默认展开，并保留页内可点击目录和真实页码。阅读器自身的显示偏好可能覆盖默认面板设置。

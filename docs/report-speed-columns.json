@@ -1,6 +1,6 @@
 {
   "reference_report": "20261120_DeepSeek-V4.1-Flash_A800_300张图版本上线综合测试报告.html",
-  "reference_sha256": "2f8eb7f1ec86a42c61481cc4772f8e25193c426b32bf8341490cc1793719dae8",
+  "reference_sha256": "a6fde34ebe020d2f8d6515f2c9fdd1450768d5dbea185c5e1f8df553b4c629c4",
   "headers": [
     [
       "输入长度",
@@ -33,7 +33,7 @@
       "实际缓存命中率",
       "整机输出（tok/s）",
       "总处理（tok/s）",
-      "每GPU总吞吐（tok/(GPU·s)）"
+      "每GPU总吞吐（tok/s）"
     ]
   ],
   "policy": "严格保留参考速度表列名/顺序/单位；SLA只作参考，不影响技术验收、排名或停止。"

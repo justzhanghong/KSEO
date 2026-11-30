@@ -43,7 +43,7 @@ class KimiB300ReproductionTests(unittest.TestCase):
             runtime[key] = {"path": str(proof), "sha256": mod.sha(proof)}
         return runtime
 
-    def package(self, case_id=448204, profile="published-synthetic", budget=3):
+    def package(self, case_id=448204, profile="published-synthetic", budget=5):
         case, recipe = mod.load_case(case_id)
         run = mod.prepare(case, recipe, profile, self.root, budget)
         manifest = json.loads((run / "manifest.json").read_text())
@@ -78,19 +78,19 @@ class KimiB300ReproductionTests(unittest.TestCase):
                 self.assertEqual(mod.main(["--case", "448204", "prepare", "--task-root", str(self.root)]), 0)
         self.assertEqual(list(self.root.rglob("execution.json")), [])
         prepared = json.loads(next(self.root.rglob("manifest.json")).read_text())
-        self.assertEqual(prepared["available_nodes"], 3)
+        self.assertEqual(prepared["available_nodes"], 5)
 
     def test_prepare_all_six_has_unique_isolation_and_no_execution(self):
         for case_id in range(448203, 448209):
             case, recipe = mod.load_case(case_id)
-            first = mod.prepare(case, recipe, "published-synthetic", self.root, 3)
-            second = mod.prepare(case, recipe, "published-synthetic", self.root, 3)
+            first = mod.prepare(case, recipe, "published-synthetic", self.root, 5)
+            second = mod.prepare(case, recipe, "published-synthetic", self.root, 5)
             self.assertNotEqual(first, second)
             for run in (first, second):
                 self.assertRegex(run.name, r"^\d{8}_\d{6}_[a-f0-9]{32}$")
                 manifest = json.loads((run / "manifest.json").read_text())
                 self.assertEqual(manifest["execution_status"], "prepared_not_executed")
-                self.assertEqual(manifest["fits_available_nodes"], case["nodes"] <= 3)
+                self.assertEqual(manifest["fits_available_nodes"], case["nodes"] <= 5)
                 self.assertFalse((run / "execution.claim").exists())
                 self.assertEqual(subprocess.run(["bash", "-n", str(run / "run-benchmark.sh")]).returncode, 0)
 

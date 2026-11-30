@@ -60,13 +60,13 @@
     "gpu_model_test": "not_tested"
   },
   "fleet_expectation": {
-    "servers": 3,
+    "servers": 5,
     "status": "expected_not_allocated_or_measured",
     "timezone": "Asia/Shanghai",
-    "day_target_replicas": 3,
+    "day_target_replicas": 5,
     "night_target_replicas": 1,
     "provider_lifecycle": "coupled_to_local_vllm",
-    "policy": "../elastic/three-node-daynight.json",
+    "policy": "../elastic/five-node-daynight.json",
     "total_budget_servers": 5
   }
 }

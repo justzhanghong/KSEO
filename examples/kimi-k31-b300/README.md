@@ -4,20 +4,20 @@
 
 取自 [InferenceX 图表](https://inferencex.semianalysis.com/infx/inference?g_model=Kimi-K3.1-Pro)中 Agentic Traces、B300、best 曲线；2026-11-30 的[图表接口](https://inferencex.semianalysis.com/api/v1/views/inference?model=Kimi-K3.1-Pro&scenario=agentic-traces&gpus=b300&metric=tpPerGpu&allPoints=true&best=true)恰有下列六点，均为 Dynamo + vLLM。不是从全部 B300 原始点任意挑六种组合。
 
-| 入口脚本 | 原始点 ID | P/D 配比 | 八卡 B300 台数 | 总 GPU | 原始并发 | 当前3台可用资源 |
+| 入口脚本 | 原始点 ID | P/D 配比 | 八卡 B300 台数 | 总 GPU | 原始并发 | 当前5台可用资源 |
 | --- | --- | --- | --- | --- | --- | --- |
 | [01_1p1d_c1.sh](01_1p1d_c1.sh) | [448203](https://inferencex.semianalysis.com/api/v1/reproduce?id=448203) | 1P1D | 2 | 16 | 1 | 可容纳 |
 | [02_1p2d_c64.sh](02_1p2d_c64.sh) | [448204](https://inferencex.semianalysis.com/api/v1/reproduce?id=448204) | 1P2D | 3 | 24 | 64 | 可容纳 |
-| [03_1p3d_c20.sh](03_1p3d_c20.sh) | [448205](https://inferencex.semianalysis.com/api/v1/reproduce?id=448205) | 1P3D | 4 | 32 | 20 | 不足，仅参考 |
-| [04_1p3d_c48.sh](04_1p3d_c48.sh) | [448206](https://inferencex.semianalysis.com/api/v1/reproduce?id=448206) | 1P3D | 4 | 32 | 48 | 不足，仅参考 |
-| [05_2p3d_c264.sh](05_2p3d_c264.sh) | [448207](https://inferencex.semianalysis.com/api/v1/reproduce?id=448207) | 2P3D | 5 | 40 | 264 | 不足，仅参考 |
+| [03_1p3d_c20.sh](03_1p3d_c20.sh) | [448205](https://inferencex.semianalysis.com/api/v1/reproduce?id=448205) | 1P3D | 4 | 32 | 20 | 可容纳 |
+| [04_1p3d_c48.sh](04_1p3d_c48.sh) | [448206](https://inferencex.semianalysis.com/api/v1/reproduce?id=448206) | 1P3D | 4 | 32 | 48 | 可容纳 |
+| [05_2p3d_c264.sh](05_2p3d_c264.sh) | [448207](https://inferencex.semianalysis.com/api/v1/reproduce?id=448207) | 2P3D | 5 | 40 | 264 | 可容纳 |
 | [06_4p5d_c660.sh](06_4p5d_c660.sh) | [448208](https://inferencex.semianalysis.com/api/v1/reproduce?id=448208) | 4P5D | 9 | 72 | 660 | 不足，仍保留完整参考 |
 
-448205/448206 共用配比和部署 fingerprint，但原始并发分别20/48，保留两个入口。六点不是推荐先后顺序，也不是实测资源最优结论。超出当前资源的参考点不可压缩到3台后仍标为原点。
+448205/448206 共用配比和部署 fingerprint，但原始并发分别20/48，保留两个入口。六点不是推荐先后顺序，也不是实测资源最优结论。超出当前资源的参考点不可压缩到5台后仍标为原点。
 
 已收到单台目标机的[硬件规格与核验项](../single-node-kv/hardware/b300-hardware.md)：2×Intel 6767P、4TB内存、8 GPU、4×7.68T NVMe、8×800Gbps CX8。它是用户报告，尚未实测；原始六点的EFA、host DRAM和网络参数保持来源身份，实际CX8/RDMA映射及容量在机器到位后重新冻结。
 
-总预算为5台，当前可用3台，准备入口默认`--available-nodes 3`。实际生产伸缩先按[三台昼夜联动策略](../single-node-kv/elastic/README.md)执行；历史六个参考点的原始台数、并发和测量条件保持原身份，不自动视为昼夜服务副本配置。
+总预算为5台，当前可用恢复为5台，准备入口默认`--available-nodes 5`。实际生产伸缩按[五台昼夜联动策略](../single-node-kv/elastic/README.md)执行；历史六个参考点的原始台数、并发和测量条件保持原身份，不自动视为昼夜服务副本配置。
 
 ## 现在可以执行：离线检查和准备
 
@@ -29,11 +29,11 @@ bash examples/kimi-k31-b300/02_1p2d_c64.sh
 
 # TASK_ROOT 使用本任务固定绝对目录；每次生成 日期_秒级时间_UUID 隔离包
 bash examples/kimi-k31-b300/02_1p2d_c64.sh prepare \
-  --task-root "$TASK_ROOT" --available-nodes 3
+  --task-root "$TASK_ROOT" --available-nodes 5
 
-# 可选：离线备齐六点；超过3台的点标注资源不足，不会执行
+# 可选：离线备齐六点；超过5台的点标注资源不足，不会执行
 for script in examples/kimi-k31-b300/0*.sh; do
-  bash "$script" prepare --task-root "$TASK_ROOT" --available-nodes 3
+  bash "$script" prepare --task-root "$TASK_ROOT" --available-nodes 5
 done
 
 # 真实解码候选：去除合成接受率，产生新的候选身份
@@ -62,7 +62,7 @@ bash examples/kimi-k31-b300/02_1p2d_c64.sh prepare \
 
 ## 仅在另行要求公开参考测试时执行（本次不执行）
 
-1. 按用户新要求选点，核对实际台数、GPU、互联和内存。先冻结模型文件、draft 和网络身份；保留原配置及所有改动。当前3台时，第3–6点仅作参考。Day0上线直接使用满足业务能力的服务候选与通用验收，不先执行此处流程。
+1. 按用户新要求选点，核对实际台数、GPU、互联和内存。先冻结模型文件、draft 和网络身份；保留原配置及所有改动。当前5台时，第6点因资源不足仅作参考。Day0上线直接使用满足业务能力的服务候选与通用验收，不先执行此处流程。
 2. 使用[固定版本 InferenceX 生产者](https://github.com/SemiAnalysisAI/InferenceX/tree/e8a5d3ad815e96c34ee21355617687b0cde00a5b/inferencex-e2e)及其 srt-slurm 子模块 `2d9079c678e059c41d9186bbb7b14a16c414b8bc`。原生路径是 Slurm + Pyxis/enroot；Dynamo源码安装、etcd/NATS、Mooncake master、worker、configs挂载、telemetry均由官方 recipe 生命周期负责。原生产者还应用自身 `runners/srt-slurm/patches/`，复制 recipes/configs 并执行 `make setup`，不可只复制一条 worker 命令。
 3. 按[官方安装说明](https://github.com/NVIDIA/srt-slurm/blob/2d9079c678e059c41d9186bbb7b14a16c414b8bc/docs/installation.md)填写外部 `srtslurm.yaml`：account、partition、8卡、模型路径、镜像和输出目录。全部安装/cache/输出在任务目录下，固定实例日期_秒_UUID目录。使用 `srtctl dry-run -f <recipe>`核对渲染，尤其确认配置未因未知字段被忽略。**本次没有执行这些命令。**
 4. 若走原生生产者完整复现，`srtctl apply -f <recipe>`会提交任务并运行 recipe 自带 benchmark/post_eval；这是部署及压测动作，只在后续用户要求下执行。若使用本站六个独立 AgentX 入口，则对已按同一配置部署的服务测试，避免再执行一次 recipe 自带 benchmark。AIHub/Docker 环境须届时按机器落实官方等价启动，不能把 Slurm recipe 当作已完成的 AIHub adapter。
