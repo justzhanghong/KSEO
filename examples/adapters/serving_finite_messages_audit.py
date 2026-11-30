@@ -18,6 +18,8 @@ def audit(config_path,case_id,root,out):
  for name,x in ref['files'].items():assert file_digest(Path(x['path']))==x['sha256'],name
  identity=read_json(Path(ref['files']['identity']['path']));assert identity==c['identity'];prior=read_json(Path(c['files']['reference_audit']['path']));assert prior['raw_evidence_valid'] and prior['identity']==identity
  case=next(x for x in c['cases'] if x['id']==case_id);path=Path(case['path']);assert file_digest(path)==case['sha256']
+ if 'finite_samples_per_concurrency' in c:
+  assert type(c['finite_samples_per_concurrency']) is int and c['finite_samples_per_concurrency']==3 and case['requests']==3*case['concurrency'],'Day0单轮样本数必须为3×并发'
  with gzip.open(path,'rt') as stream:rows=[json.loads(x) for x in stream if x.strip()]
  assert len(rows)==case['requests'] and len({x['request_id'] for x in rows})==len(rows)
  with gzip.open(Path(c['files']['source_payloads']['path']),'rt') as stream:

@@ -2,6 +2,8 @@
 
 `python3 -m kseo.serving_business_load --config <外部冻结合同> --out <task_root内新目录>`在已部署的Messages服务上运行持续负载；不启动模型或改变网关。必须先完成API验收，并从父部署提取真实身份。当前入口用于标准100000/768、并发21、至少900秒；3小时源画像回放已有独立[采集入口](replay-load.md)，完整whole-run业务收据仍需补齐，不将标准负载当回放。
 
+Day0业务负载的endpoint为[整个Gateway入口](gateway-business-acceptance.md)，可由多个Instance共同服务；并发21及回放52均是Gateway总并发。客户端计时包含Gateway排队/路由，吞吐依据入口同一窗口实际完成量。单实例直连测试只保留后端诊断范围。父部署冻结全部成员与GPU资源，独立监控覆盖每个实例和共享组件；下文单allocation的observer只证明其自身范围，跨实例采集未接齐时不得把monitoring标为整个Gateway通过。
+
 持续负载合同采用service_duration_load_v1，含mode=measured、endpoint（当前部署/v1/messages）、concurrency、duration_seconds、request_timeout_seconds、gpu_count、父进程pid/start_ticks、独立observer，以及files。files中identity、business_contract、payload_manifest、payloads和其余执行源码均固定绝对路径与SHA256。数据manifest须含tokenizer_verified、input_tokens、output_tokens、requests、payload_sha256；逐请求含互异request_id、input_tokens、tokenizer_verified、prompt_tokens_sha256与完整Messages payload。源文本可用KSEO72K，必须重新按目标模型完整模板核对。
 
 identity由父部署给出deployment_id/model_revision/source_sha256/image/effective_config_sha256/gpu_uuids；不能由候选自证。observer采用本次归属allocation的mailbox、owner、argv、env、无主机前缀的gpu_uuids和model_log，记录独立进程采样及结束状态。metrics_urls可指定原生模型及两个外部入口的只读快照。原网关保持原文件。

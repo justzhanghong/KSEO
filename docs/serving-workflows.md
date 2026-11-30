@@ -1,6 +1,6 @@
 # DSEO／BSEO 上线工作流
 
-新增入口使用显式 `serving_v1` 合同，运行模式为 `measured`。DSEO负责单机上线，BSEO接收已独立验收的DSEO基线，研究、实测并比较部署候选。原有 `kseo run` 的精度门禁保持不变；本profile记录 `accuracy_status=not_evaluated`。
+新增入口使用显式 `serving_v1` 合同，运行模式为 `measured`。DSEO先按官方recipe跑通后端部署，再交付并验收可挂接多个Instance的整个Gateway服务，业务范围不限于单机或单实例；BSEO接收已独立验收的DSEO基线，研究、实测并比较部署候选。原有 `kseo run` 的精度门禁保持不变；本profile记录 `accuracy_status=not_evaluated`。
 
 ```bash
 kseo day0 "$TASK_ROOT/contracts/day0.json" --run-dir "$TASK_ROOT/runs/day0"
@@ -13,6 +13,8 @@ kseo best "$TASK_ROOT/contracts/best.json" --run-dir "$TASK_ROOT/runs/best"
 ```
 
 合同中的模型、源码、镜像、数据、validator和配置必须有可核查的身份。凭据仅引用外部token文件或环境变量；平台地址、账号、资源ID、端口及日志位置从外部配置读取。AIHub适配器动态发现全部可访问集群，并在创建任务或镜像之前验证Web要求的必填项。未知创建结果保留ledger，不自动重发POST。
+
+新Day0合同额外冻结`finite_samples_per_concurrency=3`：有限单轮/固定缓存每case为3×并发，业务并发为Gateway入口总数。控制器在资源锁/部署前核对manifest，模型预处理示例默认生成3倍；[完整样本规则](day0-sample-count.md)解释多轮回放、持续时长和1200样本的范围。旧合同/旧结果仍按原10倍规则只读审计，不能借此新开旧口径Day0运行。Best矩阵未更改。
 
 `kseo.serving_platform`提供已明确归属的AIHub分配的preflight、部署、暂停后的健康与身份核验、重新部署复现以及清理。计算服务通过 `kseo.serving_allocation` 的argv队列启动，日志保留于任务目录。清理只处理当前运行登记的服务；保留平台分配必须显式配置并说明后续交接原因。
 
@@ -32,6 +34,10 @@ Day0的上线结论依赖阶段还执行适用于任意目标视觉模型的[图
 
 
 ## 业务交付阶段
+
+Day0按[Gateway整体业务流程](gateway-business-acceptance.md)冻结全部成员与资源；`KSEO_SERVICE_ENDPOINT`必须指向本次Gateway入口，21／52是该入口总并发。父deploy及平台adapter需实际交付完整拓扑资产、真实成员身份、跨实例观测与排空；当前工具不会自动扩容。只覆盖单allocation的observer不得作为整个Gateway的完整监控证明。各业务adapter、bundle、逐请求和evaluator收据绑定同一个整体父部署identity；有效配置摘要覆盖网关及所有后端，GPU集合覆盖全部物理卡，成员配置/源码/镜像差异逐项保留。独立evaluator实际核对成员证据后才填写覆盖通过，不能仅凭identity或聚合指标自证。网关保持原样，后端仅通过既有配置接口登记。
+
+Day0固定Gateway入口19180、各Instance服务入口19181；复用部署脚本时为每个Instance新建日期+秒级时间+UUID目录，日志、状态、配置、mailbox及平台run/stage各自隔离。[统一Instance启动入口](../src/kseo/serving_day0_deploy.py)可执行官方服务命令并隔离输出/状态；外部adapter同样需要遵守全部路径规则，不会由旧单allocation平台自动扩容。不同Instance的19181必须位于不同机器或独立网络命名空间，端口冲突直接失败，原网关只通过已有配置设置19180与成员地址。
 
 新交付按[完整验收要求](business-acceptance.md)冻结业务合同。serving_v1旧合同只记录技术验证；新增business_contract_asset引用assets中的业务JSON路径与SHA256，且必须提供business_acceptance adapter。新Day0须另提供`launch_conclusion_tests` adapter，在API通过后、剩余benchmark/stability前先采集上线结论依赖测试证据。Best不在优化中提前执行该阶段。完整业务审计仍在benchmark/stability后调用business_acceptance，并注入KSEO_BUSINESS_CONTRACT及KSEO_SERVICE_ENDPOINT；阶段结果保留常规kind=measured、identity、passed（执行有效性）及bundle相对路径。
 

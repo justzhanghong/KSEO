@@ -14,7 +14,9 @@ def save(path,data):
 
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--model',required=True);p.add_argument('--model-name',required=True);p.add_argument('--source',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--context',type=int,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--model',required=True);p.add_argument('--model-name',required=True);p.add_argument('--source',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--context',type=int,required=True);p.add_argument('--workflow',choices=('day0','best'),default='day0',help='Day0单轮固定3×并发；Best保留原10×矩阵');a=p.parse_args()
+    multiplier=3 if a.workflow=='day0' else 10
+    if (a.out/'manifest.json').exists():raise RuntimeError('保留已完成冻结数据；新样本规则请使用新输出目录')
     from transformers import AutoTokenizer
     tokenizer=AutoTokenizer.from_pretrained(a.model,trust_remote_code=False);a.out.mkdir(exist_ok=True,parents=True)
     source=json.loads(a.source.read_text());source_hash=sha(a.source);base=tokenizer.encode(source['messages'][0]['content'],add_special_tokens=False)
@@ -54,13 +56,14 @@ def main():
         return row,body
     cases=[];start=time.time()
     for length,ratio,c in itertools.product([65536,131072,1024,8192,32768,98304,262144],[0,.8,.95],[1,2,4,8,16,32,48]):
-        cid=f'i{length}-p{int(ratio*100)}-c{c}';case=dict(id=cid,body_tokens=length,output_tokens=256,shared_prefix_ratio=ratio,shared_prefix_tokens=int(length*ratio),concurrency=c,requests=10*c,capability='SUPPORTED',file=cid+'.jsonl.gz',input_tokens=length+len(prefix)+len(suffix))
+        cid=f'i{length}-p{int(ratio*100)}-c{c}';case=dict(id=cid,body_tokens=length,output_tokens=256,shared_prefix_ratio=ratio,shared_prefix_tokens=int(length*ratio),concurrency=c,requests=multiplier*c,capability='SUPPORTED',file=cid+'.jsonl.gz',input_tokens=length+len(prefix)+len(suffix))
         if case['input_tokens']+256>a.context:
             case.update(capability='UNSUPPORTED',evidence=dict(reason='complete native chat prompt plus fixed output exceeds context',native_context=a.context,required=case['input_tokens']+256));cases.append(case);continue
         target=a.out/case['file'];metadata=a.out/(cid+'.metadata.json')
         if target.exists() and metadata.exists():
             frozen=json.loads(metadata.read_text())
             if sha(target)!=frozen['sha256']:raise RuntimeError('existing payload changed')
+            if any(frozen.get(key)!=case[key] for key in ('requests','concurrency','body_tokens','input_tokens','output_tokens','shared_prefix_ratio')):raise RuntimeError('已有数据采用不同规则；使用新输出目录，不覆盖历史样本')
             cases.append(frozen);continue
         hashes=[];first=None;shared_lengths=[]
         temp=target.with_suffix('.part')
@@ -86,6 +89,8 @@ def main():
     if len(set(hashes))!=1200:raise RuntimeError('stability duplicates')
     stability.update(sha256=sha(target),distinct_contents=1200,length_distribution={'1024':800,'8192':300,'65536':50,'131072':50})
     manifest=dict(schema_version=1,kind='generated_input_fixture',description='基于KSEO 72K基础数据的合成负载；非业务回放',source=dict(path=str(a.source),sha256=source_hash,historical_length_not_reused=True,current_tokenizer_body_tokens=len(base)),generator_sha256=sha(Path(__file__)),tokenizer=dict(path=a.model,chat_template_sha256=hashlib.sha256(tokenizer.chat_template.encode()).hexdigest(),template_prefix_ids=prefix,template_suffix_ids=suffix,template_boundary_verified=True),seed=seed,ordinary_identity_tokens=len(identities),shared_prefix_validation='exact body-token LCP equals floor(length*ratio) in every performance case',native_context=a.context,protocol='OpenAI Completions, explicit actual chat-template token prompt',performance_policy=dict(temperature=0,fixed_output_tokens=256,min_tokens=256,ignore_eos=True,skip_special_tokens=False,thinking='model_default',warmup=False,flush_between_cases=False,closed_loop=True),cases=cases,stability=stability)
+    manifest['performance_policy']['requests_per_concurrency']=multiplier
+    manifest['performance_policy']['workflow']=a.workflow
     save(a.out/'manifest.json',manifest);print('complete',sha(a.out/'manifest.json'),flush=True)
 
 if __name__=='__main__':main()

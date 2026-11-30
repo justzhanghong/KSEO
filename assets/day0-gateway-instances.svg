@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="380" viewBox="0 0 1040 380" role="img" aria-labelledby="title desc">
+  <title id="title">Day0 Gateway 与多个 Instance 的部署及验收范围</title>
+  <desc id="desc">客户端访问固定19180端口的Gateway，Gateway原有路由分发至多个固定19181端口的Instance。实例位于不同机器或独立网络命名空间，日期时间和UUID目录隔离日志状态；业务验收测整个Gateway。</desc>
+  <defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#47617d" stroke-width="1.5"/></marker></defs>
+  <rect width="1040" height="380" rx="16" fill="#f4f7fb"/>
+  <g font-family="sans-serif" text-anchor="middle" fill="#172d47">
+    <text x="520" y="34" font-size="21" font-weight="bold">DSEO / Day0：整个 Gateway 的业务验收</text>
+    <rect x="38" y="132" width="186" height="92" rx="12" fill="#fff" stroke="#9daec1"/>
+    <text x="131" y="164" font-size="18">客户端 / Claude Code</text>
+    <text x="131" y="194" font-size="15">入口总并发 21 / 52</text>
+    <rect x="314" y="118" width="237" height="120" rx="12" fill="#e0edff" stroke="#3567aa" stroke-width="2"/>
+    <text x="432" y="153" font-size="20" font-weight="bold">Gateway :19180</text>
+    <text x="432" y="184" font-size="16">原网关 / 既有配置登记后端</text>
+    <text x="432" y="211" font-size="15">端到端时延、整体吞吐与成功率</text>
+    <g fill="#fff" stroke="#4d8970" stroke-width="1.5">
+      <rect x="683" y="61" width="317" height="77" rx="10"/>
+      <rect x="683" y="153" width="317" height="77" rx="10"/>
+      <rect x="683" y="245" width="317" height="77" rx="10"/>
+    </g>
+    <g font-size="18" font-weight="bold">
+      <text x="841" y="90">Instance 1 :19181</text>
+      <text x="841" y="182">Instance 2 :19181</text>
+      <text x="841" y="274">Instance N :19181</text>
+    </g>
+    <g font-size="14">
+      <text x="841" y="116">日期_秒级时间_UUID / logs、state、config</text>
+      <text x="841" y="208">日期_秒级时间_UUID / logs、state、config</text>
+      <text x="841" y="300">日期_秒级时间_UUID / logs、state、config</text>
+    </g>
+    <text x="520" y="356" font-size="15">Instance 使用不同机器或独立网络命名空间；业务从 Gateway 实测，监控与证据覆盖全部 Instance</text>
+  </g>
+  <g fill="none" stroke="#47617d" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M224 178 H309"/>
+    <path d="M551 178 H614 V99 H678"/>
+    <path d="M551 178 H614 V191 H678"/>
+    <path d="M551 178 H614 V283 H678"/>
+  </g>
+</svg>

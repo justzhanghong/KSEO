@@ -27,6 +27,8 @@ def main():
  for name,x in ref['files'].items():assert file_digest(Path(x['path']))==x['sha256'],name
  identity=read_json(Path(ref['files']['identity']['path']));assert identity==c['identity'];parent=parent_binding(ref,identity)
  case=next(x for x in c['cases'] if x['id']==a.case);path=Path(case['path']);assert file_digest(path)==case['sha256']
+ if 'finite_samples_per_concurrency' in c:
+  assert type(c['finite_samples_per_concurrency']) is int and c['finite_samples_per_concurrency']==3 and case['requests']==3*case['concurrency'],'Day0单轮样本数必须为3×并发'
  with gzip.open(path,'rt') as stream:rows=[json.loads(line) for line in stream if line.strip()]
  assert len(rows)==case['requests'] and len({x['request_id'] for x in rows})==len(rows) and 0<case['concurrency']<=len(rows)
  assert all(x['input_tokens']==100000 and x['payload']['max_tokens']==x['output_budget']==768 and x['payload_sha256']==digest(x['payload']) for x in rows)

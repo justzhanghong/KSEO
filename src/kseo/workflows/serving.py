@@ -32,6 +32,9 @@ def validate_contract(config):
         raise KSEOError('需要显式 serving_v1 合同')
     if config.get('workflow') not in ('day0','best') or config.get('mode') != 'measured':
         raise KSEOError('上线合同必须为 measured day0/best')
+    if config['workflow']=='day0' and 'finite_samples_per_concurrency' in config:
+        if type(config['finite_samples_per_concurrency']) is not int or config['finite_samples_per_concurrency']!=3:
+            raise KSEOError('Day0单轮/固定缓存测试样本数固定为3×并发')
     inputs=config.get('inputs',{})
     for name in ('model_revision','workload_sha256','source_sha256'):
         if not SHA.fullmatch(inputs.get(name,'')):raise KSEOError('需要冻结 '+name)
@@ -130,6 +133,10 @@ class ServingRunner(Runner):
             for field in ('deployment_id','endpoint','image','gpu_uuids','effective_config_sha256'):
                 if not runtime.get(field):raise KSEOError('部署身份缺失: '+field)
             if runtime['image']!=self.config['inputs']['image']:raise KSEOError('实际镜像不符')
+            if self.config['workflow']=='day0' and self.config.get('finite_samples_per_concurrency')==3:
+                from urllib.parse import urlsplit
+                if urlsplit(runtime['endpoint']).port!=19180:
+                    raise KSEOError('新Day0交付endpoint必须是19180端口的Gateway入口')
             if name=='reproduce' and runtime['deployment_id']==self.state['results']['deploy']['runtime']['deployment_id']:raise KSEOError('独立复现没有重新部署')
         if name=='reproduce':
             _,data=self._dataset();reproduction=result.get('reproduction',{})
@@ -168,7 +175,8 @@ class ServingRunner(Runner):
         for case in manifest['cases']:
             if case['capability'] not in ('SUPPORTED','UNSUPPORTED'):raise KSEOError('矩阵能力未确认')
             if case['capability']=='UNSUPPORTED' and not case.get('evidence'):raise KSEOError('不支持档位缺少证据')
-        if any(c['requests']!=10*c['concurrency'] or c['output_tokens']!=256 for c in legal):raise KSEOError('性能矩阵请求数或输出发生变化')
+        multiplier=self.config.get('finite_samples_per_concurrency',10) if self.config['workflow']=='day0' else 10
+        if any(c['requests']!=multiplier*c['concurrency'] or c['output_tokens']!=256 for c in legal):raise KSEOError('性能矩阵请求数或输出发生变化')
         return path,manifest
 
     def _cases(self,kind,endpoint):
@@ -262,7 +270,12 @@ class ServingRunner(Runner):
         with file_lock(self.root/'controller.lock'):
             if task_path:
                 if (self.root/'state.json').exists():raise KSEOError('运行已存在；使用 resume')
-                self.config=validate_contract(read_json(task_path));verify_assets(self.config);write_json(self.root/'task.json',self.config)
+                self.config=validate_contract(read_json(task_path));verify_assets(self.config)
+                if self.config['workflow']=='day0':
+                    if self.config.get('finite_samples_per_concurrency')!=3:
+                        raise KSEOError('新Day0合同须冻结finite_samples_per_concurrency=3；历史运行只读保留，不沿用旧10倍合同新开测试')
+                    self._dataset()  # 在资源锁和任何部署adapter之前核对全部单轮样本数。
+                write_json(self.root/'task.json',self.config)
                 self.state=dict(run_id=uuid.uuid4().hex,status='PREPARING',workflow=self.config['workflow'],contract_sha256=digest(self.config),elapsed_seconds=0,charged_at=time.time(),created_at=now(),results={})
                 self.save();self.event('workflow_start',workflow=self.config['workflow'])
             else:
