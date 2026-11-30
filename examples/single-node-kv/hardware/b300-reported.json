@@ -55,5 +55,14 @@
     "transport": "tcp",
     "rdma_status": "not_configured_pending_topology",
     "gpu_model_test": "not_tested"
+  },
+  "fleet_expectation": {
+    "servers": 5,
+    "status": "expected_not_allocated_or_measured",
+    "timezone": "Asia/Shanghai",
+    "day_target_replicas": 5,
+    "night_target_replicas": 1,
+    "provider_lifecycle": "coupled_to_local_vllm",
+    "policy": "../elastic/five-node-daynight.json"
   }
 }
