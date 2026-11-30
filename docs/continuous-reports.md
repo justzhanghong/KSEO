@@ -128,3 +128,7 @@ python3 tools/serving_audit_routes.py \
 ## 第0章：上线结论
 
 每份报告固定增加第0章，面向AI Coding平台组区分业务生产上线与Workflow技术验证。填写方法、逐项清单和JSON接入见[上线结论](launch-conclusion.md)；`launch_conclusion_file`与其他作者说明一样保存快照、摘要并触发增量更新，不改变原有原始测量和accepted绑定。未提供结论文件时仍显示完整第0章并保持证据不足。
+
+## 可复制的空白模板
+
+[报告模板](../templates/README.md)附带本Workflow的MD/HTML/PDF三件套与复制、填数、同步渲染命令。第0章、业务性能、固定列速度表、完整协议/Claude、稳定性、数据合理性和部署建议均已预留。采用手填路径时只编辑MD，每case核对原始数据后同步HTML/PDF；已有持续报告任务继续从原件自动生成，不能让两种方式并发覆盖同名文件。

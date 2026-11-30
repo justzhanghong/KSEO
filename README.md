@@ -8,6 +8,10 @@ Budgeted Serving Efficiency Optimizer，在给定硬件、模型和负载下研�
 
 > 2026-11-29当前交付：Best技术Workflow、原生故障后的独立恢复及缺失阶段补充复现已验证；原命令的交付写入失败退出码2及清理结果原样保留，补充模型与清理适配步骤均通过；外层首次审核退出码1保留，修正只读审核退出码0。最终报告全页／导航／数值已终验。冷曲线最高实测达标C36、4网格边界36～40；C21与C52业务验收均不通过。 [实测范围及限制](docs/current-business-validation.md)／[部署经验](docs/validated-deployment-lessons.md)／[选定8卡配置](docs/selected-a800-practice.md)。
 
+## 报告模板：复制后填数据
+
+[MD／HTML／PDF模板与填写核查步骤](templates/README.md)已随本分支提供。先复制`templates/best/report-template.*`，以MD为唯一编辑源，每完成一个case更新数据、核对分母/单位/缓存/窗口/GPU/版本及原始证据，再同步生成HTML/PDF。第0章结论、当前实测和历史来源分别填写；未测留空，模板不提供验收通过信用。
+
 ## 服务交付验收（后续Workflow通用规则）
 
 本工具按[完整交付要求](docs/business-acceptance.md)逐项执行，覆盖02资料的配置、总体性能、分桶、并发阶梯、3小时回放、完整协议/上下文/图片边界、平台能力回归、附件和上线后观测。第0章面向AI Coding平台组，分别给出性能、能力和总体结论。后续Workflow也沿用这套原则，未知项保持证据不足。

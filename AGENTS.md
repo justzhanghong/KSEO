@@ -19,3 +19,5 @@
 - Best优化期API也按完整输入≤100000执行；Messages使用实际服务count_tokens，完整ID含独立前缀。优化scope明确延后原生输入边界；Day0和最终稳定配置必须full scope，不能缩小原生上下文或裁剪预算。
 
 - 三小时回放的execution_completed、coverage_complete和业务验收分别记账；完整数据/父部署/full API原始证明均需冻结。采集器退出0不得直接发稳定性通过，必须有独立whole-run原生/资源与逐小时审计。
+
+- 后续测试先复制templates下本Workflow的MD/HTML/PDF模板，沿用第0章及固定速度列，以MD或既有结构化原件作唯一内容源同步三件套；每case重点核对身份、样本分母、计时单位、实际输出/命中、窗口、GPU及历史可比性。未测留空，模板/渲染成功不算实测或验收通过，过程材料放report_by_zh/_process。
