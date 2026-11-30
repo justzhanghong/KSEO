@@ -1,0 +1,72 @@
+{
+  "schema": "single_node_cpu_kv_v1",
+  "backend": "dynamo-vllm",
+  "execution_strategy": "sequential",
+  "image": "kseo-kimi-mooncake:1.7.0-dev1-mc0314",
+  "base_image": "nvcr.io/nvidia/ai-dynamo/vllm-runtime:1.7.0-kimi-k3.1-pro-dev.1",
+  "mooncake_version": "0.3.14",
+  "model": {
+    "path": "/ABSOLUTE/PATH/TO/Kimi-K3.1-Pro",
+    "revision": "SET_RESOLVED_MODEL_REVISION",
+    "manifest": "/ABSOLUTE/TASK_ROOT/contracts/model-files.json",
+    "served_name": "moonshotai/Kimi-K3.1-Pro",
+    "native_context_length": 1048576
+  },
+  "engine": {
+    "tp": 8,
+    "dcp": 1,
+    "max_num_seqs": 128,
+    "gpu_memory_utilization": 0.9,
+    "kv_cache_dtype": "auto",
+    "hybrid": true,
+    "extra_args": [
+      "--load-format",
+      "fastsafetensors",
+      "--no-enable-flashinfer-autotune",
+      "--enable-auto-tool-choice",
+      "--tool-call-parser",
+      "kimi_k3",
+      "--reasoning-parser",
+      "kimi_k3",
+      "--override-generation-config",
+      "{\"temperature\":1.0,\"top_p\":0.95}"
+    ]
+  },
+  "pool": {
+    "size_gib": 64,
+    "client_buffer_gib_per_gpu": 1,
+    "host_reserve_gib": 32,
+    "protocol": "tcp"
+  },
+  "startup_timeout_seconds": 7200,
+  "instances": [
+    {
+      "name": "a",
+      "gpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bind_ip": "0.0.0.0"
+    },
+    {
+      "name": "b",
+      "gpus": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "bind_ip": "0.0.0.0"
+    }
+  ]
+}

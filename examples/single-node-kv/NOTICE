@@ -1,0 +1,3 @@
+Official Dynamo examples and their supporting files are vendored unmodified from ai-dynamo/dynamo commit 229be5cff1156859b0e3e43b598ee800b2f81ccc.
+Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved. Apache-2.0; see vendor/dynamo/LICENSE.
+The generated worker-only agg.sh is derived by KSEO: remove the demo GPU-KV byte cap and launch the shared native frontend separately. Both modifications are checked and recorded. No inference kernel or gateway implementation is supplied or modified.

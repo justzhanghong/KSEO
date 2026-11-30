@@ -25,3 +25,5 @@
 - 新Day0合同冻结finite_samples_per_concurrency=3：有限单轮或固定缓存每case样本数固定3×入口并发（16并发48样本）；资源锁/部署前核对manifest。多轮回放/900秒稳态按原时长，1200稳定性仍1200；Best合同不变。历史有效10倍结果保持原身份，只读审计，不重标、不因新规则全量重测。
 
 - Day0业务指定shape完整输入100000/实际输出768额外测0%/80%/95%缓存速度；Gateway总C21/52各三档，正式样本3×并发。每档全成员/共享池清空，80%/95%预热单独记账，实际命中usage独立核对；不替代900秒稳态、三小时回放或用256输出矩阵冒充。按docs/day0-standard-cache-speed.md执行。
+
+- Kimi-K3.1新增部署遵循用户最新架构：客户端直连原生Dynamo Frontend 19180→vLLM worker，不接自研Gateway；优先复用官方示例。单独原生vLLM对照用19181；Dynamo worker的19181仅为系统/metrics端口，不当作推理API。业务验收以原生Frontend及全部worker的整体拓扑为对象；历史Qwen自研Gateway与原始参考实测保留原身份。单机CPU共享池使用独立provider，串行更换TP8实例时保留池；多实例并行不得重叠占用GPU。新增例见examples/single-node-kv。

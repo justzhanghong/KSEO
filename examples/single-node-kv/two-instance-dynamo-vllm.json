@@ -1,0 +1,47 @@
+{
+  "schema": "single_node_cpu_kv_v1",
+  "backend": "dynamo-vllm",
+  "execution_strategy": "concurrent",
+  "image": "kseo-kimi-mooncake:1.7.0-dev1-mc0314",
+  "base_image": "nvcr.io/nvidia/ai-dynamo/vllm-runtime:1.7.0-kimi-k3.1-pro-dev.1",
+  "mooncake_version": "0.3.14",
+  "model": {
+    "path": "/ABSOLUTE/PATH/TO/Qwen2.5-0.5B-Instruct",
+    "revision": "SET_RESOLVED_MODEL_REVISION",
+    "manifest": "/ABSOLUTE/TASK_ROOT/contracts/model-files.json",
+    "served_name": "Qwen/Qwen2.5-0.5B-Instruct",
+    "native_context_length": 32768
+  },
+  "engine": {
+    "tp": 1,
+    "dcp": 1,
+    "max_num_seqs": 16,
+    "gpu_memory_utilization": 0.9,
+    "kv_cache_dtype": "auto",
+    "hybrid": false,
+    "extra_args": []
+  },
+  "pool": {
+    "size_gib": 4,
+    "client_buffer_gib_per_gpu": 1,
+    "host_reserve_gib": 32,
+    "protocol": "tcp"
+  },
+  "startup_timeout_seconds": 7200,
+  "instances": [
+    {
+      "name": "a",
+      "gpus": [
+        0
+      ],
+      "bind_ip": "127.0.0.21"
+    },
+    {
+      "name": "b",
+      "gpus": [
+        1
+      ],
+      "bind_ip": "127.0.0.22"
+    }
+  ]
+}

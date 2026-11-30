@@ -62,10 +62,10 @@ bash examples/kimi-k31-b300/02_1p2d_c64.sh prepare \
 2. 使用[固定版本 InferenceX 生产者](https://github.com/SemiAnalysisAI/InferenceX/tree/e8a5d3ad815e96c34ee21355617687b0cde00a5b/inferencex-e2e)及其 srt-slurm 子模块 `2d9079c678e059c41d9186bbb7b14a16c414b8bc`。原生路径是 Slurm + Pyxis/enroot；Dynamo源码安装、etcd/NATS、Mooncake master、worker、configs挂载、telemetry均由官方 recipe 生命周期负责。原生产者还应用自身 `runners/srt-slurm/patches/`，复制 recipes/configs 并执行 `make setup`，不可只复制一条 worker 命令。
 3. 按[官方安装说明](https://github.com/NVIDIA/srt-slurm/blob/2d9079c678e059c41d9186bbb7b14a16c414b8bc/docs/installation.md)填写外部 `srtslurm.yaml`：account、partition、8卡、模型路径、镜像和输出目录。全部安装/cache/输出在任务目录下，固定实例日期_秒_UUID目录。使用 `srtctl dry-run -f <recipe>`核对渲染，尤其确认配置未因未知字段被忽略。**本次没有执行这些命令。**
 4. 若走原生生产者完整复现，`srtctl apply -f <recipe>`会提交任务并运行 recipe 自带 benchmark/post_eval；这是部署及压测动作，只在后续用户要求下执行。若使用本站六个独立 AgentX 入口，则对已按同一配置部署的服务测试，避免再执行一次 recipe 自带 benchmark。AIHub/Docker 环境须届时按机器落实官方等价启动，不能把 Slurm recipe 当作已完成的 AIHub adapter。
-5. 本例的一个逻辑 Instance 可以包含多个 P/D worker 节点。Dynamo frontend 是该模型服务内部组件；逻辑 Instance 暴露19181。既有任务分发 Gateway 保持19180、源码和行为不改。仅端口/路径绑定与本地 tokenizer 对应映射；网络、算子等变化须另记候选，不能冒充完全一致的公开复现。
+5. 本例原生Dynamo frontend可以管理多个P/D worker节点；六点独立参考入口继续绑定19181。**按用户最新要求，Kimi新部署的客户端直接访问原生Dynamo Frontend 19180，不接自研Gateway**；[单机部署脚本](../single-node-kv/README.md)提供相应配置。端口/路径与本地tokenizer映射显式记账；网络、算子等变化须另记候选，不能冒充完全一致的公开复现。
 6. 每点从新的服务部署开始，清空所有 worker/共享 KV 层，保留冷启动证明；不能沿用上一点缓存。再按 runtime 模板冻结真实身份和原始文件 SHA256。当前参考 runner 要求 effective recipe 与准备包一致；硬件绑定需要改 recipe 时，届时先更新并冻结新候选入口，不跳过该检查。
 7. 按下面的独立测试入口实际发送 AgentX 请求。测试后从原始结果独立核算、逐case更新报告。进程退出0仅表示驱动结束，不自动判复现吻合、性能通过或生产上线通过。
-8. 候选服务再接入原 Gateway，经通用 Day0 的完整业务、API、Claude和稳定性验收；不能用本例参考点替代。
+8. Kimi候选服务经原生Dynamo Frontend交付，直接完成通用Day0的完整业务、API、Claude和稳定性验收，不接自研Gateway；不能用本例参考点替代。
 
 未来独立测试的形式如下；`runtime.json` 由模板按实际部署填写，空模板会被拒绝。此处没有提供机器地址或凭据。
 
@@ -85,8 +85,8 @@ Runner 记录 argv、env的显式设置、模型/镜像/源码/负载身份、Ag
 | 测试 | 入口/范围 | 参数和验收 |
 | --- | --- | --- |
 | 本例六个公开参考点 | 逻辑 Instance：内部 Dynamo + P/D worker + KV Store | 原并发、3600秒、AgentX公开多轮preset；不是固定shape、不是3×并发有限单轮 |
-| Day0业务交付 | 整个 Gateway 19180，挂接 Instance 1…N | 100000/768，0%/80%/95%，总C21/52、每档63/156样本；C21≥900秒、C52三小时等仍按冻结合同 |
-| Day0 API/真实客户端 | Gateway入口并核对全体Instance | `/metrics`、`/v1/metrics`、`/v1/messages`，真实缓存/TTFT/ITL，Claude文本/图文/工具/缓存/流式；模型服务侧处理协议 |
+| Day0业务交付 | 实际整体入口19180；Kimi为原生Dynamo Frontend，管理全部worker | 100000/768，0%/80%/95%，总C21/52、每档63/156样本；C21≥900秒、C52三小时等仍按冻结合同 |
+| Day0 API/真实客户端 | 实际交付入口；Kimi直连原生Dynamo Frontend并核对全体worker | `/metrics`、`/v1/metrics`、`/v1/messages`，真实缓存/TTFT/ITL，Claude文本/图文/工具/缓存/流式；模型服务侧处理协议 |
 | Best最终曲线 | 最终稳定的交付拓扑 | 每点1200秒、全层冷启动、粗到细最小步长4、每并发一轮；P90 TTFT≤10s、P90 TPOT≤50ms；横轴1/Q90(E2E/实际输出) |
 
 InferenceX图表默认轴和本例原始1小时preset均不改写成用户的20分钟冷缓存TPGS–Interactivity曲线。模型最大上下文及图文能力按官方身份与实际测试重新冻结；本例不沿用Qwen的256K结论。
@@ -99,8 +99,9 @@ InferenceX图表默认轴和本例原始1小时preset均不改写成用户的20�
 请使用 DSEO 的 examples/kimi-k31-b300 六点参考，根据我给出的实际 B300
 机器资源和网络部署 Kimi-K3.1-Pro。先核对公开原点ID、台数与版本，说明
 synthetic 接受率的限制，并按我的选择冻结公开参考或真实解码候选。
-只有收到本次部署要求后才执行部署；不得修改任务分发 Gateway 或官方
-Attention/MoE。原始六点与正式Gateway业务验收分别测试、分别报告。
+只有收到本次部署要求后才执行部署；Kimi使用原生Dynamo Frontend，
+不接自研Gateway，不修改官方Attention/MoE。原始六点与正式交付入口
+业务验收分别测试、分别报告。
 日志/缓存/中间结果全部写入我指定的 TASK_ROOT，逐实例日期_秒_UUID隔离。
 先完成上线结论依赖测试，100000/768 的0%/80%/95%缓存速度不得遗漏。
 每完成一个case更新报告，每次Workflow更新同步GitLab和GitHub day0_deploy。

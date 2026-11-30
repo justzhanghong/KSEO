@@ -1,0 +1,39 @@
+{
+  "dynamo_commit": "229be5cff1156859b0e3e43b598ee800b2f81ccc",
+  "dynamo_release": "v1.7.0-kimi-k3.1-pro-dev.1",
+  "source_date": "2026-11-30",
+  "official_recipe_url": "https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro?hardware=b300&kv_offload=kv_store_distributed_mooncake",
+  "official_dynamo_release": "https://github.com/ai-dynamo/dynamo/releases/tag/v1.7.0-kimi-k3.1-pro-dev.1",
+  "references": [
+    {
+      "path": "vendor/dynamo/examples/backends/vllm/launch/agg.sh",
+      "sha256": "eb290342a60fc9dfd51bb604a6ff16d98ed11db9345b494db800267d09919964",
+      "url": "https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/examples/backends/vllm/launch/agg.sh"
+    },
+    {
+      "path": "vendor/dynamo/examples/common/gpu_utils.sh",
+      "sha256": "60c4fee5c804294c8d49c248c7a446d21c610ea97913242a0de9b718bdb9e2ae",
+      "url": "https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/examples/common/gpu_utils.sh"
+    },
+    {
+      "path": "vendor/dynamo/examples/common/launch_utils.sh",
+      "sha256": "8e31b96b2371f6b760a321f1f29554abcabad10730fe674f351c868a0531f751",
+      "url": "https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/examples/common/launch_utils.sh"
+    },
+    {
+      "path": "vendor/dynamo/dev/docker-compose.yml",
+      "sha256": "e57c8fb317f30ad182270340d66c19cf65b8635770e8b1e3c3f8a2026e65d645",
+      "url": "https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/dev/docker-compose.yml"
+    },
+    {
+      "path": "vendor/dynamo/dev/nats-server.conf",
+      "sha256": "92d9f0267f61f9e2064ae1b401df8844d8c746f1a6f8da90610b4d8ca5114743",
+      "url": "https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/dev/nats-server.conf"
+    },
+    {
+      "path": "vendor/dynamo/LICENSE",
+      "sha256": "aeeca3d74a13b91d17ab9211c407b8d94a77bf8d9e5750c467818d3066b8adcf",
+      "url": "https://github.com/ai-dynamo/dynamo/blob/229be5cff1156859b0e3e43b598ee800b2f81ccc/LICENSE"
+    }
+  ]
+}

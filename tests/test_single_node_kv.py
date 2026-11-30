@@ -1,0 +1,324 @@
+"""Single-node deployment checks using CPU fixtures; never invoke Docker/GPU."""
+import contextlib
+import copy
+import http.server
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+
+
+EXAMPLE = Path(__file__).resolve().parents[1] / "examples/single-node-kv"
+SPEC = importlib.util.spec_from_file_location("single_node_manage", EXAMPLE / "manage.py")
+mod = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(mod)
+# check_reuse intentionally imports the frozen sibling controller at runtime.
+with patch.dict(sys.modules, {"manage": mod}):
+    SPEC = importlib.util.spec_from_file_location("single_node_reuse", EXAMPLE / "check_reuse.py")
+    probe = importlib.util.module_from_spec(SPEC)
+    SPEC.loader.exec_module(probe)
+
+
+class SingleNodeKVTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name).resolve()
+
+    def config(self, backend="dynamo-vllm"):
+        config = json.loads((EXAMPLE / f"two-instance-{backend}.json").read_text())
+        config["pool"].update(size_gib=1, host_reserve_gib=1)
+        model = self.root / "model"
+        model.mkdir(exist_ok=True)
+        (model / "config.json").write_text(json.dumps({"max_position_embeddings": 32768}))
+        (model / "model.safetensors").write_text("CPU fixture only, not model weights")
+        (model / "tokenizer.json").write_text("{}")
+        manifest = self.root / ("files-" + backend + ".json")
+        if not manifest.exists():
+            with contextlib.redirect_stdout(io.StringIO()):
+                mod.freeze_model(model, manifest)
+        config["model"].update(path=str(model), revision="cpu-fixture-revision", manifest=str(manifest))
+        return config
+
+    def prepared(self, backend="dynamo-vllm"):
+        config = self.config(backend)
+        run = mod.prepare(config, self.root)
+        return run, mod.load_run(run)
+
+    def container(self, manifest, role, active=True, owner=None):
+        return {"Id": "cpu-container-" + role, "RestartCount": 0,
+                "Config": {"Labels": {mod.LABEL: owner or manifest["id"],
+                    "com.docker.compose.project": manifest["project"], "com.docker.compose.service": role}},
+                "HostConfig": {"DeviceRequests": []},
+                "State": {"Running": active, "StartedAt": "CPU fixture timestamp",
+                          "Health": {"Status": "healthy"}}}
+
+    def fake_command(self, run, argv, check=True):
+        text = ""
+        if argv[1:3] == ["context", "inspect"]:
+            text = json.dumps([{"Endpoints": {"docker": {"Host": "unix:///cpu-fixture.sock"}}}])
+        elif argv[1] == "info":
+            text = "cpu-daemon-id"
+        elif argv[1:3] == ["image", "inspect"]:
+            text = json.dumps([{"Id": "sha256:" + "a" * 64, "RepoDigests": ["cpu@sha256:" + "b" * 64]}])
+        elif argv[1] == "run":
+            text = json.dumps({"packages": {"vllm": "CPU-fixture", "mooncake-transfer-engine": "0.3.14", "ai-dynamo": "CPU-fixture"},
+                               "scope": "CPU fixture only"})
+        elif argv[0] == "nvidia-smi":
+            text = "0, GPU-CPU-FIXTURE-0\n1, GPU-CPU-FIXTURE-1" if "--query-gpu=index,uuid" in argv else ""
+        elif argv[1] == "inspect":
+            text = "[]"
+        return subprocess.CompletedProcess(argv, 0, text, "")
+
+    def preflight(self, run, manifest):
+        with patch.object(mod, "command", side_effect=self.fake_command), patch.object(mod, "available_memory", return_value=1024 * mod.GIB):
+            mod.preflight(run, manifest)
+        return mod.load_run(run)
+
+    def test_all_four_templates_validate_and_default_help_is_offline(self):
+        for path in EXAMPLE.glob("*vllm.json"):
+            mod.validate(json.loads(path.read_text()))
+        with patch.object(mod.subprocess, "run", side_effect=AssertionError("no execution allowed")):
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(mod.main([]), 0)
+            self.prepared("vllm")
+            self.prepared("dynamo-vllm")
+
+    def test_shared_pool_is_once_per_host_and_clients_contribute_zero(self):
+        run, manifest = self.prepared()
+        compose = json.loads((run / "compose.json").read_text())
+        provider = json.loads((run / "pool/provider/provider.json").read_text())
+        self.assertEqual(provider["bytes"], mod.GIB)
+        for item in manifest["instances"].values():
+            mooncake = json.loads((Path(item["directory"]) / "mooncake.json").read_text())
+            self.assertEqual(mooncake["mode"], "standalone-store")
+            self.assertEqual(mooncake["global_segment_size"], 0)
+            self.assertEqual(mooncake["local_buffer_size"], mod.GIB)
+        self.assertEqual(set(compose["services"]), {"master", "provider", "etcd", "nats", "frontend", "a", "b"})
+
+    def test_native_frontend_and_worker_ports_are_different_roles(self):
+        for backend in ["vllm", "dynamo-vllm"]:
+            run, manifest = self.prepared(backend)
+            services = json.loads((run / "compose.json").read_text())["services"]
+            self.assertFalse(any("gateway" in name.lower() or "haproxy" in json.dumps(spec).lower() for name, spec in services.items()))
+            if backend == "dynamo-vllm":
+                self.assertEqual(services["frontend"]["command"][0:3], ["python3", "-m", "dynamo.frontend"])
+                self.assertEqual(services["frontend"]["ports"], ["19180:19180"])
+                self.assertIn("agg_worker.sh", " ".join(services["a"]["command"]))
+            else:
+                self.assertNotIn("frontend", services)
+                self.assertEqual(services["a"]["command"][:2], ["vllm", "serve"])
+            self.assertEqual(services["a"]["ports"], ["127.0.0.21:19181:19181"])
+            self.assertEqual(services["b"]["ports"], ["127.0.0.22:19181:19181"])
+
+    def test_instance_identity_is_shared_but_logs_and_lookup_sockets_are_isolated(self):
+        run, manifest = self.prepared()
+        services = json.loads((run / "compose.json").read_text())["services"]
+        self.assertNotEqual(manifest["instances"]["a"]["directory"], manifest["instances"]["b"]["directory"])
+        configs = [json.loads(s["command"][-1]) for s in [services["a"], services["b"]]]
+        self.assertEqual(configs[0]["kv_connector_extra_config"]["cache_prefix"], configs[1]["kv_connector_extra_config"]["cache_prefix"])
+        self.assertNotEqual(configs[0]["kv_connector_extra_config"]["lookup_rpc_port"], configs[1]["kv_connector_extra_config"]["lookup_rpc_port"])
+        for spec in services.values():
+            self.assertEqual(spec["logging"]["driver"], "none")
+            self.assertNotIn("pid", spec)
+        for name in ["master", "provider", "frontend", "a", "b"]:
+            self.assertEqual(services[name]["user"], f"{os.getuid()}:{os.getgid()}")
+        self.assertIn("cd /run\nexec", (EXAMPLE / "entrypoint.sh").read_text())
+
+    def test_official_sources_unchanged_and_worker_derivative_keeps_full_context(self):
+        run, manifest = self.prepared()
+        source = json.loads((EXAMPLE / "sources.json").read_text())
+        for ref in source["references"]:
+            self.assertEqual(mod.digest(EXAMPLE / ref["path"]), ref["sha256"])
+        script = run / "assets/vendor/dynamo/examples/backends/vllm/launch/agg_worker.sh"
+        python = self.root / "python"
+        captured = self.root / "captured.json"
+        python.write_text("#!/usr/bin/env python3\nimport json,os,sys\nopen(os.environ['KSEO_CPU_CAPTURE'],'w').write(json.dumps(sys.argv[1:]))\n")
+        python.chmod(0o755)
+        env = {**os.environ, "PATH": str(self.root) + os.pathsep + os.environ["PATH"],
+               "KSEO_CPU_CAPTURE": str(captured), "MAX_MODEL_LEN": "1048576", "MAX_CONCURRENT_SEQS": "128",
+               "_PROFILE_OVERRIDE_VLLM_KV_CACHE_BYTES": "1119388000"}
+        result = subprocess.run(["bash", str(script), "--model", "/model", "--tensor-parallel-size", "8"],
+                                env=env, capture_output=True, text=True, start_new_session=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        argv = json.loads(captured.read_text())
+        self.assertEqual(argv[:2], ["-m", "dynamo.vllm"])
+        self.assertEqual(argv[argv.index("--max-model-len") + 1], "1048576")
+        self.assertNotIn("--kv-cache-memory-bytes", argv)
+        self.assertNotIn("dynamo.frontend", argv)
+
+    def test_model_manifest_is_complete_and_rejects_changes_or_overwrite(self):
+        config = self.config()
+        mod.check_model(config)
+        with self.assertRaises(ValueError):
+            mod.freeze_model(Path(config["model"]["path"]), Path(config["model"]["manifest"]))
+        (Path(config["model"]["path"]) / "model.safetensors").write_text("changed")
+        with self.assertRaisesRegex(ValueError, "校验失败"):
+            mod.check_model(config)
+
+    def test_concurrent_gpu_overlap_reserved_names_and_context_override_rejected(self):
+        base = self.config()
+        for change in ["gpu", "name", "context", "synthetic"]:
+            config = copy.deepcopy(base)
+            if change == "gpu":
+                config["instances"][1]["gpus"] = [0]
+            elif change == "name":
+                config["instances"][0]["name"] = "provider"
+            elif change == "context":
+                config["engine"]["extra_args"] = ["--max-model-len", "4096"]
+            else:
+                config["engine"]["extra_args"] = ["--speculative-config", '{"rejection_sample_method":"synthetic"}']
+            with self.assertRaises(ValueError):
+                mod.validate(config)
+
+    def test_modified_compose_or_frozen_source_rejected(self):
+        run, manifest = self.prepared()
+        (run / "compose.json").write_text("{}")
+        with self.assertRaises(ValueError):
+            mod.load_run(run)
+        run, manifest = self.prepared()
+        (run / "assets/container_app.py").write_text("# modified\n")
+        with self.assertRaises(ValueError):
+            mod.load_run(run)
+
+    def test_preflight_pins_image_ids_and_does_not_start_a_model(self):
+        run, manifest = self.prepared()
+        with patch.object(mod, "command", side_effect=self.fake_command) as calls, patch.object(mod, "available_memory", return_value=1024 * mod.GIB):
+            mod.preflight(run, manifest)
+        self.assertEqual(manifest["preflight"]["scope"], "identity_and_CPU_capability_only")
+        services = json.loads((run / "compose.json").read_text())["services"]
+        self.assertTrue(all(s["image"].startswith("sha256:") for s in services.values()))
+        self.assertFalse(any("--gpus" in call.args[1] or "up" in call.args[1] for call in calls.call_args_list))
+        self.assertEqual(manifest["production_acceptance"], "not_tested")
+
+    def test_remote_docker_context_and_low_ram_are_blocked(self):
+        run, manifest = self.prepared()
+        with patch.dict(os.environ, {"DOCKER_HOST": "ssh://cpu-fixture-host"}):
+            with self.assertRaisesRegex(ValueError, "Unix"):
+                mod.local_docker(run)
+        with patch.object(mod, "command", side_effect=self.fake_command), patch.object(mod, "available_memory", return_value=1):
+            with self.assertRaisesRegex(ValueError, "CPU内存不足"):
+                mod.preflight(run, manifest)
+
+    def test_start_requires_preflight_and_stop_pool_refuses_active_worker(self):
+        run, manifest = self.prepared()
+        with patch.object(mod, "local_docker", return_value="cpu-daemon-id"):
+            with self.assertRaisesRegex(ValueError, "先执行preflight"):
+                mod.action(run, "start-pool")
+        with patch.object(mod, "local_docker", return_value="cpu-daemon-id"), patch.object(mod, "containers", return_value=[self.container(manifest, "a")]), patch.object(mod, "compose_command") as compose:
+            with self.assertRaisesRegex(ValueError, "仍有实例"):
+                mod.action(run, "stop-pool")
+            compose.assert_not_called()
+
+    def test_start_sequential_worker_requires_old_one_stopped(self):
+        run, manifest = self.prepared()
+        manifest["config"]["execution_strategy"] = "sequential"
+        manifest["preflight"] = {"passed": True, "docker_daemon_id": "cpu-daemon-id"}
+        mod.write_json(run / "manifest.json", manifest)
+        current = [self.container(manifest, role) for role in ["master", "provider", "etcd", "nats", "frontend", "a"]]
+        with patch.object(mod, "local_docker", return_value="cpu-daemon-id"), patch.object(mod, "containers", return_value=current), patch.object(mod, "compose_command") as compose:
+            with self.assertRaisesRegex(ValueError, "串行策略"):
+                mod.action(run, "start-instance", "b")
+            compose.assert_not_called()
+
+    def test_stop_instance_preserves_pool_and_unowned_container_is_rejected(self):
+        run, manifest = self.prepared()
+        current = [self.container(manifest, "master"), self.container(manifest, "provider")]
+        with patch.object(mod, "local_docker", return_value="cpu-daemon-id"), patch.object(mod, "containers", return_value=current), patch.object(mod, "compose_command") as compose:
+            mod.action(run, "stop-instance", "a")
+        calls = [call.args[2] for call in compose.call_args_list]
+        self.assertEqual(calls, [["stop", "--timeout", "120", "a"], ["rm", "--force", "a"]])
+        def bad(run, argv, check=True):
+            text = "cpu-container-a" if argv[1] == "ps" else json.dumps([self.container(manifest, "a", owner="other-owner")])
+            return subprocess.CompletedProcess(argv, 0, text, "")
+        with patch.object(mod, "command", side_effect=bad):
+            with self.assertRaisesRegex(ValueError, "归属不符"):
+                mod.containers(run, manifest)
+
+    def test_probe_needs_remote_get_cached_usage_correct_output_and_same_pool(self):
+        def result(count):
+            return {"text": "KSEO_KV_OK", "done_received": True, "finish_reason": "stop",
+                    "usage": {"prompt_tokens_details": {"cached_tokens": count}}}
+        warm, negative, positive = [result(0)] * 3, [result(0)] * 3, [result(128)] * 3
+        self.assertEqual(probe.verdict(warm, negative, positive, 0, 1024, True, "KSEO_KV_OK")["status"], "cross_instance_reuse_observed")
+        for before, after, pool in [(None, 1024, True), (0, 0, True), (0, 1024, False)]:
+            self.assertEqual(probe.verdict(warm, negative, positive, before, after, pool, "KSEO_KV_OK")["status"], "not_confirmed")
+        positive = [result(0)] * 3
+        self.assertEqual(probe.verdict(warm, negative, positive, 0, 1024, True, "KSEO_KV_OK")["status"], "not_confirmed")
+
+    def test_probe_missing_metric_is_unknown_and_other_operations_are_excluded(self):
+        self.assertIsNone(probe.operation_bytes("# no connector telemetry", "load_get"))
+        text = ('# TYPE vllm:mooncake_store_operation_bytes_total counter\n'
+                'vllm:mooncake_store_operation_bytes_total{operation="save_put",status="ok"} 4096\n'
+                'vllm:mooncake_store_operation_bytes_total{operation="load_get",status="error"} 512\n')
+        self.assertEqual(probe.operation_bytes(text, "load_get"), 0)
+        text += 'vllm:mooncake_store_operation_bytes_total{operation="load_get",status="ok"} 2048\n'
+        self.assertEqual(probe.operation_bytes(text, "load_get"), 2048)
+        self.assertIsNone(probe.cached({"usage": {}}))
+
+    def test_worker_restart_creates_new_directory_and_pins_same_image(self):
+        run, manifest = self.prepared()
+        manifest = self.preflight(run, manifest)
+        original = Path(manifest["instances"]["b"]["directory"])
+        (original / "logs/keep.log").write_text("previous CPU fixture must remain")
+        infra = [self.container(manifest, role) for role in ["master", "provider", "frontend", "etcd", "nats"]]
+        with patch.object(mod, "local_docker", return_value="cpu-daemon-id"), patch.object(mod, "containers", return_value=infra), patch.object(mod, "command", side_effect=self.fake_command), patch.object(mod, "compose_command"):
+            mod.action(run, "start-instance", "b")
+        changed = mod.load_run(run)
+        self.assertNotEqual(changed["instances"]["b"]["directory"], str(original))
+        self.assertEqual((original / "logs/keep.log").read_text(), "previous CPU fixture must remain")
+        service = json.loads((run / "compose.json").read_text())["services"]["b"]
+        self.assertTrue(service["image"].startswith("sha256:"))
+        self.assertEqual(changed["production_acceptance"], "not_tested")
+
+    def test_changed_daemon_cannot_stop_old_deployment(self):
+        run, manifest = self.prepared()
+        manifest["preflight"] = {"passed": True, "docker_daemon_id": "original-cpu-daemon"}
+        mod.write_json(run / "manifest.json", manifest)
+        with patch.object(mod, "local_docker", return_value="different-cpu-daemon"), patch.object(mod, "compose_command") as compose:
+            with self.assertRaisesRegex(ValueError, "daemon身份已改变"):
+                mod.action(run, "stop-instance", "a")
+            compose.assert_not_called()
+
+    def test_sse_reader_preserves_raw_and_actual_cached_usage(self):
+        body = (b'data: {"choices":[{"text":"KSEO_","finish_reason":null}]}\n\n'
+                b'data: {"choices":[{"text":"KV_OK","finish_reason":"stop"}]}\n\n'
+                b'data: {"choices":[],"usage":{"prompt_tokens_details":{"cached_tokens":128}}}\n\n'
+                b'data: [DONE]\n\n')
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                self.rfile.read(int(self.headers.get("Content-Length", "0")))
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            def log_message(self, *_):
+                pass
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": .01}, daemon=True)
+        thread.start()
+        try:
+            folder = self.root / "sse-cpu-fixture"
+            result = probe.send(f"http://127.0.0.1:{server.server_port}", {"prompt": "CPU fixture"}, folder)
+            self.assertEqual((folder / "response.sse").read_bytes(), body)
+            self.assertEqual(result["text"], "KSEO_KV_OK")
+            self.assertEqual(probe.cached(result), 128)
+            self.assertTrue(result["done_received"])
+            self.assertIsNotNone(result["ttft_seconds"])
+            self.assertIn("not per-token ITL", result["timing_scope"])
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+
+
+if __name__ == "__main__":
+    unittest.main()

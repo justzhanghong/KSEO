@@ -8,6 +8,8 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
 
 所有测试步骤均为通用流程，以当次任务合同中的目标模型、tokenizer／processor、运行时、资源和业务要求为准。下文Qwen3.5-35B的Prompt、参数和实测只用于展示如何跑通流程，不是新模型的默认配置或验收结果；新模型重新冻结自身能力和限制。
 
+**Kimi-K3.1新的单机部署入口：[CPU KV offloading、跨实例复用，以及原生Dynamo＋vLLM脚本](examples/single-node-kv/README.md)。** 按用户最新要求，Kimi客户端直接访问原生Dynamo Frontend 19180，再到vLLM worker，**不接自研Gateway**；复用官方Kimi镜像和单机聚合示例，独立CPU池在实例退出后保留。另有原生vLLM对照及小模型同机双实例示例。当前仅准备和CPU校验，部署、跨实例命中和完整API均待实机验收。Kimi这条架构约定优先于下文历史Qwen的自研Gateway路径；业务指标仍衡量实际交付入口及全部worker的整体能力。
+
 **重点参考示例：[Kimi-K3.1-Pro / B300 六个 InferenceX 测试点](examples/kimi-k31-b300/README.md)。** 六份入口、原始recipe、版本/digest、并发和来源摘要已备齐，默认离线检查，可生成独立准备包。对应1P1D、1P2D、1P3D两档并发、2P3D、4P5D；最后一项需9台八卡B300，超出6台预算。原点含DSpark合成接受率，真实解码候选单独记账。当前未部署、未压测；机器到位后按用户后续要求执行，不能视为生产验收结果。
 
 **业务验收测整个 Gateway 的推理能力。** 客户端统一访问 Gateway，其后可挂接 Instance 1…N，在允许资源内通过多个实例满足整体吞吐和耗时要求。并发21／52均为Gateway入口的总并发，TTFT、TPOT、成功率和吞吐依据该入口端到端实测；单实例结果保留其范围。完整步骤、拓扑冻结及监控要求见[整个Gateway业务验收](docs/gateway-business-acceptance.md)。任务分发网关保持原样。
