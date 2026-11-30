@@ -29,3 +29,5 @@
 - Kimi-K3.1新增部署遵循用户最新架构：客户端直连原生Dynamo Frontend 19180→vLLM worker，不接自研Gateway；优先复用官方示例。单独原生vLLM对照用19181；Dynamo worker的19181仅为系统/metrics端口，不当作推理API。业务验收以原生Frontend及全部worker的整体拓扑为对象；历史Qwen自研Gateway与原始参考实测保留原身份。单机CPU共享池使用独立provider，串行更换TP8实例时保留池；多实例并行不得重叠占用GPU。新增例见examples/single-node-kv。
 
 - Day0新的Dynamo＋vLLM＋Mooncake路径默认显式kv模式，综合负载与worker GPU前缀缓存；原生KV事件发布、CLI与事件桥接能力预检须通过，不静默回退。least-loaded/round-robin仅作另行冻结的对照。共享池由vLLM原生connector读写，不宣称Dynamo已感知Mooncake共享池命中。配置、事件应用、真实多worker分发、跨实例KV复用和业务验收分别记录；单TP8串行切换不能替代多worker负载分发验证。
+
+- 新增或更新的Workflow图示统一使用用户指定六色，优先最深色#AF2E3D；仅为区分对比对象或连线语义时使用其余颜色。色号与规则见assets/PALETTE.md；SVG与README展示的PNG保持一致。

@@ -14,6 +14,8 @@ Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验�
 
 [SVG矢量原图](assets/kimi-k31-dynamo-mooncake.svg)
 
+[图示配色规范](assets/PALETTE.md)：以`#AF2E3D`为主色，其他颜色仅用于必要的区分与对比。
+
 该图展示多实例目标拓扑；当前单机脚本中，Kimi TP8使用A/B串行切换，小模型使用独立GPU双实例并行。多机Kimi部署须另行冻结网络、池及资源配置。
 
 **重点参考示例：[Kimi-K3.1-Pro / B300 六个 InferenceX 测试点](examples/kimi-k31-b300/README.md)。** 六份入口、原始recipe、版本/digest、并发和来源摘要已备齐，默认离线检查，可生成独立准备包。对应1P1D、1P2D、1P3D两档并发、2P3D、4P5D；最后一项需9台八卡B300，超出6台预算。原点含DSpark合成接受率，真实解码候选单独记账。当前未部署、未压测；机器到位后按用户后续要求执行，不能视为生产验收结果。
