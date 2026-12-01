@@ -16,10 +16,24 @@
     "allowlist": null,
     "extension_allowlist": null,
     "mime_allowlist": null,
-    "static_images_only": false,
+    "static_images_only": true,
+    "accepted_frames_per_image": 1,
     "require_successful_base64_decode": true,
     "require_successful_native_image_parse": true,
     "silent_transcoding_resizing_frame_dropping_allowed": false
+  },
+  "error_contract": {
+    "request_body_too_large": {
+      "http_status": 413,
+      "content_type": "application/json",
+      "type": "error",
+      "error_type": "request_too_large",
+      "require_message_and_request_id": true
+    },
+    "multi_frame_image": {
+      "reject_before_generation": true,
+      "require_explicit_reason": true
+    }
   },
   "limits": {
     "max_complete_image_data_uri_bytes": 10000000,
