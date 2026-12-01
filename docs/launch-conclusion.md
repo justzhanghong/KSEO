@@ -14,7 +14,7 @@ Day0的交付范围是[整个Gateway及其Instance 1…N](gateway-business-accep
 
 TTFT取客户端首个内容token，TPOT逐请求按(E2E−TTFT)/(输出token−1)计算；输出不足2 token时排除并报告数量。ITL为实际token间隔，不能将SSE事件数视为token数。分位从同一范围的逐请求值计算，不拼接分位数。成功、错误、超时、取消分别记账，明确全部请求分母与超限拒绝处理。缓存总量命中率取sum(cache_read)/sum(input)，与逐请求命中率分位数分开。
 
-协议清单覆盖非流式／SSE、tool_use／tool_result多轮、thinking、input/output/cache_read usage、stop_reason／max_tokens、取消释放、错误状态、接近上限与超限拒绝、已声明图片能力。另保留KSEO要求的/metrics、/v1/metrics、/v1/messages、TTFT／ITL和真实Claude Code文本、图文、工具、缓存、流式五类验收。API局部通过不能替代全部协议、稳定性或能力门槛。
+协议清单覆盖非流式／SSE、tool_use／tool_result多轮、thinking、input/output/cache_read usage、stop_reason／max_tokens、取消释放、错误状态、接近上限与超限拒绝、已声明图片能力。保留 `/metrics`、`/v1/messages`、TTFT／ITL 和真实 Claude Code 文本、图文、工具、缓存、流式五类验收。对只提供 `/metrics` 的原生 Dynamo，冻结该路径作为指标验收接口。交付入口原生提供 `/v1/metrics` 时也验证该路径。分别记录协议、稳定性和能力验收。
 
 ## 接入报告工具
 

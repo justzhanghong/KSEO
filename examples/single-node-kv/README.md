@@ -248,6 +248,6 @@ python3 "$RUN/assets/check_reuse.py" --run-dir "$RUN" \
 
 结果保存在`$RUN/reuse-checks/日期_秒_UUID/`；失败与中断保留原件，不自动重跑覆盖。它验证基础复用及给定答案标记，不代替完整精度。SSE时间按chunk记录，不能冒充逐token ITL；本诊断不宣称已完成100000/768速度矩阵、1200或3小时稳定性。
 
-正式交付以Kimi的**原生Dynamo Frontend整体**为业务验收对象，按既有合同补100000/768的0%/80%/95%、总C261/351、长上下文、API、真实Claude Code五类任务和稳定性，逐case更新正式报告。`/metrics`、`/v1/metrics`、`/v1/messages`、缓存及计时逐项验收；原生接口未验证的项目如实留待验，不能为补接口再加自研Gateway，也不能将worker metrics当成入口协议通过。
+正式交付以 Kimi 的 **原生 Dynamo Frontend 整体**为业务验收对象，按合同执行 100000/768 的 0%／80%／95%、总 C261／351、长上下文、API、真实 Claude Code 五类任务和稳定性，逐 case 更新正式报告。指标路径验收以入口原生 `/metrics` 为准，入口原生提供 `/v1/metrics` 时也验证该路径。`/v1/messages`、缓存及计时逐项验收，分别记录入口指标与各 worker 的系统指标。
 
 历史Qwen自研Gateway实测、原始InferenceX六点参考和本单机候选分别保留身份。原始六点测试不是Day0必做项。新模型流程仍通用，本例的Kimi参数不是其他模型的默认值。

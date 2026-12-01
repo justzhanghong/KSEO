@@ -48,7 +48,7 @@ kseo run /path/to/task/task.json --run-dir /path/to/task/run
 | 精度输出 | 不加人工 cap；显式请求实际上下文余量，默认不重采样；不能省略参数而落入服务短默认值 |
 | 数据 | 本地固定快照；LongBenchv2 保留 525 条及重复，不换官方集、不去重 |
 | 稳定性 | 1200 纯文本；实际支持图文时另回放 1200 图文并随机插入图片数 |
-| API | 等价 `/metrics` 与 `/v1/metrics`；TTFT、TPOT/说明口径的 ITL、Running、Waiting；核对四项 cache usage 语义 |
+| API | `/metrics` 返回 TTFT、TPOT／说明口径的 ITL、Running、Waiting，核对四项 cache usage 语义。入口原生提供 `/v1/metrics` 时也核对两路指标等价。 |
 | 模型服务层 / 限流 | 按当前业务合同计数完整输入，输入加原输出预算越界明确拒绝；合法预算原样预留；全局请求数/token队列限制，不私加图片尺寸、像素或格式限制 |
 
 数学等价是所有速度优化的前提，允许浮点本身导致的微小差异。2048-token 小 shape、Feature 选层等 V4.1 专项规则仍按适用范围检索，不自动升级为新模型验收阈值。

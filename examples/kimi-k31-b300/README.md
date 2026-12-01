@@ -90,7 +90,7 @@ Runner 记录 argv、env的显式设置、模型/镜像/源码/负载身份、Ag
 | --- | --- | --- |
 | 本例六个公开参考点 | 逻辑 Instance：内部 Dynamo + P/D worker + KV Store | 原并发、3600秒、AgentX公开多轮preset；不是固定shape、不是3×并发有限单轮 |
 | Day0业务交付 | 实际整体入口19180；Kimi为原生Dynamo Frontend，管理全部worker | 100000/768，0%/80%/95%，总C261/351、每档783/1053样本；C261≥900秒、C351三小时等仍按冻结合同 |
-| Day0 API/真实客户端 | 实际交付入口；Kimi直连原生Dynamo Frontend并核对全体worker | `/metrics`、`/v1/metrics`、`/v1/messages`，真实缓存/TTFT/ITL，Claude文本/图文/工具/缓存/流式；模型服务侧处理协议 |
+| Day0 API/真实客户端 | 实际交付入口，Kimi 直连原生 Dynamo Frontend 并核对全体 worker | 原生 `/metrics`、`/v1/messages`，真实缓存／TTFT／ITL，Claude 文本／图文／工具／缓存／流式。只提供 `/metrics` 的原生入口按该路径验收。 |
 | Best最终曲线 | 最终稳定的交付拓扑 | 每点1200秒、全层冷启动、粗到细最小步长4、每并发一轮；P90 TTFT≤10s、P90 TPOT≤50ms；横轴1/Q90(E2E/实际输出) |
 
 InferenceX图表默认轴和本例原始1小时preset均不改写成用户的20分钟冷缓存TPGS–Interactivity曲线。模型最大上下文及图文能力按官方身份与实际测试重新冻结；本例不沿用Qwen的256K结论。

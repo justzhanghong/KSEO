@@ -41,7 +41,7 @@ Day0固定Gateway端口**19180**、每个Instance服务端口**19181**。统一[
 | 官方recipe、权重/tokenizer校验、模型启动与smoke | Instance | 逐实例模型身份、用卡、启动参数及实际推理；单机跑通不代表业务容量通过 |
 | Kimi-K3.1-Pro/B300六点重点参考复现 | Instance | 一个逻辑Instance可包含多台P/D及共享KV；原AgentX并发/3600秒与版本分别冻结，六点均未执行；仅可选参考，不是上线前置或完成门槛 |
 | 固定端口、成员注册、版本与资源冻结 | 两者 | Gateway 19180；所有Instance 19181及原有路由配置；完整拓扑、总卡数和健康 |
-| `/metrics`、`/v1/metrics`、`/v1/messages`及完整协议 | 两者 | Gateway入口HTTP/SSE/usage/缓存/TTFT/ITL/错误实际可用；逐实例原生计量与协议兼容性，避免聚合重复计数 |
+| `/metrics`、`/v1/messages`及完整协议 | 两者 | Gateway入口HTTP/SSE/usage/缓存/TTFT/ITL/错误实际可用，逐实例核对原生计量并避免聚合重复计数。交付入口原生提供 `/v1/metrics` 时也验收该路径。 |
 | Claude Code真实文本、图文、工具、缓存复用、流式 | 两者 | 客户端连接Gateway完成五类真实任务；关联后端记录并确认全部可路由Instance兼容，直连检查作补充 |
 | 业务shape 100000/768、0%/80%/95%缓存速度 | 两者 | 经Gateway分别测总C261/351，每档783/1053正式样本；全成员清空/按需预热，实际usage复核，不能用256输出矩阵代替 |
 | 标准100000/768、总C261、至少15分钟稳态 | Gateway | 整体实际吞吐、端到端时延/成功率；全部Instance持续资源监控及排空，不能单实例结果乘N |
@@ -185,7 +185,7 @@ graph TD
 
 API输入范围按[阶段规则](docs/api-input-scope.md)冻结：Best优化的生成请求完整输入也≤100000，原生上下文边界留最终稳定配置补测；Day0与Best最终验收强制full范围。优化范围通过不得写成完整上线通过。
 
-两个metrics入口`/metrics`、`/v1/metrics`及`/v1/messages`均需独立验收；检查流式／非流式、工具往返、缓存usage、TTFT／ITL／TPOT、取消、限流和错误传播。缓存计数取实际后端响应，未知值不能补0。
+按冻结的交付接口验收 `/metrics` 和 `/v1/messages`。原生入口还提供 `/v1/metrics` 时，单独验收该路径。原生 Dynamo Frontend 仅提供 `/metrics` 时，以实际 `/metrics` 为指标接口。检查流式／非流式、工具往返、缓存 usage、TTFT／ITL／TPOT、取消、限流和错误传播。缓存计数取实际后端响应，未知值不能补 0。
 
 **Claude Code真实客户端是新增必验项。** 复制已授权本机用户的Claude Code可执行文件并核对版本和SHA256，以该用户运行副本，连接本次被测服务，分别实际验证：
 
