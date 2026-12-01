@@ -5,11 +5,11 @@
     "context_tokens": 262144,
     "input_tokens": 100000,
     "output_tokens": 768,
-    "concurrency": 21,
+    "concurrency": 261,
     "steady_seconds": 900
   },
   "replay": {
-    "concurrency": 52,
+    "concurrency": 351,
     "seconds": 10800,
     "source_workdays": 15,
     "source_peak_hours": 8,

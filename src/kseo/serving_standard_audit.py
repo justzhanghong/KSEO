@@ -1,4 +1,4 @@
-"""标准C21持续负载独立审计：重读原HTTP/SSE、窗口和进程资源证明。"""
+"""标准持续负载独立审计：重读原HTTP/SSE、窗口和进程资源证明。"""
 from pathlib import Path
 from collections import Counter
 import argparse,gzip,json,math
@@ -37,8 +37,8 @@ def verify(config):
     if config.get('cache_profile') not in ('vllm_prefix_creation_v1','vllm_automatic_prefix_cache_v1'):
         raise KSEOError('缓存统计profile未冻结')
     if config['mode']=='measured':
-        if config['concurrency']!=21 or config['duration_seconds']<900:
-            raise KSEOError('真实标准负载必须C21且持续至少900秒')
+        if config['concurrency']!=business['standard']['concurrency'] or config['duration_seconds']<900:
+            raise KSEOError('真实标准负载须匹配冻结业务并发且持续至少900秒')
         proof=read_json(Path(config['files']['tokenizer_audit']['path']))
         files=read_json(Path(config['files']['model_manifest']['path']))['files']
         model_files={p['path']:p['sha256'] for p in files}

@@ -1,6 +1,6 @@
 # 持续标准负载执行器
 
-`python3 -m kseo.serving_business_load --config <外部冻结合同> --out <task_root内新目录>`在已部署的Messages服务上运行持续负载；不启动模型或改变网关。必须先完成API验收，并从父部署提取真实身份。当前入口用于标准100000/768、并发21、至少900秒；3小时源画像回放已有独立[采集入口](replay-load.md)，完整whole-run业务收据仍需补齐，不将标准负载当回放。
+`python3 -m kseo.serving_business_load --config <外部冻结合同> --out <task_root内新目录>`在已部署的Messages服务上运行持续负载；不启动模型或改变网关。必须先完成API验收，并从父部署提取真实身份。当前入口用于标准100000/768、并发261、至少900秒；3小时源画像回放已有独立[采集入口](replay-load.md)，完整whole-run业务收据仍需补齐，不将标准负载当回放。
 
 持续负载合同采用service_duration_load_v1，含mode=measured、endpoint（当前部署/v1/messages）、concurrency、duration_seconds、request_timeout_seconds、gpu_count、父进程pid/start_ticks、独立observer，以及files。files中identity、business_contract、payload_manifest、payloads和其余执行源码均固定绝对路径与SHA256。数据manifest须含tokenizer_verified、input_tokens、output_tokens、requests、payload_sha256；逐请求含互异request_id、input_tokens、tokenizer_verified、prompt_tokens_sha256与完整Messages payload。源文本可用KSEO72K，必须重新按目标模型完整模板核对。
 

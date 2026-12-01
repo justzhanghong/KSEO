@@ -8,7 +8,7 @@ PYTHONPATH=src python3 -m kseo.serving_replay_load --config /absolute/task_root/
 
 ## 固定阶段和数据
 
-合同schema为`service_replay_load_v1`，`mode`明确measured或synthetic。真实回放固定`concurrency=52`、`duration_seconds=10800`，冻结request_timeout_seconds、gpu_count和当前部署的/v1/messages。Day0在上线结论阶段执行；Best只接受full最终合同，并核对父runtime的candidate_id、platform_config_sha256与已选search_selection一致。optimization合同不能进入此入口。
+合同schema为`service_replay_load_v1`，`mode`明确measured或synthetic。真实回放固定`concurrency=351`、`duration_seconds=10800`，冻结request_timeout_seconds、gpu_count和当前部署的/v1/messages。Day0在上线结论阶段执行；Best只接受full最终合同，并核对父runtime的candidate_id、platform_config_sha256与已选search_selection一致。optimization合同不能进入此入口。
 
 按[完整数据流程](replay-data-integrity.md)生成并独立审计全部payload。files用绝对路径与SHA256冻结identity、business_contract、dataset_manifest、source_manifest、source_selection、index、index_receipt、dataset_audit、per_request_audit。索引字段与独立逐请求证明逐条吻合；假数据证书不能进入measured。目标tokenizer四文件SHA须属于实际model_manifest及父模型revision；审计的Messages转换代码SHA必须与当前转换一致。源manifest中的pending字段不手动改写，外部独立证书单独绑定。
 
@@ -35,7 +35,7 @@ files还绑定实际executor_source、scheduler_source、collector_source、requ
 
 ## 调度和证据
 
-52个客户端按冻结源偏移到达，每session串行；忙session不会阻塞其它已就绪session。SQLite只按需解压当前请求，内存不持有全部大payload或全部SSE。每个源ID只尝试一轮，实际transport ID加唯一run前缀，保留source ID/session映射；按原指定网关分发，不声称实现了未经证明的sticky路由。
+351个客户端按冻结源偏移到达，每session串行；忙session不会阻塞其它已就绪session。SQLite只按需解压当前请求，内存不持有全部大payload或全部SSE。每个源ID只尝试一轮，实际transport ID加唯一run前缀，保留source ID/session映射；按原指定网关分发，不声称实现了未经证明的sticky路由。
 
 到10800秒停止新HTTP尝试，在途自然排空。记录dispatch intent、HTTP尝试、终态和完整unsent清单；若序列化/日志写入后已经到期限，采集器在HTTP操作前再次检查，未发送材料单独保留。planned=attempted+unsent，背压不能被隐藏为已完成全量回放。不重复请求来补满窗口，不将超过窗口的晚完成删除。
 
@@ -43,7 +43,7 @@ files还绑定实际executor_source、scheduler_source、collector_source、requ
 
 execution_completed仅说明固定窗口和原始材料采集是否完成；coverage_complete另说明全计划是否尝试。退出码0不表示请求成功率或稳定性通过，result保持production_verdict=证据不足，等待独立whole-run审计。单请求审计器从原SSE重算完整E2E、首个生成事件和TPOT=(E2E-TTFT)/(actual_output-1)，output<2不补零；上下文豁免按真实typed错误与完整原预算判定。最终业务收据还须落实[逐小时门禁](business-acceptance.md#回放逐小时成功率和上下文拒绝)、原生计数与资源证据。
 
-mode=synthetic仅用于本地HTTP手写fixture，不提供模型/GPU测试信用。当前已做短窗口CPU回归，未声称完成真实52并发/10800秒、全量数据正式回放或最终BSEO曲线。
+mode=synthetic仅用于本地HTTP手写fixture，不提供模型/GPU测试信用。当前已做短窗口CPU回归，未声称完成真实351并发/10800秒、全量数据正式回放或最终BSEO曲线。
 
 ## 独立整轮验收
 
@@ -61,6 +61,10 @@ observer argv使用examples/adapters/serving_observe_replay.py并传--process-co
 
 泄漏门禁范围预冻结为request_admission_and_running_waiting_only，leaks表示上述请求资源释放异常；通用内存泄漏不据此填0，generic_memory_leaks保持未知，并分别报告真实RSS/FD/显存首尾与峰值。健康检查故障、进程替换、OOM和未知观测维度分开呈现。该口径不声明保留的KV池内存是泄漏，也不声明采样可以穷尽证明所有内存问题。
 
-源码、完整官方tokenizer证明、当前父部署/full API及全部原件仍必须绑定。没有完整数据、监控覆盖或逐小时证据时保持证据不足；已观测到实际失败则如实不通过。完整payload交付不等于已完成真实52并发/10800秒或最终Best曲线。
+源码、完整官方tokenizer证明、当前父部署/full API及全部原件仍必须绑定。没有完整数据、监控覆盖或逐小时证据时保持证据不足；已观测到实际失败则如实不通过。完整payload交付不等于已完成真实351并发/10800秒或最终Best曲线。
 
 资源scope另冻结progress_endpoints（每个原生服务的/metrics）和max_no_native_progress_seconds（至少180秒）。保留压缩原文并独立跟踪prompt_tokens_total、generation_tokens_total和running/waiting：健康200不能掩盖在途请求持续无原生进展；空闲不算卡死，计数重置不能当作进展。健康故障与原生无进展分别计区间，无法确认独立事件数量时不编造OOM／卡死次数；没有相应证据不补0。
+
+## 2026-12-01运营负载更新
+
+后续回放入口总并发351，标准稳态总并发261。旧源画像／索引中若记录replay_concurrency=52，不就地改写原件；保留源数据、偏移和会话映射，派生新manifest／索引收据并冻结SHA，再按新业务合同预检。旧21／52结果按原负载保存，不作为新并发验收；源工作日与截止仍按本次交付重新冻结。
