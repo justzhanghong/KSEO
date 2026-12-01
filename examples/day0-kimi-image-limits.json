@@ -1,0 +1,98 @@
+{
+  "schema": "day0_image_admission_profile_v1",
+  "profile": "kimi_k3_user_confirmed_20261201",
+  "confirmed_on": "2026-12-01",
+  "kind": "delivery_policy_not_measured",
+  "scope": "Current Kimi-K3 / K3.1 Day0 deployment; other models rederive an explicit profile",
+  "documentation": "docs/day0-kimi-image-admission.md",
+  "precedence": "User-confirmed current policy overrides historical example envelopes; native parsing and complete context feasibility still required",
+  "units": {
+    "MB_bytes": 1000000,
+    "request_encoding": "UTF-8",
+    "inclusive_upper_limits": true
+  },
+  "transport": "base64_data_uri",
+  "format_policy": {
+    "allowlist": null,
+    "extension_allowlist": null,
+    "mime_allowlist": null,
+    "static_images_only": false,
+    "require_successful_base64_decode": true,
+    "require_successful_native_image_parse": true,
+    "silent_transcoding_resizing_frame_dropping_allowed": false
+  },
+  "limits": {
+    "max_complete_image_data_uri_bytes": 10000000,
+    "max_serialized_JSON_UTF8_bytes": 64000000,
+    "min_width_px": 15,
+    "min_height_px": 15,
+    "max_width_px": 4096,
+    "max_height_px": 4096,
+    "max_pixels_implied_by_dimensions": 16777216,
+    "max_aspect_ratio": 150,
+    "max_images_cloud": null,
+    "max_images_verified": null,
+    "initial_images_rule": "joint feasibility of full request bytes, actual multimodal token budget, target processor/runtime and frozen deployment limits; no invented cloud image-count cap",
+    "complete_input_plus_original_output_and_thinking_budget": "must fit actual deployed context and native maximum input without truncation",
+    "silent_image_dropping_or_budget_reduction_allowed": false
+  },
+  "qualification": {
+    "scope": "whole native Dynamo Frontend and every routable vLLM worker",
+    "frontend_api_port": 19180,
+    "dynamo_worker_system_metrics_port": 19181,
+    "worker_system_port_is_inference_api": false,
+    "concurrency": [21, 52],
+    "finite_samples_per_concurrency": 3,
+    "finite_samples": {"21": 63, "52": 156},
+    "replay_duration_and_1200_contracts_unchanged": true,
+    "rate_and_observation_window": "freeze in external task contract; historical 1QPS is not inherited",
+    "base64_syntax_and_native_image_parsing_audited_separately": true,
+    "only_HTTP_200_or_no_crash_is_not_acceptance": true,
+    "boundary_negative_cases_must_isolate_one_violated_limit": true,
+    "real_claude_code_image_task_required": true,
+    "all_worker_resource_and_drain_evidence_required": true,
+    "public_image_count_rule": "no higher than the common verified range across both concurrency levels and all routable workers"
+  },
+  "fallback": {
+    "next_count": "max(1, floor(current_count * 3 / 4))",
+    "lower_only_image_count": true,
+    "preserve_failed_cases": true,
+    "recover_owned_service_and_verify_release_first": true,
+    "single_image_failure": "stop and fail image capability; never pass at zero images"
+  },
+  "implementation": {
+    "layer": "vllm_model_service",
+    "gateway_mutation_allowed": false,
+    "official_attention_moe_mutation_allowed": false,
+    "runtime_checks_automatically_installed_by_this_profile": false,
+    "local_GPU_validation": "not_evaluated_for_this_policy",
+    "report_update": "after each case update Day0 MD/HTML/PDF including chapter 0; unmeasured fields remain blank"
+  },
+  "sources": [
+    {
+      "vendor": "aliyun",
+      "url": "https://docs.bailian.console.aliyun.com/zh/model-studio/kimi-api",
+      "checked_on": "2026-12-01",
+      "adopted": "Base64 encoded string <=10MB; complete Data URI accounting is local tightening; image count context-bound"
+    },
+    {
+      "vendor": "volcengine",
+      "url": "https://docs.volcengine.com/docs/ark/image-understanding?lang=zh",
+      "checked_on": "2026-12-01",
+      "adopted": "Base64 request <=64MB; both dimensions >14px; aspect ratio <=150; source pixel bound 36000000",
+      "model_scope_note": "Base64-only clause names kimi-k3-1-pro-261024, not every Kimi-K3 model"
+    },
+    {
+      "vendor": "tencent",
+      "url": "https://cloud.tencent.com/document/product/1823/132232",
+      "checked_on": "2026-12-01",
+      "source_recommendation": "4096x2160 is recommended, not a hard rejection threshold; request body <=100M"
+    }
+  ],
+  "user_overrides": {
+    "formats": "no allowlist; successful Base64 and native image parsing",
+    "max_dimensions": "4096x4096, replacing the previous local 4096x2160 proposal",
+    "remaining_constraints": "retain the agreed table",
+    "historical_five_vendor_example_is_not_current_policy": true
+  }
+}

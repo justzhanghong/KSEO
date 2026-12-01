@@ -139,6 +139,8 @@ Day0先完成官方recipe后端部署，再按[Gateway整体范围](docs/gateway
 
 Day0新增适用于任意待交付视觉模型的[图片限流测试](docs/day0-image-admission.md)：每次交付重新官方调研 → 最严格条件集合并与目标模型／processor／运行时／资源求交 → 每轮图片张数下调25%，直至不崩溃并通过合法请求验收。2026-11-30的[五家云厂商来源与组合基线](examples/day0-image-limits.json)仅是带日期的示例快照，10图不是固定默认值；Qwen3.5及其历史4图配置只作为跑通流程的示例。降档向下取整，可降至1；未执行新GPU测试，不将流程更新计作新实测通过。
 
+**当前Kimi-K3／K3.1图片约束按用户确认策略执行**：不设格式白名单，以Base64及原生图片解析成功为准；宽、高各**15～4096**像素（允许**4096×4096**），长短边比≤150；完整单图Data URI≤**10000000字节**，完整UTF-8 JSON请求体≤**64000000字节**，完整多模态输入加原输出／thinking预算不超实际上下文。经原生Dynamo Frontend总C21／52实测张数，有限case各63／156样本，失败后仅将张数下调25%。此策略优先于五家厂商历史示例，不继承其格式白名单、10图、16MiB或1QPS；检查落实在vLLM模型服务层。见[执行步骤与验收](docs/day0-kimi-image-admission.md)和[可复制约束JSON](examples/day0-kimi-image-limits.json)。当前仅写入Workflow，运行时落实和实机验收仍待执行。
+
 新交付合同在assets中冻结[业务合同](examples/service-acceptance.json)，将business_contract_asset设为该资产名称，并提供business_acceptance adapter。新Day0同时提供launch_conclusion_tests adapter，在API之后先采集上线结论依赖测试。控制器在性能/稳定性之后执行完整业务审计，独立复算业务证据，记录生产结论；旧技术合同不自动变成生产验收通过。接口及逐步执行方法见完整说明。
 
 ```bash
@@ -280,6 +282,7 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 | 交付合同与上线结论 | [执行步骤](docs/business-acceptance.md) | [验收口径](docs/launch-conclusion.md) |
 | 模型服务与真实客户端 | [执行步骤](docs/api-clients-workflow.md) | [验收口径](docs/protocol-delivery-map.md) |
 | Day0图片限流与25%降档 | [执行步骤](docs/day0-image-admission.md) | [云厂商来源及组合基线](examples/day0-image-limits.json) |
+| 当前Kimi-K3／K3.1图片准入 | [用户确认策略与逐case验收](docs/day0-kimi-image-admission.md) | [约束JSON：无格式白名单、4096×4096](examples/day0-kimi-image-limits.json) |
 | 标准负载、阶梯与回放 | [执行步骤](docs/standard-load-audit.md) | [验收口径](docs/finite-concurrency-ladder.md) |
 | 完整回放数据与独立核验 | [执行步骤](docs/replay-data-integrity.md) | [验收口径](docs/replay-report-confirmation.md) |
 | 冷缓存曲线与连续扫描 | [执行步骤](docs/agentx-curve-execution.md) | [验收口径](docs/agentx-continuous-scan.md) |

@@ -43,3 +43,5 @@
 - 后续测试先复制templates下本Workflow的MD/HTML/PDF模板，沿用第0章及固定速度列，以MD或既有结构化原件作唯一内容源同步三件套；每case重点核对身份、样本分母、计时单位、实际输出/命中、窗口、GPU及历史可比性。未测留空，模板/渲染成功不算实测或验收通过，过程材料放report_by_zh/_process。
 
 - 固定输入/缓存/并发结果三表列名、顺序和单位逐字按当前参考合同，末列为“每GPU总吞吐（tok/s）”；实际数值仍按真实窗口及实际GPU数归一化。HTML必须有可点击左侧目录；PDF必须有完整分层书签并设置PageMode=UseOutlines请求打开左侧目录，不能仅提供正文目录页。更新模板及持续报告渲染器后验证实际PDF元数据和跳转。
+
+- 当前Kimi-K3／K3.1 Day0图片策略按docs/day0-kimi-image-admission.md及examples/day0-kimi-image-limits.json冻结：不设格式白名单，以Base64及原生图片解析成功为准；宽、高各15～4096像素，长短边比≤150，完整单图Data URI≤10000000字节、完整UTF-8 JSON≤64000000字节，完整输入加原输出／thinking预算不超限。此用户策略优先于历史五家云示例，不沿用JPEG／PNG、10图、16MiB、1024字符、1QPS或2160短边限制。Frontend总C21／52实测张数，有限case3×并发；失败仅下调张数25%，单图仍失败则终止。检查在vLLM模型服务层落实，不改Dynamo；worker19181仅系统／metrics。新JSON仅为交付策略，不自动安装准入、请求GPU或授予实机验收信用。每case更新第0章和MD／HTML／PDF。

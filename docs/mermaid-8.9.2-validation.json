@@ -11,12 +11,12 @@
     {
       "parse_passed": true,
       "render_passed": true,
-      "svg_width": 685.09375,
+      "svg_width": 661.09375,
       "svg_height": 1100.875,
       "stage": "day0",
       "path": "README.md",
       "index": 0,
-      "source_sha256": "cf4613d474d88e10bd5658a54716480e17f140a526dffc0e708eaffc89e170af"
+      "source_sha256": "82b165bd4be37e523db5b9abe2c2385144e8b991ffba54b735480582a7e79c88"
     },
     {
       "parse_passed": true,
