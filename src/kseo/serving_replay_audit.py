@@ -206,7 +206,7 @@ def audit(config_path,run,out):
     either = business['replay'].get('completion_policy')==REPLAY_EITHER_COMPLETION
     actual,attempts,schedule=ledger(plan,events,terminal,unsent,clock,config,raw_loader,allow_early_completion=either)
     prefixes = session_prefixes(plan, Path(config['files']['per_request_audit']['path'])) if config['workflow']=='day0' else None
-    successful_ordinals = set()
+    successful_input_tokens = {}
     if {p.resolve() for p in (run/'raw').glob('*.json')}!={local(run,r['raw_file']) for r in terminal}:raise KSEOError('原始HTTP文件有缺失/多余项')
     out.mkdir(parents=True,exist_ok=False);canonical=[];request_issues=[];path=out/'requests.jsonl'
     with closing(sqlite3.connect(Path(config['files']['index']['path']).resolve().as_uri()+'?mode=ro&immutable=1',uri=True)) as db,path.open('x') as stream:
@@ -234,8 +234,9 @@ def audit(config_path,run,out):
             if value.get('audit_issue'):request_issues.append(dict(ordinal=ordinal,issue=value['audit_issue']))
             if prefixes is not None and value['status']=='success':
                 predecessor, prefix = prefixes[ordinal]
-                value['theoretical_cache_read_tokens'] = prefix if predecessor in successful_ordinals else 0
-                successful_ordinals.add(ordinal)
+                value['theoretical_cache_read_tokens'] = min(
+                    prefix, value['input_tokens'], successful_input_tokens.get(predecessor, 0))
+                successful_input_tokens[ordinal] = value['input_tokens']
             value['identity']=identity;canonical.append(value);stream.write(json.dumps(value,ensure_ascii=False,separators=(',',':'))+'\n')
     statistics=requests_summary(path,business,expected_identity=identity) if canonical else None
     result=read_json(run/'result.json');native=native_accounting(config,run,result,canonical);resources=resource_observation(config,run,result,clock)

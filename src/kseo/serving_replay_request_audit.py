@@ -103,7 +103,7 @@ def audit_request(row,raw,dispatch,*,origin,deadline,context,cache_profile):
         created=0
     elif cache_profile!='vllm_prefix_creation_v1':raise ValueError('未知缓存计量profile')
     if (profile!=cache_profile or any(type(n) is not int or n<0 for n in (incoming,output,cached,created))
-            or incoming!=expected or not 1<=output<=budget or incoming+output>context or cached+created>incoming):
+            or not 1<=output<=budget or incoming+budget>context or cached+created>incoming):
         result['audit_issue']='native_usage_mismatch';return result
     phase=native.get('kseo_pd_usage')
     if phase:
@@ -125,6 +125,6 @@ def audit_request(row,raw,dispatch,*,origin,deadline,context,cache_profile):
     if final.get('usage')!=expected_usage:
         result['audit_issue']='messages_usage_mismatch';return result
     result.update(status='success',input_tokens=incoming,input_token_count_basis='actual_backend_usage',output_tokens=output,
-        cache_read_tokens=cached,ttft_seconds=first-start,finish_reason=final['delta']['stop_reason'],
+        cache_read_tokens=cached,native_prompt_matches_dataset=incoming==expected,ttft_seconds=first-start,finish_reason=final['delta']['stop_reason'],
         tpot_ms=(end-first)*1000/(output-1) if output>1 else None)
     return result

@@ -30,6 +30,22 @@ class RequestAuditTests(unittest.TestCase):
         self.assertEqual((result['status'],result['input_tokens'],result['output_tokens'],result['cache_read_tokens']),('success',10,3,2))
         self.assertAlmostEqual(result['ttft_seconds'],.3);self.assertAlmostEqual(result['tpot_ms'],850)
 
+    def test_verified_final_usage_takes_precedence_over_offline_prompt_count(self):
+        row, raw, dispatch = fixture()
+        row['input_tokens'] = 18
+        result = self.run_audit(row, raw, dispatch)
+        self.assertEqual((result['status'], result['input_tokens'], result['output_tokens'], result['cache_read_tokens']),
+                         ('success', 10, 3, 2))
+        self.assertEqual(result['expected_input_tokens'], 18)
+        self.assertFalse(result['native_prompt_matches_dataset'])
+
+    def test_verified_final_prompt_still_has_to_fit_the_original_output_budget(self):
+        row, raw, dispatch = fixture(budget=24)
+        row['input_tokens'] = 8
+        result = self.run_audit(row, raw, dispatch)
+        self.assertEqual(result['status'], 'other_error')
+        self.assertEqual(result['audit_issue'], 'native_usage_mismatch')
+
     def test_over_budget_success_cannot_be_laundered_as_shorter_success(self):
         row,raw,dispatch=fixture(30);result=self.run_audit(row,raw,dispatch)
         self.assertEqual(result['status'],'other_error');self.assertEqual(result['audit_issue'],'original_over_budget_request_not_rejected')
