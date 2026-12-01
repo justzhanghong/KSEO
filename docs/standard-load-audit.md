@@ -4,6 +4,8 @@
 
 Day0业务标准负载测[整个Gateway](gateway-business-acceptance.md)：endpoint指向Gateway的Messages入口，261为所有Instance合计的客户端总并发。按同一窗口的客户端端到端原件计算时延与整体吞吐，不相加单实例峰值。父部署身份和资源合同必须覆盖Gateway及全部可路由实例，跨机器监控/排空由实际平台adapter和独立evaluator落实；本页单allocation采集配置不能自动证明多实例完整覆盖。缺少任一成员窗口证据时，整体监控保持证据不足。
 
+正式稳态前，先用交付入口的 Messages 和原待测样本核对完整输入及实际输出。流式请求以最终服务端 usage 和原始 SSE 为准，消息开始时的估算值只用于观察。保留原始输出上限和默认 thinking。自然早停时按实测输出归类，并保留分母。使用其他接口取得的同形状结果注明其协议和部署身份，另保留正式 Messages 的实测证据。
+
 ## 合同与执行
 
 继续使用service_duration_load_v1，显式设置standard_audit_profile=raw_protocol_process_window_v2和实际cache_profile。父合同须为full阶段，绑定已选配置、当前部署身份和本部署full API原件。files冻结payload_manifest、payloads、tokenizer_audit、model_manifest、父任务及快照、完整API清单，以及executor_source、whole_run_auditor_source、request_auditor_source、resource_router_source、resource_auditor_source、drain_source、observer_source和resource_contract。
