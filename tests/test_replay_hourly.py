@@ -56,8 +56,9 @@ class ReplayHourlyTests(unittest.TestCase):
 
     def success_rows(self,n=998):
         rows=[]
+        width=self.contract['replay']['concurrency']
         for i in range(n):
-            row=self.fixture.row();row.update(id=str(i),start_seconds=i//52*10,end_seconds=i//52*10+8);rows.append(row)
+            row=self.fixture.row();row.update(id=str(i),start_seconds=i//width*10,end_seconds=i//width*10+8);rows.append(row)
         row=self.fixture.row();row.update(id='last-hour',start_seconds=7200,end_seconds=7208);rows.append(row)
         return rows
 
@@ -65,7 +66,7 @@ class ReplayHourlyTests(unittest.TestCase):
         rows=self.success_rows();rows.append(dict(id='timeout',status='timeout',start_seconds=3600,end_seconds=3601))
         result=self.replay_receipt(rows)
         self.assertEqual(result['independent_statistics']['success_rate'],.999)
-        self.assertEqual(result['independent_statistics']['peak_inflight'],52)
+        self.assertEqual(result['independent_statistics']['peak_inflight'],self.contract['replay']['concurrency'])
         self.assertEqual(result['independent_statistics']['worst_hour_success_rate'],0)
         self.assertEqual(result['verdict'],'不通过')
 

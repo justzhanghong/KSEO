@@ -41,9 +41,15 @@
     "frontend_api_port": 19180,
     "dynamo_worker_system_metrics_port": 19181,
     "worker_system_port_is_inference_api": false,
-    "concurrency": [21, 52],
+    "concurrency": [
+      261,
+      351
+    ],
     "finite_samples_per_concurrency": 3,
-    "finite_samples": {"21": 63, "52": 156},
+    "finite_samples": {
+      "261": 783,
+      "351": 1053
+    },
     "replay_duration_and_1200_contracts_unchanged": true,
     "rate_and_observation_window": "freeze in external task contract; historical 1QPS is not inherited",
     "base64_syntax_and_native_image_parsing_audited_separately": true,
@@ -93,6 +99,10 @@
     "formats": "no allowlist; successful Base64 and native image parsing",
     "max_dimensions": "4096x4096, replacing the previous local 4096x2160 proposal",
     "remaining_constraints": "retain the agreed table",
-    "historical_five_vendor_example_is_not_current_policy": true
+    "historical_five_vendor_example_is_not_current_policy": true,
+    "business_concurrency": [
+      261,
+      351
+    ]
   }
 }

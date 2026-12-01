@@ -35,4 +35,6 @@ HTML/PDF从同一MD生成，HTML带桌面/窄屏章节导航，PDF保留可点�
 
 模板没有自动判断实测数值的真伪。优先复用独立`kseo serving-audit`、业务审计、回放/标准负载审计及[持续报告工具](../docs/continuous-reports.md)从原件重算；手填说明不能替代原始证据。已接自动持续报告的任务继续由其生成三件套，勿与本MD渲染路径同时写同名报告。Day0无需公开基准或新部署复现。
 
+Day0模板1.4节记录[主要阶段耗时](../docs/day0-stage-timing.md)。实际阶段用`tools/day0_stage_timing.py start/finish/reuse`追加起止和原件，再用`report --task-root ... --report-md ...`更新该小节，之后同步渲染HTML／PDF。下载完成→真正成功部署单列；分钟四舍五入，短于一分钟显示<1，复用／未知留空，不补0。并行阶段和跨度行不能相加，阶段时长不代替900／10800秒负载窗口。
+
 固定输入长度、不同缓存命中率与并发的速度三表，逐列遵守`docs/report-speed-columns.json`，包括原文“每GPU总吞吐（tok/s）”；不能自行改列名、顺序或单位。HTML使用左侧固定章节目录，窄屏可展开；PDF使用左侧原生分层书签目录，导出时设置`PageMode=UseOutlines`请求默认展开，并保留页内可点击目录和真实页码。阅读器自身的显示偏好可能覆盖默认面板设置。

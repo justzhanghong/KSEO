@@ -30,14 +30,16 @@ kseo best "$TASK_ROOT/contracts/best.json" --run-dir "$TASK_ROOT/runs/best"
 
 CPU单测和README示例用于协议与恢复验证，不能证明真实模型上线。完整交付仍需真实资源上的性能、1200稳定性、业务与API验收、独立raw审计、恢复演练及指定经验分支交付。Day0不要求公开基准或新部署复现，不自动调用参考benchmark；Best复现按其独立合同执行。
 
+后续Day0同时执行[主要阶段计时](day0-stage-timing.md)：从实际下载开始记录下载、下载完成→真实部署就绪及各主要测试／交付阶段，按分钟更新报告。外部下载和准备不能漏记；原控制器elapsed_seconds不是这些阶段耗时的替代值。使用追加事件及证据摘要，失败／中断／复用分别标记，未知留空；真实就绪需入口推理成功及全部预定成员就绪，不以进程或health替代。
+
 Day0的上线结论依赖阶段还执行适用于任意目标视觉模型的[图片限流流程](day0-image-admission.md)，每次重建来源与模型合同，不绑定历史示例参数：官方云厂商条件调研、最严格限制集合、失败后逐轮张数下调25%并恢复验证，直到无崩溃且合法请求通过；1图仍失败则明确不通过。运行Agent使用显式外部合同及独立Validator执行，各档不覆盖原件；本次文档补充没有新增自动模型请求或新的CLI阶段。最终限流在模型服务层落实，任务分发网关保持原样。
 
-当前Kimi-K3／K3.1采用用户确认的[专用图片策略](day0-kimi-image-admission.md)和[JSON](../examples/day0-kimi-image-limits.json)，优先于历史五家厂商组合示例：无格式白名单、Base64及原生图片解析成功、宽高各15～4096、宽高比≤150、单图完整Data URI≤10000000字节、整JSON≤64000000字节及完整预算校验。总C21／52逐档实测张数，有限样本3×并发；限制在vLLM服务层落实，原生Dynamo Frontend 19180验收整体，worker 19181仅系统／metrics。策略JSON不是自动准入插件，未实测不标生效或通过。
+当前Kimi-K3／K3.1采用用户确认的[专用图片策略](day0-kimi-image-admission.md)和[JSON](../examples/day0-kimi-image-limits.json)，优先于历史五家厂商组合示例：无格式白名单、Base64及原生图片解析成功、宽高各15～4096、宽高比≤150、单图完整Data URI≤10000000字节、整JSON≤64000000字节及完整预算校验。总C261／351逐档实测张数，有限样本3×并发；限制在vLLM服务层落实，原生Dynamo Frontend 19180验收整体，worker 19181仅系统／metrics。策略JSON不是自动准入插件，未实测不标生效或通过。
 
 
 ## 业务交付阶段
 
-Day0按[Gateway整体业务流程](gateway-business-acceptance.md)冻结全部成员与资源；`KSEO_SERVICE_ENDPOINT`必须指向本次Gateway入口，21／52是该入口总并发。父deploy及平台adapter需实际交付完整拓扑资产、真实成员身份、跨实例观测与排空；当前工具不会自动扩容。只覆盖单allocation的observer不得作为整个Gateway的完整监控证明。各业务adapter、bundle、逐请求和evaluator收据绑定同一个整体父部署identity；有效配置摘要覆盖网关及所有后端，GPU集合覆盖全部物理卡，成员配置/源码/镜像差异逐项保留。独立evaluator实际核对成员证据后才填写覆盖通过，不能仅凭identity或聚合指标自证。网关保持原样，后端仅通过既有配置接口登记。
+Day0按[Gateway整体业务流程](gateway-business-acceptance.md)冻结全部成员与资源；`KSEO_SERVICE_ENDPOINT`必须指向本次Gateway入口，261／351是该入口总并发。父deploy及平台adapter需实际交付完整拓扑资产、真实成员身份、跨实例观测与排空；当前工具不会自动扩容。只覆盖单allocation的observer不得作为整个Gateway的完整监控证明。各业务adapter、bundle、逐请求和evaluator收据绑定同一个整体父部署identity；有效配置摘要覆盖网关及所有后端，GPU集合覆盖全部物理卡，成员配置/源码/镜像差异逐项保留。独立evaluator实际核对成员证据后才填写覆盖通过，不能仅凭identity或聚合指标自证。网关保持原样，后端仅通过既有配置接口登记。
 
 Day0固定Gateway入口19180、各Instance服务入口19181；复用部署脚本时为每个Instance新建日期+秒级时间+UUID目录，日志、状态、配置、mailbox及平台run/stage各自隔离。[统一Instance启动入口](../src/kseo/serving_day0_deploy.py)可执行官方服务命令并隔离输出/状态；外部adapter同样需要遵守全部路径规则，不会由旧单allocation平台自动扩容。不同Instance的19181必须位于不同机器或独立网络命名空间，端口冲突直接失败，原网关只通过已有配置设置19180与成员地址。
 

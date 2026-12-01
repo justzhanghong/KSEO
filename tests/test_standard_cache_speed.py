@@ -26,7 +26,7 @@ class StandardCacheSpeedTests(unittest.TestCase):
 
     def fixture(self):
         cases = []
-        for c in [21, 52]:
+        for c in self.contract['standard_cache_speed']['concurrencies']:
             for ratio in [0, .8, .95]:
                 rows = [dict(id=str(j), identity=self.identity, status='success',
                              start_seconds=(j//c)*8, end_seconds=(j//c+1)*8,
@@ -54,10 +54,10 @@ class StandardCacheSpeedTests(unittest.TestCase):
         path.write_text(''.join(json.dumps(r)+'\n' for r in rows))
         case['requests'] = self.record(path)
 
-    def test_six_gateway_cases_use_63_and_156_samples(self):
+    def test_six_gateway_cases_use_783_and_1053_samples(self):
         result = self.audit(self.fixture())
         self.assertEqual(result['verdict'], '通过')
-        self.assertEqual({c['statistics']['sent'] for c in result['cases']}, {63, 156})
+        self.assertEqual({c['statistics']['sent'] for c in result['cases']}, {783, 1053})
         self.assertFalse(result['replaces_900s_standard'])
 
     def test_missing_or_duplicate_cache_points_are_rejected(self):
@@ -100,7 +100,7 @@ class StandardCacheSpeedTests(unittest.TestCase):
         receipt = self.fixture()
         def slow(rows):
             for r in rows:
-                r.update(start_seconds=int(r['id'])//21*60, end_seconds=(int(r['id'])//21+1)*60,
+                r.update(start_seconds=int(r['id'])//261*60, end_seconds=(int(r['id'])//261+1)*60,
                          e2e_seconds=60, ttft_seconds=15)
         self.mutate_rows(receipt['cases'][0], slow)
         result = self.audit(receipt)

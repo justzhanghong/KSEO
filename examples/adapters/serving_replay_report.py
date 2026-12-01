@@ -51,7 +51,7 @@ def snapshot(registration_path,audit_directory):
   if not terminal.exists():return dict(status='WAIT_ORIGINAL_AUDITOR_EXIT',points=[],model_requests_sent=0)
   assert read(terminal)['actual_returncode']==0
  config=read(checked(state['replay_contract']));original=read(original_path);identity=read(checked(config['files']['identity']))
- assert config['schema']=='service_replay_load_v1' and config['workflow']==v['workflow'] and config['mode']=='measured' and config['concurrency']==52 and config['duration_seconds']==10800
+ assert config['schema']=='service_replay_load_v1' and config['workflow']==v['workflow'] and config['mode']=='measured' and config['concurrency']==read(checked(config['files']['business_contract']))['replay']['concurrency'] and config['duration_seconds']==10800
  assert config['files']['parent_task']==v['parent_task'] and original['identity']==identity==state['identity']
  assert original['schema']=='replay_whole_run_audit_v1' and original['kind']=='measured' and original['role']=='evaluator' and original['raw_evidence_valid']
  assert original['contract_sha256']==digest(config) and original['auditor_sha256']==config['files']['whole_run_auditor_source']['sha256']
@@ -75,7 +75,7 @@ def snapshot(registration_path,audit_directory):
  assert read(process_record)['actual_returncode']==0
  fresh=read(receipt);verify_closed(original,fresh,original_path.parent,folder,stage/'raw-run')
  source=read(checked(config['files']['source_manifest']))
- point=dict(native_context_tokens=read(checked(config['files']['business_contract']))['standard']['context_tokens'],case_id='replay-c52-3h',audit=asset(original_path),audit_sha256=key,report_independent_audit=asset(receipt),registration=asset(p),identity=identity,
+ point=dict(native_context_tokens=read(checked(config['files']['business_contract']))['standard']['context_tokens'],case_id=f"replay-c{config['concurrency']}-3h",audit=asset(original_path),audit_sha256=key,report_independent_audit=asset(receipt),registration=asset(p),identity=identity,
             statistics=original['independent_statistics'],schedule=original['schedule'],native_accounting=original['native_accounting'],resource_observation=original['resource_observation'],verdict=original['replay_verdict'],canonical_requests=asset(original_path.parent/'requests.jsonl'),report_columns=v['report_columns'],source_cutoff_utc=source['source_cutoff_utc'],data_requests=original['schedule']['planned'])
  return dict(status='INDEPENDENTLY_VERIFIED',points=[point],model_requests_sent=0)
 
@@ -101,6 +101,7 @@ def canonical_rows(point):
 def speed_tables(point):
  rows=canonical_rows(point)
  headers=read(checked(point['report_columns']))['headers'];assert [len(h) for h in headers]==[9,8,10]
+ concurrency=int(point['case_id'].split('-c',1)[1].split('-',1)[0])
  buckets=[[],[],[],[],[],[]];edges=(8192,32768,65536,131072,262144)
  for row in rows:
   if type(row.get('input_tokens')) is int:buckets[sum(row['input_tokens']>=e for e in edges)].append(row)
@@ -112,13 +113,13 @@ def speed_tables(point):
   good=[r for r in group if r['status']=='success'];done=[r for r in good if r['end_seconds']<=window]
   tt=distribution([r['ttft_seconds']*1000 for r in good]);tp=distribution([(r['e2e_seconds']-r['ttft_seconds'])*1000/(r['output_tokens']-1) for r in good if r['output_tokens']>1]);ee=distribution([r['e2e_seconds'] for r in good]);quant=len(good)>=100
   mean_sla='' if tt['mean'] is None or tp['mean'] is None else '是' if tt['mean']<=10000 and tp['mean']<=50 else '否'
-  columns[0].append([label,52,tt['mean'],tt['p90'] if quant else None,tp['mean'],tp['p90'] if quant else None,ee['mean'],ee['p90'] if quant else None,mean_sla])
-  columns[1].append([label,52,tt['p50'] if quant else None,tt['p99'] if quant else None,tp['p50'] if quant else None,tp['p99'] if quant else None,ee['p50'] if quant else None,ee['p99'] if quant else None])
+  columns[0].append([label,concurrency,tt['mean'],tt['p90'] if quant else None,tp['mean'],tp['p90'] if quant else None,ee['mean'],ee['p90'] if quant else None,mean_sla])
+  columns[1].append([label,concurrency,tt['p50'] if quant else None,tt['p99'] if quant else None,tp['p50'] if quant else None,tp['p99'] if quant else None,ee['p50'] if quant else None,ee['p99'] if quant else None])
   inputs=sum(r['input_tokens'] for r in good);cache=sum(r['cache_read_tokens'] for r in good);out=sum(r['output_tokens'] for r in done);total=out+sum(r['input_tokens'] for r in done)
-  columns[2].append([label,52,len(group),len(good),sum(r['output_tokens']==256 for r in good),len(group)-len(good)-sum(exempt_context_rejection(row,point['native_context_tokens']) for row in group),f'{100*cache/inputs:.2f}%' if inputs else None,out/window,total/window,total/window/gpus])
+  columns[2].append([label,concurrency,len(group),len(good),sum(r['output_tokens']==256 for r in good),len(group)-len(good)-sum(exempt_context_rejection(row,point['native_context_tokens']) for row in group),f'{100*cache/inputs:.2f}%' if inputs else None,out/window,total/window,total/window/gpus])
  return [dict(headers=h,rows=r) for h,r in zip(headers,columns)]
 
-def case_anchor(point):return 'replay-c52-3h；证据编号 '+point['audit_sha256'][:16]+'。'
+def case_anchor(point):return point['case_id']+'；证据编号 '+point['audit_sha256'][:16]+'。'
 def expected_tables(point):
  s=point['statistics'];q=point['schedule'];r=point['resource_observation'];percentage=lambda v:None if v is None else 100*v
  canonical_rows(point)

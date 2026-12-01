@@ -60,7 +60,7 @@ def snapshot(registration_path,audit_directory):
  assert read(terminal)['actual_returncode']==0 and read(control.parent/'execution-process.json')['actual_returncode']==0
  config=read(checked(state['standard_contract']));original=read(audit)
  assert original['kind']=='measured' and original['role']=='evaluator' and original['raw_evidence_valid']
- assert config['workflow']==v['workflow'] and config['mode']=='measured' and config['concurrency']==21 and config['duration_seconds']>=900
+ assert config['workflow']==v['workflow'] and config['mode']=='measured' and config['concurrency']==read(checked(config['files']['business_contract']))['standard']['concurrency'] and config['duration_seconds']>=900
  identity=read(checked(config['files']['identity']));assert original['identity']==identity==state['identity']
  parent_state=read(checked(config['files']['parent_state_snapshot']));selected=parent_state
  for field in config['parent_binding']['runtime_path']:selected=selected[field]
@@ -79,22 +79,24 @@ def snapshot(registration_path,audit_directory):
   assert code==0,'Independent standard report audit failed; do not acknowledge or rerun model requests'
  assert read(process_record)['actual_returncode']==0
  independent=read(receipt);verify_closed(original,independent)
- return dict(status='INDEPENDENTLY_VERIFIED',points=[dict(case_id='standard-i100000-o768-c21',audit=asset(audit),audit_sha256=key,report_independent_audit=asset(receipt),registration=asset(p),identity=identity,statistics=original['independent_statistics'],window_performance=window_statistics(independent),native_accounting=original['native_accounting'],resource_observation=original['resource_observation'],verdict=original['status'],report_columns=v['report_columns'],raw_directory=str(stage/'raw-run'))],model_requests_sent=0)
+ return dict(status='INDEPENDENTLY_VERIFIED',points=[dict(case_id=f"standard-i100000-o768-c{config['concurrency']}",concurrency=config['concurrency'],audit=asset(audit),audit_sha256=key,report_independent_audit=asset(receipt),registration=asset(p),identity=identity,statistics=original['independent_statistics'],window_performance=window_statistics(independent),native_accounting=original['native_accounting'],resource_observation=original['resource_observation'],verdict=original['status'],report_columns=v['report_columns'],raw_directory=str(stage/'raw-run'))],model_requests_sent=0)
 
 
 def case_anchor(point):
- return 'standard-i100000-o768-c21；证据编号 '+point['audit_sha256'][:16]+'。'
+ return point['case_id']+'；证据编号 '+point['audit_sha256'][:16]+'。'
 
 def speed_tables(point):
  headers=read(checked(point['report_columns']))['headers']
  assert [len(h) for h in headers]==[9,8,10]
  stats=point['statistics'];d=stats['statistics'];w=point['window_performance']
  t=d['ttft_seconds'];p=d['tpot_ms'];e=d['e2e_seconds'];scale=lambda n:1000*n if n is not None else None
+ concurrency=int(point['case_id'].rsplit('-c',1)[1])
+ assert point.get('concurrency',concurrency)==concurrency
  sla='是' if t['mean'] is not None and p['mean'] is not None and t['mean']<10 and p['mean']<50 else '否'
- row0=['100000',21,scale(t['mean']),scale(t['p90']),p['mean'],p['p90'],e['mean'],e['p90'],sla]
- row1=['100000',21,scale(t['p50']),scale(t['p99']),p['p50'],p['p99'],e['p50'],e['p99']]
+ row0=['100000',concurrency,scale(t['mean']),scale(t['p90']),p['mean'],p['p90'],e['mean'],e['p90'],sla]
+ row1=['100000',concurrency,scale(t['p50']),scale(t['p99']),p['p50'],p['p99'],e['p50'],e['p99']]
  ratio=stats['cache_hit_ratio_total'];success=stats['counts'].get('success',0)
- row2=['100000',21,stats['sent'],success,w['fixed256_requests'],stats['sent']-success,f'{100*ratio:.2f}%' if ratio is not None else None,w['output_tokens_per_second'],w['total_tokens_per_second'],w['total_tpgs']]
+ row2=['100000',concurrency,stats['sent'],success,w['fixed256_requests'],stats['sent']-success,f'{100*ratio:.2f}%' if ratio is not None else None,w['output_tokens_per_second'],w['total_tokens_per_second'],w['total_tpgs']]
  return [dict(headers=h,rows=[r]) for h,r in zip(headers,[row0,row1,row2])]
 
 def display(value):

@@ -20,11 +20,11 @@
 
 - 三小时回放的execution_completed、coverage_complete和业务验收分别记账；完整数据/父部署/full API原始证明均需冻结。采集器退出0不得直接发稳定性通过，必须有独立whole-run原生/资源与逐小时审计。
 
-- Day0业务验收对象为整个Gateway，可挂接Instance 1…N；Gateway固定19180、Instance固定19181，同端口实例使用不同机器/网络命名空间。每次部署用日期+秒级时间+UUID独立目录隔离日志、状态、配置、mailbox与run/stage，禁止覆盖或清理其他实例。入口21/52是总并发，端到端原件计算整体时延/吞吐；全体实例均需监控及排空，不用单实例峰值乘N。README保留架构图和Gateway/Instance/两者的测试范围表。
+- Day0业务验收对象为整个Gateway，可挂接Instance 1…N；Gateway固定19180、Instance固定19181，同端口实例使用不同机器/网络命名空间。每次部署用日期+秒级时间+UUID独立目录隔离日志、状态、配置、mailbox与run/stage，禁止覆盖或清理其他实例。入口261/351是总并发，端到端原件计算整体时延/吞吐；全体实例均需监控及排空，不用单实例峰值乘N。README保留架构图和Gateway/Instance/两者的测试范围表。
 
 - 新Day0合同冻结finite_samples_per_concurrency=3：有限单轮或固定缓存每case样本数固定3×入口并发（16并发48样本）；资源锁/部署前核对manifest。多轮回放/900秒稳态按原时长，1200稳定性仍1200；Best合同不变。历史有效10倍结果保持原身份，只读审计，不重标、不因新规则全量重测。
 
-- Day0业务指定shape完整输入100000/实际输出768额外测0%/80%/95%缓存速度；Gateway总C21/52各三档，正式样本3×并发。每档全成员/共享池清空，80%/95%预热单独记账，实际命中usage独立核对；不替代900秒稳态、三小时回放或用256输出矩阵冒充。按docs/day0-standard-cache-speed.md执行。
+- Day0业务指定shape完整输入100000/实际输出768额外测0%/80%/95%缓存速度；Gateway总C261/351各三档，正式样本3×并发。每档全成员/共享池清空，80%/95%预热单独记账，实际命中usage独立核对；不替代900秒稳态、三小时回放或用256输出矩阵冒充。按docs/day0-standard-cache-speed.md执行。
 
 - Kimi-K3.1新增部署遵循用户最新架构：客户端直连原生Dynamo Frontend 19180→vLLM worker，不接自研Gateway；优先复用官方示例。单独原生vLLM对照用19181；Dynamo worker的19181仅为系统/metrics端口，不当作推理API。业务验收以原生Frontend及全部worker的整体拓扑为对象；历史Qwen自研Gateway与原始参考实测保留原身份。单机CPU共享池使用独立provider，串行更换TP8实例时保留池；多实例并行不得重叠占用GPU。新增例见examples/single-node-kv。
 
@@ -44,4 +44,8 @@
 
 - 固定输入/缓存/并发结果三表列名、顺序和单位逐字按当前参考合同，末列为“每GPU总吞吐（tok/s）”；实际数值仍按真实窗口及实际GPU数归一化。HTML必须有可点击左侧目录；PDF必须有完整分层书签并设置PageMode=UseOutlines请求打开左侧目录，不能仅提供正文目录页。更新模板及持续报告渲染器后验证实际PDF元数据和跳转。
 
-- 当前Kimi-K3／K3.1 Day0图片策略按docs/day0-kimi-image-admission.md及examples/day0-kimi-image-limits.json冻结：不设格式白名单，以Base64及原生图片解析成功为准；宽、高各15～4096像素，长短边比≤150，完整单图Data URI≤10000000字节、完整UTF-8 JSON≤64000000字节，完整输入加原输出／thinking预算不超限。此用户策略优先于历史五家云示例，不沿用JPEG／PNG、10图、16MiB、1024字符、1QPS或2160短边限制。Frontend总C21／52实测张数，有限case3×并发；失败仅下调张数25%，单图仍失败则终止。检查在vLLM模型服务层落实，不改Dynamo；worker19181仅系统／metrics。新JSON仅为交付策略，不自动安装准入、请求GPU或授予实机验收信用。每case更新第0章和MD／HTML／PDF。
+- 当前Kimi-K3／K3.1 Day0图片策略按docs/day0-kimi-image-admission.md及examples/day0-kimi-image-limits.json冻结：不设格式白名单，以Base64及原生图片解析成功为准；宽、高各15～4096像素，长短边比≤150，完整单图Data URI≤10000000字节、完整UTF-8 JSON≤64000000字节，完整输入加原输出／thinking预算不超限。此用户策略优先于历史五家云示例，不沿用JPEG／PNG、10图、16MiB、1024字符、1QPS或2160短边限制。Frontend总C261／351实测张数，有限case3×并发；失败仅下调张数25%，单图仍失败则终止。检查在vLLM模型服务层落实，不改Dynamo；worker19181仅系统／metrics。新JSON仅为交付策略，不自动安装准入、请求GPU或授予实机验收信用。每case更新第0章和MD／HTML／PDF。
+
+- 后续Day0必须按docs/day0-stage-timing.md用tools/day0_stage_timing.py记录下载、预检、部署、API／Claude、主要业务／图片／性能／稳定性测试、审核与交付的实际起止和证据，按分钟汇总到报告1.4节并同步HTML／PDF。下载完成→第一次真实成功部署单独派生，含中间等待／失败尝试；部署结束须交付入口真实请求成功及全部成员就绪，不能只看进程／health。复用和未知下载耗时留空，不写0；失败／中断新轮次保留，进行中不伪造结束；并行、父子和跨度行不可相加。原始时间带时区，日志和汇总留TASK_ROOT，阶段耗时不替代负载窗口或上线验收。
+
+- 2026-12-01运营负载更新：后续业务标准／稳态入口总并发261，三小时回放总并发351；Day0有限单轮／固定缓存每档3×并发为783／1053。合同、源画像回放并发及所有可路由实例按新口径冻结。历史21／52原件和有效速度保留原身份，不能重标为新负载通过；原900／10800秒、1200样本和Best最终20分钟冷缓存曲线规则继续按各自合同。

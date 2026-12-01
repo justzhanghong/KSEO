@@ -172,10 +172,10 @@ def verify(config):
     parent=None
     if config['mode']=='measured':
         replay=business['replay']
-        if config['concurrency']!=52 or replay['concurrency']!=52 or duration!=10800 or replay['seconds']!=10800:raise KSEOError('真实回放必须52并发、固定10800秒')
+        if config['concurrency']!=replay['concurrency'] or duration!=10800 or replay['seconds']!=10800:raise KSEOError('真实回放须匹配冻结业务并发、固定10800秒')
         if (source.get('source_timezone')!=replay['timezone'] or len(source.get('source_window_workdays',[]))!=15
                 or len(source.get('selected_hours_chronological',[]))!=8 or source.get('source_span_seconds')!=28800
-                or source.get('replay_seconds')!=10800 or source.get('replay_concurrency')!=52
+                or source.get('replay_seconds')!=10800 or source.get('replay_concurrency')!=replay['concurrency']
                 or sum(h['requests'] for h in source['selected_hours_chronological'])!=binding['requests']):raise KSEOError('需要冻结最近15工作日/8峰小时完整源画像')
         if not config.get('observer') or not {'native','frontend','v1'}<=set(config.get('metrics_urls',{})):raise KSEOError('真实回放需要独立资源和原生/双入口metrics快照')
         binding['source_selection_verified']=verify_source_selection(config,source,binding['requests'])

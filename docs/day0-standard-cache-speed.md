@@ -4,10 +4,10 @@
 
 | 完整输入 / 实际输出 | Gateway总并发 | 目标实际缓存命中率 | 每个case正式样本 |
 | --- | --- | --- | --- |
-| 100000 / 768 | 21 | 0%、80%、95%（分别测试） | 每档63 |
-| 100000 / 768 | 52 | 0%、80%、95%（分别测试） | 每档156 |
+| 100000 / 768 | 261 | 0%、80%、95%（分别测试） | 每档783 |
+| 100000 / 768 | 351 | 0%、80%、95%（分别测试） | 每档1053 |
 
-这是六个独立的有限case，优先纳入`launch_conclusion_tests`，在剩余矩阵之前执行。固定样本不能按Instance数增加。至少900秒的C21稳态、C52三小时回放和1200样本仍分别完成；六个有限case的耗时不能改称这些持续测试。
+这是六个独立的有限case，优先纳入`launch_conclusion_tests`，在剩余矩阵之前执行。固定样本不能按Instance数增加。至少900秒的C261稳态、C351三小时回放和1200样本仍分别完成；六个有限case的耗时不能改称这些持续测试。
 
 ## 执行步骤
 
@@ -19,7 +19,7 @@
 6. 逐请求使用实际`cache_read_input_tokens / 完整input_tokens`核对缓存档，并报告token总量加权命中率。80%/95%的block对齐容差在部署前按运行时冻结，示例为1024 token、允许范围最多完整输入的2%；0%始终严格为0。未达到目标时保留实测值，标为未完成该档，不能按目标值命名成通过。需要改容差或配置时新建合同/轮次。
 7. 每完成一个case即更新同一份MD/HTML/PDF报告及证据索引。速度表沿用既定列名、顺序和单位；以case名/附注记录100000/768、缓存目标/实际值、总并发、正式/预热样本数、完整拓扑和配置差异，不自行改速度表列。TTFT、TPOT和有真实token时序的ITL分别报告Mean/P90，附样本量及成功率；不把SSE块间隔当ITL。总体吞吐按同一Gateway窗口计算，按卡分母为全部实际投入GPU去重数。
 
-有限case有63个样本时保留case统计及n；在要求至少100成功样本的业务**分桶**表仍标样本不足，不用重复发样本来补分位。
+有限case有783个样本时保留case统计及n；在要求至少100成功样本的业务**分桶**表仍标样本不足，不用重复发样本来补分位。
 
 ## 独立审计与交付覆盖
 
@@ -29,10 +29,10 @@
 
 ```json
 {
-  "concurrency": 21,
+  "concurrency": 261,
   "target_cache_hit_ratio": 0.8,
-  "requests": {"path": "cache80-c21/requests.jsonl", "sha256": "<sha256>"},
-  "evidence": [{"path": "cache80-c21/native-and-resource-audit.json", "sha256": "<sha256>"}],
+  "requests": {"path": "cache80-c261/requests.jsonl", "sha256": "<sha256>"},
+  "evidence": [{"path": "cache80-c261/native-and-resource-audit.json", "sha256": "<sha256>"}],
   "gateway_topology_verified": true,
   "all_members_cache_reset_verified": true,
   "warmup_excluded": true
@@ -41,4 +41,4 @@
 
 `evidence`须索引真实清空、预热、正式HTTP原件和完整成员监控/原生审计，布尔值只能由独立evaluator核实后填写。逐请求记录含实际完整`input_tokens`、原`output_budget`、实际输出、缓存读、计时、状态、tokenizer核对与父部署identity；全部失败请求也必须保留。仅有目标比例或聚合均值不能通过。
 
-审计在`areas.standard_load.cache_speed`给出覆盖结论和各档`statistics`、`slo_passed`；六档缺失、身份/摘要错误、长度或缓存不符时不能宣称交付证据齐全。有限缓存测速的完成与性能SLO分别记账，不擅自把每个压力档都新增为生产SLO门槛；正式C21至少900秒的均值门槛和完整上线要求仍按业务合同验收。历史有效速度保留实际来源，尚未测试的新档留空，不生成新实测信用。
+审计在`areas.standard_load.cache_speed`给出覆盖结论和各档`statistics`、`slo_passed`；六档缺失、身份/摘要错误、长度或缓存不符时不能宣称交付证据齐全。有限缓存测速的完成与性能SLO分别记账，不擅自把每个压力档都新增为生产SLO门槛；正式C261至少900秒的均值门槛和完整上线要求仍按业务合同验收。历史有效速度保留实际来源，尚未测试的新档留空，不生成新实测信用。

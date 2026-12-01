@@ -1,8 +1,8 @@
-# 标准C21负载的原件审计
+# 标准C261负载的原件审计
 
-标准测试使用完整输入100000、原输出预算768、并发21、持续至少900秒。serving_business_load负责采集，serving_standard_audit在另一进程独立重读HTTP/SSE、实际usage、发送截止时刻、全GPU进程窗口及排空原件。执行完成、此项业务SLO和整体上线结论分别记录。既有有效速度保持原身份，不因新增采集器重跑。
+标准测试使用完整输入100000、原输出预算768、并发261、持续至少900秒。serving_business_load负责采集，serving_standard_audit在另一进程独立重读HTTP/SSE、实际usage、发送截止时刻、全GPU进程窗口及排空原件。执行完成、此项业务SLO和整体上线结论分别记录。既有有效速度保持原身份，不因新增采集器重跑。
 
-Day0业务标准负载测[整个Gateway](gateway-business-acceptance.md)：endpoint指向Gateway的Messages入口，21为所有Instance合计的客户端总并发。按同一窗口的客户端端到端原件计算时延与整体吞吐，不相加单实例峰值。父部署身份和资源合同必须覆盖Gateway及全部可路由实例，跨机器监控/排空由实际平台adapter和独立evaluator落实；本页单allocation采集配置不能自动证明多实例完整覆盖。缺少任一成员窗口证据时，整体监控保持证据不足。
+Day0业务标准负载测[整个Gateway](gateway-business-acceptance.md)：endpoint指向Gateway的Messages入口，261为所有Instance合计的客户端总并发。按同一窗口的客户端端到端原件计算时延与整体吞吐，不相加单实例峰值。父部署身份和资源合同必须覆盖Gateway及全部可路由实例，跨机器监控/排空由实际平台adapter和独立evaluator落实；本页单allocation采集配置不能自动证明多实例完整覆盖。缺少任一成员窗口证据时，整体监控保持证据不足。
 
 ## 合同与执行
 

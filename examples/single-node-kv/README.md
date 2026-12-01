@@ -31,9 +31,11 @@ Kimi的TP8副本占用一组8卡，不会把它自动改成两份TP4。单机8�
 
 **Day0不要求做公开基准复现或另起新部署复现。** InferenceX六点、AgentX trace和recipe参数用于选择上线候选，不是前置测试、完成条件或必须达到的速度。默认部署流程不会调用六点benchmark；只有用户另行明确要求时才独立执行。
 
-先完成报告第0章“上线结论”所需的当前服务测试：原生Frontend整体及全部worker的API、真实Claude Code文本/图文/工具/缓存/流式，业务100000/768在总C21/52下的0%/80%/95%缓存速度、C21稳态、C52三小时、能力和边界；再按通用流程补剩余性能及1200稳定性，保留独立raw重算和逐case报告。
+先完成报告第0章“上线结论”所需的当前服务测试：原生Frontend整体及全部worker的API、真实Claude Code文本/图文/工具/缓存/流式，业务100000/768在总C261/351下的0%/80%/95%缓存速度、C261稳态、C351三小时、能力和边界；再按通用流程补剩余性能及1200稳定性，保留独立raw重算和逐case报告。
 
-Kimi图片能力按[2026-12-01用户确认策略](../../docs/day0-kimi-image-admission.md)及[约束JSON](../day0-kimi-image-limits.json)冻结：不设格式白名单，以Base64及原生图片解析成功为准；宽、高各15～4096像素，宽高比≤150；完整单图Data URI≤10000000字节、完整JSON≤64000000字节，完整上下文加原预算不超限。总C21／52分别验收实际张数，有限case各63／156样本，失败仅将张数下调25%。不得沿用历史JPEG／PNG、10图、16MiB、1QPS或2160短边限制。检查仅在vLLM模型服务层落实，不改Dynamo；当前脚本没有自动安装这些准入检查，部署时落实并验证后才可声明生效。
+部署与各主要测试按[Day0阶段计时](../../docs/day0-stage-timing.md)记录到任务内：包括模型下载、下载完成→全部worker及原生Frontend真实推理成功、API／Claude、业务、图片、速度和稳定性。日志边界用统一工具保存，按分钟汇总到报告1.4节；只执行prepare／start或看到health不结束“部署成功”计时。已存在模型注明复用，未知历史下载时长留空。
+
+Kimi图片能力按[2026-12-01用户确认策略](../../docs/day0-kimi-image-admission.md)及[约束JSON](../day0-kimi-image-limits.json)冻结：不设格式白名单，以Base64及原生图片解析成功为准；宽、高各15～4096像素，宽高比≤150；完整单图Data URI≤10000000字节、完整JSON≤64000000字节，完整上下文加原预算不超限。总C261／351分别验收实际张数，有限case各783／1053样本，失败仅将张数下调25%。不得沿用历史JPEG／PNG、10图、16MiB、1QPS或2160短边限制。检查仅在vLLM模型服务层落实，不改Dynamo；当前脚本没有自动安装这些准入检查，部署时落实并验证后才可声明生效。
 
 配置优先级是**上线总结/业务合同 → 当前模型与官方运行时实际能力 → 公开性能参考**。冲突的参考项丢弃或调整，保存原始来源、冲突原因、实际参数和新摘要后继续验收，不能为了对齐公开数字降低业务要求。例如：
 
@@ -83,7 +85,7 @@ python3 -m dynamo.frontend --http-port 19180 --router-mode kv
 | GPU缓存事件生效 | Frontend与全部worker | 用独立nonce前缀真实请求后，Frontend原生KV事件应用计数增加；结合worker缓存/驱逐记录核对。缺事件或hybrid能力不符即记失败或证据不足，禁止称为已完成缓存感知 |
 | 多worker负载与缓存分发 | Frontend与全部worker | 至少两个独立GPU worker同时注册可用；并发请求及逐worker请求/活动负载原件相互核对；验证空载且缓存不同时的前缀倾向，再核对缓存丰富实例忙时仍综合负载选择，保存实际选中worker证据 |
 | 跨实例共享KV | vLLM与Mooncake | A退出后新B恢复同前缀，真实cached usage、B的Store GET字节和池连续性证据；使用下文`check_reuse.py` |
-| 业务性能与API | Frontend整体及全部worker | 按Day0合同逐项验收，包括总C21/52、100000/768三档缓存、真实Claude Code和稳定性 |
+| 业务性能与API | Frontend整体及全部worker | 按Day0合同逐项验收，包括总C261/351、100000/768三档缓存、真实Claude Code和稳定性 |
 
 负载分发不要求各worker请求数严格相等；若只运行单个TP8 worker，只能完成入口和复用检查，多worker分发仍记未测。并行小模型启动步骤见下文第5步；真实负载分发case为有限单轮时，样本数固定3×入口并发，原始响应、Frontend/全部worker的前后metrics及日志均写入任务目录。不能以容器健康或总请求成功数替代路由策略的实际证据。
 
@@ -109,7 +111,7 @@ python3 -m dynamo.frontend --http-port 19180 --router-mode kv
 | 448043 | 48 | 8 / 8 / 8 | 48 | 0.97 | 4 | FULL_DECODE_ONLY，5到240、步长5 |
 | 448044 | 64 | 8 / 8 / 8 | 64 | 0.97 | 4 | FULL_DECODE_ONLY，5到320、步长5 |
 
-Kimi服务模板先采用 **448044 / C64** 的单实例引擎参数作为待实测候选，容纳业务入口C21/52；C64是参考负载，`max-num-seqs=64`是实例调度上限，两者均不代表本地已经达到业务容量，也不把入口并发平均除以实例数。选择最佳配置仍需业务负载下真实测试。
+Kimi服务模板先采用 **448044 / C64** 的单实例引擎参数作为待实测候选，面向业务入口总C261/351，实例数量与整体调度容量仍须实测核定；C64是参考负载，`max-num-seqs=64`是实例调度上限，两者均不代表本地已经达到业务容量，也不把入口并发平均除以实例数。选择最佳配置仍需业务负载下真实测试。
 
 当前候选暂取TP8＋DCP8（A2A、interleave=1）＋EP8、`deep_gemm_mega_moe`、FP8 MLA KV、MXFP4 indexer（`tokenspeed_mla_min_split_kv=16`）、FP32 KDA/RecoverSSM、`latency_specialized` decode、16384批token、prefill调度间隔8、stream interval 10、GPU占比0.97和完整decode图capture列表。原始性能环境变量通过受限`engine.environment`注入，仅作用于worker；图参数不会被演示脚本的eager覆盖。所有开关及来源身份进入manifest与缓存身份。stream interval 10会合并流式token，实际ITL/TPOT按交付文档口径验收，不能用客户端chunk间隔冒充逐token ITL。
 
@@ -120,7 +122,7 @@ Kimi服务模板先采用 **448044 / C64** 的单实例引擎参数作为待实�
 | DSpark | preview草稿`6a2ef20a05efe88aabbf9ecaa12d020c3b0edf94`，synthetic接受长度3.19（3-token点为2.88，以原始JSON为准） | 官方K3.1草稿固定`e4e6e6261e9f8b6d5f249f9627eb6b109d762d5f`，4 tokens、真实standard rejection；接受率和输出重新测，不能沿用synthetic速度 |
 | API/图文 | language-model-only、原生vLLM frontend | 保留图文模型；Dynamo用官方Frontend/worker parser、KV事件。保留vision会改变显存余量，0.97能否成立需验收，不自动缩短上下文 |
 | 哈希 | PYTHONHASHSEED=42 | 所有worker统一为0，沿用官方Dynamo KV事件示例；缓存命名空间独立冻结 |
-| 负载/状态 | AgentX公开trace，3600秒，历史外部测量 | 业务入口21/52、完整100000/768三档缓存及其余Day0验收；目前仅脚本候选，无本地实测信用 |
+| 负载/状态 | AgentX公开trace，3600秒，历史外部测量 | 业务入口261/351、完整100000/768三档缓存及其余Day0验收；目前仅脚本候选，无本地实测信用 |
 
 官方[单机EP AgentX preset](https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro?hardware=b300&strategy=single_node_tep&preset=b300_agentx_ep)可交叉参考，但原始复现还含`tokenspeed_mla_min_split_kv=16`等差异，仅用于核对参考来源；实际上线以业务合同和所选官方运行时为准。官方recipe自然采样示例使用block rejection；本服务候选明确使用standard，属于记录在案的采样差异。
 
@@ -238,6 +240,6 @@ python3 "$RUN/assets/check_reuse.py" --run-dir "$RUN" \
 
 结果保存在`$RUN/reuse-checks/日期_秒_UUID/`；失败与中断保留原件，不自动重跑覆盖。它验证基础复用及给定答案标记，不代替完整精度。SSE时间按chunk记录，不能冒充逐token ITL；本诊断不宣称已完成100000/768速度矩阵、1200或3小时稳定性。
 
-正式交付以Kimi的**原生Dynamo Frontend整体**为业务验收对象，按既有合同补100000/768的0%/80%/95%、总C21/52、长上下文、API、真实Claude Code五类任务和稳定性，逐case更新正式报告。`/metrics`、`/v1/metrics`、`/v1/messages`、缓存及计时逐项验收；原生接口未验证的项目如实留待验，不能为补接口再加自研Gateway，也不能将worker metrics当成入口协议通过。
+正式交付以Kimi的**原生Dynamo Frontend整体**为业务验收对象，按既有合同补100000/768的0%/80%/95%、总C261/351、长上下文、API、真实Claude Code五类任务和稳定性，逐case更新正式报告。`/metrics`、`/v1/metrics`、`/v1/messages`、缓存及计时逐项验收；原生接口未验证的项目如实留待验，不能为补接口再加自研Gateway，也不能将worker metrics当成入口协议通过。
 
 历史Qwen自研Gateway实测、原始InferenceX六点参考和本单机候选分别保留身份。原始六点测试不是Day0必做项。新模型流程仍通用，本例的Kimi参数不是其他模型的默认值。

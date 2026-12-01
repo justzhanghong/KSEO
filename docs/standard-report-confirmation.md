@@ -1,6 +1,6 @@
 # 标准负载报告确认
 
-每个标准C21 case在独立原件审计后更新同名报告。报告端使用examples/adapters/serving_standard_report.py再次执行冻结的serving_standard_audit，重建原HTTP/SSE、实际调用截止、原生计数及进程／GPU窗口，确认真实Markdown、HTML、PDF及发布数据后才写确认。测试端随后进入下一阶段；负结果同样保留并发布，不会被改成业务通过。
+每个标准C261 case在独立原件审计后更新同名报告。报告端使用examples/adapters/serving_standard_report.py再次执行冻结的serving_standard_audit，重建原HTTP/SSE、实际调用截止、原生计数及进程／GPU窗口，确认真实Markdown、HTML、PDF及发布数据后才写确认。测试端随后进入下一阶段；负结果同样保留并发布，不会被改成业务通过。
 
 ## 注册
 

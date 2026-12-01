@@ -54,7 +54,7 @@ def validate_contract(value):
                 or cache.get('cache_hit_ratios') != [0, .8, .95]
                 or cache.get('concurrencies') != [standard['concurrency'], value['replay']['concurrency']]
                 or cache.get('requests_per_concurrency') != 3):
-            raise KSEOError('业务shape缓存测速必须覆盖0%/80%/95%、21/52对应入口并发及3倍样本')
+            raise KSEOError('业务shape缓存测速必须覆盖0%/80%/95%、冻结标准／回放对应入口并发及3倍样本')
         tolerance = cache.get('cache_hit_tolerance_tokens')
         if type(tolerance) is not int or not 0 <= tolerance <= standard['input_tokens'] * .02:
             raise KSEOError('缓存命中容差须按运行时粒度冻结，最大为完整输入的2%')
