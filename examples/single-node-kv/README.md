@@ -98,6 +98,8 @@ python3 -m dynamo.frontend --http-port 19180 --router-mode kv
 - Kimi的Dynamo模板使用官方worker的`--dyn-tool-call-parser kimi_k3`、`--dyn-reasoning-parser kimi_k3`以及多模态/Frontend decoding选项；原生vLLM对照保留其自身API解析参数。解析选择由官方worker发布给原生Frontend；CPU检查不代表真实工具、图文或思考输出已经通过。
 - 原生vLLM参数基于[官方B300 KV Store recipe](https://recipes.vllm.ai/moonshotai/Kimi-K3.1-Pro?hardware=b300&kv_offload=kv_store_distributed_mooncake)。本例将其`embedded`改成官方支持的`standalone-store`，由独立SDK provider承担CPU内存，避免实例退出时其贡献内存随之丢失。provider使用[官方SDK setup/put/get接口](https://github.com/kvcache-ai/Mooncake/blob/main/docs/source/getting_started/quick-start.md)，进程持续存活；Master仅管理元数据。
 
+Kimi-K3.1-Pro 的上线配置沿用原生默认思考档位 `max`。Workflow 生成的默认档请求省略 `reasoning_effort`、`thinking_effort` 等档位覆盖字段，保留原输出与思考预算。验收时用实际交付入口的请求与运行时参数解析或模板证据核对生效档位，并在报告中记录镜像版本和证据。[Kimi 官方档位说明](https://platform.kimi.ai/docs/guide/use-reasoning-effort)
+
 ## 单实例参数的重要参考：InferenceX B300 vLLM
 
 仅将用户指定[模型页](https://inferencex.semianalysis.com/infx/inference/kimi-k31-pro)中 **B300 (vLLM)** 的复现配置作为参数参考，不要求重跑公开测试；与`examples/kimi-k31-b300`中已有的 **B300 (Dynamo vLLM)** 多机PD六点分别保存。单实例原始配置、结构化JSON及SHA256见[独立目录](reference/inferencex-b300-vllm/README.md)，来源于2026-11-12、InferenceX commit `75b1a3c7b745ddf77f79d00fc3a4c939bbcf8774`。
