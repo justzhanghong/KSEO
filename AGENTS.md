@@ -18,7 +18,7 @@
 
 - Best优化期API也按完整输入≤100000执行；Messages使用实际服务count_tokens，完整ID含独立前缀。优化scope明确延后原生输入边界；Day0和最终稳定配置必须full scope，不能缩小原生上下文或裁剪预算。
 
-- Day0三小时回放按固定窗口内实际发出量出成绩，到期排空、保存未发送清单并核对证据后继续其他测试。三小时回放的execution_completed、coverage_complete和业务验收分别记账；完整数据/父部署/full API原始证明均需冻结。采集器退出0不得直接发稳定性通过，必须有独立whole-run原生/资源与逐小时审计。
+- Day0回放合同使用 all_requests_or_deadline_v1：当前46,848条全量有终态可提前结束，或按冻结并发回放至10800秒后停止派发并排空。服务正常且审计通过时，两种情况都可判稳定性通过。报告结束条件、实际用时、覆盖及未发送清单。三小时回放的execution_completed、coverage_complete和业务验收分别记账；完整数据/父部署/full API原始证明均需冻结。采集器退出0不得直接发稳定性通过，必须有独立whole-run原生/资源与逐小时审计。
 
 - Day0业务验收对象为整个Gateway，可挂接Instance 1…N；Gateway固定19180、Instance固定19181，同端口实例使用不同机器/网络命名空间。每次部署用日期+秒级时间+UUID独立目录隔离日志、状态、配置、mailbox与run/stage，禁止覆盖或清理其他实例。入口261/351是总并发，端到端原件计算整体时延/吞吐；全体实例均需监控及排空，不用单实例峰值乘N。README保留架构图和Gateway/Instance/两者的测试范围表。
 

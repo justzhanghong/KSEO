@@ -108,7 +108,9 @@ def speed_tables(point):
  groups=[('全部长度',rows),*zip(('<8K','8–32K','32–64K','64–128K','128–256K','≥256K'),buckets)]
  unknown=[r for r in rows if type(r.get('input_tokens')) is not int]
  if unknown:groups.append(('未知长度',unknown))
- columns=[[],[],[]];window=point['schedule']['load_window_seconds'];gpus=len(set(point['identity']['gpu_uuids']));assert window==10800 and gpus>0
+ columns=[[],[],[]];window=point['schedule']['load_window_seconds'];gpus=len(set(point['identity']['gpu_uuids']))
+ early=point['schedule'].get('completion_reason')=='all_requests_completed'
+ assert gpus>0 and (0<window<10800 if early else math.isclose(window,10800,rel_tol=0,abs_tol=1e-6))
  for label,group in groups:
   good=[r for r in group if r['status']=='success'];done=[r for r in good if r['end_seconds']<=window]
   tt=distribution([r['ttft_seconds']*1000 for r in good]);tp=distribution([(r['e2e_seconds']-r['ttft_seconds'])*1000/(r['output_tokens']-1) for r in good if r['output_tokens']>1]);ee=distribution([r['e2e_seconds'] for r in good]);quant=len(good)>=100
@@ -124,6 +126,10 @@ def expected_tables(point):
  s=point['statistics'];q=point['schedule'];r=point['resource_observation'];percentage=lambda v:None if v is None else 100*v
  canonical_rows(point)
  summary=[['已证实超限拒绝（不计失败）',s['expected_context_rejections']],['回放结论',point['verdict']],['冻结源截点（UTC）',point['source_cutoff_utc']],['计划／实际发送／未发送','／'.join(str(q[k]) for k in ('planned','attempted','unsent'))],['成功请求',s['counts'].get('success',0) if s else 0],['全部发送成功率（%）',percentage(s['success_rate_all']) if s else None],['可验收分母成功率（%）',percentage(s['success_rate']) if s else None],['最差小时成功率（%）',percentage(s['worst_hour_success_rate']) if s else None],['负载窗口（s）',q['load_window_seconds']],['含在途排空时长（s）',q['drained_seconds']],['实际峰值并发',q['peak_inflight']],['发送覆盖完整源计划','是' if q['coverage_complete'] else '否'],['原生计数一致','是' if point['native_accounting']['complete'] else '否'],['资源原件完整','是' if r['complete'] else '否'],*[['OOM' if k=='oom' else '进程重启' if k=='process_restarts' else '卡死' if k=='hangs' else '请求资源泄漏',r.get(k)] for k in ('oom','process_restarts','hangs','leaks')]]
+ if 'completion_reason' in q:
+  reason={'all_requests_completed':'全部样本已完成','deadline_reached':'已运行至三小时截止'}[q['completion_reason']]
+  summary.insert(2,['回放结束条件',reason])
+  summary.insert(5,['请求覆盖率（%）',100*q['attempted']/q['planned']])
  hourly=[[h['hour'],h['total'],h['denominator'],h['success'],percentage(h['success_rate'])] for h in s['hourly_requests']] if s else []
  return [dict(headers=['回放项目','实测结果'],rows=summary),dict(headers=['小时','全部请求','可验收分母','成功','成功率（%）'],rows=hourly),*speed_tables(point)]
 

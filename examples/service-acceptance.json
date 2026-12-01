@@ -11,6 +11,7 @@
   "replay": {
     "concurrency": 351,
     "seconds": 10800,
+    "completion_policy": "all_requests_or_deadline_v1",
     "source_workdays": 15,
     "source_peak_hours": 8,
     "timezone": "Asia/Shanghai",

@@ -37,7 +37,7 @@ class SessionPlan:
             n=self.queues[session][0];heapq.heappush(self.ready,(self.rows[n]['scheduled_seconds'],n,session))
 
 
-def run(plan,*,concurrency,duration_seconds,load_payload,post,emit_event,emit_result):
+def run(plan,*,concurrency,duration_seconds,load_payload,post,emit_event,emit_result,allow_early_completion=False):
     """调用方先验证完整数据/父部署/资源合同；本组件本身不发通过收据。
 
     post只调用一轮。emit_event写意图、尝试、终态；超时窗口后的未发送计划
@@ -61,6 +61,7 @@ def run(plan,*,concurrency,duration_seconds,load_payload,post,emit_event,emit_re
                 while row is None and not stop.is_set():
                     now=time.perf_counter()
                     if now>=deadline:return
+                    if allow_early_completion and len(schedule.finished)==len(plan):return
                     row=schedule.take(now-origin)
                     if row is None:
                         due=origin+schedule.ready[0][0] if schedule.ready else deadline
@@ -107,17 +108,24 @@ def run(plan,*,concurrency,duration_seconds,load_payload,post,emit_event,emit_re
     with ThreadPoolExecutor(max_workers=concurrency) as executor:
         futures=[executor.submit(worker) for _ in range(concurrency)]
         origin=time.perf_counter();deadline=origin+duration_seconds;wall=time.time();start.set()
-        # All arrivals may have drained just before deadline; keep the declared
-        # observation window without inventing extra requests or repeating IDs.
         with condition:
-            while not stop.is_set() and time.perf_counter()<deadline:condition.wait(timeout=max(.0001,deadline-time.perf_counter()))
+            while not stop.is_set() and time.perf_counter()<deadline:
+                if allow_early_completion and len(schedule.finished)==len(plan):
+                    break
+                condition.wait(timeout=max(.0001,deadline-time.perf_counter()))
             window_end=time.perf_counter();condition.notify_all()
         for future in futures:
             try:future.result()
             except BaseException as error:fail(error)
     drained=time.perf_counter()
+    reason = None
+    if not errors:
+        if window_end >= deadline:
+            reason = 'deadline_reached'
+        elif allow_early_completion and len(schedule.finished) == len(plan):
+            reason = 'all_requests_completed'
     unsent=[dict(ordinal=n,source_request_id=row['request_id'],source_session=row['session'],scheduled_seconds=row['scheduled_seconds'],reason='local_failure' if errors else 'window_ended',dispatch_intent_exists=n in intents) for n,row in schedule.rows.items() if n not in schedule.attempted]
     return dict(schema='replay_schedule_execution_v1',run_id=run_id,origin_monotonic=origin,started_wall=wall,deadline_monotonic=deadline,observed_window_end_monotonic=window_end,drained_monotonic=drained,
         duration_seconds=duration_seconds,configured_max_concurrency=concurrency,planned=len(plan),attempted=len(attempts),terminal=len(terminal),unsent=unsent,errors=errors,
-        load_window_completed=not errors and window_end>=deadline,coverage_complete=len(attempts)==len(plan),
+        load_window_completed=reason=='deadline_reached',completion_reason=reason,coverage_complete=len(attempts)==len(plan),
         complete_evidence=not errors and len(terminal)==len(attempts),retries=0,independent_business_audit='required_not_provided_by_scheduler')

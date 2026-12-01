@@ -18,6 +18,7 @@ PROTOCOL = ('messages_nonstream', 'messages_sse', 'tool_roundtrip', 'thinking', 
             'claude_tool', 'claude_cache', 'claude_stream')
 STATUSES = ('success', 'timeout', 'http_429', 'http_5xx', 'context_rejected', 'cancelled', 'other_error')
 BUCKETS = (8192, 32768, 65536, 131072, 262144)
+REPLAY_EITHER_COMPLETION = 'all_requests_or_deadline_v1'
 
 def positive(value, name):
     if type(value) is not int or value < 1:
@@ -34,6 +35,8 @@ def validate_contract(value):
         raise KSEOError('标准输入加输出超出声明上下文')
     for key in ('concurrency', 'seconds', 'source_workdays', 'source_peak_hours'):
         positive(value['replay'].get(key), key)
+    if value['replay'].get('completion_policy') not in (None, REPLAY_EITHER_COMPLETION):
+        raise KSEOError('未知回放结束策略')
     if value.get('required_areas') != list(AREAS):
         raise KSEOError('不得省略交付要求覆盖清单')
     if value.get('protocol_cases') != list(PROTOCOL):
@@ -219,6 +222,20 @@ def audit_standard_cache(contract, record, root, identity):
                 cases=results, finite_speed_tests_only=True, replaces_900s_standard=False)
 
 
+def replay_completion_verified(schedule, sent, duration):
+    """Check the independent audit's counts and observed interval."""
+    planned, attempted, unsent = (schedule.get(key) for key in ('planned', 'attempted', 'unsent'))
+    window = schedule.get('load_window_seconds')
+    if (any(type(n) is not int for n in (planned, attempted, unsent))
+            or not 0 < attempted == sent <= planned or attempted + unsent != planned
+            or type(window) not in (float, int) or not math.isfinite(window) or window <= 0):
+        return False
+    reason = schedule.get('completion_reason')
+    if reason == 'all_requests_completed':
+        return attempted == planned and unsent == 0 and window < duration
+    return reason == 'deadline_reached' and math.isclose(window, duration, rel_tol=0, abs_tol=1e-6)
+
+
 def audit_bundle(contract, bundle, root, *, expected_identity=None):
     validate_contract(contract)
     if bundle.get('schema')!='service_acceptance_evidence_v1' or bundle.get('contract_sha256')!=digest(contract):
@@ -249,7 +266,20 @@ def audit_bundle(contract, bundle, root, *, expected_identity=None):
             result['independent_statistics']=summary
             target=contract['standard'] if area=='standard_load' else contract['replay']
             duration=target['steady_seconds'] if area=='standard_load' else target['seconds']
-            if receipt.get('load_window_seconds',0)<duration or summary['peak_inflight']!=target['concurrency']:
+            either = area == 'replay' and target.get('completion_policy') == REPLAY_EITHER_COMPLETION
+            if either:
+                schedule = receipt.get('schedule', {})
+                result['schedule'] = schedule
+                if (not replay_completion_verified(schedule, summary['sent'], duration)
+                        or receipt.get('data_binding', {}).get('requests') != schedule.get('planned')
+                        or receipt.get('load_window_seconds') != schedule.get('load_window_seconds')
+                        or schedule.get('peak_inflight') != summary['peak_inflight']
+                        or receipt.get('native_accounting', {}).get('complete') is not True):
+                    if result['verdict'] == '通过':
+                        result['verdict'] = '证据不足'
+                if summary['peak_inflight'] > target['concurrency']:
+                    result['verdict'] = '不通过'
+            elif receipt.get('load_window_seconds',0)<duration or summary['peak_inflight']!=target['concurrency']:
                 result['verdict']='不通过'
             if result['verdict']!='不通过' and (receipt.get('concurrency_target_verified') is not True or receipt.get('monitoring_covered') is not True):
                 result['verdict']='证据不足'
@@ -258,7 +288,7 @@ def audit_bundle(contract, bundle, root, *, expected_identity=None):
                 result['verdict']='不通过'
             if area=='replay':
                 if (not summary['hourly_success_threshold_passed']
-                        or {h['hour'] for h in summary['hourly_requests']}!=set(range(math.ceil(duration/3600)))):result['verdict']='不通过'
+                        or (not either and {h['hour'] for h in summary['hourly_requests']}!=set(range(math.ceil(duration/3600))))):result['verdict']='不通过'
                 if any(receipt.get(k)!=0 for k in ['oom','process_restarts','hangs','leaks']):result['verdict']='不通过'
                 if result['verdict']!='不通过' and (receipt.get('source_manifest_verified') is not True or receipt.get('all_trace_requests_accounted') is not True):
                     result['verdict']='证据不足'

@@ -1,5 +1,6 @@
 """独立整轮审计对抗回归；仅localhost手写协议，无模型/GPU信用。"""
 import copy,hashlib,importlib.util,json,sys,tempfile,unittest
+from unittest.mock import patch
 from pathlib import Path
 import test_replay_load as fixtures
 from kseo import serving_replay_load as load
@@ -20,13 +21,40 @@ class WholeRunAuditTests(unittest.TestCase):
         report=audit.audit(path,out,root/'independent')
         self.assertTrue(report['raw_evidence_valid']);self.assertEqual(report['schedule']['attempted'],4)
         self.assertTrue(report['schedule']['coverage_complete']);self.assertEqual(report['independent_statistics']['counts'],dict(success=3,context_rejected=1))
+        self.assertEqual(report['schedule']['completion_reason'],'all_requests_completed')
+        self.assertLess(report['schedule']['load_window_seconds'],config['duration_seconds'])
         self.assertEqual(report['independent_statistics']['success_rate'],1)
         self.assertEqual(report['status'],'证据不足');self.assertIsNone(report['resource_observation']['process_restarts'])
         self.assertFalse(report['passed']);self.assertEqual(report['production_verdict'],'证据不足')
 
+    def test_full_coverage_is_required_only_for_completion_before_deadline(self):
+        plan=[dict(ordinal=i,request_id=str(i),session=str(i),scheduled_seconds=i) for i in range(2)]
+        events=[dict(plan[0],kind=kind,monotonic=t,origin_monotonic=10,deadline_monotonic=20,
+            source_request_id='0',source_session='0',transport_request_id='t0',wire_payload_sha256='a'*64)
+            for kind,t in [('dispatch_intent',10),('http_attempt',10),('http_terminal',12)]]
+        terminals=[dict(ordinal=0,source_request_id='0',source_session='0',transport_request_id='t0',raw_file='raw',raw_sha256='a'*64)]
+        unsent=[dict(ordinal=1,source_request_id='1',source_session='1',scheduled_seconds=1,dispatch_intent_exists=False)]
+        clock=dict(origin_monotonic=10,deadline_monotonic=20,observed_window_end_monotonic=12,drained_monotonic=20)
+        config=dict(duration_seconds=10,concurrency=2)
+        raw=lambda _:dict(start_monotonic=10,end_monotonic=12)
+        with self.assertRaisesRegex(KSEOError,'提前结束'):
+            audit.ledger(plan,events,terminals,unsent,clock,config,raw,allow_early_completion=True)
+        clock['observed_window_end_monotonic']=20
+        _,_,schedule=audit.ledger(plan,events,terminals,unsent,clock,config,raw,allow_early_completion=True)
+        self.assertEqual(schedule['completion_reason'],'deadline_reached')
+        self.assertFalse(schedule['coverage_complete'])
+
     def test_source_plan_cannot_lose_one_request(self):
         path,_,out,root=self.fixture();p=out/'plan.jsonl';p.write_text(p.read_text().splitlines()[0]+'\n')
         with self.assertRaisesRegex(KSEOError,'完整冻结索引'):audit.audit(path,out,root/'independent')
+
+    def test_service_health_and_early_terminal_evidence_can_pass(self):
+        path,_,out,root=self.fixture()
+        resources=dict(complete=True,oom=0,process_restarts=0,hangs=0,leaks=0)
+        with patch.object(audit,'native_accounting',return_value={'complete':True,'issues':[]}), patch.object(audit,'resource_observation',return_value=resources):
+            report=audit.audit(path,out,root/'independent')
+        self.assertTrue(report['passed'])
+        self.assertEqual(report['schedule']['completion_reason'],'all_requests_completed')
 
     def test_changed_http_raw_is_not_accepted_by_terminal_flag(self):
         path,_,out,root=self.fixture();p=next((out/'raw').glob('*.json'));p.write_text('{}')

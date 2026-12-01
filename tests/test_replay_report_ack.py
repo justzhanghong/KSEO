@@ -50,6 +50,21 @@ class ReplayReportTests(unittest.TestCase):
    self.assertEqual(table[2:6],[104,103,102,0])
    self.assertEqual(dict(report.expected_tables(point)[0]['rows'])['已证实超限拒绝（不计失败）'],1)
 
+ def test_early_completion_report_uses_the_actual_window(self):
+  with tempfile.TemporaryDirectory() as t:
+   point=fixture(Path(t))
+   point['schedule'].update(completion_reason='all_requests_completed',planned=104,
+       unsent=0,coverage_complete=True,load_window_seconds=1500,drained_seconds=1500)
+   # Bring the synthetic late request inside the shortened load window.
+   path=Path(point['canonical_requests']['path']);rows=[json.loads(x) for x in path.read_text().splitlines()]
+   rows[-2].update(start_seconds=500,end_seconds=1400)
+   path.write_text(''.join(json.dumps(x)+'\n' for x in rows));point['canonical_requests']=report.asset(path)
+   tables=report.expected_tables(point)
+   summary=dict(tables[0]['rows'])
+   self.assertEqual(summary['回放结束条件'],'全部样本已完成')
+   self.assertEqual(summary['请求覆盖率（%）'],100)
+   self.assertAlmostEqual(tables[-1]['rows'][0][8],(102*(9000+256)+100000+768)/1500)
+
  def test_capacity429_remains_failure_alongside_exempt_context_refusal(self):
   with tempfile.TemporaryDirectory() as t:
    point=fixture(Path(t));path=Path(point['canonical_requests']['path']);rows=[json.loads(x) for x in path.read_text().splitlines()]

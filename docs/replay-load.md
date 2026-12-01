@@ -35,13 +35,15 @@ files还绑定实际executor_source、scheduler_source、collector_source、requ
 
 ## 调度和证据
 
+新 Day0 业务合同在 `replay.completion_policy` 冻结 `all_requests_or_deadline_v1`，入口按约定总并发上限 351 和源计划调度。当前快照的全部 46,848 条请求有终态时即可结束，实际负载时长可以少于 10,800 秒。到 10,800 秒仍有未发送请求时停止派发，排空在途并记录覆盖率。服务正常且独立审计通过时，这两种结束条件均可通过稳定性测试。旧合同按其冻结的规则审计。
+
 351个客户端按冻结源偏移到达，每session串行；忙session不会阻塞其它已就绪session。SQLite只按需解压当前请求，内存不持有全部大payload或全部SSE。每个源ID只尝试一轮，实际transport ID加唯一run前缀，保留source ID/session映射；按原指定网关分发，不声称实现了未经证明的sticky路由。
 
-到10800秒停止发新请求，在途请求自然排空。Day0按窗口内实际发出的请求出成绩，保留排空期间结束的结果并注明完成时刻。记录计划数、实际发出数、完成与成功数、未发送清单、覆盖率及逐小时结果，满足 `planned = attempted + unsent`。到期仍未发送的请求保留在未发送清单中。只要阶段完成且证据齐全，即可汇报本轮结果并继续其他测试，窗口和上线判定各按冻结合同执行。
+Day0按实际负载窗口内发出的请求出成绩，保留排空期间结束的结果并注明完成时刻。记录计划数、实际发出数、完成与成功数、未发送清单、覆盖率及逐小时结果，满足 `planned = attempted + unsent`。到期仍未发送的请求保留在未发送清单中。只要阶段完成且证据齐全，即可汇报本轮结果并继续其他测试，窗口和上线判定各按冻结合同执行。
 
 输出plan.jsonl、events.jsonl、terminal.jsonl、raw、raw_not_sent、unsent.jsonl、schedule.json、进度及result.json。保留完整SSE、真实backend usage、HTTP错误体base64/SHA，不把事件数当token，不把未知cache补0，不缩短原输出或thinking预算。原生/前端/双入口metrics前后快照以及独立observer同步采集；不可修改任务分发网关或官方Attention/MoE。
 
-execution_completed仅说明固定窗口和原始材料采集是否完成；coverage_complete另说明全计划是否尝试。退出码0不表示请求成功率或稳定性通过，result保持production_verdict=证据不足，等待独立whole-run审计。单请求审计器从原SSE重算完整E2E、首个生成事件和TPOT=(E2E-TTFT)/(actual_output-1)，output<2不补零；上下文豁免按真实typed错误与完整原预算判定。最终业务收据还须落实[逐小时门禁](business-acceptance.md#回放逐小时成功率和上下文拒绝)、原生计数与资源证据。
+`execution_completed` 表示达到约定的结束条件且采集完成。`coverage_complete` 表示全计划是否发送。`completion_reason` 记录全量完成或到三小时截止，提前结束须从原始终态证明所有计划请求已完成。退出码0不表示请求成功率或稳定性通过，result保持production_verdict=证据不足，等待独立whole-run审计。单请求审计器从原SSE重算完整E2E、首个生成事件和TPOT=(E2E-TTFT)/(actual_output-1)，output<2不补零；上下文豁免按真实typed错误与完整原预算判定。最终业务收据还须落实[逐小时门禁](business-acceptance.md#回放逐小时成功率和上下文拒绝)、原生计数与资源证据。
 
 mode=synthetic仅用于本地HTTP手写fixture，不提供模型/GPU测试信用。当前已做短窗口CPU回归，未声称完成真实351并发/10800秒、全量数据正式回放或最终BSEO曲线。
 

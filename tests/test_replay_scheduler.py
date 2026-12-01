@@ -28,14 +28,24 @@ class SchedulerTests(unittest.TestCase):
         rows=plan([('a',0),('b',0)]);rows[1]['request_id']='r0'
         with self.assertRaises(ValueError):scheduler.SessionPlan(rows,1)
 
-    def execute(self,rows,*,duration=.15,concurrency=2,post=None,emit_event=None,load=None):
+    def execute(self,rows,*,duration=.15,concurrency=2,post=None,emit_event=None,load=None,allow_early_completion=False):
         self.events=[];self.results=[]
-        return scheduler.run(rows,concurrency=concurrency,duration_seconds=duration,load_payload=load or (lambda r:r.copy()),post=post or (lambda payload,transport,deadline:dict(ok=True)),emit_event=emit_event or self.events.append,emit_result=self.results.append)
+        return scheduler.run(rows,concurrency=concurrency,duration_seconds=duration,load_payload=load or (lambda r:r.copy()),post=post or (lambda payload,transport,deadline:dict(ok=True)),emit_event=emit_event or self.events.append,emit_result=self.results.append,allow_early_completion=allow_early_completion)
+
+    def test_day0_returns_when_all_planned_requests_have_a_terminal(self):
+        rows=plan([('a',0),('a',.002),('b',.003)])
+        result=self.execute(rows,duration=3,allow_early_completion=True)
+        self.assertEqual(result['completion_reason'],'all_requests_completed')
+        self.assertTrue(result['coverage_complete'])
+        self.assertFalse(result['load_window_completed'])
+        self.assertLess(result['observed_window_end_monotonic'],result['deadline_monotonic'])
+        self.assertEqual(len(self.results),3)
 
     def test_deadline_stops_new_attempts_and_naturally_drains(self):
         rows=plan([('a',0),('b',.01),('a',.02),('c',.03)])
         def post(payload,transport,deadline):time.sleep(.08);return dict(transport=transport)
-        result=self.execute(rows,duration=.035,post=post)
+        result=self.execute(rows,duration=.035,post=post,allow_early_completion=True)
+        self.assertEqual(result['completion_reason'],'deadline_reached')
         self.assertTrue(result['load_window_completed']);self.assertFalse(result['coverage_complete'])
         self.assertEqual(result['attempted'],2);self.assertEqual(result['planned'],result['attempted']+len(result['unsent']))
         self.assertGreaterEqual(result['drained_monotonic'],result['deadline_monotonic'])
@@ -84,7 +94,8 @@ class SchedulerTests(unittest.TestCase):
         def post(payload,transport,deadline):
             req=urllib.request.Request(f'http://127.0.0.1:{server.server_port}',data=json.dumps(payload).encode(),headers={'X-Request-Id':transport,'Content-Type':'application/json'})
             with urllib.request.urlopen(req,timeout=2) as response:return json.load(response)
-        rows=plan([('a',0),('a',.005),('b',.005)]);result=self.execute(rows,duration=.1,post=post)
+        rows=plan([('a',0),('a',.005),('b',.005)])
+        result=self.execute(rows,duration=3,post=post,allow_early_completion=True)
         self.assertTrue(result['coverage_complete']);self.assertEqual(len(requests),3)
         self.assertEqual({p['request_id'] for p,_,_ in requests},{r['request_id'] for r in rows})
         self.assertEqual(len({transport for _,transport,_ in requests}),3)

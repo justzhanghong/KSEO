@@ -66,7 +66,8 @@ class ReplayLoadTests(unittest.TestCase):
             raw_path=out/terminal['raw_file'];self.assertEqual(file_digest(raw_path),terminal['raw_sha256']);raw=json.loads(raw_path.read_text())
             statuses.append(audit.audit_request(rows[terminal['ordinal']],raw,attempts[terminal['ordinal']],origin=clock['origin_monotonic'],deadline=clock['deadline_monotonic'],context=262144,cache_profile='vllm_automatic_prefix_cache_v1')['status'])
         self.assertEqual(statuses,['success','success','context_rejected','success'])
-        self.assertGreaterEqual(clock['observed_window_end_monotonic']-clock['origin_monotonic'],1.8)
+        self.assertEqual(clock['completion_reason'],'all_requests_completed')
+        self.assertLess(clock['observed_window_end_monotonic'],clock['deadline_monotonic'])
         with self.assertRaises(FileExistsError):load.run(path,out)
 
     def test_frozen_file_drift_prevents_all_http(self):

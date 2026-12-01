@@ -18,6 +18,7 @@ import zlib
 
 from . import serving_messages,serving_messages_measure,serving_replay_scheduler,serving_replay_request_audit,serving_replay_data_audit,serving_replay_drain
 from .serving_business import validate_contract as validate_business
+from .serving_business import REPLAY_EITHER_COMPLETION
 from .serving_business_load import MailboxObserver,capture_metrics,process_live
 from .util import KSEOError,digest,file_digest,read_json,write_json
 
@@ -252,7 +253,8 @@ def run(config_path,out):
                 result['initial_resource_verification']=audit_initial(config,out/'observation')
         for name,url in config.get('metrics_urls',{}).items():before[name]=capture_metrics(url,out/(name+'_before.prom'))
         result.update(status='RUNNING',started_wall=time.time(),http_request_phase_started=True);write_json(out/'result.json',result)
-        schedule=serving_replay_scheduler.run(plan,concurrency=config['concurrency'],duration_seconds=config['duration_seconds'],load_payload=load,post=post,emit_event=event,emit_result=terminal)
+        schedule=serving_replay_scheduler.run(plan,concurrency=config['concurrency'],duration_seconds=config['duration_seconds'],load_payload=load,post=post,emit_event=event,emit_result=terminal,
+            allow_early_completion=business['replay'].get('completion_policy')==REPLAY_EITHER_COMPLETION)
         write_json(out/'schedule.json',schedule)
         with (out/'unsent.jsonl').open('x') as stream:
             for row in schedule['unsent']:stream.write(json.dumps(row,sort_keys=True,separators=(',',':'))+'\n')
@@ -275,7 +277,10 @@ def run(config_path,out):
         except BaseException as exc:
             result['frozen_files_after_error']=str(exc)
             if error is None:error=exc
-        result['execution_completed']=bool(error is None and result.get('schedule',{}).get('load_window_completed') and result['schedule']['complete_evidence'] and (config['mode']=='synthetic' or result['parent_process_verified_after'] is True))
+        recorded_schedule = result.get('schedule', {})
+        ended = recorded_schedule.get('completion_reason') in ('all_requests_completed', 'deadline_reached')
+        parent_live = config['mode'] == 'synthetic' or result['parent_process_verified_after'] is True
+        result['execution_completed'] = bool(error is None and ended and recorded_schedule['complete_evidence'] and parent_live)
         result['status']='COMPLETED' if result['execution_completed'] else 'INCOMPLETE'
         result.update(production_verdict='证据不足',independent_whole_run_audit='required; executor does not issue acceptance',retries=0)
         write_json(out/'result.json',result)

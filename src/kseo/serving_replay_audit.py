@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import serving_replay_load as load
 from .serving_replay_request_audit import audit_request
-from .serving_business import requests_summary,distribution
+from .serving_business import REPLAY_EITHER_COMPLETION, requests_summary, distribution
 from .util import KSEOError,digest,file_digest,read_json,write_json
 
 def finite(value):return type(value) in (int,float) and math.isfinite(value)
@@ -23,12 +23,15 @@ def local(root,name):
     if not path.is_relative_to(root.resolve()) or not path.is_file():raise KSEOError('回放原件路径越界或丢失')
     return path
 
-def ledger(plan,events,terminals,unsent,clock,config,raw_loader):
+def ledger(plan,events,terminals,unsent,clock,config,raw_loader,*,allow_early_completion=False):
     """重新构建计划覆盖与时序；返回真实HTTP终态，忽略schedule计数/PASS。"""
     origin=clock['origin_monotonic'];deadline=clock['deadline_monotonic'];window_end=clock['observed_window_end_monotonic'];drained=clock['drained_monotonic']
     if (not all(finite(x) for x in (origin,deadline,window_end,drained)) or
             not math.isclose(deadline-origin,config['duration_seconds'],abs_tol=1e-6,rel_tol=0)
-            or not origin<=deadline<=window_end<=drained):raise KSEOError('固定负载窗口/排空时序不符')
+            or not origin<window_end<=drained
+            or (window_end<deadline and not allow_early_completion)):raise KSEOError('负载窗口/排空时序不符')
+    early = window_end < deadline
+    load_end = min(window_end, deadline)
     states=defaultdict(list);previous=origin;transports=set()
     sequences={('dispatch_intent','http_attempt','http_terminal'),
         ('dispatch_intent','intent_aborted_before_attempt'),
@@ -54,6 +57,8 @@ def ledger(plan,events,terminals,unsent,clock,config,raw_loader):
     if len(by_terminal)!=len(terminals) or len(by_unsent)!=len(unsent):raise KSEOError('HTTP终态或未发送ID重复')
     sent={n for n,items in states.items() if items[-1]['kind']=='http_terminal'}
     if set(by_terminal)!=sent or sent&set(by_unsent) or sent|set(by_unsent)!=set(range(len(plan))):raise KSEOError('完整计划不等于HTTP终态加未发送')
+    if early and (len(sent)!=len(plan) or any(states[n][-1]['monotonic']>load_end for n in sent)):
+        raise KSEOError('提前结束须在实际窗口内完成全部计划请求并落盘终态')
     actual=[];attempts={};delays=[];intervals=[];sessions=defaultdict(list);session_ordinals=defaultdict(list);late=0
     for item in plan:session_ordinals[item['session']].append(item['ordinal'])
     for ordinal,item in enumerate(plan):
@@ -86,14 +91,17 @@ def ledger(plan,events,terminals,unsent,clock,config,raw_loader):
     for stamp,delta in intervals:changes[stamp]+=delta
     active=peak=0;area=0;last=origin
     for stamp,delta in sorted(changes.items()):
-        area+=active*max(0,min(stamp,deadline)-min(max(last,origin),deadline));active+=delta;peak=max(peak,active);last=stamp
+        area+=active*max(0,min(stamp,load_end)-min(max(last,origin),load_end));active+=delta;peak=max(peak,active);last=stamp
         if active<0 or active>config['concurrency']:raise KSEOError('实际HTTP并发越界')
     if active!=0:raise KSEOError('HTTP未完整排空')
-    return actual,attempts,dict(planned=len(plan),attempted=len(actual),unsent=len(unsent),coverage_complete=len(actual)==len(plan),
-        peak_inflight=peak,time_weighted_mean_inflight=area/(deadline-origin),queue_delay_seconds=distribution(delays),
-        load_window_seconds=deadline-origin,drained_seconds=drained-origin,
+    schedule=dict(planned=len(plan),attempted=len(actual),unsent=len(unsent),coverage_complete=len(actual)==len(plan),
+        peak_inflight=peak,time_weighted_mean_inflight=area/(load_end-origin),queue_delay_seconds=distribution(delays),
+        load_window_seconds=load_end-origin,drained_seconds=drained-origin,
         late_completions=late,
         no_new_http_at_deadline=True,session_order_verified=True,retries=0)
+    if allow_early_completion:
+        schedule['completion_reason'] = 'all_requests_completed' if early else 'deadline_reached'
+    return actual,attempts,schedule
 
 def metric_values(text):
     totals=Counter()
@@ -178,7 +186,8 @@ def audit(config_path,run,out):
         p=local(run,record['path'])
         if file_digest(p)!=record['sha256']:raise KSEOError('原HTTP/SSE文件SHA不符')
         return read_json(p)
-    actual,attempts,schedule=ledger(plan,events,terminal,unsent,clock,config,raw_loader)
+    either = business['replay'].get('completion_policy')==REPLAY_EITHER_COMPLETION
+    actual,attempts,schedule=ledger(plan,events,terminal,unsent,clock,config,raw_loader,allow_early_completion=either)
     if {p.resolve() for p in (run/'raw').glob('*.json')}!={local(run,r['raw_file']) for r in terminal}:raise KSEOError('原始HTTP文件有缺失/多余项')
     out.mkdir(parents=True,exist_ok=False);canonical=[];request_issues=[];path=out/'requests.jsonl'
     with closing(sqlite3.connect(Path(config['files']['index']['path']).resolve().as_uri()+'?mode=ro&immutable=1',uri=True)) as db,path.open('x') as stream:
@@ -208,17 +217,20 @@ def audit(config_path,run,out):
     statistics=requests_summary(path,business,expected_identity=identity) if canonical else None
     result=read_json(run/'result.json');native=native_accounting(config,run,result,canonical);resources=resource_observation(config,run,result,clock)
     required_hours=set(range(math.ceil(config['duration_seconds']/3600)))
-    hourly=bool(statistics and {h['hour'] for h in statistics['hourly_requests']}==required_hours and statistics['hourly_success_threshold_passed'])
+    hourly=bool(statistics and statistics['hourly_success_threshold_passed']
+                and (either or {h['hour'] for h in statistics['hourly_requests']}==required_hours))
     rates=bool(statistics and statistics['success_rate'] is not None and statistics['success_rate']>=business['thresholds']['success_rate'])
     complete_resources=resources['complete'] and all(resources.get(key)==0 for key in ('oom','process_restarts','hangs','leaks'))
     native_failure=any(any(marker in issue for marker in (':counter_reset:',':raw_usage_delta:',':not_drained:')) for issue in native['issues'])
     resource_failure=bool(resources.get('failure_observed') or resources.get('model_error_patterns') or any(resources.get(key) not in (0,None) for key in ('oom','process_restarts','hangs','leaks')))
-    status='不通过' if (not rates or not hourly or native_failure or resource_failure) else '通过' if (schedule['coverage_complete'] and native['complete'] and complete_resources) else '证据不足'
+    failed = native_failure or resource_failure or ((not rates or not hourly) and (statistics is not None or not either))
+    complete = bool(statistics) and (either or schedule['coverage_complete']) and native['complete'] and complete_resources
+    status = '不通过' if failed else '通过' if complete else '证据不足'
     report=dict(schema='replay_whole_run_audit_v1',kind=config['mode'],role='evaluator',identity=identity,
         raw_evidence_valid=True,status=status,passed=status=='通过',request_audit_issues=request_issues,
         contract_sha256=digest(config),auditor_sha256=file_digest(Path(__file__)),data_binding=binding,parent_binding=parent,
         schedule=schedule,independent_statistics=statistics,native_accounting=native,resource_observation=resources,
-        all_planned_requests_accounted=True,concurrency_target_verified=schedule['peak_inflight']==config['concurrency'],
+        all_planned_requests_accounted=True,concurrency_target_verified=(schedule['peak_inflight']<=config['concurrency'] if either else schedule['peak_inflight']==config['concurrency']),
         load_window_seconds=schedule['load_window_seconds'],monitoring_covered=resources['complete'],
         source_manifest_verified=True,all_trace_requests_accounted=True,
         oom=resources.get('oom'),process_restarts=resources.get('process_restarts'),hangs=resources.get('hangs'),leaks=resources.get('leaks'),
