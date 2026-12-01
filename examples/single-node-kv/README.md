@@ -150,11 +150,17 @@ bash "$EXAMPLE/deploy.sh" prepare \
 
 输出`$TASK_ROOT/single-node-kv/日期_秒_UUID/`。内含冻结源码、模型/运行配置、JSON格式的Compose文件及独立的`pool/`、`infra/`、`instances/<name>/日期_秒_UUID/`。每次启动实例再新建日志、状态、cache和临时目录，保留上一轮原件。模型、Frontend及CPU池容器使用准备时执行用户的UID/GID，在各自挂载的`/run`中工作，避免共享盘root映射引起写入权限冲突。公共脚本不含地址/凭据；实际配置复制到任务目录后填写，不提交公共分支。
 
+## 下载与分发模型
+
+1. 核对部署清单和各机的 `<B300_PATH>`。按硬件文档实查磁盘可用量、GPU、内存及网络拓扑。本机任务根目录和各 B300 的任务根目录分别在外部任务配置中设定，运行日志、配置和清单写入对应目录，实例目录用日期、秒级时间和 UUID 隔离。通过外部授权文件或环境变量读取凭据。
+2. 选定一台 B300 负责下载主模型和 DSpark 草稿。可用 ModelScope，Hugging Face 下载更快时可切换。分别记录实际使用的仓库、revision 和下载耗时，物化完整 snapshot 到 `<B300_PATH>/models/` 下的两个独立目录。草稿使用候选 JSON 指定的版本，镜像站的 revision 标识不同时核对权重和配置与候选版本相符。 [ModelScope 主模型](https://modelscope.cn/models/moonshotai/Kimi-K3.1-Pro) · [ModelScope 草稿](https://modelscope.cn/models/Inferact/Kimi-K3.1-Pro-DSpark) · [Hugging Face 主模型](https://huggingface.co/moonshotai/Kimi-K3.1-Pro) · [Hugging Face 草稿](https://huggingface.co/Inferact/Kimi-K3.1-Pro-DSpark)
+3. 用下方 `freeze-model` 生成两套文件清单，再从下载节点同步两套权重和清单。每台目标 B300 的模型文件放入该机 `<B300_PATH>/models/`，清单放入该机任务目录。启动前用同一清单核对文件路径、字节数和 SHA256，并把该机实际路径填入部署合同。下载和跨机分发分别留下计时证据。
+
 ## 后续机器到位后的部署步骤
 
 以下是未来实际操作入口，**本次不执行**。实际启动需要本机Docker Compose v2、NVIDIA Container Toolkit、足够GPU/CPU内存、完整本地模型及平台权限。
 
-1. 固定任务根目录，预置并物化目标与草稿模型snapshot，核对官方revision。所有配置、日志、清单、缓存和中间结果放在`TASK_ROOT`；不自动下载模型。生成完整权重/tokenizer/config SHA256清单：
+1. 在下载节点使用以下命令生成主模型与草稿的完整文件清单。其他节点使用同步得到的同一份清单。
 
    ```bash
    bash "$EXAMPLE/deploy.sh" freeze-model --model-dir "$MODEL_DIR" \

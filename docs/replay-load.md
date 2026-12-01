@@ -37,7 +37,7 @@ files还绑定实际executor_source、scheduler_source、collector_source、requ
 
 351个客户端按冻结源偏移到达，每session串行；忙session不会阻塞其它已就绪session。SQLite只按需解压当前请求，内存不持有全部大payload或全部SSE。每个源ID只尝试一轮，实际transport ID加唯一run前缀，保留source ID/session映射；按原指定网关分发，不声称实现了未经证明的sticky路由。
 
-到10800秒停止新HTTP尝试，在途自然排空。记录dispatch intent、HTTP尝试、终态和完整unsent清单；若序列化/日志写入后已经到期限，采集器在HTTP操作前再次检查，未发送材料单独保留。planned=attempted+unsent，背压不能被隐藏为已完成全量回放。不重复请求来补满窗口，不将超过窗口的晚完成删除。
+到10800秒停止发新请求，在途请求自然排空。Day0按窗口内实际发出的请求出成绩，保留排空期间结束的结果并注明完成时刻。记录计划数、实际发出数、完成与成功数、未发送清单、覆盖率及逐小时结果，满足 `planned = attempted + unsent`。到期仍未发送的请求保留在未发送清单中。只要阶段完成且证据齐全，即可汇报本轮结果并继续其他测试，窗口和上线判定各按冻结合同执行。
 
 输出plan.jsonl、events.jsonl、terminal.jsonl、raw、raw_not_sent、unsent.jsonl、schedule.json、进度及result.json。保留完整SSE、真实backend usage、HTTP错误体base64/SHA，不把事件数当token，不把未知cache补0，不缩短原输出或thinking预算。原生/前端/双入口metrics前后快照以及独立observer同步采集；不可修改任务分发网关或官方Attention/MoE。
 

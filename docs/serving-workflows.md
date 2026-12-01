@@ -14,6 +14,8 @@ kseo best "$TASK_ROOT/contracts/best.json" --run-dir "$TASK_ROOT/runs/best"
 
 合同中的模型、源码、镜像、数据、validator和配置必须有可核查的身份。凭据仅引用外部token文件或环境变量；平台地址、账号、资源ID、端口及日志位置从外部配置读取。AIHub适配器动态发现全部可访问集群，并在创建任务或镜像之前验证Web要求的必填项。未知创建结果保留ledger，不自动重发POST。
 
+Kimi/B300 任务先选一台 B300 下载并冻结主模型与 DSpark 草稿，再把同一份权重与校验清单分发到目标节点。各机配置使用各机实际的模型路径和任务根目录。部署和验证步骤见 [B300 示例](../examples/single-node-kv/README.md#下载与分发模型)。
+
 新Day0合同额外冻结`finite_samples_per_concurrency=3`：有限单轮/固定缓存每case为3×并发，业务并发为Gateway入口总数。控制器在资源锁/部署前核对manifest，模型预处理示例默认生成3倍；[完整样本规则](day0-sample-count.md)解释多轮回放、持续时长和1200样本的范围。旧合同/旧结果仍按原10倍规则只读审计，不能借此新开旧口径Day0运行。Best矩阵未更改。
 
 `kseo.serving_platform`提供已明确归属的AIHub分配的preflight、部署、暂停后的健康与身份核验、重新部署复现以及清理。计算服务通过 `kseo.serving_allocation` 的argv队列启动，日志保留于任务目录。清理只处理当前运行登记的服务；保留平台分配必须显式配置并说明后续交接原因。

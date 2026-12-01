@@ -123,38 +123,19 @@ Day0固定Gateway端口**19180**、每个Instance服务端口**19181**。统一[
 
 ## Kimi-K3.1／B300 使用示例 Prompt
 
-将下面的任务交给执行Agent，填写尖括号中的外部资源与权限信息。该示例使用本分支的Day0流程和Kimi-K3.1-Pro候选配置；先核实实际模型、硬件和脚本能力，再执行真实部署及验收。
+填写尖括号中的环境信息后，将下方任务交给执行 Agent。下载、架构与资源要求按 [B300 部署实例](examples/single-node-kv/README.md)，测试与交付按 [Workflow 关键步骤](#workflow关键步骤) 和 [上线验收合同](docs/business-acceptance.md)。
 
 ```text
-使用DSEO（KSEO仓库day0_deploy分支），在B300服务器上完成Kimi-K3.1-Pro的Day0部署与上线验收，并交付当前服务的上线结论、部署包和测试报告。
+使用 https://github.com/justzhanghong/KSEO 的 day0_deploy 分支，在5台八卡B300上完成 Kimi-K3.1-Pro 的 Day0 部署与上线验收。机器清单与授权见 <外部服务器信息文件>。
 
-输入与资源：
-- 仓库：<仓库地址>，分支day0_deploy；模型目录：<kimi_model_path>，模型及草稿来源/revision/完整文件清单：<外部模型合同>。
-- 机器清单与权限：<B300机器及外部凭据文件>。总预算5台，每台8张B300、2×Intel 6767P、4TB内存、4×7.68TB NVMe、8×800Gbps CX8，RDMA采用RoCEv2；先核验实际容量、NUMA、GPU/NIC/GID和可用资源，不用标称链路带宽当实测带宽。
-- TASK_ROOT固定为<本次任务目录，默认./kseo_plus_v1>并在开始时解析为绝对路径。凭据只从外部文件或环境读取，不写入仓库、镜像、报告或日志；实例目录使用日期_秒_UUID隔离。
-
-部署架构与候选：
-- 采用原生Dynamo Frontend :19180 → 多个vLLM worker → Mooncake跨实例CPU KV共享池，不接自研Gateway，不改任务分发层或官方Attention/MoE核心算子。
-- 以examples/single-node-kv/kimi-b300-4tb-dynamo-vllm.json为首个候选，按examples/single-node-kv/README.md及hardware、elastic文档核对版本、实际启动参数和资源预算。单机脚本和昼夜计划不等于已经实现跨机联动，正式多机编排、就绪、排空及资源交还需要真实完成并留证。
-- 使用Dynamo原生kv路由，验证负载感知、worker GPU前缀缓存事件和真实多worker分发；Mooncake负责CPU KV offloading及跨实例复用，不能把共享池命中宣称为Dynamo共享池索引感知。worker的19181只用于系统/metrics，不当作推理API。
-- 原生支持时开启真实投机解码，冻结草稿revision并验证正确性、接受率和KV恢复；不使用synthetic接受率。实际context按模型config/processor核验，保留完整图文与原输出/思考预算，不使用language-model-only。
-- 按Asia/Shanghai每天07:00–22:00目标5台、22:00–次日07:00目标1台设计并验证。退役节点摘流、排空后，同步停止本机vLLM和Mooncake provider，核验CPU/GPU、锁页/RDMA、segment及端口释放，再交还机器；允许退役KV失效并验证原生重算。
-
-按当前Day0顺序执行：
-- 优先完成报告第0章上线结论所需测试，再补其余case；不要求InferenceX/AgentX公开基准复现。参考配置与真实上线要求冲突时，按业务验收取舍，记录实际参数及新摘要。
-- 从原生Frontend验收整个服务和全部可路由worker：/metrics、/v1/metrics、/v1/messages、真实缓存usage、TTFT/ITL/TPOT、流式/非流式、工具、取消、额度、错误及完整上下文边界。协议兼容只放在vLLM模型服务层。
-- 使用已授权本机用户的Claude Code副本，隔离配置并核对版本/SHA，真实验证文本、图文、工具调用、缓存复用、流式五类任务，保留请求、响应、SSE和工具轨迹。
-- 业务shape为实际完整输入100000、实际输出768，入口总并发261/351，各测0%/80%/95%缓存速度；有限case各783/1053样本，不乘实例数。各档先清全成员和共享池，80%/95%预热另记，usage核对真实命中。
-- 标准稳态为总C261、至少900秒；三小时回放为总C351、10800秒。从外部提供的MongoDB源冻结最近15工作日请求最多8小时，保留到达/会话/背压/未发送及逐小时审计，使用本模型tokenizer/模板核对数据。收集或合成数据与manifest随Workflow同步，可使用KSEO 72K基础材料。
-- 图片按docs/day0-kimi-image-admission.md及examples/day0-kimi-image-limits.json：不设格式白名单，以Base64及原生图片解析成功为准；宽高各15～4096、长短边比≤150、完整单图Data URI≤10000000字节、完整JSON≤64000000字节，并满足实际完整上下文预算。在C261/351下实测张数；失败只将张数降为max(1,floor(N×0.75))，1图仍失败则停止并如实判定。
-- 补剩余速度矩阵（重点64K/128K）和1200互异样本稳定性，保留Mean/P90等原始统计与独立审核。历史21/52结果保持原身份，不迁移为261/351通过；已有有效速度不做无关重测。完整精度可后续补充，未评估如实标记。
-
-阶段耗时与交付：
-- 按docs/day0-stage-timing.md调用tools/day0_stage_timing.py，记录模型下载、环境/预检、模型部署、API/Claude、各主要业务/图片/速度/稳定性测试、审核与交付的实际起止和证据，按分钟汇总。
-- 单列“下载完成→真正成功部署”，结束点须全部预定成员就绪且交付入口真实推理成功；等待和失败尝试计入跨度，复用/未知时间留空，失败轮次不覆盖，重叠阶段不相加。
-- 先复制templates/day0的MD/HTML/PDF模板，每完成一个case更新同名报告，重点检查数据、单位、实际输出/命中、并发、窗口、GPU及版本身份。阶段耗时写入1.4节，并同步HTML/PDF及第0章上线结论。
-- 报告放TASK_ROOT/report_by_zh，一级仅保留md/html/pdf，其余材料统一放_process；保持固定速度列、HTML左侧目录和PDF分层书签目录。未测数据留空，执行完成、业务验收与平台审批分别记账。
-- 每次Workflow更新，执行适当CPU/合同检查，保持Mermaid 8.9.2兼容，普通提交并同步GitLab和GitHub的day0_deploy，禁止force；仅按本任务归属释放资源。
+- 模型从 https://modelscope.cn/models/moonshotai/Kimi-K3.1-Pro 和 https://modelscope.cn/models/Inferact/Kimi-K3.1-Pro-DSpark 获取，Hugging Face 下载更快时可以切换。由一台B300下载主模型和草稿，再分发给其他服务器。
+- 存放路径以本次任务为准，临时调整时直接替换下面的值。各机配置、日志与结果放入各自的任务根目录。
+  - 本机任务根目录 /nfs/AE/zhanghong/workflow/deploy_agent/kimi_k31_b300_v1
+  - B300任务根目录 <B300_PATH>/zhanghong/deploy_agent/kimi_k31_b300_v1
+  - 每台B300的模型目录 <B300_PATH>/models/
+- 回放源由 <外部回放源配置> 提供。
+- 从 examples/single-node-kv/kimi-b300-4tb-dynamo-vllm.json 开始，按该示例部署原生 Dynamo → vLLM → Mooncake，并验证昼夜 5↔1 台联动。
+- 按 README 的 Workflow 关键步骤先测上线结论所需项目，再补其余测试。交付上线结论、部署包和逐case更新的 Markdown、HTML、PDF 报告。
 ```
 
 **Day0上线验收优先，公开参数仅参考，不要求复现测试。** 与上线结论要求冲突的参考配置（如`language-model-only`）应丢弃或调整，记录原因并重新冻结；不为对齐参考禁用图文、裁剪上下文或放弃真实采样。当前服务的API、业务、稳定性和独立原始记录审计照常完成；详见[单机部署的取舍规则](examples/single-node-kv/README.md#day0上线优先参考配置按验收取舍)。
@@ -226,10 +207,10 @@ kseo serving-report "$TASK_ROOT/runs/day0"
 
 | 步骤 | 执行动作 | 可核对产物 |
 | --- | --- | --- |
-| 1. 冻结输入与预检 | 校验模型文件／revision、官方recipe、源码／镜像、GPU归属、测试负载和权限引用 | 任务合同、文件清单、环境与资源记录 |
+| 1. 冻结输入与预检 | 校验模型文件／revision、官方recipe、源码／镜像、GPU归属、测试负载和权限引用。Kimi/B300按[单机下载与分发](examples/single-node-kv/README.md#下载与分发模型)准备各节点权重 | 任务合同、文件清单、环境与资源记录 |
 | 2. 官方方式部署 | 跑通recipe后端；Gateway固定19180、Instance固定19181，通过原配置挂接Instance 1…N；逐实例日期/秒级时间/UUID目录隔离，冻结完整拓扑 | 整体部署ID、网关/全部成员有效配置、总资源、逐实例目录/日志/状态、健康与模型身份 |
 | 3. API与客户端验收 | 经Gateway验收双metrics、Messages、缓存及计时；Claude Code副本真实验证文本、图文、工具、缓存和流式，核对全部可路由实例兼容性 | 入口HTTP／SSE原始记录、客户端与工具轨迹、逐实例关联及结论 |
-| 4. 上线结论依赖测试 | 先从Gateway完成100000/768的0%/80%/95%缓存速度、总C261稳态、分桶/阶梯、总C351三小时、协议及上下文/图片边界，核对平台能力；监控覆盖全部成员 | 整体吞吐/端到端耗时、完整拓扑监控、第0章性能/能力结论；缺失项不能判通过 |
+| 4. 上线结论依赖测试 | 先从Gateway完成100000/768的0%/80%/95%缓存速度、总C261稳态、分桶/阶梯、总C351三小时[回放](docs/replay-load.md#调度和证据)（记录窗口内实际完成量及未发送量）、协议及上下文/图片边界，核对平台能力；监控覆盖全部成员 | 整体吞吐/端到端耗时、完整拓扑监控、第0章性能/能力结论；缺失项不能判通过 |
 | 5. 速度测试 | 保留用户确认有效的既有完整速度矩阵，必要时补测代表case，重点64K／128K | 逐请求raw、Mean／P90 TTFT和TPOT、吞吐与命中 |
 | 6. 稳定性测试 | 同一配置处理1200个互异样本，检查失败、超时及服务异常 | 样本清单、1200分母、成功／失败和服务状态 |
 | 7. 独立复核 | 从当前部署raw重算并核对同一身份；不另起复现测试 | 独立审计及清理记录 |
