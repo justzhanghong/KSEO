@@ -21,6 +21,8 @@ class WholeRunAuditTests(unittest.TestCase):
         report=audit.audit(path,out,root/'independent')
         self.assertTrue(report['raw_evidence_valid']);self.assertEqual(report['schedule']['attempted'],4)
         self.assertTrue(report['schedule']['coverage_complete']);self.assertEqual(report['independent_statistics']['counts'],dict(success=3,context_rejected=1))
+        canonical=[json.loads(line) for line in (root/'independent/requests.jsonl').read_text().splitlines()]
+        self.assertEqual([row.get('theoretical_cache_read_tokens') for row in canonical],[0,2,None,0])
         self.assertEqual(report['schedule']['completion_reason'],'all_requests_completed')
         self.assertLess(report['schedule']['load_window_seconds'],config['duration_seconds'])
         self.assertEqual(report['independent_statistics']['success_rate'],1)

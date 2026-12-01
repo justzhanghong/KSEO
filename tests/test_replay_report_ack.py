@@ -33,6 +33,46 @@ def artifacts(root,point):
  return report.asset(data),paths
 
 class ReplayReportTests(unittest.TestCase):
+ def test_actual_replay_histograms_and_theoretical_cache_are_visible_and_audited(self):
+  with tempfile.TemporaryDirectory() as t:
+   root=Path(t);point=fixture(root)
+   point['replay_distributions']=report.REPLAY_DISTRIBUTIONS
+   path=Path(point['canonical_requests']['path'])
+   rows=[json.loads(line) for line in path.read_text().splitlines()]
+   rows[0].update(input_tokens=16383,output_tokens=1,ttft_seconds=.25,theoretical_cache_read_tokens=0)
+   rows[1].update(input_tokens=16384,output_tokens=16384,ttft_seconds=10,e2e_seconds=10+16383*.125,
+       theoretical_cache_read_tokens=8000)
+   rows[1]['end_seconds']=rows[1]['start_seconds']+rows[1]['e2e_seconds']
+   for row in rows[2:-1]:row['theoretical_cache_read_tokens']=0
+   path.write_text(''.join(json.dumps(row)+'\n' for row in rows))
+   point['canonical_requests']=report.asset(path)
+   summary,inputs,outputs,ttft,tpot,cache=report.expected_tables(point)[-6:]
+   self.assertEqual(dict(summary['rows'])['未纳入分布的失败或拒绝'],1)
+   self.assertEqual(dict(summary['rows'])['窗口后排空并纳入的成功请求'],1)
+   self.assertEqual(inputs['rows'][0][:2],['[0, 16384)',101])
+   self.assertEqual(inputs['rows'][1][:2],['[16384, 32768)',1])
+   self.assertEqual(outputs['rows'][1][:2],['[16384, 32768)',1])
+   self.assertIn(['[250, 500)',1,100/103],ttft['rows'])
+   self.assertEqual(sum(row[1] for row in tpot['rows']),102)
+   total_input=sum(r['input_tokens'] for r in rows[:-1])
+   self.assertAlmostEqual(cache['rows'][0][-1],100*102000/total_input)
+   self.assertAlmostEqual(cache['rows'][1][-1],100*8000/total_input)
+   markdown=report.markdown_section(point)
+   self.assertIn('#### 回放实测分布与缓存命中率',markdown)
+   self.assertIn('理论同会话前缀复用',markdown)
+   data,files=artifacts(root,point)
+   report.acknowledge(dict(status='INDEPENDENTLY_VERIFIED',points=[point]),data,files,root/'ack.json')
+   visible=Path(files['html']['path']).read_text()
+   with self.assertRaisesRegex(AssertionError,'HTML'):
+    report.verify_visible_tables(point,markdown,visible.replace('理论同会话前缀复用','错误口径'))
+
+ def test_missing_theoretical_prefix_is_not_counted_as_zero_hits(self):
+  row=dict(status='success',input_tokens=17000,output_tokens=1,cache_read_tokens=8500,
+      ttft_seconds=.5,e2e_seconds=1,end_seconds=1)
+  cache=report.replay_distribution_tables([row],2)[-1]['rows']
+  self.assertEqual(cache[0][-1],50)
+  self.assertEqual(cache[1][1:], [0,17000,None,None])
+
  def test_exact_three_formats_unknown_fields_and_latency_throughput_windows(self):
   with tempfile.TemporaryDirectory() as t:
    root=Path(t);point=fixture(root);tables=report.speed_tables(point)

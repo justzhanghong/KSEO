@@ -8,7 +8,8 @@ C351 回放全量完成或达到三小时截止后，先保存全部原始 HTTP/
 python3 examples/adapters/serving_replay_report.py \
   --registration <frozen_replay_report_registration.json> \
   --audit-directory <task_dir>/report_rechecks \
-  --out <task_dir>/report_snapshot.json
+  --out <task_dir>/report_snapshot.json \
+  --markdown-out <task_dir>/report_by_zh/_process/replay-section.md
 ```
 
 注册合同为 `serving_replay_report_registration_v1`，冻结当前父任务、运行目录、执行器合同、独立审计源码 manifest、报告消费脚本和参考速度表列。执行器合同为 `selected_replay_operator_v1`，在 `files` 内冻结 `parent_task`、`external_manifest`、`operator`、`report_consumer`，并固定 `parent_run`、`collector_source_sha256`、`replay_directory`。回放目录采用父任务 `steps/business_acceptance/delivery/replay`，Day0 也允许 `steps/launch_conclusion_tests/delivery/replay`；其中保存 `contract/task.json`、`raw-run/` 与 `independent/audit.json`。
@@ -21,6 +22,16 @@ python3 examples/adapters/serving_replay_report.py \
 4. `acknowledge` 验证三格式 SHA、PDF 文件头，以及 Markdown／HTML 中实际可见表格的全部列和值，才生成 `replay_business_report_ack_v1`。执行器收到确认后才能继续下一个业务负载或最终验证；完整 PDF 视觉与导航验收仍单独完成。
 
 输入分桶和总体性能均使用冻结参考的三组 9／8／10 列，不自定义速度列。每桶成功样本不足 100 时不展示分位数。吞吐只计实际负载窗口内完成的成功请求，以实际秒数为分母，延迟保留在途自然排空；各桶共用同一个混合流量并发 351 和整个窗口，不能解释为各桶分别运行 351 并发。“固定256数”按实际输出计数，变长输出不能据此判为失败。超限拒绝及未发送分别保留，不冒充完整源计划已经发送。
+
+## 回放实测分布与缓存命中率
+
+回放结束并排空后，使用经独立审计确认有完整后端 usage 的成功请求。计入负载窗口内发出、排空期间完成的成功请求。表中同时列出实际发送数、纳入统计数、未纳入的失败或拒绝数，以及窗口后完成数。未发出的源样本留在覆盖率统计中。
+
+- 输入、输出各自按 16K（16,384 token）等宽分桶。区间左闭右开，例如 `[0, 16384)`、`[16384, 32768)`。展示每桶请求数及占该指标有效样本的比例。
+- TTFT 按 `100 / 250 / 500 / 1000 / 2000 / 5000 / 10000 / 20000 / 30000 / 60000 ms` 划分区间。TPOT 按 `5 / 10 / 20 / 30 / 40 / 50 / 75 / 100 / 150 / 200 ms/token` 划分，均展示请求数及占比。末桶覆盖最后一条边界及以上。TPOT 用 `(E2E−TTFT)/(实际输出 token−1)`，输出少于 2 token 的计入单列样本数。保留原速度表中的分位数。
+- 实际缓存命中率为后端实际缓存读 token 总数除以总输入 token。理论命中率以同一分母计算，命中量为同会话相邻两条成功请求中，经目标 tokenizer 验证的最长公共输入前缀总量。首条及前一条未成功的请求在这一口径下记 0。计算假设这些前缀可完整复用，未折扣块对齐、路由或淘汰。理论值只覆盖这个复用范围，所需前缀证据缺失时留空并列出可核对请求数。
+
+`--markdown-out` 在审计就绪后产出包含证据编号和全部回放表格的 Markdown 片段。将片段填入主报告第 5.2 节的实测区域，以同一份 Markdown 渲染 HTML 和 PDF。新增分布表独立于固定速度表，报告确认时逐列核对 Markdown 与 HTML。
 
 报告重试只重新读取原件和生成文档。已经独立复核并缓存的证明仍会逐文件检查原始 SHA；原始材料变化、审计失败或可见表格不一致时不确认，也不自动重发模型请求。该报告只证明回放这一项，不代替能力回归、整体验收或平台上线审批。
 

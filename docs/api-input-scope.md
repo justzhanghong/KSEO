@@ -8,7 +8,7 @@ Best优化合同使用`execution_phase: optimization`。所有API生成请求的
 {
   "input_scope": "optimization",
   "max_generation_input_tokens": 100000,
-  "context_length": 262144,
+  "context_length": null,
   "short_payload_file": "/path/to/short.jsonl.gz",
   "short_payload_sha256": "冻结文件SHA256",
   "long_payload_file": "/path/to/96k.jsonl.gz",
@@ -17,7 +17,7 @@ Best优化合同使用`execution_phase: optimization`。所有API生成请求的
 }
 ```
 
-路径和ID是占位示意，需用实际模型tokenizer制作并冻结。选择与性能负载首token不同的API专用普通token前缀。部署前核对文件摘要及首条实际完整ID，输入长度包含该前缀，不能把128K文件继续作为优化期token-limit请求。输入过长直接失败，不裁剪。
+部署前将`context_length`填为经实测核验的原生上下文整数，并用实际模型tokenizer制作和冻结路径及ID对应的资产。选择与性能负载首token不同的API专用普通token前缀。部署前核对文件摘要及首条实际完整ID，输入长度包含该前缀，不能把128K文件继续作为优化期token-limit请求。输入过长直接失败，不裁剪。
 
 Messages请求在发送生成前调用模型服务的`/v1/messages/count_tokens`，同一转换及模板计算完整输入；control、cold、warm、stream分别计数。错误模型探针用已服务模型计算同一输入，再按原错误模型发验收请求。Completions使用完整token ID计数；取消压力组保存实际请求payload。独立审计重读请求、tokenize响应及usage，不采信collector的长度或PASS。
 
@@ -25,4 +25,4 @@ Messages请求在发送生成前调用模型服务的`/v1/messages/count_tokens`
 
 选出最佳配置并稳定后，冻结新的最终合同和full范围API配置，以同一选中部署参数做完整原生边界、长输入、1200样本、3小时及真实Claude Code测试。优化合同到搜索审计完成即结束，不自动执行最终阶段；最终部署和最终API入口拒绝optimization范围，不能绕过补测。
 
-本次范围守卫与独立审计的CPU/合成HTTP回归不构成Qwen实机验收；物理验收待新冻结合同执行。网关和官方Attention/MoE算子保持原实现。
+范围守卫与独立审计先用CPU／合成HTTP验证，再按新冻结合同做目标模型实机验收。网关和官方Attention／MoE算子沿用原实现。

@@ -1,8 +1,21 @@
 """三小时回放报告桥接：独立重读原件，核对真实三格式后确认；不发送推理。"""
 from pathlib import Path
 import argparse,hashlib,json,math,os,subprocess,sys,uuid
+from bisect import bisect_right
+from collections import Counter
 from html.parser import HTMLParser
 from kseo.serving_business import context_error_body_verified
+
+REPLAY_DISTRIBUTIONS = 'actual_usage_16k_v1'
+TOKEN_BIN_WIDTH = 16 * 1024
+TTFT_EDGES_MS = (100, 250, 500, 1000, 2000, 5000, 10000, 20000, 30000, 60000)
+TPOT_EDGES_MS = (5, 10, 20, 30, 40, 50, 75, 100, 150, 200)
+DISTRIBUTION_SCOPE = (
+    '分布基于回放窗口内发送、经审计确认有真实后端用量的成功请求，含窗口后排空完成的请求。'
+    '输入和输出各以 16K（16,384 token）分桶，所有区间左闭右开。'
+    'TPOT 只统计输出至少 2 token 的请求。实际命中率使用后端缓存读 token，'
+    '理论命中率使用同会话相邻两条成功请求的最长公共输入前缀。两者均以同一批请求的总输入 token 为分母。'
+)
 
 def read(p):return json.loads(Path(p).read_text())
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
@@ -77,6 +90,8 @@ def snapshot(registration_path,audit_directory):
  source=read(checked(config['files']['source_manifest']))
  point=dict(native_context_tokens=read(checked(config['files']['business_contract']))['standard']['context_tokens'],case_id=f"replay-c{config['concurrency']}-3h",audit=asset(original_path),audit_sha256=key,report_independent_audit=asset(receipt),registration=asset(p),identity=identity,
             statistics=original['independent_statistics'],schedule=original['schedule'],native_accounting=original['native_accounting'],resource_observation=original['resource_observation'],verdict=original['replay_verdict'],canonical_requests=asset(original_path.parent/'requests.jsonl'),report_columns=v['report_columns'],source_cutoff_utc=source['source_cutoff_utc'],data_requests=original['schedule']['planned'])
+ if v['workflow']=='day0':
+  point['replay_distributions']=REPLAY_DISTRIBUTIONS
  return dict(status='INDEPENDENTLY_VERIFIED',points=[point],model_requests_sent=0)
 
 def distribution(values):
@@ -95,11 +110,11 @@ def canonical_rows(point):
  rows=[json.loads(line) for line in checked(point['canonical_requests']).read_text().splitlines() if line.strip()]
  assert len(rows)==point['schedule']['attempted'] and len({r['id'] for r in rows})==len(rows) and all(r['identity']==point['identity'] for r in rows)
  context=point['native_context_tokens'];assert type(context) is int and context>0
- assert sum(exempt_context_rejection(row,context) for row in rows)==point['statistics']['expected_context_rejections'],'Only byte-verified original-budget context refusals may be exempted'
+ assert sum(exempt_context_rejection(row,context) for row in rows)==(point['statistics'] or {}).get('expected_context_rejections',0),'Only byte-verified original-budget context refusals may be exempted'
  return rows
 
-def speed_tables(point):
- rows=canonical_rows(point)
+def speed_tables(point, rows=None):
+ if rows is None: rows=canonical_rows(point)
  headers=read(checked(point['report_columns']))['headers'];assert [len(h) for h in headers]==[9,8,10]
  concurrency=int(point['case_id'].split('-c',1)[1].split('-',1)[0])
  buckets=[[],[],[],[],[],[]];edges=(8192,32768,65536,131072,262144)
@@ -121,19 +136,83 @@ def speed_tables(point):
   columns[2].append([label,concurrency,len(group),len(good),sum(r['output_tokens']==256 for r in good),len(group)-len(good)-sum(exempt_context_rejection(row,point['native_context_tokens']) for row in group),f'{100*cache/inputs:.2f}%' if inputs else None,out/window,total/window,total/window/gpus])
  return [dict(headers=h,rows=r) for h,r in zip(headers,columns)]
 
+def histogram(label, values, edges):
+    counts = Counter(bisect_right(edges, value) for value in values)
+    bounds = (0, *edges)
+    rows = []
+    for index, lower in enumerate(bounds):
+        upper = edges[index] if index < len(edges) else None
+        interval = f'[{lower}, {upper})' if upper is not None else f'≥{lower}'
+        count = counts[index]
+        rows.append([interval, count, 100 * count / len(values) if values else None])
+    return dict(headers=[label, '请求数', '占比（%）'], rows=rows)
+
+
+def replay_distribution_tables(rows, window):
+    successful = [row for row in rows if row['status'] == 'success']
+    input_lengths = [row['input_tokens'] for row in successful]
+    output_lengths = [row['output_tokens'] for row in successful]
+    ttft_ms = [row['ttft_seconds'] * 1000 for row in successful]
+    tpot_ms = [(row['e2e_seconds'] - row['ttft_seconds']) * 1000 / (row['output_tokens'] - 1)
+               for row in successful if row['output_tokens'] > 1]
+    total_input = sum(input_lengths)
+    actual = sum(row['cache_read_tokens'] for row in successful)
+    theoretical_values = [row.get('theoretical_cache_read_tokens') for row in successful]
+    known_theoretical = [value for value in theoretical_values if value is not None]
+    theoretical = sum(known_theoretical) if len(known_theoretical) == len(successful) else None
+    scope = dict(headers=['实测分布统计范围', '请求数'], rows=[
+        ['实际发送', len(rows)], ['成功且有完整后端用量', len(successful)],
+        ['未纳入分布的失败或拒绝', len(rows) - len(successful)],
+        ['窗口后排空并纳入的成功请求', sum(row['end_seconds'] > window for row in successful)],
+        ['TPOT有效样本', len(tpot_ms)], ['不足2个输出token的成功请求', len(successful) - len(tpot_ms)],
+    ])
+    cache = dict(headers=['缓存命中口径', '可核对请求数', '输入token数', '命中token数', '命中率（%）'], rows=[
+        ['实际缓存读取', len(successful), total_input, actual if successful else None,
+         100 * actual / total_input if total_input else None],
+        ['理论同会话前缀复用', len(known_theoretical), total_input, theoretical if successful else None,
+         100 * theoretical / total_input if total_input and theoretical is not None else None],
+    ])
+    def length_table(label, lengths):
+        # The final displayed bin stays 16K wide, even when the maximum sits on its lower edge.
+        highest = max(lengths, default=0) // TOKEN_BIN_WIDTH
+        table = histogram(label, lengths, tuple((index + 1) * TOKEN_BIN_WIDTH for index in range(highest + 1)))
+        table['rows'].pop()
+        return table
+    return [
+        scope, length_table('实际输入长度区间（token）', input_lengths),
+        length_table('实际输出长度区间（token）', output_lengths),
+        histogram('TTFT区间（ms）', ttft_ms, TTFT_EDGES_MS),
+        histogram('TPOT区间（ms/token）', tpot_ms, TPOT_EDGES_MS), cache,
+    ]
+
+
 def case_anchor(point):return point['case_id']+'；证据编号 '+point['audit_sha256'][:16]+'。'
 def expected_tables(point):
  s=point['statistics'];q=point['schedule'];r=point['resource_observation'];percentage=lambda v:None if v is None else 100*v
- canonical_rows(point)
- summary=[['已证实超限拒绝（不计失败）',s['expected_context_rejections']],['回放结论',point['verdict']],['冻结源截点（UTC）',point['source_cutoff_utc']],['计划／实际发送／未发送','／'.join(str(q[k]) for k in ('planned','attempted','unsent'))],['成功请求',s['counts'].get('success',0) if s else 0],['全部发送成功率（%）',percentage(s['success_rate_all']) if s else None],['可验收分母成功率（%）',percentage(s['success_rate']) if s else None],['最差小时成功率（%）',percentage(s['worst_hour_success_rate']) if s else None],['负载窗口（s）',q['load_window_seconds']],['含在途排空时长（s）',q['drained_seconds']],['实际峰值并发',q['peak_inflight']],['发送覆盖完整源计划','是' if q['coverage_complete'] else '否'],['原生计数一致','是' if point['native_accounting']['complete'] else '否'],['资源原件完整','是' if r['complete'] else '否'],*[['OOM' if k=='oom' else '进程重启' if k=='process_restarts' else '卡死' if k=='hangs' else '请求资源泄漏',r.get(k)] for k in ('oom','process_restarts','hangs','leaks')]]
+ rows=canonical_rows(point)
+ summary=[['已证实超限拒绝（不计失败）',(s or {}).get('expected_context_rejections',0)],['回放结论',point['verdict']],['冻结源截点（UTC）',point['source_cutoff_utc']],['计划／实际发送／未发送','／'.join(str(q[k]) for k in ('planned','attempted','unsent'))],['成功请求',s['counts'].get('success',0) if s else 0],['全部发送成功率（%）',percentage(s['success_rate_all']) if s else None],['可验收分母成功率（%）',percentage(s['success_rate']) if s else None],['最差小时成功率（%）',percentage(s['worst_hour_success_rate']) if s else None],['负载窗口（s）',q['load_window_seconds']],['含在途排空时长（s）',q['drained_seconds']],['实际峰值并发',q['peak_inflight']],['发送覆盖完整源计划','是' if q['coverage_complete'] else '否'],['原生计数一致','是' if point['native_accounting']['complete'] else '否'],['资源原件完整','是' if r['complete'] else '否'],*[['OOM' if k=='oom' else '进程重启' if k=='process_restarts' else '卡死' if k=='hangs' else '请求资源泄漏',r.get(k)] for k in ('oom','process_restarts','hangs','leaks')]]
  if 'completion_reason' in q:
   reason={'all_requests_completed':'全部样本已完成','deadline_reached':'已运行至三小时截止'}[q['completion_reason']]
   summary.insert(2,['回放结束条件',reason])
   summary.insert(5,['请求覆盖率（%）',100*q['attempted']/q['planned']])
  hourly=[[h['hour'],h['total'],h['denominator'],h['success'],percentage(h['success_rate'])] for h in s['hourly_requests']] if s else []
- return [dict(headers=['回放项目','实测结果'],rows=summary),dict(headers=['小时','全部请求','可验收分母','成功','成功率（%）'],rows=hourly),*speed_tables(point)]
+ tables=[dict(headers=['回放项目','实测结果'],rows=summary),dict(headers=['小时','全部请求','可验收分母','成功','成功率（%）'],rows=hourly),*speed_tables(point,rows)]
+ if point.get('replay_distributions') == REPLAY_DISTRIBUTIONS:
+  tables.extend(replay_distribution_tables(rows,q['load_window_seconds']))
+ return tables
 
 def display(value):return '' if value is None else f'{value:.2f}' if isinstance(value,float) else str(value)
+def markdown_section(point):
+    parts = [case_anchor(point)]
+    for table in expected_tables(point):
+        headers = table['headers']
+        if headers[0] == '实测分布统计范围':
+            parts.extend(['#### 回放实测分布与缓存命中率', DISTRIBUTION_SCOPE])
+        lines = ['| ' + ' | '.join(headers) + ' |', '| ' + ' | '.join(['---'] * len(headers)) + ' |']
+        lines.extend('| ' + ' | '.join(map(display, row)) + ' |' for row in table['rows'])
+        parts.append('\n'.join(lines))
+    return '\n\n'.join(parts) + '\n'
+
 def verify_visible_tables(point,markdown,html):
  anchor=case_anchor(point);assert markdown.count(anchor)==1
  expected=[[[str(x) for x in t['headers']],*[list(map(display,row)) for row in t['rows']]] for t in expected_tables(point)]
@@ -169,7 +248,9 @@ def acknowledge(value,report_data,files,path):
  point=value['points'][0];assert checked(point['audit']) and point['audit']['sha256']==point['audit_sha256']
  for a in [report_data,*files.values()]:checked(a)
  published=read(checked(report_data))['business_current_replay_evidence']
- for key in ('audit_sha256','identity','native_context_tokens','statistics','schedule','native_accounting','resource_observation','verdict','canonical_requests','report_columns'):assert published[key]==point[key],'Published replay proof differs from independent snapshot'
+ keys=('audit_sha256','identity','native_context_tokens','statistics','schedule','native_accounting','resource_observation','verdict','canonical_requests','report_columns')
+ for key in keys:assert published[key]==point[key],'Published replay proof differs from independent snapshot'
+ assert published.get('replay_distributions')==point.get('replay_distributions'),'Published replay distribution version differs'
  assert checked(files['pdf']).read_bytes().startswith(b'%PDF-')
  verify_visible_tables(point,checked(files['md']).read_text(),checked(files['html']).read_text())
  receipt=dict(schema='replay_business_report_ack_v1',audit=point['audit'],report_data=report_data,files=files,scope='Coherent current artifacts and visible tables; complete PDF visual QA remains separate')
@@ -178,7 +259,8 @@ def acknowledge(value,report_data,files,path):
   old=read(path);assert old['schema']==receipt['schema'] and old['audit']==point['audit'] and set(old['files'])=={'md','html','pdf'}
   for a in [old['report_data'],*old['files'].values()]:checked(a)
   prior=read(checked(old['report_data']))['business_current_replay_evidence']
-  for key in ('audit_sha256','identity','native_context_tokens','statistics','schedule','native_accounting','resource_observation','verdict','canonical_requests','report_columns'):assert prior[key]==point[key]
+  for key in keys:assert prior[key]==point[key]
+  assert prior.get('replay_distributions')==point.get('replay_distributions')
   assert checked(old['files']['pdf']).read_bytes().startswith(b'%PDF-')
   verify_visible_tables(point,checked(old['files']['md']).read_text(),checked(old['files']['html']).read_text())
   return old
@@ -186,5 +268,18 @@ def acknowledge(value,report_data,files,path):
  return receipt
 
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--registration',type=Path,required=True);p.add_argument('--audit-directory',type=Path,required=True);p.add_argument('--out',type=Path,required=True);a=p.parse_args();assert not a.out.exists();write(a.out,snapshot(a.registration,a.audit_directory))
+ p=argparse.ArgumentParser(description=__doc__)
+ p.add_argument('--registration',type=Path,required=True)
+ p.add_argument('--audit-directory',type=Path,required=True)
+ p.add_argument('--out',type=Path,required=True)
+ p.add_argument('--markdown-out',type=Path,help='审计就绪后导出回放报告章节（Markdown）')
+ a=p.parse_args()
+ assert not a.out.exists()
+ assert a.markdown_out is None or (a.markdown_out.resolve()!=a.out.resolve() and not a.markdown_out.exists())
+ value=snapshot(a.registration,a.audit_directory)
+ if a.markdown_out is not None and value['status']=='INDEPENDENTLY_VERIFIED':
+  section=markdown_section(value['points'][0])
+  a.markdown_out.parent.mkdir(parents=True,exist_ok=True)
+  with a.markdown_out.open('x',encoding='utf-8') as stream:stream.write(section)
+ write(a.out,value)
 if __name__=='__main__':main()

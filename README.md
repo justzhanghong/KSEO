@@ -6,9 +6,9 @@
 
 Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验收、性能测试和稳定性验证。给定模型、官方recipe、资源及外部任务合同，完成可追溯的上线流程。
 
-所有测试步骤均为通用流程，以当次任务合同中的目标模型、tokenizer／processor、运行时、资源和业务要求为准。下文Qwen3.5-35B的Prompt、参数和实测只用于展示如何跑通流程，不是新模型的默认配置或验收结果；新模型重新冻结自身能力和限制。
+Day0 按当次任务合同中的目标模型、tokenizer／processor、运行时、资源和业务要求执行。
 
-**Kimi-K3.1新的单机部署入口：[负载与GPU缓存感知Dynamo → vLLM → Mooncake跨实例共享KV](examples/single-node-kv/README.md)。** Kimi客户端直接访问原生Dynamo Frontend 19180，默认`kv`模式综合负载与GPU前缀缓存选择vLLM worker，**不接自研Gateway**；复用官方Kimi镜像与聚合/KV路由示例，独立Mooncake CPU池在实例退出后保留。保留`least-loaded`和轮询对照；缓存路由、负载分发和共享KV分别验收，当前未启用Mooncake共享池命中感知路由。Kimi默认启用原生DSpark投机解码（4个draft tokens、真实standard rejection），冻结本地草稿权重；提供TP8串行切换、小模型同机双实例并行及原生vLLM对照。当前仅准备和CPU校验，部署、真实分发、跨实例命中和完整API均待实机验收。Kimi这条架构约定优先于下文历史Qwen的自研Gateway路径；业务指标仍衡量实际交付入口及全部worker的整体能力。
+**Kimi-K3.1新的单机部署入口：[负载与GPU缓存感知Dynamo → vLLM → Mooncake跨实例共享KV](examples/single-node-kv/README.md)。** Kimi客户端直接访问原生Dynamo Frontend 19180，默认`kv`模式综合负载与GPU前缀缓存选择vLLM worker，**不接自研Gateway**；复用官方Kimi镜像与聚合/KV路由示例，独立Mooncake CPU池在实例退出后保留。保留`least-loaded`和轮询对照；缓存路由、负载分发和共享KV分别验收，当前未启用Mooncake共享池命中感知路由。Kimi默认启用原生DSpark投机解码（4个draft tokens、真实standard rejection），冻结本地草稿权重；提供TP8串行切换、小模型同机双实例并行及原生vLLM对照。当前仅准备和CPU校验，部署、真实分发、跨实例命中和完整API均待实机验收。验收以原生 Frontend 和全部 worker 组成的整体服务为范围。
 
 ![Kimi-K3.1多实例目标架构：负载与GPU缓存感知、任务分发、KV跨实例共享](assets/kimi-k31-dynamo-mooncake.png)
 
@@ -58,69 +58,6 @@ Day0固定Gateway端口**19180**、每个Instance服务端口**19181**。统一[
 
 有限单轮/固定缓存测试的统一样本规则见[Day0样本数](docs/day0-sample-count.md)。Gateway业务流程、实例隔离及父部署身份见[执行说明](docs/gateway-business-acceptance.md)。
 
-> 2026-11-29当前交付：Day0技术Workflow及交付包复现已验证，53页报告全页／导航终验与自有资源释放已完成。C21与C52业务验收均不通过；平台能力及签字留空，精度未评估。 [实测范围及限制](docs/current-business-validation.md)／[部署经验](docs/validated-deployment-lessons.md)／[选定8卡配置](docs/selected-a800-practice.md)。
-
-下述既有实测保留当时冻结的拓扑、端口与样本数，不代表本次19180／19181、多Instance或3倍样本新规则已完成GPU验收。流程、图表和CPU验证的更新不改变历史业务不通过结论。
-
-当前恢复部署的100000／768、C21／900秒实测210/210成功，Mean/P90 TTFT为29.54/40.49秒，Mean/P90 TPOT为85.03/105.99毫秒。C52回放627条中成功437、已证实上下文拒绝59、429为131，计划46848条仍有46221条未发送。两项业务结论均为“不通过”；[完整口径与未完成项](docs/current-business-validation.md)另行列明。历史配置结果保留在后文，126个既有TP2有效速度不重测、不改身份。
-
-
-## 使用示例 Prompt
-
-将以下任务交给执行 Agent，替换尖括号内的环境信息。Agent 先核实输入、准备外部任务合同与平台 adapter，优先完成第0章上线结论依赖测试，再运行其余 Day0 case；示例不会自动启动模型。
-
-```text
-使用 DSEO（day0_deploy 分支）完成 Qwen3.5-35B-A3B-AWQ-4bit 的 Day0 模型服务部署与上线验证。
-
-- 基础材料：
-  - 工具仓库：<gitlab_repo_url>，使用 day0_deploy 分支。
-  - 模型来源：https://www.modelscope.cn/models/cyankiwi/Qwen3.5-35B-A3B-AWQ-4bit
-  - 模型本地目录：<model_path>；核验实际 revision、权重、tokenizer/processor 与 AWQ-4bit 量化配置。
-  - 官方部署指南：https://recipes.vllm.ai/Qwen/Qwen3.5-35B-A3B
-  - 基础镜像：<base_image_uri_or_digest>；选择兼容的官方 vLLM 稳定版，冻结实际镜像 digest、源码及依赖版本。
-  - 性能与报告参考：<reference_report_html>；速度表严格采用本分支 docs/report-speed-columns.json 的列名、顺序和单位。
-
-- 硬件与权限：
-  - 从 AIHub 账号有权访问的所有集群中选择资源，先用一台可用的八卡 A800 跑通官方 recipe；业务交付允许 Gateway 挂接多个 Instance／机器，冻结实际成员、总卡数与各实例 TP 配置。
-  - AIHub 地址：<aihub_url>；使用文档：<aihub_docs_path>。
-  - AIHub token：<aihub_token_file>，或使用外部账号密码文件 <aihub_credentials_file>；创建镜像或任务时填齐必选项。
-  - 服务器权限：<server_credentials_file>；GitLab 执行用户：<authorized_user>，已授权访问、管理分支及推送。
-  - Claude Code：使用该授权本机用户的可执行文件副本，隔离配置，并核对版本与 SHA256。
-  - 凭据仅在运行时从外部文件读取，不写入仓库、镜像、报告或日志。
-
-- 部署目标与约束：
-  - 按官方 recipe 跑通单机上线流程，尽量不做模型适配，不改官方 Attention、MoE 等核心算子。
-  - 使用官方支持的 Triton、并行方式与 connector，保留后续 PD 分离和 KV 池部署能力。
-  - 本模型最大上下文为 262144 token，包含消息模板、正文与输出；1K=1024 token。超限场景明确记为不支持，不缩短输入伪装通过。
-  - 业务验收使用给定的原样网关 <gateway_source_dir>，Gateway固定19180，仅通过既有配置接口登记Instance 1…N，各Instance固定19181并处于独立机器/网络命名空间；不修改任务分发网关，HTTP协议转换放在模型服务层。
-  - 多Instance使用同一部署脚本时，每次创建日期+秒级时间+UUID的独立目录，日志、PID/状态、配置和mailbox不得互相覆盖；使用python3 -m kseo.serving_day0_deploy入口或满足同一规则的冻结平台adapter。
-  - 不限制总执行时间；完整精度可后续补充，记录 accuracy_status=not_evaluated，不沿用 KSEO 主分支的默认精度门槛。
-
-- 必须完成的验证：
-  - 实际验收 /metrics、/v1/metrics、/v1/messages，覆盖流式与非流式、工具往返、缓存命中信息、TTFT/ITL/TPOT、上下文、准入、取消与错误传播。
-  - 用 Claude Code 副本真实发送纯文本、图文、工具调用、缓存复用、流式五类简单任务；独立核对答案、工具轨迹、缓存 usage 与完整 SSE。
-  - 速度测试：输入 1K/8K/32K/64K/96K/128K/256K，前缀目标 0%/80%/95%，并发 1/2/4/8/16/32/48；每个有限单轮/固定缓存合法case固定3×入口并发样本，例如16并发48样本，固定输出256 token。新Day0合同冻结finite_samples_per_concurrency=3；旧结果保持原样本数，多轮回放/定时持续负载及1200稳定性分别按原合同。
-  - 业务指定shape：另从同一Gateway测完整输入100000、实际输出768，在总并发261/351下分别测0%/80%/95%实际缓存命中率，六个有限case各783/1053正式样本；先清空全体Instance和共享池，80%/95%预热另存且不计测速样本，按docs/day0-standard-cache-speed.md核对实际usage，逐case更新报告；不能借用旧256输出矩阵或自然命中稳态。
-  - 重点分析 64K、128K，按请求分别统计 Mean/P90 TTFT 与 TPOT，记录实际缓存读取和吞吐，不把 SSE 事件数当 token 数。
-  - TTFT Mean/P90≤10s、TPOT Mean/P90≤50ms 仅作参考，不用参考线代替技术验收或停止依据。
-  - 可用 KSEO 的 72K 基础材料合成数据；使用本模型实际 tokenizer/模板重新核对长度及共享前缀，不继承历史 token 计数。
-  - 保留原始max_tokens与数值thinking预算；完整输入加原预算越界时明确400，不缩短预算，并保留原始错误体与admission证据。
-  - 同一交付配置完成 1200 个互异样本的稳定性测试，保留每条请求和服务异常记录。
-  - 按 docs/business-acceptance.md 和 docs/gateway-business-acceptance.md 从客户端经同一Gateway完成100000/768、总并发261、至少15分钟稳态，输入分桶和并发阶梯；从外部MongoDB最近15工作日挑请求最多8小时，冻结数据并以入口总并发351回放至少3小时；保留背压和未发送数。多个Instance共同满足业务目标，禁止以单实例峰值乘N或汇总分位数代替整体实测；监控和排空覆盖全部后端。
-  - 补齐thinking、usage、停止原因、取消、错误、256K边界与图片上限；平台冻结能力集后完成同模型参考/候选回归，否则生产结论保持证据不足。
-  - 图片限流按 docs/day0-image-admission.md：先收集阿里云、腾讯云、火山引擎、百度智能云、华为云的官方图片限制，逐项取最严格条件并结合本模型上限；实测不通过时每轮仅将张数降为max(1, floor(原张数×0.75))，直到无崩溃且合法请求通过。单图仍失败则判图片能力不通过，各档保留原始失败并逐case更新报告。
-  - 独立 Validator 从当前部署 raw 复算，核对API、业务与稳定性证据，并完成受控暂停/恢复演练。Day0无需公开基准或新部署复现，不自动执行InferenceX/AgentX六点测试。
-  - 用户已确认有效的既有速度结果继续使用，标明实际版本；新增 API 或客户端要求只做必要代表复验，不触发全量重跑。
-
-- 产物与持续同步：
-  - 所有日志、中间结果、数据、缓存与状态写入 <task_root>，开始时解析为固定绝对路径。
-  - 每完成一个测试 case，更新 <task_root>/report_by_zh/ 下同一份 Day0 Markdown、HTML、PDF 测试报告。
-  - 报告目录一级只保留 html/pdf/md，其余材料统一放入 _process/；未要求或未测项目留空。
-  - 报告第0章为面向AI Coding平台组的“上线结论”，按冻结业务合同逐项填写性能与能力门槛、上一版本对比、证据和适用范围；缺失数值留空，证据不足不能判生产上线通过。其后包括环境、方法、速度、API/Claude、稳定性、限制及建议；HTML 有章节导航，PDF 有可点击目录、真实页码和书签。
-  - 每次 workflow 更新，完成 CPU 检查及 Mermaid 8.9.2 实际解析/渲染后，普通提交并 push 到 day0_deploy，禁止 force。
-  - 交付可复现部署包、配置、原始证据索引和可供 BSEO 使用的冻结基线；仅在真实验证完成后登记已验收经验，并按归属释放本任务资源。
-```
-
 ## Kimi-K3.1／B300 使用示例 Prompt
 
 填写尖括号中的环境信息后，将下方任务交给执行 Agent。下载、架构与资源要求按 [B300 部署实例](examples/single-node-kv/README.md)，测试与交付按 [Workflow 关键步骤](#workflow关键步骤) 和 [上线验收合同](docs/business-acceptance.md)。
@@ -150,19 +87,17 @@ Day0固定Gateway端口**19180**、每个Instance服务端口**19181**。统一[
 
 Day0先完成官方recipe后端部署，再按[Gateway整体范围](docs/gateway-business-acceptance.md)登记一个或多个Instance并冻结完整交付版本。标准负载、回放、API及Claude客户端均从该入口验收，报告同时写出整体结果与逐实例资源/流量证据。挂接数量由实际资源和业务测试决定，工具不会自动扩容或用单台observer代替跨实例监控；证据缺失时不得判整体通过。
 
-本次Qwen原生最大256K（262144，含模板、输入和输出），不支持1M；标准测试输入**100000**、输出**768**、并发**261**稳态至少15分钟；3小时回放并发**351**。回放数据从外部MongoDB最近15个工作日选请求最多的8个小时冻结；收集或合成数据及其manifest/生成器随分支更新，准确标注数据类型，用Qwen tokenizer重新核对。1200样本与3小时回放分别验收，已有速度不重跑。300图能力按实际配置和测试结果声明。
+上下文、图片能力和限制均以目标模型和实际服务为准。标准负载使用完整输入 **100000**、实际输出 **768**、入口总并发 **261**，稳态至少 15 分钟。回放按总并发上限 **351** 执行，全部完成或达到三小时后排空并验收。回放数据及清单由当次合同冻结，按目标 tokenizer 核对。1200 样本稳定性单独验收。
 
-当前实测范围和未完成项集中记录在[当前验证状态](docs/current-business-validation.md)，每份结果保留实际部署、源码和GPU数量。
-
-Day0新增适用于任意待交付视觉模型的[图片限流测试](docs/day0-image-admission.md)：每次交付重新官方调研 → 最严格条件集合并与目标模型／processor／运行时／资源求交 → 每轮图片张数下调25%，直至不崩溃并通过合法请求验收。2026-11-30的[五家云厂商来源与组合基线](examples/day0-image-limits.json)仅是带日期的示例快照，10图不是固定默认值；Qwen3.5及其历史4图配置只作为跑通流程的示例。降档向下取整，可降至1；未执行新GPU测试，不将流程更新计作新实测通过。
+Day0新增适用于任意待交付视觉模型的[图片限流测试](docs/day0-image-admission.md)：每次交付重新官方调研 → 最严格条件集合并与目标模型／processor／运行时／资源求交 → 每轮图片张数下调25%，直至不崩溃并通过合法请求验收。2026-11-30的[五家云厂商来源与组合基线](examples/day0-image-limits.json)仅是带日期的示例快照，10图不是固定默认值。降档向下取整，可降至1；未执行新GPU测试，不将流程更新计作新实测通过。
 
 **当前Kimi-K3／K3.1图片约束按用户确认策略执行**：不设格式白名单，以Base64及原生图片解析成功为准；宽、高各**15～4096**像素（允许**4096×4096**），长短边比≤150；完整单图Data URI≤**10000000字节**，完整UTF-8 JSON请求体≤**64000000字节**，完整多模态输入加原输出／thinking预算不超实际上下文。经原生Dynamo Frontend总C261／351实测张数，有限case各783／1053样本，失败后仅将张数下调25%。此策略优先于五家厂商历史示例，不继承其格式白名单、10图、16MiB或1QPS；检查落实在vLLM模型服务层。见[执行步骤与验收](docs/day0-kimi-image-admission.md)和[可复制约束JSON](examples/day0-kimi-image-limits.json)。当前仅写入Workflow，运行时落实和实机验收仍待执行。
 
-新交付合同在assets中冻结[业务合同](examples/service-acceptance.json)，将business_contract_asset设为该资产名称，并提供business_acceptance adapter。新Day0同时提供launch_conclusion_tests adapter，在API之后先采集上线结论依赖测试。控制器在性能/稳定性之后执行完整业务审计，独立复算业务证据，记录生产结论；旧技术合同不自动变成生产验收通过。接口及逐步执行方法见完整说明。
+按[业务合同模板](examples/service-acceptance.template.json)填写目标模型及原生上下文，冻结到任务的 assets 中，将business_contract_asset设为该资产名称，并提供business_acceptance adapter。新Day0同时提供launch_conclusion_tests adapter，在API之后先采集上线结论依赖测试。控制器在性能/稳定性之后执行完整业务审计，独立复算业务证据，记录生产结论；旧技术合同不自动变成生产验收通过。接口及逐步执行方法见完整说明。
 
 ```bash
 # 仅检查合同，不启动GPU或声称实测；实际任务必须另外提供adapter和独立证据bundle
-PYTHONPATH=src python3 -m kseo.serving_business --contract examples/service-acceptance.json --out "$TASK_ROOT/reports/business-contract-check.json"
+PYTHONPATH=src python3 -m kseo.serving_business --contract "$TASK_ROOT/contracts/service-acceptance.json" --out "$TASK_ROOT/reports/business-contract-check.json"
 ```
 
 Day0优先完成第0章上线结论依赖测试，再测其余case。 完整顺序和阶段合同见[测试调度规则](docs/business-acceptance.md#测试调度顺序)。Best最终[TPGS–Interactivity曲线](docs/tpgs-final-curve.md)每并发一轮固定20分钟、逐点全层冷缓存；按预冻结最大步长粗扫后细化到4。P90 TTFT≤10s、P90 TPOT≤50ms单独判定；横轴为完整耗时/实际输出token的P90之倒数。
@@ -195,13 +130,13 @@ kseo serving-report "$TASK_ROOT/runs/day0"
 
 在运行目录创建`pause.request`后于case边界暂停；确认原服务身份与健康后移除文件并执行`kseo serving-resume <run_dir>`。`kseo serving-cleanup <run_dir>`仅清理该运行登记的服务。失败与中断记录保留，修复后使用新合同／新轮次。
 
-交付可由BSEO读取的冻结基线包；当前演练不追溯宣称已经证明历史开源日当天上线。
+交付可由 BSEO 读取的冻结基线包。
 
 真实配额与取消按[逐引擎队列和全部GPU的验收步骤](docs/messages-quota.md)执行；模型服务和统一入口各保留一个实际队列、独立审核与逐项报告。
 
 ## Workflow关键步骤
 
-**2026-12-01业务负载更新：标准／稳态入口总并发261，三小时回放入口总并发351。** 后续冻结合同及测试采用新负载；历史21／52结果保留原身份，不能替代261／351验收。Day0有限单轮／固定缓存case为3×并发，即783／1053样本；持续稳态、回放和1200样本仍按各自合同。
+**2026-12-01业务负载更新：标准／稳态入口总并发261，三小时回放入口总并发351。** 新任务按实际入口冻结业务负载。Day0有限单轮／固定缓存case为3×并发，即783／1053样本；持续稳态、回放和1200样本仍按各自合同。
 
 **各主要阶段必须记录耗时，展示精确到分钟。** 覆盖模型下载、环境准备／预检、下载完成→真实部署成功、API／Claude、上线结论依赖测试、业务六档、稳态／三小时、图片、剩余速度、1200稳定性及审核／报告交付。按[阶段计时步骤](docs/day0-stage-timing.md)调用`tools/day0_stage_timing.py`记录实际起止与证据，自动派生下载后到就绪的墙钟跨度，逐case更新报告1.4节及HTML／PDF。进程启动或仅health通过不算部署成功；失败轮次、等待、并行与复用分别记账，未知不填0。
 
@@ -234,6 +169,8 @@ graph TD
   F -->|失败| X
   X --> A
 ```
+
+回放结束后在报告第 5.2 节展示实测输入／输出 16K 长度分布、TTFT／TPOT 区间分布和实际／理论缓存命中率。见[回放报告统计口径](docs/replay-report-confirmation.md#回放实测分布与缓存命中率)。
 
 报告随case持续更新，图中报告节点表示最终汇总。以上是完整验收流程；统一API adapter已提供，执行状态以本次合同和真实记录为准。
 
@@ -312,7 +249,7 @@ PYTHONPATH=src python3 -m kseo serving-status --help
 | 逐case报告与已有结果 | [执行步骤](docs/continuous-reports.md) | [验收口径](docs/measured-performance-policy.md) |
 | 资源归属和清理 | [执行步骤](docs/allocation-lifecycle.md) | [验收口径](docs/preflight-recovery.md) |
 
-完整46848条合成回放payload、独立官方tokenizer证书和清单见[回放数据](data/business-replay-target-complete-v1/README.md)；最终曲线的完整Agent DAG与原预算见[DAG数据](data/final-curve-agent-dag-v1/README.md)。源画像、合成数据、CPU数据核验、实机执行和业务验收分别记账。
+模型专用配置、数据清单和历史实测索引集中收录于[模型测试示例](docs/models/index.md)。
 
 饱和点测试前按模型预设最大步长，例如64先粗扫，定位区间后按32／16／8／4细化，最小步长4。每个并发只执行一轮固定1200秒冷缓存测试，不重复有效点；点内自然缓存复用如实报告。横轴为1/Q90（完整E2E秒／实际输出token），不能用P90 TPOT的倒数替代。
 

@@ -168,6 +168,23 @@ def resource_observation(config,run,result,clock=None):
         issues=sorted(set(issues)),model_error_patterns=errors,
         scope='NVML and bounded log fragment only; process continuity, hang and memory/resource-release proofs remain required')
 
+def session_prefixes(plan, proof_path):
+    """Bind the independently tokenized adjacent-session LCP to each ordinal."""
+    prefixes = []
+    previous_by_session = {}
+    for item, proof in zip(plan, rows(proof_path), strict=True):
+        if (proof['ordinal'], proof['request_id']) != (item['ordinal'], item['request_id']):
+            raise KSEOError('缓存理论值的逐请求token证明与当前计划不符')
+        previous = previous_by_session.get(item['session'])
+        prefix = proof.get('lcp')
+        limit = min(previous['input_tokens'], item['input_tokens']) if previous is not None else 0
+        if prefix is not None and (type(prefix) is not int or not 0 <= prefix <= limit):
+            raise KSEOError('同会话公共前缀长度超出实际输入范围')
+        prefixes.append((previous['ordinal'] if previous is not None else None, prefix))
+        previous_by_session[item['session']] = item
+    return prefixes
+
+
 def audit(config_path,run,out):
     if out.exists():raise FileExistsError('不覆盖独立整轮审计目录')
     config=read_json(config_path)
@@ -188,6 +205,8 @@ def audit(config_path,run,out):
         return read_json(p)
     either = business['replay'].get('completion_policy')==REPLAY_EITHER_COMPLETION
     actual,attempts,schedule=ledger(plan,events,terminal,unsent,clock,config,raw_loader,allow_early_completion=either)
+    prefixes = session_prefixes(plan, Path(config['files']['per_request_audit']['path'])) if config['workflow']=='day0' else None
+    successful_ordinals = set()
     if {p.resolve() for p in (run/'raw').glob('*.json')}!={local(run,r['raw_file']) for r in terminal}:raise KSEOError('原始HTTP文件有缺失/多余项')
     out.mkdir(parents=True,exist_ok=False);canonical=[];request_issues=[];path=out/'requests.jsonl'
     with closing(sqlite3.connect(Path(config['files']['index']['path']).resolve().as_uri()+'?mode=ro&immutable=1',uri=True)) as db,path.open('x') as stream:
@@ -213,6 +232,10 @@ def audit(config_path,run,out):
                     input_token_count_basis='independent_dataset_tokenizer_audit_not_backend_usage',output_tokens=None,cache_read_tokens=None,
                     expected_input_tokens=item['input_tokens'],output_budget=item['payload']['max_tokens'],tokenizer_verified=True)
             if value.get('audit_issue'):request_issues.append(dict(ordinal=ordinal,issue=value['audit_issue']))
+            if prefixes is not None and value['status']=='success':
+                predecessor, prefix = prefixes[ordinal]
+                value['theoretical_cache_read_tokens'] = prefix if predecessor in successful_ordinals else 0
+                successful_ordinals.add(ordinal)
             value['identity']=identity;canonical.append(value);stream.write(json.dumps(value,ensure_ascii=False,separators=(',',':'))+'\n')
     statistics=requests_summary(path,business,expected_identity=identity) if canonical else None
     result=read_json(run/'result.json');native=native_accounting(config,run,result,canonical);resources=resource_observation(config,run,result,clock)

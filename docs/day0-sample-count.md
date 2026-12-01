@@ -22,7 +22,7 @@ Day0的**有限单轮测试**或**固定目标缓存命中率测试**，每个ca
 
 新建Day0的`serving_v1`合同显式冻结`"finite_samples_per_concurrency": 3`，数据manifest各合法单轮case的`requests`必须等于3×`concurrency`。控制器在资源锁/部署adapter之前检查；后续测量和evaluator按冻结样本数独立核对原始记录。不修改用户合同或旧数据来兼容新规则。
 
-随分支交付的模型数据预处理示例`examples/adapters/serving_prepare_token_data.py`默认`--workflow day0`，生成3×并发；其模型tokenizer和实际模板仍需按目标模型核实，不把历史Qwen计数当通用事实。显式`--workflow best`保留原Best矩阵。使用新的输出目录；完成的manifest及旧10倍数据不得被覆盖。中断准备仅在已有payload和元数据身份、长度、并发、样本数全部相符时接续。
+随分支交付的模型数据预处理示例`examples/adapters/serving_prepare_token_data.py`默认`--workflow day0`，生成3×并发；其模型tokenizer和实际模板仍需按目标模型核实，以当前目标 payload 的完整计数为准。显式`--workflow best`保留原Best矩阵。使用新的输出目录；完成的manifest及旧10倍数据不得被覆盖。中断准备仅在已有payload和元数据身份、长度、并发、样本数全部相符时接续。
 
 外部`launch_conclusion_tests`、图片和其他有限负载adapter也须冻结同一字段并实际核对`requests=3×concurrency`。随分支交付的finite Messages采集器及独立审计器会核对已声明的新字段；未声明新规则的历史合同继续按原身份只读审计，不能被当作新Day0合同启动。单独运行旧adapter不会自动升级其任务合同，Agent须先完成本节冻结。
 

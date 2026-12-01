@@ -16,7 +16,7 @@ Day0业务测试按[整个Gateway](gateway-business-acceptance.md)执行；历�
 
 | 厂商与适用产品 | 图片限制摘要 | 适用范围与来源 |
 | --- | --- | --- |
-| 阿里云百炼，Qwen3.5／VL图像理解 | URL多图最多256张，Base64最多250张；宽高各>10像素，宽高比≤200；Qwen3.5等URL单图≤200MiB，Base64字符串OpenAI兼容≤50MiB、Anthropic<32MiB；整请求体分别≤128MiB／64MiB，DashScope域名另限16MiB | 按接口／域名分别记录；不得把视频帧数量当静态图上限。[官方图像限制](https://docs.bailian.console.aliyun.com/zh/model-studio/vision) |
+| 阿里云百炼，视觉理解（对应型号见快照） | URL多图最多256张，Base64最多250张；宽高各>10像素，宽高比≤200；快照所列模型URL单图≤200MiB，Base64字符串OpenAI兼容≤50MiB、Anthropic<32MiB；整请求体分别≤128MiB／64MiB，DashScope域名另限16MiB | 按接口／域名分别记录；不得把视频帧数量当静态图上限。[官方图像限制](https://docs.bailian.console.aliyun.com/zh/model-studio/vision) |
 | 腾讯云数据万象，视觉理解大模型的图片分析 | 每请求≤10图，单图≤10MB，宽≤7680、高≤4320；每个文本内容≤1024字符；图片分析默认1QPS | 这是图片分析API的基线，不是混元所有模型的统一限制，1QPS不等于并发1。[官方使用限制的图片分析与默认并发限制](https://cloud.tencent.com.cn/document/product/460/36620) |
 | 火山引擎方舟，非DeepSeek-V4.1-Flash的图像理解 | URL／Base64单图≤10MB，Base64整请求≤64MB；宽高各>14像素，总像素≤36000000，宽高比≤150；张数受上下文约束 | 文档的24／125张是32K上下文举例，不是通用上限。[官方使用说明](https://docs.volcengine.com/docs/ark/image-understanding?lang=zh) |
 | 百度智能云千帆，视觉理解API | 单图≤10MB，短边≥5像素，图片URL的UTF-8长度≤1024字节；完整输入受所选模型上下文约束 | 本页未取得通用固定张数和总请求体上限，保留unknown；不采用OCR／生图接口限制。[官方视觉理解API](https://cloud.baidu.com/doc/qianfan-api/s/ymwbl48ky) |
@@ -57,7 +57,3 @@ Day0业务测试按[整个Gateway](gateway-business-acceptance.md)执行；历�
 每档完成即更新同一份Day0 MD／HTML／PDF，不等整轮结束。保留原报告标题和速度表列；图片专项使用独立能力／限流表，不改原速度表。至少记录：官方来源与日期、各维度组合限制及来源、初始／本档／下一档张数与公式、实际图片manifest、请求与响应／SSE、成功／拒绝／失败数、崩溃／恢复证据、GPU与队列、全部身份／摘要、独立审核和报告确认。缺失实测数值留空。
 
 第0章分别写清云端基线、模型／配置上限、降档后的已验证值、适用分辨率／体积／速率／并发、仍不支持的要求及上线判断。若业务要求300图而最终只验证4图或更少，仍如实记录300图未验收，不因降档成功修改原业务要求。新流程说明经CPU检查后普通提交并push `day0_deploy`；以后每次更新继续同步，不force。
-
-## 历史示例的使用边界
-
-Qwen3.5-35B只是已用于跑通Workflow的一个示例。其历史配置4图正常／5图拒绝，只属于该模型、配置、负载和部署身份；不为其他模型预设4图、不沿用其256K上下文或精度／稳定性结论。新模型若缺少图片能力、processor或原生运行时支持，先如实记录能力状态，不换成Qwen来代测或继承通过记录。

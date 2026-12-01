@@ -20,13 +20,15 @@
 
 - Day0回放合同使用 all_requests_or_deadline_v1：当前46,848条全量有终态可提前结束，或按冻结并发回放至10800秒后停止派发并排空。服务正常且审计通过时，两种情况都可判稳定性通过。报告结束条件、实际用时、覆盖及未发送清单。三小时回放的execution_completed、coverage_complete和业务验收分别记账；完整数据/父部署/full API原始证明均需冻结。采集器退出0不得直接发稳定性通过，必须有独立whole-run原生/资源与逐小时审计。
 
+- Day0回放结束后在报告5.2节按真实后端usage统计输入／输出各16K（16384 token）分布、TTFT／TPOT区间直方表、实际／理论Token加权缓存命中率。理论命中来自目标tokenizer审计的同会话相邻成功请求前缀。统计保留本窗口发出且排空期间完成的成功请求，TPOT仅含至少2个输出token的请求。来源与公式见docs/replay-report-confirmation.md，原速度表列保持固定。
+
 - Day0业务验收对象为整个Gateway，可挂接Instance 1…N；Gateway固定19180、Instance固定19181，同端口实例使用不同机器/网络命名空间。每次部署用日期+秒级时间+UUID独立目录隔离日志、状态、配置、mailbox与run/stage，禁止覆盖或清理其他实例。入口261/351是总并发，端到端原件计算整体时延/吞吐；全体实例均需监控及排空，不用单实例峰值乘N。README保留架构图和Gateway/Instance/两者的测试范围表。
 
 - 新Day0合同冻结finite_samples_per_concurrency=3：有限单轮或固定缓存每case样本数固定3×入口并发（16并发48样本）；资源锁/部署前核对manifest。多轮回放/900秒稳态按原时长，1200稳定性仍1200；Best合同不变。历史有效10倍结果保持原身份，只读审计，不重标、不因新规则全量重测。
 
 - Day0业务指定shape完整输入100000/实际输出768额外测0%/80%/95%缓存速度；Gateway总C261/351各三档，正式样本3×并发。每档全成员/共享池清空，80%/95%预热单独记账，实际命中usage独立核对；不替代900秒稳态、三小时回放或用256输出矩阵冒充。按docs/day0-standard-cache-speed.md执行。
 
-- Kimi-K3.1新增部署遵循用户最新架构：客户端直连原生Dynamo Frontend 19180→vLLM worker，不接自研Gateway；优先复用官方示例。单独原生vLLM对照用19181；Dynamo worker的19181仅为系统/metrics端口，不当作推理API。业务验收以原生Frontend及全部worker的整体拓扑为对象；历史Qwen自研Gateway与原始参考实测保留原身份。单机CPU共享池使用独立provider，串行更换TP8实例时保留池；多实例并行不得重叠占用GPU。新增例见examples/single-node-kv。
+- Kimi-K3.1新增部署遵循用户最新架构：客户端直连原生Dynamo Frontend 19180→vLLM worker，不接自研Gateway；优先复用官方示例。单独原生vLLM对照用19181；Dynamo worker的19181仅为系统/metrics端口，不当作推理API。业务验收以原生Frontend及全部worker的整体拓扑为对象；模型专用部署和参考实测集中放在docs/models目录的对应示例。单机CPU共享池使用独立provider，串行更换TP8实例时保留池；多实例并行不得重叠占用GPU。新增例见examples/single-node-kv。
 
 - Day0新的Dynamo＋vLLM＋Mooncake路径默认显式kv模式，综合负载与worker GPU前缀缓存；原生KV事件发布、CLI与事件桥接能力预检须通过，不静默回退。least-loaded/round-robin仅作另行冻结的对照。共享池由vLLM原生connector读写，不宣称Dynamo已感知Mooncake共享池命中。配置、事件应用、真实多worker分发、跨实例KV复用和业务验收分别记录；单TP8串行切换不能替代多worker负载分发验证。
 
