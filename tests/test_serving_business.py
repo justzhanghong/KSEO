@@ -56,6 +56,26 @@ class BusinessAcceptanceTests(unittest.TestCase):
         self.assertEqual(result['denominator'],2);self.assertEqual(result['success_rate'],.5)
         self.assertEqual(result['peak_inflight'],2)
         self.assertEqual(result['input_buckets'][3]['ttft_p90'],None)
+    def test_reference_only_ttft_requires_an_actual_cold_c261_standard_case(self):
+        self.contract['standard']['concurrency'] = 261
+        rows = [{**self.row(), 'id': str(i), 'ttft_seconds': 12, 'e2e_seconds': 20,
+                 'end_seconds': 20, 'cache_read_tokens': 0} for i in range(261)]
+        def summarize(rows, **options):
+            return b.requests_summary(self.raw(rows), self.contract, standard=True, **options)
+        self.assertFalse(summarize(rows)['thresholds_passed'])
+        self.contract['thresholds']['cold_c261_ttft_reference_only'] = True
+        cold = summarize(rows)
+        self.assertTrue(cold['thresholds_passed'])
+        self.assertFalse(cold['ttft_mean_enforced'])
+        self.assertFalse(cold['ttft_mean_meets_reference'])
+        self.assertEqual(cold['statistics']['ttft_seconds']['mean'], 12)
+        self.assertFalse(summarize(rows[:-1])['thresholds_passed'])
+        c351 = [{**rows[0], 'id': str(i)} for i in range(351)]
+        self.assertFalse(summarize(c351, target_concurrency=351)['thresholds_passed'])
+        self.assertFalse(summarize(rows, target_concurrency=351)['thresholds_passed'])
+        self.assertFalse(summarize([{**rows[0], 'cache_read_tokens': 1}, *rows[1:]])['thresholds_passed'])
+        slow = [{**row, 'end_seconds': 52, 'e2e_seconds': 52} for row in rows]
+        self.assertFalse(summarize(slow)['thresholds_passed'])
     def test_only_proven_context_rejection_may_be_excluded(self):
         reject=dict(id='two',status='context_rejected',start_seconds=0,end_seconds=.1,http_status=400,
                     input_tokens=262144,output_budget=768,tokenizer_verified=True)

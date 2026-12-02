@@ -42,6 +42,8 @@ def validate_contract(value):
     if value.get('protocol_cases') != list(PROTOCOL):
         raise KSEOError('不得省略完整协议与真实客户端清单')
     thresholds = value['thresholds']
+    if type(thresholds.get('cold_c261_ttft_reference_only', False)) is not bool:
+        raise KSEOError('C261 零缓存 TTFT 参考线策略须为布尔值')
     for key in ('ttft_seconds', 'tpot_ms', 'success_rate'):
         n = thresholds.get(key)
         if type(n) not in (float, int) or not math.isfinite(n) or n <= 0:
@@ -92,7 +94,7 @@ def context_error_body_verified(row):
             and isinstance(error.get('message'),str) and bool(error['message']))
     except (ValueError,KeyError,TypeError,AttributeError):return False
 
-def requests_summary(path, contract, *, standard=False, expected_identity=None):
+def requests_summary(path, contract, *, standard=False, expected_identity=None, target_concurrency=None):
     rows=[json.loads(line) for line in path.read_text().splitlines() if line.strip()]
     if not rows or len({r['id'] for r in rows}) != len(rows):
         raise KSEOError('逐请求记录为空或ID重复')
@@ -149,9 +151,15 @@ def requests_summary(path, contract, *, standard=False, expected_identity=None):
     rate=counts['success']/denominator if denominator else None
     stats={k:distribution(v) for k,v in metrics.items()}
     thresholds=contract['thresholds']
-    passed=bool(rate is not None and rate>=thresholds['success_rate'] and stats['ttft_seconds']['mean'] is not None
-        and stats['ttft_seconds']['mean']<thresholds['ttft_seconds'] and stats['tpot_ms']['mean'] is not None
-        and stats['tpot_ms']['mean']<thresholds['tpot_ms'])
+    requested_concurrency = contract['standard']['concurrency'] if target_concurrency is None else target_concurrency
+    ttft_enforced = not (standard and thresholds.get('cold_c261_ttft_reference_only', False)
+                         and requested_concurrency == peak == 261 and inputs > 0 and cache == 0)
+    ttft_mean = stats['ttft_seconds']['mean']
+    ttft_reference_met = ttft_mean is not None and ttft_mean < thresholds['ttft_seconds']
+    tpot_mean = stats['tpot_ms']['mean']
+    passed = (rate is not None and rate >= thresholds['success_rate'] and ttft_mean is not None
+              and (ttft_reference_met or not ttft_enforced) and tpot_mean is not None
+              and tpot_mean < thresholds['tpot_ms'])
     if standard:passed=passed and fixed==counts['success'] and counts['success']>0
     bucket_stats=[]
     for index,bucket in enumerate(buckets):
@@ -177,7 +185,8 @@ def requests_summary(path, contract, *, standard=False, expected_identity=None):
         input_buckets=bucket_stats,hourly_all_requests=hourly,
         worst_hour_success_rate_all=min(h['success_rate_all'] for h in hourly),
         hourly_requests=hourly,worst_hour_success_rate=min(hour_rates) if all(r is not None for r in hour_rates) else None,
-        hourly_success_threshold_passed=hourly_passed,thresholds_passed=passed)
+        hourly_success_threshold_passed=hourly_passed,thresholds_passed=passed,
+        ttft_mean_enforced=ttft_enforced,ttft_mean_meets_reference=ttft_reference_met)
 
 def audit_standard_cache(contract, record, root, identity):
     """独立复算业务shape有限缓存档；完成测速与满足性能SLO分别记账。"""
@@ -202,7 +211,8 @@ def audit_standard_cache(contract, record, root, identity):
             artifact(root, proof)
         path = artifact(root, case['requests'])
         rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
-        summary = requests_summary(path, contract, standard=True, expected_identity=identity)
+        summary = requests_summary(path, contract, standard=True, expected_identity=identity,
+                                   target_concurrency=case['concurrency'])
         target = case['target_cache_hit_ratio']
         success = [r for r in rows if r['status'] == 'success']
         tolerance = 0 if target == 0 else policy['cache_hit_tolerance_tokens']

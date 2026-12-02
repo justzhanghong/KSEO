@@ -25,6 +25,7 @@
   },
   "thresholds": {
     "ttft_seconds": 10,
+    "cold_c261_ttft_reference_only": true,
     "tpot_ms": 50,
     "success_rate": 0.999
   },

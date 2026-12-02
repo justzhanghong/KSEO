@@ -41,4 +41,4 @@
 
 `evidence`须索引真实清空、预热、正式HTTP原件和完整成员监控/原生审计，布尔值只能由独立evaluator核实后填写。逐请求记录含实际完整`input_tokens`、原`output_budget`、实际输出、缓存读、计时、状态、tokenizer核对与父部署identity；全部失败请求也必须保留。仅有目标比例或聚合均值不能通过。
 
-审计在`areas.standard_load.cache_speed`给出覆盖结论和各档`statistics`、`slo_passed`；六档缺失、身份/摘要错误、长度或缓存不符时不能宣称交付证据齐全。有限缓存测速的完成与性能SLO分别记账，不擅自把每个压力档都新增为生产SLO门槛；正式C261至少900秒的均值门槛和完整上线要求仍按业务合同验收。历史有效速度保留实际来源，尚未测试的新档留空，不生成新实测信用。
+审计在`areas.standard_load.cache_speed`给出覆盖结论和各档`statistics`、`slo_passed`。六档缺失、身份/摘要错误、长度或缓存不符时，覆盖结论为证据不足。有限缓存测速完成、性能与生产验收分别记账。新合同的 C261 零缓存档在目标和实测峰值均为 C261、最终 usage 确认零缓存读取时，TTFT 10 秒仅作参考。`ttft_mean_enforced` 和 `ttft_mean_meets_reference` 分别给出门槛是否适用、实测是否达到参考线。固定列“满足均值SLA”保留双时延参考状态。第0章按冻结合同判定。

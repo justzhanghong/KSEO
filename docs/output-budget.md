@@ -1,5 +1,7 @@
 # 原始输出预算与上下文边界
 
+本页为严格预算合同。Kimi Day0 当前按[专用合同](day0-kimi-image-admission.md#3-day0执行与验收)使用原生输出上限缩减。完整输入、原始请求上限和最终 usage 均用于验收。
+
 模型服务层按完整模板计数，再验证原始输出预算；合法请求保留原始`max_tokens`及数值`thinking.budget_tokens`，不能靠缩短预算获得成功或更快结果。输入本身无生成空间，或完整输入加原始输出预算超过原生上下文时，返回400，且不预留admission额度、不转发生成请求。网关源码/配置和官方vLLM Attention、MoE保持原样。
 
 上下文错误使用Anthropic错误外形：`type=error`、`error.type=invalid_request_error`，并附`error.code=context_length_exceeded`供本工具精确归类。其它400不能当预期超限；429、超时、断连和服务错误分别记录。流式请求在验证失败时仍返回JSON错误，不发送伪造的成功SSE。

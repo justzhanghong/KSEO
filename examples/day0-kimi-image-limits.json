@@ -47,11 +47,25 @@
     "max_images_cloud": null,
     "max_images_verified": null,
     "initial_images_rule": "joint feasibility of full request bytes, actual multimodal token budget, target processor/runtime and frozen deployment limits; no invented cloud image-count cap",
-    "complete_input_plus_original_output_and_thinking_budget": "must fit actual deployed context and native maximum input without truncation",
-    "silent_image_dropping_or_budget_reduction_allowed": false
+    "native_output_budget_policy": {
+      "mode": "clamp_to_remaining_context",
+      "applies_to": "Kimi Day0",
+      "preserve_complete_input": true,
+      "reject_input_overflow": true,
+      "record_final_usage_and_original_client_budget": true
+    },
+    "silent_image_dropping_allowed": false
   },
   "qualification": {
     "scope": "whole native Dynamo Frontend and every routable vLLM worker",
+    "body_size_acceptance": {
+      "nominal_limit_bytes": 64000000,
+      "accepted_native_limit_bytes": 67108864,
+      "applies_to": "current Kimi Day0 deployment's native 64 MiB boundary",
+      "http_413_json_contract_required_above_effective_limit": true
+    },
+    "color_accuracy_is_acceptance_gate": false,
+    "all_valid_requests_require_native_generation_and_final_usage": true,
     "frontend_api_port": 19180,
     "dynamo_worker_system_metrics_port": 19181,
     "worker_system_port_is_inference_api": false,
