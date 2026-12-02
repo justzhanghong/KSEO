@@ -76,6 +76,20 @@ class BusinessAcceptanceTests(unittest.TestCase):
         self.assertFalse(summarize([{**rows[0], 'cache_read_tokens': 1}, *rows[1:]])['thresholds_passed'])
         slow = [{**row, 'end_seconds': 52, 'e2e_seconds': 52} for row in rows]
         self.assertFalse(summarize(slow)['thresholds_passed'])
+        self.contract['thresholds']['cold_c261_tpot_reference_only'] = True
+        cold_slow = summarize(slow)
+        self.assertTrue(cold_slow['thresholds_passed'])
+        self.assertFalse(cold_slow['tpot_mean_enforced'])
+        self.assertFalse(cold_slow['tpot_mean_meets_reference'])
+        self.assertGreater(cold_slow['statistics']['tpot_ms']['mean'], 50)
+        self.assertFalse(summarize(slow, target_concurrency=351)['thresholds_passed'])
+        self.assertFalse(summarize([{**slow[0], 'cache_read_tokens': 1}, *slow[1:]])['thresholds_passed'])
+        timeout = {**slow[0], 'status': 'timeout'}
+        self.assertFalse(summarize([timeout, *slow[1:]])['thresholds_passed'])
+        self.contract['standard']['input_tokens'] = 99999
+        other_shape = [{**row, 'input_tokens': 99999} for row in slow]
+        self.assertTrue(summarize(other_shape)['tpot_mean_enforced'])
+        self.assertFalse(summarize(other_shape)['thresholds_passed'])
     def test_only_proven_context_rejection_may_be_excluded(self):
         reject=dict(id='two',status='context_rejected',start_seconds=0,end_seconds=.1,http_status=400,
                     input_tokens=262144,output_budget=768,tokenizer_verified=True)
