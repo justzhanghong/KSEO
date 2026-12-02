@@ -2,6 +2,8 @@
 
 新增入口使用显式 `serving_v1` 合同，运行模式为 `measured`。DSEO负责单机上线，BSEO接收已独立验收的DSEO基线，研究、实测并比较部署候选。原有 `kseo run` 的精度门禁保持不变；本profile记录 `accuracy_status=not_evaluated`。
 
+复现外部 benchmark、分析瓶颈并在正确性通过后优化单机延迟时，使用 [`single_node_latency_v1` 合同](single-node-latency.md)。
+
 ```bash
 kseo day0 "$TASK_ROOT/contracts/day0.json" --run-dir "$TASK_ROOT/runs/day0"
 kseo serving-status "$TASK_ROOT/runs/day0"

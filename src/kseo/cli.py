@@ -22,7 +22,8 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--version", action="version", version=__version__)
     sub = result.add_subparsers(dest="command", required=True)
     for workflow in ('day0', 'best'):
-        serving = sub.add_parser(workflow, help='执行 '+workflow+' serving_v1 上线工作流')
+        help_text = '执行 Best 部署优化或单机延迟优化' if workflow == 'best' else '执行 Day0 上线工作流'
+        serving = sub.add_parser(workflow, help=help_text)
         serving.add_argument('task', type=Path)
         serving.add_argument('--run-dir', type=Path, required=True)
     serving_resume = sub.add_parser('serving-resume', help='恢复上线工作流，保留已完成 case 和中断 attempt')
@@ -134,20 +135,36 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command in ('day0','best','serving-resume','serving-status','serving-report','serving-audit','serving-cleanup'):
             from .workflows.serving import ServingRunner, validate_contract
-            runner=ServingRunner(args.run_dir)
-            if args.command in ('day0','best'):
-                if read_json(args.task).get('workflow')!=args.command:raise KSEOError('CLI 与工作流类型不符')
-                value=runner.run(args.task)
-            elif args.command=='serving-resume':value=runner.run()
-            elif args.command=='serving-cleanup':value=runner.cleanup_run()
+            from .workflows.single_node import PROFILE as SINGLE_NODE_PROFILE, SingleNodeRunner
+
+            starting = args.command in ('day0', 'best')
+            task = read_json(args.task if starting else args.run_dir / 'task.json')
+            single_node = task.get('acceptance_profile') == SINGLE_NODE_PROFILE
+            runner = SingleNodeRunner(args.run_dir) if single_node else ServingRunner(args.run_dir)
+            if starting:
+                if task.get('workflow') != args.command:
+                    raise KSEOError('CLI 与工作流类型不符')
+                value = runner.run(args.task)
+            elif args.command == 'serving-resume':
+                value = runner.run()
+            elif args.command == 'serving-cleanup':
+                value = runner.cleanup_run()
             else:
-                runner.config=validate_contract(read_json(args.run_dir/'task.json'));runner.state=read_json(args.run_dir/'state.json')
-                if args.command=='serving-audit':
-                    value=runner.audit();write_json(args.out,value)
-                elif args.command=='serving-report':value=runner.report()
-                else:value=runner.state
-            print(json.dumps(value,ensure_ascii=False,indent=2))
-            return 0 if value.get('status') in (None,'COMPLETED','PAUSED','PAUSED_CLEANED','FAILED_CLEANED') and value.get('passed',True) else 2
+                if not single_node:
+                    runner.config = validate_contract(task)
+                    runner.state = read_json(args.run_dir / 'state.json')
+                if args.command == 'serving-audit':
+                    value = runner.audit()
+                    write_json(args.out, value)
+                elif args.command == 'serving-report':
+                    value = runner.report()
+                else:
+                    if single_node:
+                        runner.load()
+                    value = runner.state
+            print(json.dumps(value, ensure_ascii=False, indent=2))
+            finished = (None, 'COMPLETED', 'OPTIMIZATION_COMPLETE', 'PAUSED', 'PAUSED_CLEANED', 'FAILED_CLEANED')
+            return 0 if value.get('status') in finished and value.get('passed', True) else 2
         elif args.command == 'roles':
             from .roles import catalog
             print(json.dumps(catalog(), ensure_ascii=False, indent=2))
