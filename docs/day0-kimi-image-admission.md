@@ -45,3 +45,7 @@
 原生 Dynamo 1.7.0 的 HTTP 上限按整数 MiB 配置，vLLM worker 接收预处理后的请求。完整请求的字节校验在 JSON 解析前进行。分别用 Content-Length 和 chunked 发送语义相同且仅序列化空白不同的边界请求，核对成功响应与 JSON 413。若 worker 只接收解析后的内容，在发布前确认实际入口有对应的原始字节准入能力。如涉及改变正式入口拓扑，先取得该变更授权并单独复测。正式入口以实测为准。[Dynamo 1.7.0 原生 HTTP 上限源码](https://github.com/ai-dynamo/dynamo/blob/v1.7.0/lib/http-server/src/request.rs)
 
 Kimi Day0 上下文边界单独验收合法余量、请求输出上限超过余量、输入本身超限。第二项保留原请求上限与最终用量；例如完整输入 1,048,426 token、上下文 1,048,576、请求上限 512 时，按剩余 150 token 继续生成属于合规。固定输出测速仍按实际 768 token 核对。
+
+### Coding 接入层
+
+使用 [Kimi HTTP 准入示例](../examples/single-node-kv/README.md#kimi-coding-接入层) 在原始图像被解码前执行准入。示例在模型服务容器的回环端口处理原始 JSON。通过的请求原字节转发到原生 Dynamo。外层 Nginx 仅透传 HTTP 和 SSE，Dynamo 保留原生任务分发，vLLM 与 Mooncake 保留现行推理和缓存配置。使用该准入层时生效边界为 **64,000,000 字节**。错误由模型层返回约定 JSON 和相同请求 ID。分别从测试入口和正式 Coding 入口核对原始边界、多帧拒绝、合法生成和客户端协议。

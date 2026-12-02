@@ -37,6 +37,18 @@ Kimi的TP8副本占用一组8卡，不会把它自动改成两份TP4。单机8�
 
 按[Kimi Day0 图文与上下文合同](../../docs/day0-kimi-image-admission.md)及[约束 JSON](../day0-kimi-image-limits.json)验收单帧图片、多帧拒绝、实测请求体边界与超限 JSON 413。总 C261／351 分别验收实际张数，有限用例各 783／1053 样本，颜色准确率只作诊断。Kimi 原生运行时保留完整输入，输出上限取客户端请求值与剩余上下文的较小值。保留请求原件和最终 usage。图文准入的生效状态按实际入口实测填写。
 
+### Kimi Coding 接入层
+
+以 `Nginx → 模型 HTTP 准入 → 原生 Dynamo → vLLM → Mooncake` 接入。模型准入进程监听本机 `127.0.0.1:19081`，在完整请求体解析前检查 64,000,000 字节上限，并在原始图像解码前核对单帧。合法请求的 JSON 原字节、SSE 和原生 `/metrics` 透传。模型准入不持有 GPU，也不进行实例选择。配套 [Nginx 私有示例](kimi-coding-nginx.conf) 监听 `127.0.0.1:19082`，用于发布前联调。
+
+在同一固定推理镜像内运行 [模型 HTTP 准入](kimi_model_http_admission.py)，沿用该镜像的 aiohttp 和 Pillow。将 `NATIVE_FRONTEND` 指向实际的原生 Dynamo 地址，按节点配置同时保存启动参数、镜像摘要和这份模型准入代码摘要。
+
+```bash
+python3 kimi_model_http_admission.py --port 19081 --upstream "$NATIVE_FRONTEND"
+```
+
+正式 Coding 端口为 `19080`。在发布前验证两种请求传输方式的精确字节边界、HTTP 413 JSON 与请求 ID、两种响应模式的单帧正常生成及多帧明确拒绝。随后核对指标、流式、工具调用、缓存 usage 和原生输出预算。依据当次上线结论开放 Coding 入口。
+
 配置优先级是**上线总结/业务合同 → 当前模型与官方运行时实际能力 → 公开性能参考**。冲突的参考项丢弃或调整，保存原始来源、冲突原因、实际参数和新摘要后继续验收，不能为了对齐公开数字降低业务要求。例如：
 
 - `language-model-only`会禁用图文，正式配置不使用；`prepare`会拒绝该开关。原始参考文件中的同名字段保留作来源记录，不进入服务命令。
