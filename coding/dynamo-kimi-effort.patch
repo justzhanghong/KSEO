@@ -1,0 +1,63 @@
+--- a/lib/llm/src/protocols/anthropic/types.rs
++++ b/lib/llm/src/protocols/anthropic/types.rs
+@@ -147,6 +147,39 @@
+             .filter(|sequences| !sequences.is_empty())
+             .map(dynamo_protocols::types::Stop::StringArray);
+ 
++        let mut chat_template_args = req
++            .thinking
++            .as_ref()
++            .and_then(|thinking| {
++                let enabled = match thinking.thinking_type.as_str() {
++                    "enabled" => true,
++                    "disabled" => false,
++                    _ => return None,
++                };
++                Some(("enable_thinking".to_string(), serde_json::Value::Bool(enabled)))
++            })
++            .into_iter()
++            .collect::<std::collections::HashMap<_, _>>();
++        if req
++            .model
++            .rsplit('/')
++            .next()
++            .is_some_and(|name| name.eq_ignore_ascii_case("kimi-k3.1-pro"))
++        {
++            let effort = match req
++                .output_config
++                .as_ref()
++                .and_then(|config| config.get("effort"))
++                .and_then(serde_json::Value::as_str)
++            {
++                Some("low" | "medium") => "low",
++                Some("high") => "high",
++                _ => "max",
++            };
++            chat_template_args.insert("thinking_effort".to_string(), serde_json::json!(effort));
++        }
++        let chat_template_args = (!chat_template_args.is_empty()).then_some(chat_template_args);
++
+         let response_format = req
+             .output_config
+             .as_mut()
+@@ -211,19 +244,7 @@
+             // when a reasoning parser is configured. The conversion layer only
+             // forwards the client's explicit thinking preference here; the handler
+             // has access to parsing_options and makes the final decision.
+-            chat_template_args: req.thinking.as_ref().and_then(|thinking| {
+-                let enabled = match thinking.thinking_type.as_str() {
+-                    "enabled" => true,
+-                    "disabled" => false,
+-                    _ => return None,
+-                };
+-                let mut args = std::collections::HashMap::new();
+-                args.insert(
+-                    "enable_thinking".to_string(),
+-                    serde_json::Value::Bool(enabled),
+-                );
+-                Some(args)
+-            }),
++            chat_template_args,
+             thinking: None,
+             thinking_token_budget: None,
+             media_io_kwargs: None,

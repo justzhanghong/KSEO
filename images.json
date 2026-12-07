@@ -1,0 +1,21 @@
+{
+  "runtime": {
+    "source": "nvcr.io/nvidia/ai-dynamo/vllm-runtime@sha256:b93bbe8100213e11917d6a83dd4cf2f7e5884a88b90c5aa2ce5e79a481b9105f",
+    "image_id": "sha256:2ba2baab3fe6edc0573662584b47d1e1a4a1ba2dd76db31acf0a12221c6ef1ba",
+    "packages": {
+      "ai-dynamo": "1.7.0",
+      "vllm": "0.32.1rc1+g230545257e.cu134",
+      "mooncake-transfer-engine-cuda13": "0.3.14"
+    }
+  },
+  "etcd": {
+    "source": "docker.io/bitnamilegacy/etcd@sha256:99b408c1527228ce83d47fd664c25402817151587f84caa81287613b3c0206fc",
+    "tag": "bitnamilegacy/etcd:3.6.1",
+    "image_id": "sha256:f21cd1b754d0525496ccae928c01718a5cc7596f5b19ddd8c8f522aee91adff2"
+  },
+  "nats": {
+    "source": "docker.io/library/nats@sha256:5a4c01a644b44d17b7cdf14cd49079eb14b9d76c3e50a97345764aa94e16b7dd",
+    "tag": "nats:2.11.4",
+    "image_id": "sha256:6761b0e777f1656a13ecd956c00dcf171bcf4f9c8e72b7d03d7d324b81c13ee0"
+  }
+}

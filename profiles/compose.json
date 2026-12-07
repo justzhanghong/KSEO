@@ -1,0 +1,499 @@
+{
+  "name": "@PROJECT@",
+  "services": {
+    "worker": {
+      "image": "sha256:2ba2baab3fe6edc0573662584b47d1e1a4a1ba2dd76db31acf0a12221c6ef1ba",
+      "pull_policy": "never",
+      "runtime": "nvidia",
+      "user": "0:0",
+      "labels": {
+        "kseo.fleet": "@PROJECT@",
+        "kseo.node": "@NODE@",
+        "kseo.role": "worker"
+      },
+      "logging": {
+        "driver": "none"
+      },
+      "init": true,
+      "entrypoint": [
+        "bash",
+        "/assets/entrypoint.sh"
+      ],
+      "command": [
+        "python3",
+        "-m",
+        "dynamo.vllm",
+        "--model",
+        "/model",
+        "--max-model-len",
+        "1048576",
+        "--max-num-seqs",
+        "64",
+        "--trust-remote-code",
+        "--served-model-name",
+        "moonshotai/Kimi-K3.1-Pro",
+        "--tensor-parallel-size",
+        "8",
+        "--decode-context-parallel-size",
+        "8",
+        "--gpu-memory-utilization",
+        "@GPU_MEMORY@",
+        "--kv-cache-dtype",
+        "fp8",
+        "--enable-prefix-caching",
+        "--mamba-cache-mode",
+        "align",
+        "--speculative-config",
+        "{\"method\":\"dspark\",\"model\":\"/draft-model\",\"revision\":\"e4e6e6261e9f8b6d5f249f9627eb6b109d762d5f\",\"num_speculative_tokens\":4,\"draft_sample_method\":\"probabilistic\",\"rejection_sample_method\":\"standard\",\"attention_backend\":\"TRITON_ATTN\"}",
+        "--dcp-comm-backend",
+        "a2a",
+        "--cp-kv-cache-interleave-size",
+        "1",
+        "--load-format",
+        "fastsafetensors",
+        "--attention-config",
+        "{\"indexer_kv_dtype\":\"mxfp4\",\"tokenspeed_mla_min_split_kv\":16}",
+        "--mamba-ssm-cache-dtype",
+        "float32",
+        "--use-replayssm",
+        "--no-enable-flashinfer-autotune",
+        "--max-num-batched-tokens",
+        "16384",
+        "--stream-interval",
+        "10",
+        "--enable-expert-parallel",
+        "--moe-backend",
+        "deep_gemm_mega_moe",
+        "--prefill-schedule-interval",
+        "8",
+        "--additional-config",
+        "{\"decode_backend\":\"latency_specialized\"}",
+        "--compilation-config",
+        "{\"cudagraph_mode\":\"FULL_DECODE_ONLY\",\"cudagraph_capture_sizes\":[5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,105,110,115,120,125,130,135,140,145,150,155,160,165,170,175,180,185,190,195,200,205,210,215,220,225,230,235,240,245,250,255,260,265,270,275,280,285,290,295,300,305,310,315,320]}",
+        "--enable-multimodal",
+        "--frontend-decoding",
+        "--dyn-tool-call-parser",
+        "kimi_k3",
+        "--dyn-reasoning-parser",
+        "kimi_k3",
+        "--reasoning-parser",
+        "kimi_k3",
+        "--override-generation-config",
+        "{\"temperature\":1.0,\"top_p\":0.95}",
+        "--kv-transfer-config",
+        "{\"kv_connector\":\"MooncakeStoreConnector\",\"kv_role\":\"kv_both\",\"kv_load_failure_policy\":\"recompute\",\"kv_connector_extra_config\":{\"cache_prefix\":\"kseo-96badd62e330da9b5763205e11be1ebb7af51d66f8299c23ed6f7d44cbd158f0\",\"lookup_rpc_port\":51001,\"save_decode_cache\":true}}",
+        "--kv-events-config",
+        "{\"publisher\":\"zmq\",\"topic\":\"kv-events\",\"endpoint\":\"tcp://127.0.0.1:20080\",\"enable_kv_cache_events\":true}",
+        "--long-prefill-token-threshold",
+        "4096"
+      ],
+      "environment": {
+        "NVIDIA_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+        "NVIDIA_DRIVER_CAPABILITIES": "compute,utility",
+        "PYTHONHASHSEED": "0",
+        "MOONCAKE_STORE_BACKEND": "cpp",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "MOONCAKE_CONFIG_PATH": "/run/mooncake.json",
+        "VLLM_ENGINE_READY_TIMEOUT_S": "7200",
+        "ETCD_ENDPOINTS": "http://@CONTROL@:2379",
+        "NATS_SERVER": "nats://@CONTROL@:4222",
+        "DYN_NAMESPACE": "@PROJECT@",
+        "DYN_REQUEST_PLANE": "tcp",
+        "DYN_EVENT_PLANE": "nats",
+        "DYN_SYSTEM_PORT": "19181",
+        "DYN_HTTP_PORT": "19180",
+        "MAX_MODEL_LEN": "1048576",
+        "MAX_CONCURRENT_SEQS": "64",
+        "VLLM_HTTP_TIMEOUT_KEEP_ALIVE": "900",
+        "VLLM_USE_V2_MODEL_RUNNER": "1",
+        "VLLM_USE_DIRECT_DCP_A2A": "1",
+        "VLLM_USE_DIRECT_DCP_Q_GATHER": "1",
+        "VLLM_USE_DIRECT_DCP_KV_GATHER": "1",
+        "VLLM_ALLREDUCE_USE_FLASHINFER": "1",
+        "VLLM_KIMI_K3_SHARD_SP_SHARED_EXPERT": "0",
+        "VLLM_USE_NCCL_SYMM_MEM": "0",
+        "VLLM_ENABLE_GEMM_RS": "0",
+        "TOKENSPEED_MLA_FP16_PARTIALS": "0",
+        "DYN_DISCOVERY_BACKEND": "etcd",
+        "DYN_TCP_RPC_HOST": "@IP@",
+        "DYN_TCP_RESPONSE_STREAM_HOST": "@IP@",
+        "DYN_TCP_RPC_PORT": "53101",
+        "DYN_TCP_RESPONSE_STREAM_PORT": "53102",
+        "DYN_SYSTEM_HOST": "@IP@",
+        "DYN_SELF_HOST_METADATA": "1",
+        "VLLM_HOST_IP": "@IP@",
+        "DYN_GRACEFUL_SHUTDOWN_GRACE_PERIOD_SECS": "10",
+        "DYN_RUNTIME_GRACEFUL_SHUTDOWN_TIMEOUT_SECS": "1800",
+        "MC_STORE_CLIENT_MIN_PORT": "12300",
+        "MC_STORE_CLIENT_MAX_PORT": "12427",
+        "MC_MIN_RPC_PORT": "15300",
+        "MC_MAX_RPC_PORT": "15427",
+        "MC_TCP_BIND_ADDRESS": "@IP@",
+        "DYN_TCP_MAX_MESSAGE_SIZE": "134217728",
+        "MC_GID_INDEX": "3",
+        "MC_IB_PORT": "1",
+        "MC_MS_AUTO_DISC": "0",
+        "MC_RDMA_BIND_ADDRESS": "@GID@"
+      },
+      "volumes": [
+        "@ASSETS@:/assets:ro",
+        "@MODEL@:/model:ro",
+        "@DRAFT@:/draft-model:ro",
+        "@RUN@/worker:/run"
+      ],
+      "ulimits": {
+        "memlock": {
+          "soft": -1,
+          "hard": -1
+        }
+      },
+      "cap_add": [
+        "IPC_LOCK"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python3",
+          "/assets/container_app.py",
+          "http-health",
+          "http://@IP@:19181/health"
+        ],
+        "interval": "5s",
+        "timeout": "10s",
+        "retries": 1440
+      },
+      "stop_grace_period": "1830s",
+      "ipc": "host",
+      "deploy": {
+        "resources": {
+          "reservations": {
+            "devices": [
+              {
+                "driver": "nvidia",
+                "device_ids": [
+                  "0",
+                  "1",
+                  "2",
+                  "3",
+                  "4",
+                  "5",
+                  "6",
+                  "7"
+                ],
+                "capabilities": [
+                  "gpu"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "network_mode": "host",
+      "hostname": "kseo-k31-@NODE@",
+      "extra_hosts": [
+        "kseo-k31-@NODE@:@IP@"
+      ],
+      "restart": "on-failure:5",
+      "devices": [
+        "/dev/infiniband/uverbs0"
+      ]
+    },
+    "provider": {
+      "image": "sha256:2ba2baab3fe6edc0573662584b47d1e1a4a1ba2dd76db31acf0a12221c6ef1ba",
+      "pull_policy": "never",
+      "runtime": "nvidia",
+      "user": "0:0",
+      "labels": {
+        "kseo.fleet": "@PROJECT@",
+        "kseo.node": "@NODE@",
+        "kseo.role": "provider"
+      },
+      "logging": {
+        "driver": "none"
+      },
+      "init": true,
+      "entrypoint": [
+        "bash",
+        "/assets/entrypoint.sh"
+      ],
+      "command": [
+        "python3",
+        "/assets/container_app.py",
+        "provider",
+        "--config",
+        "/run/provider.json"
+      ],
+      "environment": {
+        "NVIDIA_VISIBLE_DEVICES": "none",
+        "NVIDIA_DRIVER_CAPABILITIES": "compute,utility",
+        "PYTHONHASHSEED": "0",
+        "MOONCAKE_STORE_BACKEND": "cpp",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "ETCD_ENDPOINTS": "http://@CONTROL@:2379",
+        "NATS_SERVER": "nats://@CONTROL@:4222",
+        "DYN_DISCOVERY_BACKEND": "etcd",
+        "DYN_NAMESPACE": "@PROJECT@",
+        "DYN_TCP_RPC_HOST": "@IP@",
+        "DYN_TCP_RESPONSE_STREAM_HOST": "@IP@",
+        "MC_STORE_CLIENT_MIN_PORT": "12300",
+        "MC_STORE_CLIENT_MAX_PORT": "12427",
+        "MC_MIN_RPC_PORT": "15300",
+        "MC_MAX_RPC_PORT": "15427",
+        "MC_TCP_BIND_ADDRESS": "@IP@",
+        "MC_GID_INDEX": "3",
+        "MC_IB_PORT": "1",
+        "MC_MS_AUTO_DISC": "0",
+        "MC_RDMA_BIND_ADDRESS": "@GID@"
+      },
+      "volumes": [
+        "@ASSETS@:/assets:ro",
+        "@RUN@/provider:/run"
+      ],
+      "ulimits": {
+        "memlock": {
+          "soft": -1,
+          "hard": -1
+        }
+      },
+      "cap_add": [
+        "IPC_LOCK"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python3",
+          "/assets/container_app.py",
+          "provider-health"
+        ],
+        "interval": "5s",
+        "timeout": "10s",
+        "retries": 1440
+      },
+      "stop_grace_period": "120s",
+      "network_mode": "host",
+      "hostname": "kseo-k31-@NODE@",
+      "extra_hosts": [
+        "kseo-k31-@NODE@:@IP@"
+      ],
+      "devices": [
+        "/dev/infiniband/uverbs0"
+      ]
+    },
+    "etcd": {
+      "image": "sha256:f21cd1b754d0525496ccae928c01718a5cc7596f5b19ddd8c8f522aee91adff2",
+      "pull_policy": "never",
+      "labels": {
+        "kseo.fleet": "@PROJECT@",
+        "kseo.node": "@NODE@",
+        "kseo.role": "etcd"
+      },
+      "logging": {
+        "driver": "none"
+      },
+      "environment": {
+        "ALLOW_NONE_AUTHENTICATION": "yes",
+        "ETCD_LISTEN_CLIENT_URLS": "http://@CONTROL@:2379",
+        "ETCD_ADVERTISE_CLIENT_URLS": "http://@CONTROL@:2379",
+        "ETCD_LISTEN_PEER_URLS": "http://127.0.0.1:2380"
+      },
+      "volumes": [
+        "@RUN@/etcd:/bitnami/etcd"
+      ],
+      "entrypoint": [
+        "bash",
+        "-c"
+      ],
+      "command": [
+        "exec /opt/bitnami/scripts/etcd/entrypoint.sh /opt/bitnami/scripts/etcd/run.sh > /bitnami/etcd/process.log 2>&1"
+      ],
+      "network_mode": "host"
+    },
+    "nats": {
+      "image": "sha256:6761b0e777f1656a13ecd956c00dcf171bcf4f9c8e72b7d03d7d324b81c13ee0",
+      "pull_policy": "never",
+      "labels": {
+        "kseo.fleet": "@PROJECT@",
+        "kseo.node": "@NODE@",
+        "kseo.role": "nats"
+      },
+      "logging": {
+        "driver": "none"
+      },
+      "entrypoint": [
+        "/nats-server"
+      ],
+      "user": "0:0",
+      "volumes": [
+        "@RUN@/nats:/run",
+        "@RUN@/nats.conf:/etc/nats/nats-server.conf:ro"
+      ],
+      "command": [
+        "-c",
+        "/etc/nats/nats-server.conf",
+        "-sd",
+        "/run/data",
+        "-l",
+        "/run/process.log"
+      ],
+      "network_mode": "host"
+    },
+    "master": {
+      "image": "sha256:2ba2baab3fe6edc0573662584b47d1e1a4a1ba2dd76db31acf0a12221c6ef1ba",
+      "pull_policy": "never",
+      "runtime": "nvidia",
+      "user": "0:0",
+      "labels": {
+        "kseo.fleet": "@PROJECT@",
+        "kseo.node": "@NODE@",
+        "kseo.role": "master"
+      },
+      "logging": {
+        "driver": "none"
+      },
+      "init": true,
+      "entrypoint": [
+        "bash",
+        "/assets/entrypoint.sh"
+      ],
+      "command": [
+        "mooncake_master",
+        "--rpc_port=50051",
+        "--default_kv_lease_ttl=30000",
+        "--eviction_high_watermark_ratio=0.95",
+        "--eviction_ratio=0.1",
+        "--logtostderr",
+        "--rpc_address=@CONTROL@"
+      ],
+      "environment": {
+        "NVIDIA_VISIBLE_DEVICES": "none",
+        "NVIDIA_DRIVER_CAPABILITIES": "compute,utility",
+        "PYTHONHASHSEED": "0",
+        "MOONCAKE_STORE_BACKEND": "cpp",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "ETCD_ENDPOINTS": "http://@CONTROL@:2379",
+        "NATS_SERVER": "nats://@CONTROL@:4222",
+        "DYN_DISCOVERY_BACKEND": "etcd",
+        "DYN_NAMESPACE": "@PROJECT@",
+        "DYN_TCP_RPC_HOST": "@CONTROL@",
+        "DYN_TCP_RESPONSE_STREAM_HOST": "@CONTROL@"
+      },
+      "volumes": [
+        "@ASSETS@:/assets:ro",
+        "@RUN@/master:/run"
+      ],
+      "ulimits": {
+        "memlock": {
+          "soft": -1,
+          "hard": -1
+        }
+      },
+      "cap_add": [
+        "IPC_LOCK"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import socket; socket.create_connection(('@CONTROL@', 50051), 3).close()"
+        ],
+        "interval": "5s",
+        "timeout": "10s",
+        "retries": 1440
+      },
+      "stop_grace_period": "120s",
+      "network_mode": "host",
+      "hostname": "kseo-k31-@NODE@",
+      "extra_hosts": [
+        "kseo-k31-@NODE@:@CONTROL@"
+      ]
+    },
+    "frontend": {
+      "image": "sha256:2ba2baab3fe6edc0573662584b47d1e1a4a1ba2dd76db31acf0a12221c6ef1ba",
+      "pull_policy": "never",
+      "runtime": "nvidia",
+      "user": "0:0",
+      "labels": {
+        "kseo.fleet": "@PROJECT@",
+        "kseo.node": "@NODE@",
+        "kseo.role": "frontend"
+      },
+      "logging": {
+        "driver": "none"
+      },
+      "init": true,
+      "entrypoint": [
+        "bash",
+        "/assets/entrypoint.sh"
+      ],
+      "command": [
+        "python3",
+        "-m",
+        "dynamo.frontend",
+        "--http-port",
+        "19180",
+        "--router-mode",
+        "kv",
+        "--enable-anthropic-api",
+        "--trust-remote-code"
+      ],
+      "environment": {
+        "NVIDIA_VISIBLE_DEVICES": "none",
+        "NVIDIA_DRIVER_CAPABILITIES": "compute,utility",
+        "PYTHONHASHSEED": "0",
+        "MOONCAKE_STORE_BACKEND": "cpp",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "ETCD_ENDPOINTS": "http://@CONTROL@:2379",
+        "NATS_SERVER": "nats://@CONTROL@:4222",
+        "DYN_NAMESPACE": "@PROJECT@",
+        "DYN_REQUEST_PLANE": "tcp",
+        "DYN_EVENT_PLANE": "nats",
+        "DYN_DISCOVERY_BACKEND": "etcd",
+        "DYN_TCP_RPC_HOST": "@CONTROL@",
+        "DYN_TCP_RESPONSE_STREAM_HOST": "@CONTROL@",
+        "DYN_HTTP_HOST": "@CONTROL@",
+        "DYN_TCP_RPC_PORT": "53111",
+        "DYN_TCP_RESPONSE_STREAM_PORT": "53112",
+        "DYN_TCP_MAX_MESSAGE_SIZE": "134217728",
+        "DYN_HTTP_BODY_LIMIT_MB": "64",
+        "DYN_ROUTER_USE_KV_EVENTS": "true"
+      },
+      "volumes": [
+        "@ASSETS@:/assets:ro",
+        "@MODEL@:/model:ro",
+        "@RUN@/frontend:/run"
+      ],
+      "ulimits": {
+        "memlock": {
+          "soft": -1,
+          "hard": -1
+        }
+      },
+      "cap_add": [
+        "IPC_LOCK"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python3",
+          "/assets/container_app.py",
+          "http-health",
+          "http://@CONTROL@:19180/live"
+        ],
+        "interval": "5s",
+        "timeout": "10s",
+        "retries": 1440
+      },
+      "stop_grace_period": "120s",
+      "network_mode": "host",
+      "hostname": "kseo-k31-@NODE@",
+      "extra_hosts": [
+        "kseo-k31-@NODE@:@CONTROL@"
+      ]
+    }
+  }
+}

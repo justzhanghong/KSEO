@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.local.json
+.env
+runs/
+*.log
+*.pem
+*.key
+*.so
+*.whl
+*.tar
+*.tar.gz
+*.safetensors

@@ -1,0 +1,42 @@
+{
+  "project": "kseo-kimi-k31-rdma-five",
+  "anchor": "001",
+  "models": {
+    "target": "/data/b300/models/Kimi-K3.1-Pro",
+    "draft": "/data/b300/models/Kimi-K3.1-Pro-DSpark"
+  },
+  "rdma": {
+    "device": "mlx5_bond_0",
+    "port": 1,
+    "gid_index": 3,
+    "uverbs": "/dev/infiniband/uverbs0"
+  },
+  "nodes": {
+    "001": {
+      "ip": "192.0.2.11",
+      "gid": "2001:db8::1",
+      "gpu_memory_utilization": "0.97"
+    },
+    "002": {
+      "ip": "192.0.2.12",
+      "gid": "2001:db8::2",
+      "gpu_memory_utilization": "0.97"
+    },
+    "003": {
+      "ip": "192.0.2.13",
+      "gid": "2001:db8::3",
+      "gpu_memory_utilization": "0.97"
+    },
+    "004": {
+      "ip": "192.0.2.14",
+      "gid": "2001:db8::4",
+      "gpu_memory_utilization": "0.97"
+    },
+    "005": {
+      "ip": "192.0.2.15",
+      "gid": "2001:db8::5",
+      "gpu_memory_utilization": "0.95"
+    }
+  },
+  "coding_core": null
+}

@@ -1,0 +1,82 @@
+{
+  "messages": {
+    "network_mode": "host",
+    "pull_policy": "never",
+    "restart": "unless-stopped",
+    "cap_drop": [
+      "ALL"
+    ],
+    "security_opt": [
+      "no-new-privileges:true"
+    ],
+    "entrypoint": [
+      "python3"
+    ],
+    "command": [
+      "-m",
+      "dynamo.frontend",
+      "--http-port",
+      "19182",
+      "--router-mode",
+      "kv",
+      "--enable-anthropic-api",
+      "--trust-remote-code"
+    ],
+    "image": "sha256:2ba2baab3fe6edc0573662584b47d1e1a4a1ba2dd76db31acf0a12221c6ef1ba",
+    "user": "dynamo",
+    "environment": {
+      "DYN_DISCOVERY_BACKEND": "etcd",
+      "DYN_EVENT_PLANE": "nats",
+      "DYN_HTTP_BODY_LIMIT_MB": "64",
+      "DYN_NAMESPACE": "@PROJECT@",
+      "DYN_REQUEST_PLANE": "tcp",
+      "DYN_ROUTER_USE_KV_EVENTS": "true",
+      "DYN_TCP_MAX_MESSAGE_SIZE": "134217728",
+      "ETCD_ENDPOINTS": "http://@CONTROL@:2379",
+      "HF_HUB_OFFLINE": "1",
+      "NATS_SERVER": "nats://@CONTROL@:4222",
+      "TRANSFORMERS_OFFLINE": "1",
+      "DYN_TCP_RPC_PORT": "53171",
+      "DYN_TCP_RESPONSE_STREAM_HOST": "@CONTROL@",
+      "DYN_TCP_RESPONSE_STREAM_PORT": "53172",
+      "DYN_HTTP_HOST": "@CONTROL@",
+      "DYN_TCP_RPC_HOST": "@CONTROL@",
+      "HOME": "/state",
+      "NVIDIA_VISIBLE_DEVICES": "void",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONHASHSEED": "0"
+    },
+    "volumes": [
+      "@CORE@:/usr/local/lib/python3.12/dist-packages/dynamo/_core.abi3.so:ro",
+      "@RUN@/messages:/state",
+      "@MODEL@:/model:ro"
+    ]
+  },
+  "admission": {
+    "network_mode": "host",
+    "pull_policy": "never",
+    "restart": "unless-stopped",
+    "cap_drop": [
+      "ALL"
+    ],
+    "security_opt": [
+      "no-new-privileges:true"
+    ],
+    "entrypoint": [
+      "python3"
+    ],
+    "command": [
+      "-uB",
+      "/admission/serve_kimi_model_http_admission.py",
+      "--port",
+      "19085",
+      "--upstream",
+      "http://@CONTROL@:19182"
+    ],
+    "image": "sha256:2ba2baab3fe6edc0573662584b47d1e1a4a1ba2dd76db31acf0a12221c6ef1ba",
+    "user": "65534:65534",
+    "volumes": [
+      "@CODING@:/admission:ro"
+    ]
+  }
+}
