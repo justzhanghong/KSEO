@@ -8,10 +8,12 @@ import binascii
 import io
 import json
 import re
+from time import monotonic
 from uuid import uuid4
 
 from aiohttp import ClientError, ClientSession, ClientTimeout, TCPConnector, web
 from PIL import Image, UnidentifiedImageError
+from stream_guard import EventFrames, MAX_EVENT_BYTES, PATHS as STREAM_PATHS, StreamGuard
 
 
 BODY_LIMIT = 64_000_000
@@ -115,7 +117,49 @@ def error_response(request, error):
                               'request_id': request_id}, status=error.status, headers={'request-id': request_id})
 
 
-def create_app(upstream, messages_upstream=None):
+async def relay_events(request, upstream, downstream, mode):
+    frames = EventFrames()
+    guard = StreamGuard(request.path, mode)
+    start = monotonic()
+    outcome = 'disconnected'
+    try:
+        async for chunk in upstream.content.iter_any():
+            if guard.bypassed:
+                await downstream.write(chunk)
+                continue
+            for frame in frames.feed(chunk):
+                for output in guard.feed(frame):
+                    await downstream.write(output)
+                if guard.hit and mode == 'abort':
+                    upstream.close()
+                    for terminal in guard.finish():
+                        await downstream.write(terminal)
+                    await downstream.write_eof()
+                    outcome = 'soft_stop'
+                    return
+            if guard.bypassed or len(frames.pending) > MAX_EVENT_BYTES:
+                guard.bypassed = True
+                for output in guard.flush():
+                    await downstream.write(output)
+                if tail := frames.flush():
+                    await downstream.write(tail)
+        for output in guard.flush():
+            await downstream.write(output)
+        if tail := frames.flush():
+            await downstream.write(tail)
+        await downstream.write_eof()
+        outcome = 'native_end' if guard.native_end else 'upstream_incomplete'
+    finally:
+        trace = request.headers.get('request-id') or request.headers.get('x-request-id') or ''
+        row = {'event': 'stream_guard', 'mode': mode, 'path': request.path, 'outcome': outcome,
+               'hit': guard.hit, 'bypassed': guard.bypassed, 'usage_available': bool(guard.usage),
+               'elapsed_ms': round((monotonic() - start) * 1000)}
+        if re.fullmatch(r'[A-Za-z0-9_:.\-]{1,160}', trace):
+            row['request_id'] = trace
+        print(json.dumps(row, separators=(',', ':')), flush=True)
+
+
+def create_app(upstream, messages_upstream=None, stream_guard_mode='off'):
     async def session(app):
         timeout = ClientTimeout(total=None, connect=15)
         async with ClientSession(timeout=timeout, auto_decompress=False, connector=TCPConnector(limit=0),
@@ -144,12 +188,18 @@ def create_app(upstream, messages_upstream=None):
             return error_response(request, AdmissionError('Native inference service is unavailable.', status=502,
                                                           kind='api_error'))
         async with response:
+            guarded = (stream_guard_mode != 'off' and request.method == 'POST' and request.path in STREAM_PATHS
+                       and response.status == 200 and response.content_type == 'text/event-stream'
+                       and response.headers.get('content-encoding', 'identity').lower() == 'identity')
             downstream = web.StreamResponse(status=response.status, reason=response.reason,
-                                            headers=relay_headers(response.headers))
+                                            headers=relay_headers(response.headers, {'content-length'} if guarded else ()))
             await downstream.prepare(request)
-            async for chunk in response.content.iter_any():
-                await downstream.write(chunk)
-            await downstream.write_eof()
+            if guarded:
+                await relay_events(request, response, downstream, stream_guard_mode)
+            else:
+                async for chunk in response.content.iter_any():
+                    await downstream.write(chunk)
+                await downstream.write_eof()
         return downstream
 
     app = web.Application(client_max_size=BODY_LIMIT)
@@ -164,9 +214,10 @@ def main():
     parser.add_argument('--port', type=int, required=True)
     parser.add_argument('--upstream', required=True)
     parser.add_argument('--messages-upstream')
+    parser.add_argument('--stream-guard-mode', choices=('off', 'observe', 'abort'), default='off')
     args = parser.parse_args()
     messages_upstream = args.messages_upstream.rstrip('/') if args.messages_upstream else None
-    app = create_app(args.upstream.rstrip('/'), messages_upstream)
+    app = create_app(args.upstream.rstrip('/'), messages_upstream, args.stream_guard_mode)
     web.run_app(app, host=args.host, port=args.port, access_log=None, handler_cancellation=True)
 
 

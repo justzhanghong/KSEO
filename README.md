@@ -1,6 +1,6 @@
 # Kimi-K3.1-Pro 四机 2P2D 部署
 
-两台八卡 B300 运行 Prefill，两台运行 Decode。生产入口使用 Nginx `18080`，请求经模型服务的图文准入 `29685` 到 Dynamo Frontend `29680`。控制面与其中一台 Prefill 同机，生产入口可放在任一配置指定的节点上。
+两台八卡 B300 运行 Prefill，两台运行 Decode。生产入口使用 Nginx `18080`，请求经模型服务的图文准入 `29687` 到 Dynamo Frontend `29680`。控制面与其中一台 Prefill 同机，生产入口可放在任一配置指定的节点上。
 
 ```text
 客户端 → Nginx → 模型准入 → Dynamo Frontend
@@ -70,7 +70,7 @@ worker 使用 `on-failure:5`，控制面、Frontend 和准入使用 `unless-stop
 
 | 接口 | 默认端口 |
 | --- | --- |
-| 原生 Dynamo Frontend、模型准入、Nginx | `29680`、`29685`、`18080` |
+| 原生 Dynamo Frontend、模型准入、Nginx | `29680`、`29687`、`18080` |
 | Prefill 系统和指标、Decode 系统和指标 | `29181`、`29182` |
 | NIXL 侧信道 | `29202` |
 | etcd 客户端和本地 peer、NATS | `29379`、`29380`、`29422` |
@@ -89,8 +89,17 @@ python3 verify_api.py --base-url "$CODING_BASE_URL" --run-inference
 
 正式验收记录两台 P 与两台 D 的真实分发、NIXL 传输、跨实例 Mooncake 命中、服务端 usage、TTFT/ITL/TPOT 和业务稳定性。上线前执行长上下文、图文拒绝边界、Claude Code 和工具 schema 测试。涉及在途流量时先主动摘流，验证新请求计数停止增长、流式请求与 worker 队列及 KV 交接排空，再退出旧实例。排空异常时暂停变更并等待确认。
 
+## 流式重复输出保护
+
+`stream_guard_mode=abort` 在模型准入服务检查 `/v1/messages` 和 `/v1/chat/completions` 的 SSE。正文、思考输出和每个工具参数独立累计，跨事件连续出现 32 个感叹号时取消该请求剩余的后端生成，并发出该协议的正常终帧。已转发的内容保留，未完成的工具参数在服务内缓冲，命中后丢弃。正常工具调用完成后按原来的顺序转发。截断时复用上游已经报告的 usage。
+
+在线变更时在独立端口启动新准入副本，用 `observe` 统计命中，再切少量新请求到 `abort` 副本。通过 Nginx 平滑重载调整比例，每次切换用实际长 SSE 的终帧和 usage 核对在途请求。旧准入待排空后保留为回退入口。灰度期间按 `stream_guard` 结构化日志检查 `soft_stop`、正常 `native_end` 和异常结束情况。
+
 ## 离线验证
 
 ```bash
 python3 -B -m unittest discover -s tests -v
+PYTHONPATH=admission python3 -B tests/http_stream_guard.py
 ```
+
+HTTP 回归使用模型准入镜像中的 `aiohttp` 和 `Pillow`，在本地模拟上游 SSE，核对终帧、正常流量透传及上游断开。

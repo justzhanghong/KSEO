@@ -56,6 +56,8 @@ def validate_config(config):
             raise ValueError(f"Missing frozen image ID for {role}")
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", config["image_id"]):
         raise ValueError("Missing frozen vLLM image ID")
+    if config.get("stream_guard_mode", "off") not in ("off", "observe", "abort"):
+        raise ValueError("Set stream_guard_mode to off, observe, or abort")
     ingress = config["ingress"]
     suffixes = ingress["metrics_suffixes"]
     if (ingress["node"] not in hosts or ingress["port"] != 18080 or set(suffixes) != set(hosts)
@@ -137,7 +139,8 @@ def command_plan(config, node, role, deployment_id):
         docker += ["--env", "NVIDIA_VISIBLE_DEVICES=void", "--user", "dynamo"]
         command = ["--entrypoint", "python3", image, "-uB", "/admission/serve.py",
                    "--host", infra, "--port", str(ports["admission"]),
-                   "--upstream", f"http://127.0.0.1:{ports['frontend']}"]
+                   "--upstream", f"http://127.0.0.1:{ports['frontend']}",
+                   "--stream-guard-mode", config.get("stream_guard_mode", "off")]
     else:
         docker += bind(paths["dynamo_runtime"], "/opt/rsi-dynamo") + bind(paths["model"], "/model")
         common = {

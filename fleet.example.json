@@ -4,6 +4,7 @@
   "dynamo_revision": "ec06c09e7232e24f6faeec4069acdc61e4379916",
   "image_digest": "sha256:01257a77db1a749f97a542431d40c89cbec750c2f1585282e5975b4872ea7b19",
   "sampling": "dspark-standard",
+  "stream_guard_mode": "abort",
   "mooncake_store": {
     "metadata_server": "P2PHANDSHAKE",
     "global_segment_size": "190GB",
@@ -308,7 +309,7 @@
     "nats": 29422,
     "mooncake": 29511,
     "mooncake_metrics": 29513,
-    "admission": 29685
+    "admission": 29687
   },
   "image_id": "sha256:de0137bf2411622da68796c6722aff4a0544ed713430b2d58229ab16b9ff4dfb",
   "ingress": {
