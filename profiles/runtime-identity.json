@@ -1,0 +1,11 @@
+{
+  "dynamo": "1.8.0",
+  "dynamo_revision": "ec06c09e7232e24f6faeec4069acdc61e4379916",
+  "vllm": "0.1.dev25380+gf4c96184b",
+  "xgrammar": "0.2.9",
+  "mooncake": "0.3.14",
+  "draft_revision": "e4e6e6261e9f8b6d5f249f9627eb6b109d762d5f",
+  "admission_dependencies": {"aiohttp": "3.14.5", "Pillow": "13.0.0"},
+  "inspected_admission_source_sha256": "028fea318292a4db93434b55e56f65db09d19743068cb38fe814745926152f1f",
+  "admission_portability_delta": "Expose the original fixed bind address as the required --host argument."
+}
