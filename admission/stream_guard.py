@@ -228,7 +228,8 @@ class StreamGuard:
                 tag = 'content_block_stop'
                 yield event({'type': tag, 'index': index}, tag)
             tag = 'message_delta'
-            reason = 'tool_use' if self.completed_tools else 'max_tokens' if self.hit == 'tool' else 'end_turn'
+            # Claude Code stops its agent loop on end_turn and can resume a truncated turn.
+            reason = 'tool_use' if self.completed_tools else 'max_tokens'
             delta = {'type': tag, 'delta': {'stop_reason': reason, 'stop_sequence': None}}
             if self.usage:
                 delta['usage'] = {key: self.usage[key] for key in MESSAGE_USAGE if key in self.usage}

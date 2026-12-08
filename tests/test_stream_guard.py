@@ -39,17 +39,21 @@ class StreamGuardTests(unittest.TestCase):
         self.assertIsNone(guard.hit)
         self.assertTrue(guard.native_end)
 
-    def test_hit_finishes_messages_with_native_usage_and_no_error(self):
-        guard = StreamGuard('/v1/messages', 'abort')
-        start = msg('content_block_start', index=0, content_block={'type': 'text', 'text': ''})
-        self.assertEqual(list(guard.feed(start)), [start])
-        self.assertEqual(len(list(guard.feed(delta('!' * 31)))), 1)
-        self.assertEqual(list(guard.feed(delta('！', usage={'input_tokens': 54, 'output_tokens': 8}))), [])
-        self.assertEqual(guard.hit, 'text')
-        terminal = [payload(part) for part in guard.finish()]
-        self.assertEqual([part['type'] for part in terminal], ['content_block_stop', 'message_delta', 'message_stop'])
-        self.assertEqual(terminal[1]['delta']['stop_reason'], 'end_turn')
-        self.assertEqual(terminal[1]['usage'], {'input_tokens': 54, 'output_tokens': 8})
+    def test_text_and_thinking_hits_finish_messages_as_resumable_truncation(self):
+        for kind in ('text', 'thinking'):
+            with self.subTest(kind=kind):
+                guard = StreamGuard('/v1/messages', 'abort')
+                start = msg('content_block_start', index=0, content_block={'type': kind, kind: ''})
+                self.assertEqual(list(guard.feed(start)), [start])
+                self.assertEqual(len(list(guard.feed(delta('!' * 31, kind)))), 1)
+                hit = delta('！', kind, usage={'input_tokens': 54, 'output_tokens': 8})
+                self.assertEqual(list(guard.feed(hit)), [])
+                self.assertEqual(guard.hit, kind)
+                terminal = [payload(part) for part in guard.finish()]
+                self.assertEqual([part['type'] for part in terminal],
+                                 ['content_block_stop', 'message_delta', 'message_stop'])
+                self.assertEqual(terminal[1]['delta']['stop_reason'], 'max_tokens')
+                self.assertEqual(terminal[1]['usage'], {'input_tokens': 54, 'output_tokens': 8})
 
     def test_chat_does_not_sum_across_fields_or_choices(self):
         guard = StreamGuard('/v1/chat/completions', 'abort')

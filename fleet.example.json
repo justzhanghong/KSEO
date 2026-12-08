@@ -309,7 +309,7 @@
     "nats": 29422,
     "mooncake": 29511,
     "mooncake_metrics": 29513,
-    "admission": 29687
+    "admission": 29688
   },
   "image_id": "sha256:de0137bf2411622da68796c6722aff4a0544ed713430b2d58229ab16b9ff4dfb",
   "ingress": {

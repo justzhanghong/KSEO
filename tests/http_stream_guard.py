@@ -75,7 +75,7 @@ async def main():
             msg, openai, passthrough, nonstream = checked
             assert passthrough == normal and json.loads(nonstream) == {'unchanged': True}
             assert b'event: error' not in msg and msg.endswith(b'data: {"type":"message_stop"}\n\n')
-            assert b'"stop_reason":"end_turn"' in msg and b'"output_tokens":4' in msg
+            assert b'"stop_reason":"max_tokens"' in msg and b'"output_tokens":4' in msg
             assert openai.endswith(b'data: [DONE]\n\n') and b'"finish_reason":"stop"' in openai
             assert b'!'*32 not in msg+openai and b'\\uff01' not in msg+openai
             await asyncio.wait_for(asyncio.gather(*(wait.wait() for wait in stopped.values())), timeout=2)

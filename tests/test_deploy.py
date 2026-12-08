@@ -49,14 +49,14 @@ class DeploymentTests(unittest.TestCase):
         self.assertIn("NVIDIA_VISIBLE_DEVICES=void", frontend)
         _, image, admission, _ = deploy.command_plan(self.config, "node3", "admission", "cpu-check")
         self.assertEqual(image, self.config["images"]["admission"]["id"])
-        self.assertEqual(deploy.argument(admission, "--port"), "29687")
+        self.assertEqual(deploy.argument(admission, "--port"), "29688")
         self.assertEqual(deploy.argument(admission, "--stream-guard-mode"), "abort")
         self.assertEqual(deploy.argument(admission, "--upstream"), "http://127.0.0.1:29680")
 
     def test_nginx_routes_traffic_and_four_original_metrics_aliases(self):
         config = deploy.render_nginx(self.config)
         self.assertIn("listen 18080;", config)
-        self.assertIn("proxy_pass http://10.20.30.13:29687;", config)
+        self.assertIn("proxy_pass http://10.20.30.13:29688;", config)
         for suffix in range(127, 131):
             self.assertIn(f"location = /metrics/node{suffix}", config)
         self.assertNotIn("/metrics/node126", config)
