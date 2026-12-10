@@ -89,6 +89,10 @@ python3 verify_api.py --base-url "$CODING_BASE_URL" --run-inference
 
 正式验收记录两台 P 与两台 D 的真实分发、NIXL 传输、跨实例 Mooncake 命中、服务端 usage、TTFT/ITL/TPOT 和业务稳定性。上线前执行长上下文、图文拒绝边界、Claude Code 和工具 schema 测试。涉及在途流量时先主动摘流，验证新请求计数停止增长、流式请求与 worker 队列及 KV 交接排空，再退出旧实例。排空异常时暂停变更并等待确认。
 
+## 1P1D 实验窗口
+
+已经在运行的 2P2D 可使用 [1P1D 实验窗口工具](tools/k31_1p1d/README.md) 临时隔离 P002、D004。默认北京时间 22:00 开始摘流，次日 07:00 前验收回切，生产由 P003、D005 留守。
+
 ## 流式重复输出保护
 
 `stream_guard_mode=abort` 在模型准入服务检查 `/v1/messages` 和 `/v1/chat/completions` 的 SSE。正文、思考输出和每个工具参数独立累计，跨事件连续出现 32 个感叹号时取消该请求剩余的后端生成，并发出该协议的正常终帧。Messages 保护命中时用 `max_tokens` 表示截断，Claude Code 可以据此自动续跑。如果已转发完整的工具调用，终止原因使用 `tool_use`。正常请求继续沿用模型的原生终止原因。

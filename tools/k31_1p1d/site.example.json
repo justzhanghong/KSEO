@@ -1,0 +1,65 @@
+{
+  "nodes": {
+    "2": {
+      "address": "192.0.2.2",
+      "transport": [
+        "ssh",
+        "-oBatchMode=yes",
+        "b300-p002",
+        "sudo",
+        "-n",
+        "bash",
+        "-s"
+      ]
+    },
+    "3": {
+      "address": "192.0.2.3",
+      "transport": [
+        "bash",
+        "-s"
+      ]
+    },
+    "4": {
+      "address": "192.0.2.4",
+      "transport": [
+        "ssh",
+        "-oBatchMode=yes",
+        "b300-d004",
+        "sudo",
+        "-n",
+        "bash",
+        "-s"
+      ]
+    },
+    "5": {
+      "address": "192.0.2.5",
+      "transport": [
+        "ssh",
+        "-oBatchMode=yes",
+        "b300-d005",
+        "sudo",
+        "-n",
+        "bash",
+        "-s"
+      ]
+    }
+  },
+  "production": {
+    "namespace": "kseo-k31-production",
+    "model": "moonshotai/Kimi-K3.1-Pro",
+    "nginx_service": "kseo-nginx-18080.service",
+    "nginx_config": "/etc/nginx/kseo-18080.conf",
+    "minimum_segments_per_kept_node": 8
+  },
+  "remote_root": "/var/lib/kseo/k31-1p1d/runs",
+  "controller_state": "/var/lib/kseo/k31-1p1d/controller",
+  "remote_python": "/usr/bin/python3",
+  "experiment_plan": "/etc/kseo/k31-1p1d/lab-plan.json",
+  "frontend_patch": "/opt/kseo/runtime/_core.abi3.so",
+  "frontend_patch_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "lab_assets": {
+    "runtime_dir": "/opt/kseo/dynamo/runtime",
+    "model_dir": "/models/Kimi-K3.1-Pro",
+    "draft_dir": "/models/Kimi-K3.1-Pro-DSpark"
+  }
+}

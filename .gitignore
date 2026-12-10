@@ -6,3 +6,6 @@ __pycache__/
 *.bundle
 .env
 runs/
+
+# Cluster-local settings and run files
+site.local.json
