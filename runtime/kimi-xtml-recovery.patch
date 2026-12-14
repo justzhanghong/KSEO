@@ -1,0 +1,134 @@
+--- a/src/unified/kimi_k3.rs
++++ b/src/unified/kimi_k3.rs
+@@ -1456,0 +1457 @@
++    deferred_reasoning_handoff: bool,
+@@ -1471,0 +1473 @@
++            deferred_reasoning_handoff: false,
+@@ -1483,0 +1486,4 @@
++        if self.deferred_reasoning_handoff && !flush {
++            return;
++        }
++        self.deferred_reasoning_handoff = false;
+@@ -1513 +1519,22 @@
+-                    ProseControl::Literal(length) => (length, false, false),
++                    ProseControl::Literal(length) => {
++                        if self.mode == Mode::Reasoning
++                            && reasoning_handoffs(&self.buffer).any(|at| at < length)
++                        {
++                            if !flush {
++                                // Keep this span provisional until an actual response
++                                // close can distinguish it from a quoted example.
++                                self.deferred_reasoning_handoff = true;
++                                break;
++                            }
++                            if let Some(at) = terminal_reasoning_handoff(&self.buffer) {
++                                if at < length {
++                                    let prefix: String = self.buffer.drain(..at).collect();
++                                    output.push_reasoning(prefix);
++                                    self.prose.clear();
++                                    // Process the intact pair in the normal state machine.
++                                    continue;
++                                }
++                            }
++                        }
++                        (length, false, false)
++                    },
+@@ -1932,0 +1960,9 @@
++    fn resolve_orphaned_reasoning_structure(&mut self) {
++        if let Some(at) = terminal_reasoning_handoff(&self.buffer) {
++            self.buffer.drain(..at);
++            self.prose.clear();
++        } else {
++            self.buffer.clear();
++        }
++    }
++
+@@ -1943 +1979 @@
+-                self.buffer.clear();
++                self.resolve_orphaned_reasoning_structure();
+@@ -1959 +1995 @@
+-                self.buffer.clear();
++                self.resolve_orphaned_reasoning_structure();
+@@ -1964,0 +2001,9 @@
++        if reasoning_handoffs(&self.buffer).any(|at| at < consumed) {
++            if !flush {
++                return false;
++            }
++            if terminal_reasoning_handoff(&self.buffer).is_some_and(|at| at < consumed) {
++                self.resolve_orphaned_reasoning_structure();
++                return true;
++            }
++        }
+@@ -2048,0 +2094 @@
++        self.deferred_reasoning_handoff = false;
+@@ -2059,0 +2106,24 @@
++// A paired handoff is stronger than a standalone marker. A response that
++// reaches the end of the assistant message disambiguates recovery from prose
++// examples and from markers that remain literal in valid tool arguments.
++fn reasoning_handoffs(text: &str) -> impl Iterator<Item = usize> + '_ {
++    THINK_CLOSE.variants().flat_map(move |marker| {
++        text.match_indices(marker).filter_map(move |(at, _)| {
++            RESPONSE_OPEN.prefix_len(&text[at + marker.len()..]).map(|_| at)
++        })
++    })
++}
++
++fn terminal_reasoning_handoff(text: &str) -> Option<usize> {
++    let response_end = RESPONSE_CLOSE.variants().flat_map(|marker| {
++        text.match_indices(marker).filter_map(move |(at, _)| {
++            let mut suffix = text[at + marker.len()..].trim();
++            if let Some(close) = MESSAGE_CLOSE.prefix_len(suffix) {
++                suffix = suffix[close..].trim_start();
++            }
++            (suffix.is_empty() || suffix == END_OF_MSG).then_some(at)
++        })
++    }).max()?;
++    reasoning_handoffs(&text[..response_end]).max()
++}
++
+@@ -4485,0 +4556,45 @@
++        );
++    }
++
++    #[test]
++    fn terminal_response_recovers_after_an_orphan_or_quoted_handoff() {
++        let terminal = format!(
++            "{}{}final {}{}{}{}",
++            THINK_CLOSE.canonical, RESPONSE_OPEN.canonical, '"',
++            RESPONSE_CLOSE.canonical, MESSAGE_CLOSE.canonical, END_OF_MSG,
++        );
++        for (prefix, reasoning) in [
++            ("thought \"continues ", "thought \"continues "),
++            ("thought <|open|>argument key=\"q\" type=\"string\"<|sep|>unfinished", "thought "),
++            ("thought <|open|>argument key=\"q\"", "thought "),
++            ("thought <|open|>json type=\"object\"<|sep|>{\"q\":\"unfinished", "thought "),
++        ] {
++            assert_native_fragmentations_from_state(
++                &format!("{prefix}{terminal}"),
++                UnifiedParserStartingState::Reasoning,
++                &[
++                    UnifiedEvent::Reasoning { text: reasoning.into() },
++                    UnifiedEvent::Text { text: "final \"".into() },
++                ],
++            );
++        }
++    }
++
++    #[test]
++    fn quoted_handoff_example_before_the_real_response_remains_reasoning() {
++        let example = format!(
++            "quoted \"{}{}example{}\" then ",
++            THINK_CLOSE.canonical, RESPONSE_OPEN.canonical, RESPONSE_CLOSE.canonical,
++        );
++        let input = format!(
++            "{example}{}{}actual{}{}{}",
++            THINK_CLOSE.canonical, RESPONSE_OPEN.canonical, RESPONSE_CLOSE.canonical,
++            MESSAGE_CLOSE.canonical, END_OF_MSG,
++        );
++        assert_native_fragmentations_from_state(
++            &input,
++            UnifiedParserStartingState::Reasoning,
++            &[
++                UnifiedEvent::Reasoning { text: example },
++                UnifiedEvent::Text { text: "actual".into() },
++            ],

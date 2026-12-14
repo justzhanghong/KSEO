@@ -1,6 +1,15 @@
 {
   "dynamo": "1.8.0",
   "dynamo_revision": "ec06c09e7232e24f6faeec4069acdc61e4379916",
+  "dynamo_parsers_v2": "0.10.2",
+  "frontend_release": {
+    "feature": "Kimi native XTML terminal response recovery",
+    "validated_on": "2026-12-14",
+    "sha256": "2645f2e303590e783936c1b5949063c3b92dc6463ea7d03bb051f04268bd8741",
+    "previous_active_sha256": "a74b5ff45a64181a6d4e4078c9aac9a31cf06c5a0af6ce5bedee09b49b7c0513",
+    "parser_source_sha256": "a9476717b3c4d93097aa148219718bc70c27304068aa70abe304aa5c52a09764",
+    "patched_parser_source_sha256": "eff09bdefb6bc4c1e78ce49bfd7d4e6f82fadf82dfebcf295b664c6bf2a948be"
+  },
   "vllm": "0.1.dev25380+gf4c96184b",
   "xgrammar": "0.2.9",
   "mooncake": "0.3.14",

@@ -12,12 +12,20 @@ build=$(realpath "$2")
 output=$(realpath -m "$3")
 role_file=lib/llm/src/preprocessor/structural_tag.rs
 mkdir -- "$output"
-cp -- "$upstream/$role_file" "$output/structural_tag.rs.upstream"
-awk '$2 == "structural_tag.rs.upstream"' "$recipe/structural-tag.sha256" | (cd "$output" && sha256sum -c -)
+scope_sha=$(sha256sum "$upstream/$role_file" | cut -d ' ' -f1)
+original=$(awk '$2 == "structural_tag.rs.upstream" {print $1}' "$recipe/structural-tag.sha256")
+scope_auto=$(awk '$2 == "structural_tag.rs.scope-auto" {print $1}' "$recipe/structural-tag.sha256")
+if [[ "$scope_sha" != "$original" && "$scope_sha" != "$scope_auto" ]]; then
+    echo "Unrecognized structural-tag source checksum" >&2
+    exit 1
+fi
 cp -a -- "$upstream" "$output/source"
-python3 "$recipe/patch_scope_auto.py" "$output/source"
+if [[ "$scope_sha" == "$original" ]]; then
+    python3 "$recipe/patch_scope_auto.py" "$output/source"
+fi
 cp -- "$output/source/$role_file" "$output/structural_tag.rs.scope-auto"
-(cd "$output" && sha256sum -c "$recipe/structural-tag.sha256")
+awk '$2 == "structural_tag.rs.scope-auto"' "$recipe/structural-tag.sha256" | (cd "$output" && sha256sum -c -)
+python3 "$recipe/prepare-parser-recovery.py" "$output/source" "$build/cargo"
 
 export CARGO_HOME="$build/cargo" RUSTUP_HOME="$build/rustup" CARGO_TARGET_DIR="$build/target"
 export PATH="$build/build-venv/bin:$CARGO_HOME/bin:$PATH"

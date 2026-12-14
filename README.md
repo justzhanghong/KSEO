@@ -12,7 +12,7 @@
 
 这份配置根据四台运行容器、控制面资产与当前入口的只读检查整理。Dynamo 使用 `least-loaded` 和 1 秒会话亲和。Prefill 和 Decode 都用 TP8/DCP8、FP8 KV 和 5 个 DSpark 草稿 token，采用 `standard` 拒绝采样。Prefill 使用 EP、EPLB、4,096 token 长 Prefill 阈值和 0.97 显存利用率。Decode 使用 `latency_specialized`、ReplaySSM、FlashInfer autotune，CUDA Graph 捕获上限为 768，显存利用率为 0.98。每个 rank 向 Mooncake embedded Store 贡献 190 GiB，32 个 rank 合计约 5.94 TiB。NIXL 负责 P/D 请求级交接，Mooncake 负责跨实例 CPU KV 复用。
 
-当前 Frontend 载入包含 XTML 长度约束与 Kimi `scope:auto` 的 Dynamo `_core.abi3.so`。四个 worker 载入统一的基础 Dynamo runtime，两个二进制分别校验哈希。结构化工具调用补丁位于 [runtime](runtime/)，版本和 SHA-256 位于 [fleet.example.json](fleet.example.json) 和 [runtime-identity.json](profiles/runtime-identity.json)。
+当前 Frontend 的 Dynamo `_core.abi3.so` 包含 XTML 长度约束、Kimi `scope:auto` 和 Kimi 流式正文恢复。两项恢复覆盖未闭合的孤立工具参数吞正文，以及有效的 `response` 被归入 `thinking`。四个 worker 载入统一的基础 Dynamo runtime，两个二进制分别校验哈希。 [修复、回归与滚动上线记录](docs/xtml-recovery.md) · [运行时身份](profiles/runtime-identity.json)
 
 ## 准备镜像和资产
 
@@ -26,13 +26,13 @@
 
 在四台机器安装 Docker、NVIDIA Container Toolkit 与 Python 3.10+。准备四台八卡 B300，确认共同的七条 RoCEv2 rail 及实际 GID。示例使用 `mlx5_bond_0:1` 至 `mlx5_bond_6:1` 和 GID index 3。镜像可从固定 digest 拉取或通过 `docker load` 导入归档。`preflight` 按本地 Image ID 校验镜像。
 
-将模型、草稿、基础 Dynamo runtime 和已核验的 Frontend 补丁二进制放到 `paths` 对应的目录。基础 runtime 包含 `dynamo`、`ai_dynamo-1.8.0.dist-info` 和 `ai_dynamo_runtime-1.8.0.dist-info`。若需重建补丁，从固定 revision 准备纯净源码和对应构建环境，运行下面的离线构建入口。构建结果的实际 SHA-256 需要进入部署配置及验收记录。
+将模型、草稿、基础 Dynamo runtime 和已核验的 Frontend 补丁二进制放到 `paths` 对应的目录。基础 runtime 包含 `dynamo`、`ai_dynamo-1.8.0.dist-info` 和 `ai_dynamo_runtime-1.8.0.dist-info`。若需重建补丁，准备固定 revision 的源码与对应构建环境，运行下面的离线构建入口。构建结果的实际 SHA-256 需要进入部署配置及验收记录。
 
 ```bash
 bash runtime/build-frontend-core.sh "$DYNAMO_SOURCE" "$DYNAMO_BUILD_ENV" "$NEW_OUTPUT_DIR"
 ```
 
-构建环境沿用线上配方中的 `build-venv`、Cargo/Rustup 缓存、目标目录和 Swagger UI 归档。脚本校验原始和补丁后的 Rust 文件，产出 wheel、Frontend `_core.abi3.so` 以及 `core.sha256`。部署时优先使用已核验的线上二进制。
+构建环境沿用线上配方中的 `build-venv`、Cargo/Rustup 缓存、目标目录和 Swagger UI 归档。Cargo 缓存需要 `dynamo-parsers-v2` 0.10.2 的源码。脚本校验原始和补丁后的 Rust 文件，产出 wheel、Frontend `_core.abi3.so` 以及 `core.sha256`。部署时优先使用已核验的线上二进制。升级既有服务使用[私有候选和逐档接流流程](docs/xtml-recovery.md#滚动上线)。
 
 ## 渲染和部署
 

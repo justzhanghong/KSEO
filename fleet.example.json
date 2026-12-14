@@ -324,6 +324,6 @@
   },
   "runtime_sha256": {
     "base_core": "2a0f28854ba06fc3da8211ca230b58be82beba9e21734962b09ce528d942bb29",
-    "frontend_core": "36630ff608064e46a66d1b57bcddb74ff7a55e33f994c715572d15424f832d31"
+    "frontend_core": "2645f2e303590e783936c1b5949063c3b92dc6463ea7d03bb051f04268bd8741"
   }
 }
