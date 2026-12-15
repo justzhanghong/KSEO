@@ -137,6 +137,8 @@ kseo serving-report "$TASK_ROOT/runs/day0"
 
 ## Workflow关键步骤
 
+[DeepSeek-V4.1-Flash-1214 单机八卡 B300 Day0 Workflow](docs/models/deepseek-v41-flash-1214-b300-day0.md) 采用双 TP4、2 TiB RDMA 共享 KV，定义该模型的指定并发、三小时回放、图片、Thinking 和 18080 发布要求。
+
 **2026-12-01业务负载更新：标准／稳态入口总并发261，三小时回放入口总并发351。** 新任务按实际入口冻结业务负载。Day0有限单轮／固定缓存case为3×并发，即783／1053样本；持续稳态、回放和1200样本仍按各自合同。
 
 **Day0 冷缓存 C261。** 完整输入 100000、实际输出 768，整入口实测 C261 且最终 usage 核实零缓存读取时，TTFT 10 秒和 TPOT 50 毫秒均作参考。900 秒稳态和有限轮保留 Mean/P90、实际并发、请求规格、缓存及资源证据。成功率门槛为 ≥99.9%。见[业务验收合同](docs/business-acceptance.md#业务负载与模型合同)。

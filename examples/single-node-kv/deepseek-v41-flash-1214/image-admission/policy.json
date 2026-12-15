@@ -1,0 +1,12 @@
+{
+  "max_images": 600,
+  "small_set_max_images": 14,
+  "small_set_max_edge_px": 8192,
+  "large_set_max_edge_px": 4096,
+  "max_bytes_per_image": 33554432,
+  "max_total_image_bytes": 67108864,
+  "max_image_url_chars": 8192,
+  "download_timeout_seconds": 60,
+  "max_request_body_bytes": 50331648,
+  "compact_json_threshold_bytes": 25165824
+}

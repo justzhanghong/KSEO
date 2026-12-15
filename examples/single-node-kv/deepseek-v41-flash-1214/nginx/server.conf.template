@@ -1,0 +1,47 @@
+# 在现有 Nginx 的 http 块中 include。将占位符替换为本机实际监听 IPv4。
+upstream dsv41_1214_admission {
+    server 127.0.0.1:19180;
+    keepalive 32;
+}
+
+server {
+    listen 127.0.0.1:18080;
+    listen __KSEO_SERVING_IPV4__:18080;
+    server_name _;
+    server_tokens off;
+
+    # 图片准入按实际读取的 UTF-8 正文字节执行 48 MiB 规则。
+    client_max_body_size 0;
+    gzip off;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host;
+    proxy_set_header Connection "";
+    proxy_buffering off;
+    proxy_request_buffering off;
+    proxy_connect_timeout 2s;
+    proxy_send_timeout 300s;
+    proxy_read_timeout 3600s;
+
+    error_page 502 = @dsv41_1214_unavailable;
+    location = /v1/messages { proxy_pass http://dsv41_1214_admission; }
+    location = /v1/messages/count_tokens { proxy_pass http://dsv41_1214_admission; }
+    location = /v1/chat/completions { proxy_pass http://dsv41_1214_admission; }
+    location = /v1/models { proxy_pass http://dsv41_1214_admission; }
+    location = /health { proxy_pass http://dsv41_1214_admission; }
+    location = /metrics { proxy_pass http://dsv41_1214_admission; }
+
+    location = /metrics/nodeA {
+        proxy_read_timeout 5s;
+        proxy_pass http://127.0.0.1:19181/metrics;
+    }
+    location = /metrics/nodeB {
+        proxy_read_timeout 5s;
+        proxy_pass http://127.0.0.1:19183/metrics;
+    }
+    location @dsv41_1214_unavailable {
+        default_type application/json;
+        add_header Retry-After 15 always;
+        return 503 '{"type":"error","error":{"type":"api_error","message":"Dynamo frontend is not ready"}}';
+    }
+    location / { return 404; }
+}

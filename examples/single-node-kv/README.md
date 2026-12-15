@@ -263,3 +263,5 @@ python3 "$RUN/assets/check_reuse.py" --run-dir "$RUN" \
 正式交付以 Kimi 的 **原生 Dynamo Frontend 整体**为业务验收对象，按合同执行 100000/768 的 0%／80%／95%、总 C261／351、长上下文、API、真实 Claude Code 五类任务和稳定性，逐 case 更新正式报告。指标路径验收以入口原生 `/metrics` 为准，入口原生提供 `/v1/metrics` 时也验证该路径。`/v1/messages`、缓存及计时逐项验收，分别记录入口指标与各 worker 的系统指标。
 
 历史Qwen自研Gateway实测、原始InferenceX六点参考和本单机候选分别保留身份。原始六点测试不是Day0必做项。新模型流程仍通用，本例的Kimi参数不是其他模型的默认值。
+
+DeepSeek-V4.1-Flash-1214 的双 TP4、2 TiB RDMA 共享池、图片准入、Thinking 与指标子路由见[独立部署和验收示例](deepseek-v41-flash-1214/README.md)。

@@ -1,0 +1,337 @@
+{
+  "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "hf_revision": "1589ebaad349c28fa53ee02584ff0b48c1728522",
+  "source": "ModelScope",
+  "files": [
+    {
+      "path": "LICENSE",
+      "size": 1084,
+      "sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/b12c207c6e89b91333466c0aa737a6dd0cf0ed75/LICENSE"
+    },
+    {
+      "path": "chat_template.jinja",
+      "size": 17077,
+      "sha256": "fdcec095c496ddd4f7bf5272d906814a2f59c781a9a5075feefa6eae337b9910",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/b12c207c6e89b91333466c0aa737a6dd0cf0ed75/chat_template.jinja"
+    },
+    {
+      "path": "config.json",
+      "size": 3311,
+      "sha256": "8be45ce0476004a3f529fd896115a4a2e800a129ad2d3ec05b16050f52e21879",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/b12c207c6e89b91333466c0aa737a6dd0cf0ed75/config.json"
+    },
+    {
+      "path": "encoding/encoding.py",
+      "size": 43858,
+      "sha256": "bd194ea0bb5f65f0ceb16d9c7264edcc78e7abfee39b3722d943813626c5487f",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/b12c207c6e89b91333466c0aa737a6dd0cf0ed75/encoding/encoding.py"
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "size": 7470294,
+      "sha256": "defec104573adef334cdd62afa003f4b939dbfdd5b027c1b429b040a6972e05e",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model.safetensors.index.json"
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 6367257,
+      "sha256": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/b12c207c6e89b91333466c0aa737a6dd0cf0ed75/tokenizer.json"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 801,
+      "sha256": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/b12c207c6e89b91333466c0aa737a6dd0cf0ed75/tokenizer_config.json"
+    },
+    {
+      "path": "model-00001-of-00048.safetensors",
+      "size": 148030088,
+      "sha256": "17a6baca72a616b1de7f0764b0a28795d8478f4e87542b98a3255916963afab5",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00001-of-00048.safetensors"
+    },
+    {
+      "path": "model-00002-of-00048.safetensors",
+      "size": 1323858272,
+      "sha256": "c388fc7b24d9ebb91ce7867ddb3209aa3f198313b0db24f9f393ede6f1b9ada6",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00002-of-00048.safetensors"
+    },
+    {
+      "path": "model-00003-of-00048.safetensors",
+      "size": 7415462408,
+      "sha256": "d21bd1bb0ff01b653ff96d485b87cde9ad04d1d79dd9b601deb4a8c6ab3e9eab",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00003-of-00048.safetensors"
+    },
+    {
+      "path": "model-00004-of-00048.safetensors",
+      "size": 7415462408,
+      "sha256": "df9647aaa1024f208a66fd2cbdab56988667a95570400642f5d89a79d5adc941",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00004-of-00048.safetensors"
+    },
+    {
+      "path": "model-00005-of-00048.safetensors",
+      "size": 7431657144,
+      "sha256": "a9e7c1cb22dbd26e8445bbd0eca09fcfc3aa7b18da6ec61a12f7ff27fa7dd1d9",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00005-of-00048.safetensors"
+    },
+    {
+      "path": "model-00006-of-00048.safetensors",
+      "size": 7415462408,
+      "sha256": "49d6fa14c06071d4cddd2968172b786c748f803ea0077e60123c257552153111",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00006-of-00048.safetensors"
+    },
+    {
+      "path": "model-00007-of-00048.safetensors",
+      "size": 7415462408,
+      "sha256": "35b724ce3b1b892b623b4f12905d82a0334d823db60c631ff8473d574fe32d7b",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00007-of-00048.safetensors"
+    },
+    {
+      "path": "model-00008-of-00048.safetensors",
+      "size": 7415462408,
+      "sha256": "d48a9f1e7bcbf5e3ea84cdfa5aea50f294dce0b940d4c886045db6edebee2854",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00008-of-00048.safetensors"
+    },
+    {
+      "path": "model-00009-of-00048.safetensors",
+      "size": 7415462408,
+      "sha256": "3abbfa827334ceff204f34b96068d67f0495a08e0b9f3262229d90d9b9dc2ab7",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00009-of-00048.safetensors"
+    },
+    {
+      "path": "model-00010-of-00048.safetensors",
+      "size": 7415462408,
+      "sha256": "dc7810691df8e6e93b3a64da50ca5d97ad4319b3bb846871a6dae1d487e3e7fa",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00010-of-00048.safetensors"
+    },
+    {
+      "path": "model-00011-of-00048.safetensors",
+      "size": 7431657144,
+      "sha256": "38b50133df308b1d4d2a77f85d3ee26daf5fff2f1249eaa3dbe3ba364d2cfb5f",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00011-of-00048.safetensors"
+    },
+    {
+      "path": "model-00012-of-00048.safetensors",
+      "size": 7415462408,
+      "sha256": "1b27622a7f1740771435df52274a57f3d7226b47c0b85966254457001064057c",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00012-of-00048.safetensors"
+    },
+    {
+      "path": "model-00013-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "035360a9e75f801a36cdc8d058a8fc50c4ac6fee870d00abb15c5d6b71bbf95b",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00013-of-00048.safetensors"
+    },
+    {
+      "path": "model-00014-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "902a296d88fcfd3ff2045ccaf4f6b4079383288ccd5f73d472771cde330fe79d",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00014-of-00048.safetensors"
+    },
+    {
+      "path": "model-00015-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "cb6b96588fc0d1d69c70522dd264fe7b82bf9815446c241a7cfd58355f5918c8",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00015-of-00048.safetensors"
+    },
+    {
+      "path": "model-00016-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "a3a0be365f5b8e2789fff0915aebbb3d091c26a25cfce172b9065650dd0ac7d4",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00016-of-00048.safetensors"
+    },
+    {
+      "path": "model-00017-of-00048.safetensors",
+      "size": 7431659496,
+      "sha256": "c425b56d0f3fc631689c87df2d3bc2698f570cfa8da4b61106bdbb5d32fc4e05",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00017-of-00048.safetensors"
+    },
+    {
+      "path": "model-00018-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "ebc86dbca50f58b4913008f7c3c3b3069c98464c539e60c0d3bcb185852ef426",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00018-of-00048.safetensors"
+    },
+    {
+      "path": "model-00019-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "d4d69bff568a4a2c1d3381fabd6f6b473c5d942d53500fe6639e05ec2e5b4f20",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00019-of-00048.safetensors"
+    },
+    {
+      "path": "model-00020-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "f1d8459d40f458730329d52b1a2453c999129439e2f4716a267096f805f61503",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00020-of-00048.safetensors"
+    },
+    {
+      "path": "model-00021-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "ebb3febc8a9b83c6fd2a84d7374fc8657b48ef246e27c1aa009bbd6e408eba71",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00021-of-00048.safetensors"
+    },
+    {
+      "path": "model-00022-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "9cc069f5cbacfa90873483c0094f99e0f66a69b9d87c6065e9ff9c0e7135f528",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00022-of-00048.safetensors"
+    },
+    {
+      "path": "model-00023-of-00048.safetensors",
+      "size": 7426416464,
+      "sha256": "e41cbabe3a0e796035d06a56a25800e7d1695f99ac23a46f651493b61fb0638f",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00023-of-00048.safetensors"
+    },
+    {
+      "path": "model-00024-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "93bee8dc4c173c30dd9088c07ec045e000d3db6b67b2085b6096917d26d2f174",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00024-of-00048.safetensors"
+    },
+    {
+      "path": "model-00025-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "ae6b2c82e2767ab5358c6f1d89bb18e1759a378c6ecf069131841d3a67949ba2",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00025-of-00048.safetensors"
+    },
+    {
+      "path": "model-00026-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "3d976961df8dea1e120b0b16954560e65e29075bd7ad2b9dcf604b4191292d44",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00026-of-00048.safetensors"
+    },
+    {
+      "path": "model-00027-of-00048.safetensors",
+      "size": 7421040776,
+      "sha256": "37f8a31b4028620c4d13ba8456b06b7991e0b50f139a5d7373bfd68193d7a21c",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00027-of-00048.safetensors"
+    },
+    {
+      "path": "model-00028-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "d69164c929011de01fd056e00085aa2ebf0084306e150ced1bbcfd41c8bb1de8",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00028-of-00048.safetensors"
+    },
+    {
+      "path": "model-00029-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "71511f688a5cfa15a658c81b0f0df0edf53d3ae8ac3c54e83e4f3d874a913472",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00029-of-00048.safetensors"
+    },
+    {
+      "path": "model-00030-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "73831510b67f22b373741becaa685ee8080db9fadfac703704349601cbae7fc6",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00030-of-00048.safetensors"
+    },
+    {
+      "path": "model-00031-of-00048.safetensors",
+      "size": 7421040776,
+      "sha256": "8f9680c45c0e87def7de7468b28d343b77af7a0ada07e10d1ade1dcfc88f1606",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00031-of-00048.safetensors"
+    },
+    {
+      "path": "model-00032-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "a13ade4ee9a7b4c6baa8d4a7bc204ed5b914fedbf6a7e45703f3fee4d319477d",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00032-of-00048.safetensors"
+    },
+    {
+      "path": "model-00033-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "a5211d61171414008446586a32192e49a1bd0f36e79e91ea549401c3e96ea241",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00033-of-00048.safetensors"
+    },
+    {
+      "path": "model-00034-of-00048.safetensors",
+      "size": 7415464752,
+      "sha256": "979583c805734a65876758e27746b424d7f9c70c7809d50d20c853968d3aa72b",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00034-of-00048.safetensors"
+    },
+    {
+      "path": "model-00035-of-00048.safetensors",
+      "size": 7395337384,
+      "sha256": "7049e2aa8f5794c49594f8bb701ed3411c11756927414afc4f666d4afd1b0089",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00035-of-00048.safetensors"
+    },
+    {
+      "path": "model-00036-of-00048.safetensors",
+      "size": 7389761368,
+      "sha256": "cb01af9751c156588ccd9f0898ff361595e185cd9663b071a10037c5c752f133",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00036-of-00048.safetensors"
+    },
+    {
+      "path": "model-00037-of-00048.safetensors",
+      "size": 7389761368,
+      "sha256": "e95b4431c7ea5829119b98d8d68426046106cad4b2ad5a493402f3c386624ee0",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00037-of-00048.safetensors"
+    },
+    {
+      "path": "model-00038-of-00048.safetensors",
+      "size": 7389761368,
+      "sha256": "1edf55fee4499cff6fef73c341526c4bc6b76cf2ee20942f35bfa76734913bf6",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00038-of-00048.safetensors"
+    },
+    {
+      "path": "model-00039-of-00048.safetensors",
+      "size": 7395337384,
+      "sha256": "53bd0e3ede2b51a2699ec143dd871fe3c6bd565c063585ab363cb2b2308036ab",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00039-of-00048.safetensors"
+    },
+    {
+      "path": "model-00040-of-00048.safetensors",
+      "size": 7389761368,
+      "sha256": "376d9b32f3cd9de363dd0e66fb62b9cb4c6c1e3c0a7241cd7b5eeecbff66fb3e",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00040-of-00048.safetensors"
+    },
+    {
+      "path": "model-00041-of-00048.safetensors",
+      "size": 7389761368,
+      "sha256": "71d18457aaf48c60dd75b32baf6f550530edc30f0d7505e2311d44cc8480708a",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00041-of-00048.safetensors"
+    },
+    {
+      "path": "model-00042-of-00048.safetensors",
+      "size": 7389761368,
+      "sha256": "85330b69167dabf8e01c94210f2eec692a97c78709f5435610bc99b552c8e880",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00042-of-00048.safetensors"
+    },
+    {
+      "path": "model-00043-of-00048.safetensors",
+      "size": 1323837624,
+      "sha256": "e9de22078362651dfacdf0ecebff2699c33653983446eef678b522227479dedc",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00043-of-00048.safetensors"
+    },
+    {
+      "path": "model-00044-of-00048.safetensors",
+      "size": 2652728736,
+      "sha256": "bcd15715bae3ddf00fd24d85e3291785a61de8bedaf987edc0ee44c7ca70baf1",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00044-of-00048.safetensors"
+    },
+    {
+      "path": "model-00045-of-00048.safetensors",
+      "size": 2573998176,
+      "sha256": "03776448a589f3c54040c13992d6861c9a97863c06f9e3e1e6594bc789b51d6e",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00045-of-00048.safetensors"
+    },
+    {
+      "path": "model-00046-of-00048.safetensors",
+      "size": 2706402896,
+      "sha256": "2e165d944b2cbec1792e8187f938c2e14fdb4e8e38c6361b989050702e1914d1",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00046-of-00048.safetensors"
+    },
+    {
+      "path": "model-00047-of-00048.safetensors",
+      "size": 101535150936,
+      "sha256": "d2f2b00b1913d0c508acee1c04051c648ce9dcf4e0328702fc5f0ed4d14dc7bf",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00047-of-00048.safetensors"
+    },
+    {
+      "path": "model-00048-of-00048.safetensors",
+      "size": 101537926640,
+      "sha256": "56f2a0e34e77d02ced3a9a25569283b1836dd0480faeb5c26811d9fdb70e9ead",
+      "url": "https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1214/resolve/0361baf5a1bf4212fcac5684e66613dbab23a265/model-00048-of-00048.safetensors"
+    }
+  ]
+}

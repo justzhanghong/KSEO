@@ -1,0 +1,57 @@
+{
+  "schema": "deepseek_v41_flash_1214_b300_day0_v1",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "context_tokens": 1048576,
+  "topology": {
+    "nodes": 1,
+    "gpu_count": 8,
+    "workers": {"A": [0, 1, 2, 3], "B": [4, 5, 6, 7]},
+    "tensor_parallel_size": 4,
+    "dynamo_router_mode": "kv",
+    "mooncake_pool_gib": 2048,
+    "mooncake_transport": "rdma",
+    "dspark_draft_tokens": 5
+  },
+  "performance_contract": "validation/performance-contract.json",
+  "replay": {
+    "concurrency": 140,
+    "duration_seconds": 10800,
+    "scheduler": "closed_loop",
+    "source_records": 46848,
+    "payload_kind": "synthetic_from_anonymized_metadata",
+    "minimum_success_ratio": 0.999,
+    "maximum_output_gap_seconds": 30
+  },
+  "image_admission": {
+    "policy": "image-admission/policy.json",
+    "scope": ["inline", "public_url"],
+    "extra_image_concurrency_limit": null
+  },
+  "thinking_effort": {
+    "field": "output_config.effort",
+    "groups": {"low": ["low", "medium"], "high": ["high"], "max": ["xhigh", "max"]},
+    "default": "max",
+    "template_budgets": {"low": 50, "high": 75, "max": 100},
+    "explicit_disable_preserved": true
+  },
+  "ingress": {
+    "port": 18080,
+    "require_private_and_public": true,
+    "messages": "/v1/messages",
+    "metrics": {"/metrics": "dynamo", "/metrics/nodeA": "A", "/metrics/nodeB": "B"}
+  },
+  "required_review_cases": [
+    "resource_handoff_and_deployment",
+    "worker_ab_real_api_dspark_and_kv",
+    "claude_code_end_to_end",
+    "decode_progress",
+    "thinking_and_autocompact",
+    "incomplete_tool",
+    "protocol_and_long_context",
+    "official_image_admission",
+    "thinking_effort",
+    "public_private_ingress_and_worker_metrics",
+    "release_identity_and_report"
+  ],
+  "deferred": ["chapter_6_model_capability_and_deployment_fidelity"]
+}

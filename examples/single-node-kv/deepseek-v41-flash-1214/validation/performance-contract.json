@@ -1,0 +1,15 @@
+{
+  "scope": "aggregate-entry-default-kv-routing",
+  "input_tokens": 100000,
+  "actual_output_tokens": 768,
+  "target_token_weighted_cache_hit_ratio": 0.95,
+  "gpu_count": 8,
+  "required_concurrencies_in_order": [
+    104,
+    140
+  ],
+  "formal_window_seconds": 900,
+  "mean_ttft_limit_seconds": 10.0,
+  "mean_tpot_limit_seconds": 0.05,
+  "minimum_success_ratio": 0.999
+}
