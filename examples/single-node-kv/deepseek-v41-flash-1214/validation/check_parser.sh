@@ -71,6 +71,11 @@ if [[ "$parser_case" == effort || "$parser_case" == effort-baseline ]]; then
     args=(--base http://frontend:8991 --evidence /evidence)
     if [[ "$parser_case" == effort-baseline ]]; then args+=(--baseline); fi
     docker run --rm "${common[@]}" "$candidate" /validation/effort_check.py "${args[@]}"
+elif [[ "$parser_case" == dsml || "$parser_case" == dsml-baseline || "$parser_case" == dsml-controls ]]; then
+    args=(--base http://frontend:8991 --out /evidence/dsml.json)
+    if [[ "$parser_case" == dsml-baseline ]]; then args+=(--baseline); fi
+    if [[ "$parser_case" == dsml-controls ]]; then args+=(--controls-only); fi
+    docker run --rm --cpuset-cpus 16-23 "${common[@]}" "$candidate" /validation/dsml_check.py "${args[@]}"
 else
     args=(--base http://frontend:8991 --out /evidence/probe)
     if test "$parser_case" = full; then args+=(--full); fi

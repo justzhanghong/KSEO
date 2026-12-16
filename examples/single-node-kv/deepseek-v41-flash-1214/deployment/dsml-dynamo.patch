@@ -1,0 +1,42 @@
+--- a/lib/frontend/protocols/src/openai/chat_completions/unified_parser.rs
++++ b/lib/frontend/protocols/src/openai/chat_completions/unified_parser.rs
+@@ -40,7 +40,8 @@
+ use async_stream::stream;
+ use dynamo_parsers::tool_calling::ToolDefinition;
+ use dynamo_parsers_v2::{
+-    ArgumentFraming, InvalidGuidedPayloadPolicy, MalformedToolCallPolicy, Tool, ToolCallPolicy,
++    ArgumentFraming, InvalidGuidedPayloadPolicy, MalformedToolCall, MalformedToolCallPolicy, Tool,
++    ToolCallPolicy,
+     UnifiedEvent, UnifiedParser, UnifiedParserContinuation, UnifiedParserEvent, UnifiedParserInit,
+     UnifiedParserOutput, UnifiedParserStartingState, UnifiedToolOutputMode,
+     create_unified_parser_for_family,
+@@ -2416,7 +2417,13 @@
+         let mut output = UnifiedParserOutput::default();
+         match self.parser.parse_into(text, &mut output) {
+             Ok(()) => output.events,
+-            Err(error) if self.family == BEAM_UNIFIED_FAMILY => {
++            Err(error)
++                if self.family == BEAM_UNIFIED_FAMILY
++                    || (self.family == DEEPSEEK_V41_UNIFIED_FAMILY
++                        && error.downcast_ref::<MalformedToolCall>().is_some_and(|error| {
++                            error.reason == "DeepSeek V4.1 emitted malformed DSML tool markup"
++                        })) =>
++            {
+                 self.failed = true;
+                 self.parse_error = Some(error);
+                 Vec::new()
+@@ -2595,7 +2602,13 @@
+             // `finish` now hands back the whole `UnifiedParserOutput`; this path only ever
+             // wants the ordered events out of it.
+             Ok(output) => output.events,
+-            Err(error) if self.family == BEAM_UNIFIED_FAMILY => {
++            Err(error)
++                if self.family == BEAM_UNIFIED_FAMILY
++                    || (self.family == DEEPSEEK_V41_UNIFIED_FAMILY
++                        && error.downcast_ref::<MalformedToolCall>().is_some_and(|error| {
++                            error.reason == "DeepSeek V4.1 emitted malformed DSML tool markup"
++                        })) =>
++            {
+                 self.failed = true;
+                 self.parse_error = Some(error);
+                 Vec::new()

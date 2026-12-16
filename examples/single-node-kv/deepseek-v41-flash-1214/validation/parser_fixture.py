@@ -32,6 +32,30 @@ def vectors():
     }
 
 
+def dsml_vectors():
+    cite = '< | DSML | calls >'
+    naked = '<parameter name="city">Shanghai</parameter>'
+    return {
+        "ascii": (cite + naked + '</invoke></functions>', "stop"),
+        "noinvoke": ('<｜DSML｜ calls>\n' + naked + '\n</｜DSML｜ calls>', "stop"),
+        "xmlinvoke": (TOOL_OPEN + naked + '</invoke></functions>', "stop"),
+        "xmlclose": (TOOL_OPEN + naked + TOOL_CLOSE, "stop"),
+        "native": (TOOL_OPEN + TOOL_PARAM + TOOL_CLOSE, "stop"),
+        "quoted": ("Here is a literal example:\n```xml\n" + cite + "\n```", "stop"),
+        "quotedfull": (
+            "Here is a literal example:\n```xml\n" + cite + "\n" + naked + "\n</invoke></functions>\n```",
+            "stop",
+        ),
+        "quotedblank": (
+            "Here is a literal example:\n```xml\n\n" + cite + "\n" + naked + "\n</invoke></functions>\n```",
+            "stop",
+        ),
+        "literal": ("The marker is " + cite + " in this example.", "stop"),
+        "indata": (TOOL_OPEN + TOOL_PARAM.replace("Shanghai", naked) + TOOL_CLOSE, "stop"),
+        "cutoff": (TOOL_OPEN + TOOL_PARAM[:51], "length"),
+    }
+
+
 @dynamo_worker()
 async def worker(runtime):
     tokenizer = Tokenizer.from_file("/model/tokenizer.json")
@@ -55,8 +79,15 @@ async def worker(runtime):
             yield {"token_ids": tokenizer.encode(text, add_special_tokens=False).ids, "text": text}
             yield {"token_ids": [], "finish_reason": "stop"}
             return
-        case, mode, cut = re.search(r"DYNTEST=(quote|fence|valid|invalid|truncated)-(char|token)-(\d+)", prompt).groups()
-        text, finish_reason = vectors()[case]
+        hotfix = re.search(r"DSMLTEST=([a-z]+)-(char|token)-(\d+)", prompt)
+        if hotfix:
+            case, mode, cut = hotfix.groups()
+            text, finish_reason = dsml_vectors()[case]
+            if prompt.endswith("<think>"):
+                text = "Consider the tool request.</think>" + text
+        else:
+            case, mode, cut = re.search(r"DYNTEST=(quote|fence|valid|invalid|truncated)-(char|token)-(\d+)", prompt).groups()
+            text, finish_reason = vectors()[case]
         split = int(cut)
         tokens = tokenizer.encode(text, add_special_tokens=False).ids
         if mode == "token":

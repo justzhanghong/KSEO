@@ -51,6 +51,23 @@
 
 回归思路参考 [KSEO Thinking／工具修复](https://github.com/justzhanghong/KSEO/commit/90f316e727d6aac55c8bc4c057f044a84f1703b1) 和 [Dynamo DeepSeek 分片问题](https://github.com/ai-dynamo/dynamo/issues/19328)。修复后按新候选身份复验受影响的用例并保留失败原件。
 
+#### DSML 工具解析故障
+
+Claude Code 出现原始 `< | DSML | calls >` 和 XML 参数，或服务以 `end_turn` 结束却没有可见正文和工具块时，先记录请求 ID、协议、是否流式、终态和生效的解析器。该拓扑中 vLLM worker 生成 token，`--dyn-chat-processor dynamo` 路径由 Dynamo 原生 `deepseek_v41` 转换为 Messages 的 `tool_use` 或 Chat Completions 的 `tool_calls`。vLLM 自带的解析器也有类似案例，修复生效层以实际部署链路为准。 [Dynamo frontend-crates #315](https://github.com/ai-dynamo/frontend-crates/issues/315) · [vLLM #62051](https://github.com/vllm-project/vllm/issues/62051)
+
+固定生产前端镜像、扩展 SHA-256、tokenizer 和解析器版本。用隔离 CPU 网络里的伪 worker 回放标准 DSML、ASCII 外层混普通 XML、标准外层缺有效 invoke、标准 invoke 混普通 XML。旧版在没有 GPU worker 的情况下即复现原样显示和空回复，因此将协议转换故障定位到 Dynamo 前端。历史截图对应的原始模型输出未取得，归因范围为隔离复现。
+
+修复只对已识别的畸形工具帧发出解析错误，并由协议层返回 HTTP 错误或 SSE `error`。缺少有效工具结构时停止该次调用，避免推断工具名或参数。保留正常工具调用、Markdown 围栏及空行里的字面标签、正常工具参数中的 XML 文本，以及预算耗尽的终止原因。补丁与可执行回放见 [DSML 修复与 CPU 验证](../../examples/single-node-kv/deepseek-v41-flash-1214/README.md#dsml-修复与-cpu-验证)。
+
+| 回归组 | 通过条件 | 2026-12-16 隔离回放 |
+| --- | --- | ---: |
+| 四种畸形工具帧 | 两协议均返回错误，正文无标记残片，无工具调用，无成功终止 | 3,728 |
+| 标准工具帧及 XML 字符串参数 | 结构化工具调用包含工具名、参数和正确的工具终止原因 | 2,984 |
+| 普通文本和代码块 | 字面标签、完整 XML 示例和空行按原文返回 | 3,408 |
+| 输出预算耗尽 | 无残缺工具调用，保留 Messages `max_tokens` 或 Chat Completions `length` | 944 |
+
+两种 HTTP API 均覆盖流式、非流式、Thinking 开关和不同字符／token 分片。该轮 11,064 项隔离回放全部通过。随后按第 4 节验证实际模型、切换途中的 SSE、图片准入、Thinking 档位和公网路由。隔离结果和现网抽验各自记录版本及证据。
+
 ### 3.2 官方图片限流
 
 在 Nginx 和原生 Frontend 之间应用[图文准入](../../examples/single-node-kv/deepseek-v41-flash-1214/image-admission/policy.json)。Messages 和 OpenAI 共用单请求规则，图片跨消息累计，文件格式取决于内容，assistant 消息带图按协议返回 400。图片沿用模型服务的常规调度，不设额外图文并发或 QPS 上限。
@@ -101,10 +118,12 @@ Anthropic `POST /v1/messages` 读取 `output_config.effort`。明确 `thinking.t
 
 应用[Nginx 路由模板](../../examples/single-node-kv/deepseek-v41-flash-1214/nginx/server.conf.template)，由环境提供监听地址、内网路由及公网映射。SSE 请求和响应保持无缓冲，后端未接入时明确返回 503。提前将 18080 和标准路径给网关维护方。分别从内网另一节点和公网观测机发真实 Messages 请求，验证终帧、usage 和三个 metrics URL。子路由逐一核对 Worker ID、Running／Waiting 和生成增量。
 
-1. Thinking 热发布时，先核验原 Frontend 镜像 ID、补丁和扩展 SHA-256。在同节点另起 Frontend 19186 和相同图文准入 19187，连接同一服务发现与原 worker，完成隔离验证。
-2. 备份配置，记录 Nginx master、原 worker 世代和 A/B 容器 ID。只把新请求的准入上游由 19180 改为 19187，先 `nginx -t` 再平滑 reload。生产 18080 复验 Messages、档位、图文与指标。
-3. 等原 Nginx 世代及 19180 旧连接排空后更新原 Frontend 19182。A/B 与共享池保持服务。实际验证 19182 后将 Nginx 新流切回 19180，旁路连接排空再释放 19186／19187。保留冷启动扩展校验标记并复验内外网。
-4. 第一次切换异常时恢复原 Nginx 配置。回切标准端口前有异常时保留已验证的旁路，待旧连接排空并保留日志。回执注明扩展身份、用例所用版本和定向复验范围。
+1. 前端热发布先核验原 Frontend 镜像 ID、补丁和扩展 SHA-256。在同节点另起 Frontend 19186 和相同图文准入 19187，连接同一服务发现与现有 A/B。先完成隔离回放，再直连 19187 验证真实模型的流式、非流式、工具结果往返、图片和 Thinking。
+2. 备份配置，记录 Nginx master、原 worker 世代及 A/B 和 Mooncake 容器 ID。先在 18080 发起 SSE，等到首个正文增量后将新连接的准入上游由 19180 改为 19187。用 `nginx -t` 检查后平滑 reload，确认原连接在 reload 后继续输出并完整终止。新请求复验 Messages、档位、图文与指标。
+3. 原 Nginx worker 世代退出且旧 19180 上游连接排空后才更新常驻 Frontend 19182。A/B 与共享池保持服务。实际验证常驻前端后，启动新的跨切换 SSE 探针，将新连接切回 19180。等旁路对应的 Nginx worker 和 19187 上游连接排空，再释放临时容器。持久化扩展标记并复验内外网。
+4. 第一次切换异常时平滑恢复原配置，继续保留处理中连接的上游。恢复常驻端口时遇到异常，平滑切回已验证的旁路。回执记录两次切换的请求 ID、首个增量与终帧、各代进程与连接排空、扩展身份和复验范围。对仍活跃的连接继续等待自然排空。
+
+2026-12-16 DSML 修复通过两次平滑切换发布。四条跨切换 SSE 均收到 `message_stop`，A/B 和 Mooncake 全程使用原容器。临时前端排空后销毁并复验公网 `/v1/messages`、`/metrics`、`/metrics/nodeA`、`/metrics/nodeB` 均为 HTTP 200，Messages 保留完整终帧。旁路同版前端的一图请求通过、601 图拒绝，Thinking 档位和不同实际预算的缓存分组通过。
 
 ## 5. 独立验收与交付
 

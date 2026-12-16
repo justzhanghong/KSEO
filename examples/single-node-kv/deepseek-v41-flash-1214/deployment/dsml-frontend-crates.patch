@@ -1,0 +1,218 @@
+diff --git a/parsers/v2/src/tool_calling/scan.rs b/parsers/v2/src/tool_calling/scan.rs
+index 836b1150..72bb04d8 100644
+--- a/parsers/v2/src/tool_calling/scan.rs
++++ b/parsers/v2/src/tool_calling/scan.rs
+@@ -2123,6 +2123,7 @@ pub(crate) struct WrappedBlockScanner<E: InvokeEmitter> {
+     prose: ProseControlState,
+     /// Every marker outside a block is structural, even inside prose quotation.
+     special_token_markers: bool,
++    v41_code_fence: Option<DsmlCodeFence>,
+     /// Trailing reasoning whitespace not yet emitted; `None` keeps it verbatim.
+     reasoning_tail: Option<String>,
+     tool_separator: Option<ToolSeparator>,
+@@ -2176,6 +2177,43 @@ pub(crate) struct WrappedBlockScanner<E: InvokeEmitter> {
+     block_end_searched_bytes: usize,
+ }
+ 
++#[derive(Default)]
++struct DsmlCodeFence {
++    open: Option<(u8, usize)>,
++    line_prefix: Vec<u8>,
++}
++
++impl DsmlCodeFence {
++    fn advance(&mut self, text: &str) {
++        for &byte in text.as_bytes() {
++            if byte == b'\n' {
++                let line = self.line_prefix.as_slice();
++                let indent = line.iter().take_while(|&&byte| byte == b' ').count();
++                if indent <= 3
++                    && let Some(&mark) = line.get(indent)
++                    && matches!(mark, b'`' | b'~')
++                {
++                    let width = line[indent..].iter().take_while(|&&byte| byte == mark).count();
++                    if width >= 3 {
++                        match self.open {
++                            None => self.open = Some((mark, width)),
++                            Some((open, open_width)) if mark == open && width >= open_width
++                                && line[indent + width..].iter().all(|byte| byte.is_ascii_whitespace()) =>
++                            {
++                                self.open = None;
++                            }
++                            _ => {}
++                        }
++                    }
++                }
++                self.line_prefix.clear();
++            } else if self.line_prefix.len() < 256 {
++                self.line_prefix.push(byte);
++            }
++        }
++    }
++}
++
+ struct DeferredParseError {
+     error: anyhow::Error,
+     tool_index: usize,
+@@ -2188,6 +2226,11 @@ impl<E: InvokeEmitter> WrappedBlockScanner<E> {
+             .invoke_boundary_factory
+             .clone()
+             .map(InvokeBoundaryFactory::create);
++        let v41_code_fence = (spec.family == "deepseek_v41"
++            && spec.block_starts.last().is_some_and(|marker| {
++                marker == crate::unified::deepseek_v41::ASCII_BLOCK_START
++            }))
++        .then(DsmlCodeFence::default);
+         Self {
+             spec,
+             emitter,
+@@ -2198,6 +2241,7 @@ impl<E: InvokeEmitter> WrappedBlockScanner<E> {
+             buffer_previous: None,
+             prose: ProseControlState::default(),
+             special_token_markers: false,
++            v41_code_fence,
+             reasoning_tail: None,
+             tool_separator: None,
+             uncommitted_block: String::new(),
+@@ -2497,6 +2541,9 @@ impl<E: InvokeEmitter> WrappedBlockScanner<E> {
+         pending.push_str(&std::mem::take(&mut self.buffer));
+         self.buffer_previous = None;
+         self.in_block = false;
++        if let Some(fence) = self.v41_code_fence.as_mut() {
++            *fence = DsmlCodeFence::default();
++        }
+         self.prose.clear();
+         self.in_reasoning = self.reasoning_enabled && self.reasoning_forced_start;
+         self.accept_redundant_reasoning_start = self.in_reasoning;
+@@ -2545,6 +2592,11 @@ impl<E: InvokeEmitter> WrappedBlockScanner<E> {
+     }
+ 
+     fn consume_buffer_prefix(&mut self, bytes: usize) {
++        if !self.in_block && !self.in_reasoning
++            && let Some(fence) = self.v41_code_fence.as_mut()
++        {
++            fence.advance(&self.buffer[..bytes]);
++        }
+         if bytes == 0 {
+             return;
+         }
+@@ -2943,6 +2995,12 @@ impl<E: InvokeEmitter> WrappedBlockScanner<E> {
+     }
+ 
+     fn tool_separator_len_at(&self, at: usize) -> usize {
++        if self.v41_code_fence.is_some()
++            && self.buffer[at..].starts_with(crate::unified::deepseek_v41::ASCII_BLOCK_START)
++        {
++            return 0;
++        }
++
+         let Some(framing) = self
+             .tool_separator
+             .as_ref()
+@@ -3695,6 +3753,39 @@ impl<E: InvokeEmitter> WrappedBlockScanner<E> {
+         self.prose.clear();
+     }
+ 
++    fn check_v41_tool_markup<S: EventSink + ?Sized>(
++        &mut self,
++        out: &mut S,
++        flush: bool,
++    ) -> anyhow::Result<Option<bool>> {
++        use crate::unified::deepseek_v41::{ASCII_BLOCK_START, INVOKE_START, MALFORMED_MARKUP_REASON};
++
++        const XML: [&str; 3] = ["<parameter ", "<invoke ", "<url>"];
++        let preamble = self.buffer.trim_start();
++        if XML.iter().any(|prefix| preamble.starts_with(prefix))
++            || preamble
++                .strip_prefix(INVOKE_START)
++                .and_then(|header| header.split_once("\">"))
++                .is_some_and(|(_, body)| body.trim_start().starts_with("<parameter "))
++        {
++            return Err(MalformedToolCall { reason: MALFORMED_MARKUP_REASON }.into());
++        }
++        if !self.uncommitted_block.trim_start().starts_with(ASCII_BLOCK_START) {
++            return Ok(None);
++        }
++        // Keep a split candidate until its XML structure confirms it is a
++        // tool frame. A literal ASCII marker is ordinary text.
++        if !flush && self.buffer.len() <= 256 && XML.iter().any(|prefix| prefix.starts_with(preamble)) {
++            return Ok(Some(false));
++        }
++        let literal = std::mem::take(&mut self.uncommitted_block);
++        self.in_block = false;
++        self.suppress_normal_text = false;
++        self.in_reasoning = std::mem::take(&mut self.resume_reasoning);
++        push_run(out, if self.in_reasoning { Kind::Reasoning } else { Kind::Text }, &literal);
++        Ok(Some(true))
++    }
++
+     fn drain<S: EventSink + ?Sized>(&mut self, flush: bool, out: &mut S) -> anyhow::Result<()> {
+         if let Some(env) = self.envelope {
+             return self.drain_envelope(env, flush, out);
+@@ -3766,6 +3857,14 @@ impl<E: InvokeEmitter> WrappedBlockScanner<E> {
+             }
+ 
+             if self.in_block {
++                if self.v41_code_fence.is_some()
++                    && let Some(resume) = self.check_v41_tool_markup(out, flush)?
++                {
++                    if resume {
++                        continue;
++                    }
++                    break;
++                }
+                 let invoke_start = self.active_invoke_start();
+ 
+                 // Close the block once no more complete invokes precede its end.
+@@ -4065,6 +4164,15 @@ impl<E: InvokeEmitter> WrappedBlockScanner<E> {
+                 self.consume_buffer_prefix(start);
+             }
+ 
++            if let Marker::Block(blen) = marker
++                && self.v41_code_fence.as_ref().is_some_and(|fence| fence.open.is_some())
++                && self.buffer.starts_with(crate::unified::deepseek_v41::ASCII_BLOCK_START)
++            {
++                push_run(out, Kind::Text, &self.buffer[..blen]);
++                self.prose.consume(&self.buffer[..blen]);
++                self.consume_buffer_prefix(blen);
++                continue;
++            }
+             self.prose.clear();
+             match marker {
+                 Marker::Block(blen) => {
+diff --git a/parsers/v2/src/unified/deepseek_v41.rs b/parsers/v2/src/unified/deepseek_v41.rs
+index 1029c117..a2bc82f2 100644
+--- a/parsers/v2/src/unified/deepseek_v41.rs
++++ b/parsers/v2/src/unified/deepseek_v41.rs
+@@ -20,14 +20,16 @@ use crate::unified::{
+ };
+ 
+ pub(crate) const BLOCK_START: &str = "<｜DSML｜ calls>";
++pub(crate) const ASCII_BLOCK_START: &str = "< | DSML | calls >";
++pub(crate) const MALFORMED_MARKUP_REASON: &str = "DeepSeek V4.1 emitted malformed DSML tool markup";
+ pub(crate) const BLOCK_END: &str = "</｜DSML｜ calls>";
+ pub(crate) const INVOKE_START: &str = "<｜DSML｜ invoke name=\"";
+ pub(crate) const INVOKE_END: &str = "</｜DSML｜ invoke>";
+ pub(crate) const PARAMETER_START: &str = "<｜DSML｜ parameter name=\"";
+ pub(crate) const PARAMETER_END: &str = "</｜DSML｜ parameter>";
+ 
+-pub(crate) fn deepseek_v41_unified(_tools: &[Tool]) -> Box<dyn UnifiedParser> {
+-    let spec = WrappedBlockSpec {
++pub(crate) fn deepseek_v41_unified(tools: &[Tool]) -> Box<dyn UnifiedParser> {
++    let mut spec = WrappedBlockSpec {
+         family: "deepseek_v41",
+         block_starts: vec![BLOCK_START.into()],
+         block_ends: vec![BLOCK_END.into()],
+@@ -40,6 +42,12 @@ pub(crate) fn deepseek_v41_unified(_tools: &[Tool]) -> Box<dyn UnifiedParser> {
+         preserve_special_tokens: true,
+         ..Default::default()
+     };
++    if !tools.is_empty() {
++        spec.block_starts.push(ASCII_BLOCK_START.into());
++        spec.holdback_markers.extend(
++            [ASCII_BLOCK_START, "<parameter ", "<invoke ", "<url>"].map(String::from),
++        );
++    }
+     let scanner = WrappedBlockScanner::new(spec, DeepSeekV41)
+         .with_tool_separator(BLOCK_SEPARATOR, &[INVOKE_START])
+         .with_reasoning(ReasoningSpec {

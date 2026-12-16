@@ -67,6 +67,20 @@ bash validation/check_parser.sh "$FRONTEND_IMAGE" effort "$FRONTEND_CORE"
 
 这里的 `FRONTEND_CORE` 是已校验扩展的绝对路径。两个 CPU fixture 使用隔离网络与伪 worker。正式 18080 发布仍需真实后端走完整回归。
 
+### DSML 修复与 CPU 验证
+
+2026-12-16 前端修复沿用上节 Dynamo 源码和 Thinking 映射。在 Dynamo 源码树应用 `deployment/dsml-dynamo.patch`。在该 Cargo 构建实际使用的 frontend-crates 检出应用 `deployment/dsml-frontend-crates.patch`，核对检出为 Cargo.lock 的 `83cce2ea700f1b24e233186eab33d618a5019c63`。从 Python bindings 工作目录清理 `dynamo-parsers-v2` 的 release 构建缓存，再按上节原有特性重建。记录两个补丁、基础镜像和输出扩展的 SHA-256。
+
+在隔离网络运行新旧版本回放。`KSEO_MODEL_DIR` 取基线的模型目录。两个 `CORE` 参数分别指向事故复现时和修复候选的绝对扩展路径。伪 worker 只使用模型元数据、tokenizer 和固定输出。
+
+```bash
+bash validation/check_parser.sh "$FRONTEND_IMAGE" dsml-baseline "$OLD_FRONTEND_CORE"
+bash validation/check_parser.sh "$FRONTEND_IMAGE" dsml-controls "$OLD_FRONTEND_CORE"
+bash validation/check_parser.sh "$FRONTEND_IMAGE" dsml "$FRONTEND_CORE"
+```
+
+`dsml-baseline` 复现已知失效，`dsml-controls` 验证旧版的字面输出对照，`dsml` 核对修复候选的错误、工具、字面文本和截断合同。三种模式均保存该轮的 `validation-evidence/<id>/dsml.json`。通过后按 [18080 平滑切换](../../../docs/models/deepseek-v41-flash-1214-b300-day0.md#4-18080-发布子路由与回切) 用真实后端验证并发布。
+
 ## 部署与测试
 
 ```bash
