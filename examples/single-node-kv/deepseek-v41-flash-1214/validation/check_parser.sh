@@ -67,7 +67,12 @@ for i in range(60):
 else:
     raise RuntimeError("parser fixture did not register its model")
 '
-if [[ "$parser_case" == effort || "$parser_case" == effort-baseline ]]; then
+if [[ "$parser_case" == tool-output || "$parser_case" == tool-output-baseline ]]; then
+    args=(--base http://frontend:8991 --out /evidence/tool-output.json
+          --fixture /evidence/tool-output-worker.jsonl)
+    if [[ "$parser_case" == tool-output-baseline ]]; then args+=(--baseline); fi
+    docker run --rm "${common[@]}" "$candidate" /validation/tool_output_check.py "${args[@]}"
+elif [[ "$parser_case" == effort || "$parser_case" == effort-baseline ]]; then
     args=(--base http://frontend:8991 --evidence /evidence)
     if [[ "$parser_case" == effort-baseline ]]; then args+=(--baseline); fi
     docker run --rm "${common[@]}" "$candidate" /validation/effort_check.py "${args[@]}"

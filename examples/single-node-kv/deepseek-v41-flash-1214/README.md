@@ -81,6 +81,31 @@ bash validation/check_parser.sh "$FRONTEND_IMAGE" dsml "$FRONTEND_CORE"
 
 `dsml-baseline` 复现已知失效，`dsml-controls` 验证旧版的字面输出对照，`dsml` 核对修复候选的错误、工具、字面文本和截断合同。三种模式均保存该轮的 `validation-evidence/<id>/dsml.json`。通过后按 [18080 平滑切换](../../../docs/models/deepseek-v41-flash-1214-b300-day0.md#4-18080-发布子路由与回切) 用真实后端验证并发布。
 
+### 工具结果控制字符修复与 CPU 验证
+
+在上述已应用 Thinking 和 DSML 补丁的 Dynamo 源码树应用 [`deployment/dynamo-tool-output-controls.patch`](deployment/dynamo-tool-output-controls.patch)，沿用同一锁定依赖和编译特性，记录补丁及扩展 SHA-256。此回移基于 [Dynamo #20421](https://github.com/ai-dynamo/dynamo/pull/20421) 的结构化工具文本处理，覆盖 NUL、其他非文本 C0、DEL 和 C1，并保留换行、回车及制表符。
+
+```bash
+bash validation/check_parser.sh "$FRONTEND_IMAGE" tool-output-baseline "$OLD_FRONTEND_CORE"
+bash validation/check_parser.sh "$FRONTEND_IMAGE" tool-output "$FRONTEND_CORE"
+```
+
+将各命令输出的 `evidence=` 目录分别设为 `BASELINE_EVIDENCE` 和 `CANDIDATE_EVIDENCE`。比较旧版负控与候选的 HTTP 结果、隔离 worker 收到的可打印内容和未触发转换的 prompt token。两轮均保存 `tool-output.json` 和合成请求的 worker 观测。
+
+```bash
+python3 validation/tool_output_check.py --compare \
+    "$BASELINE_EVIDENCE/tool-output.json" "$CANDIDATE_EVIDENCE/tool-output.json"
+bash validation/check_parser.sh "$FRONTEND_IMAGE" dsml "$FRONTEND_CORE"
+bash validation/check_parser.sh "$FRONTEND_IMAGE" effort "$FRONTEND_CORE"
+```
+
+按 [18080 平滑切换](../../../docs/models/deepseek-v41-flash-1214-b300-day0.md#4-18080-发布子路由与回切) 准备旁路后，使用已准备好的实际入口做 HTTP 验收。切换前跑完整控制字符矩阵，切换后用 `--quick` 复验两个入口及 SSE，再比对指标和 A/B、Mooncake 的容器身份。`--base` 由执行环境提供。
+
+```bash
+python3 validation/tool_output_check.py --base "$STAGING_BASE" --out "$STAGE_CONTROL_RECEIPT"
+python3 validation/tool_output_check.py --base "$PRODUCTION_BASE" --quick --out "$PRODUCTION_CONTROL_RECEIPT"
+```
+
 ## 部署与测试
 
 ```bash

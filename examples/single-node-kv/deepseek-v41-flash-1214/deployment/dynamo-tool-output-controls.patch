@@ -1,0 +1,232 @@
+--- a/lib/frontend/preprocessor/src/lib.rs
++++ b/lib/frontend/preprocessor/src/lib.rs
+@@ -1852,6 +1852,7 @@
+ /// rendering must use the transformed messages rather than the original slice.
+ struct NormalizedArgsRequest<'a, R> {
+     inner: &'a R,
++    messages_override: Option<&'a serde_json::Value>,
+     normalize_tool_call_args: bool,
+     continue_final_message: bool,
+     named_tool: Option<&'a str>,
+@@ -1867,6 +1868,9 @@
+     }
+ 
+     fn messages(&self) -> minijinja::value::Value {
++        if let Some(messages) = self.messages_override {
++            return minijinja::value::Value::from_serialize(messages);
++        }
+         let mut json = serde_json::to_value(self.inner.messages()).unwrap_or_default();
+         if self.normalize_tool_call_args
+             && let Err(e) = crate::prompt::normalize_tool_call_arguments(&mut json)
+@@ -1889,6 +1893,14 @@
+             );
+         }
+         minijinja::value::Value::from_serialize(&json)
++    }
++
++    fn template_messages_json_override(&self) -> Option<serde_json::Value> {
++        self.messages_override.cloned()
++    }
++
++    fn reasoning_effort(&self) -> Option<minijinja::value::Value> {
++        self.messages_override.and_then(|_| self.inner.reasoning_effort())
+     }
+ 
+     fn tools(&self) -> Option<minijinja::value::Value> {
+@@ -4141,6 +4153,7 @@
+         {
+             self.apply_template_inner(&NormalizedArgsRequest {
+                 inner: request,
++                messages_override: None,
+                 normalize_tool_call_args: self.normalize_tool_call_args,
+                 continue_final_message: emulate_continuation,
+                 named_tool: named_tool.as_deref(),
+@@ -4209,15 +4222,41 @@
+                 }
+                 tracing::warn!("Raw prompt requested but not available");
+             }
+-            let formatted_prompt = self
++            let mut formatted_prompt = self
+                 .formatter
+                 .render_prompt(request)
+                 .map_err(Self::map_prompt_render_error)?;
+-            // Removing NUL after rendering can join text into a control token.
+-            if self.chat_pipeline && formatted_prompt.as_str().contains('\0') {
+-                return Err(invalid_argument_error(
+-                    "Rendered chat prompt contains a NUL byte",
+-                ));
++            if self.chat_pipeline && prompt::has_binary_text_controls(formatted_prompt.as_str()) {
++                let mut messages = if let Some(messages) = request.template_messages_json_override() {
++                    messages
++                } else if let Some(messages) = request.typed_messages() {
++                    dynamo_protocols::types::chat_messages_for_function_template(messages)?
++                } else {
++                    serde_json::to_value(request.messages())?
++                };
++                if prompt::escape_tool_output_controls(&mut messages)? {
++                    // Re-render structured tool text so control-token protection sees the escaped text.
++                    drop(formatted_prompt);
++                    let view = NormalizedArgsRequest {
++                        inner: request,
++                        messages_override: Some(&messages),
++                        normalize_tool_call_args: false,
++                        continue_final_message: false,
++                        named_tool: None,
++                        final_message_start_tag: None,
++                        rendering: None,
++                    };
++                    formatted_prompt = self
++                        .formatter
++                        .render_prompt(&view)
++                        .map_err(Self::map_prompt_render_error)?;
++                }
++                // Reject residual NULs before tokenization, including in other roles.
++                if formatted_prompt.as_str().contains('\0') {
++                    return Err(invalid_argument_error(
++                        "Rendered chat prompt contains a NUL byte",
++                    ));
++                }
+             }
+             Ok(Some(formatted_prompt))
+         } else {
+@@ -17568,6 +17607,7 @@
+         let normalized = NormalizedArgsRequest {
+             named_tool: None,
+             inner: &request,
++            messages_override: None,
+             normalize_tool_call_args: true,
+             continue_final_message: true,
+             final_message_start_tag: None,
+@@ -17613,6 +17653,7 @@
+                 .render_prompt(&NormalizedArgsRequest {
+                     named_tool: None,
+                     inner: request,
++                    messages_override: None,
+                     normalize_tool_call_args: false,
+                     continue_final_message: true,
+                     final_message_start_tag: None,
+--- a/lib/frontend/preprocessor/src/prompt.rs
++++ b/lib/frontend/preprocessor/src/prompt.rs
+@@ -17,6 +17,7 @@
+ 
+ use anyhow::{Context, Result};
+ use dynamo_runtime::config::{environment_names::llm as env_llm, parse_bool_opt};
++use dynamo_runtime::error::{DynamoError, ErrorType};
+ 
+ use dynamo_renderer::{
+     ChatTemplate, ChatTemplateValue, ContextMixins, PromptFormatter, RenderedPrompt,
+@@ -170,6 +171,85 @@
+             if end == 0 { None } else { Some(end) }
+         }
+     }
++}
++
++fn binary_text_control(c: char) -> bool {
++    c.is_control() && !matches!(c, '\t' | '\n' | '\r')
++}
++
++pub(super) fn has_binary_text_controls(text: &str) -> bool {
++    text.as_bytes().iter().enumerate().any(|(index, byte)| match byte {
++        0..=8 | 11..=12 | 14..=31 | 127 => true,
++        0xc2 => matches!(text.as_bytes().get(index + 1), Some(0x80..=0x9f)),
++        _ => false,
++    })
++}
++
++fn escape_tool_text(text: &mut String) -> Result<bool> {
++    use std::fmt::Write;
++
++    if !has_binary_text_controls(text) {
++        return Ok(false);
++    }
++    let allocation_error = || {
++        DynamoError::builder()
++            .error_type(ErrorType::Internal)
++            .message("Could not reserve memory for escaped tool output")
++            .build()
++    };
++    let size = text.chars().try_fold(text.len(), |size, c| {
++        size.checked_add(if binary_text_control(c) {
++            6 - c.len_utf8()
++        } else {
++            usize::from(c == '\\')
++        })
++    });
++    let mut printable = String::new();
++    printable
++        .try_reserve_exact(size.ok_or_else(allocation_error)?)
++        .map_err(|_| allocation_error())?;
++    for c in text.chars() {
++        if binary_text_control(c) {
++            write!(printable, "\\u{:04x}", u32::from(c))?;
++        } else {
++            if c == '\\' {
++                printable.push('\\');
++            }
++            printable.push(c);
++        }
++    }
++    *text = printable;
++    Ok(true)
++}
++
++/// Escape binary control characters in tool-result text while preserving line breaks.
++/// Doubling existing backslashes in affected strings keeps literal escapes distinct.
++pub(super) fn escape_tool_output_controls(messages: &mut serde_json::Value) -> Result<bool> {
++    use serde_json::Value;
++
++    let Some(messages) = messages.as_array_mut() else {
++        return Ok(false);
++    };
++    let mut changed = false;
++    for message in messages {
++        if message["role"] != "tool" {
++            continue;
++        }
++        match message.get_mut("content") {
++            Some(Value::String(text)) => changed |= escape_tool_text(text)?,
++            Some(Value::Array(parts)) => {
++                for part in parts {
++                    if part["type"] == "text"
++                        && let Some(Value::String(text)) = part.get_mut("text")
++                    {
++                        changed |= escape_tool_text(text)?;
++                    }
++                }
++            }
++            _ => {}
++        }
++    }
++    Ok(changed)
+ }
+ 
+ /// Parse `tool_calls[*].function.arguments` from JSON string to object before
+@@ -678,6 +758,28 @@
+     use super::normalize_tool_call_arguments;
+ 
+     #[test]
++    fn binary_controls_are_escaped_only_in_tool_result_text() {
++        let mut messages = serde_json::json!([
++            {"role":"user","content":"keep\0"},
++            {"role":"tool","tool_call_id":"c1","content":"保留\n\t\r\\u0000"},
++            {"role":"tool","tool_call_id":"c2","content":"a\0\u{1b}\u{7f}\u{85}\\u0000\nb"},
++            {"role":"tool","tool_call_id":"c3","content":[
++                {"type":"text","text":"x\u{000c}y"},
++                {"type":"image_url","image_url":{"url":"data:image/png;base64,test"}}
++            ]}
++        ]);
++        let before = messages.clone();
++        assert!(super::escape_tool_output_controls(&mut messages).unwrap());
++        assert_eq!(messages[0], before[0]);
++        assert_eq!(messages[1], before[1]);
++        assert_eq!(messages[2]["content"], "a\\u0000\\u001b\\u007f\\u0085\\\\u0000\nb");
++        assert_eq!(messages[3]["content"][0]["text"], "x\\u000cy");
++        assert_eq!(messages[3]["content"][1], before[3]["content"][1]);
++        assert_eq!(messages[2]["tool_call_id"], "c2");
++        assert!(!super::escape_tool_output_controls(&mut messages).unwrap());
++    }
++
++    #[test]
+     fn chat_allowed_tools_renders_catalog_and_constrains_generation_to_subset() {
+         use dynamo_frontend_protocols::openai::{
+             chat_completions::allowed_tools::AllowedToolsRequest, tools::get_json_schema_from_tools,

@@ -47,6 +47,7 @@
 | Decode 卡顿 | A/B 各做正常采样的文本、自动工具和严格工具对照。观察出 token 进度、Running/Waiting、引擎 ITL 与客户端相邻内容事件。性能及三小时轮持续观测，30 秒无进展作本次冻结判定，超过 1 秒的集中停顿另记。两种间隔分列 |
 | Thinking 解析与自动压缩 | CPU fixture 覆盖 token／分片、引号、反引号及代码围栏。OpenAI 与 Anthropic 分别检查思考和正文。真实 Claude Code 触发自动压缩后，验证可见摘要、续接及回读预埋内容 |
 | 残缺工具造成空输出 | 覆盖截断参数 JSON、未闭合工具包装、工具分片后的合法正文和正常终帧。残缺调用不得执行，有合法正文须完整返回，截断应有协议终止原因。HTTP 200 成功终止但无正文且无完整工具判失败 |
+| 工具结果含控制字符 | 对照实际 NUL、字面量转义和其他二进制控制字符。核对前端投影、是否送到 worker、两种 API 和 SSE 终帧 |
 | 1M 上下文 | 实际输入 1,048,448 加预算 128 通过并保留终帧。相同输入加预算 129 及实际输入 1,048,608 均按协议拒绝。用目标 tokenizer 和服务侧计数核实长度 |
 
 回归思路参考 [KSEO Thinking／工具修复](https://github.com/justzhanghong/KSEO/commit/90f316e727d6aac55c8bc4c057f044a84f1703b1) 和 [Dynamo DeepSeek 分片问题](https://github.com/ai-dynamo/dynamo/issues/19328)。修复后按新候选身份复验受影响的用例并保留失败原件。
@@ -67,6 +68,16 @@ Claude Code 出现原始 `< | DSML | calls >` 和 XML 参数，或服务以 `end
 | 输出预算耗尽 | 无残缺工具调用，保留 Messages `max_tokens` 或 Chat Completions `length` | 944 |
 
 两种 HTTP API 均覆盖流式、非流式、Thinking 开关和不同字符／token 分片。该轮 11,064 项隔离回放全部通过。随后按第 4 节验证实际模型、切换途中的 SSE、图片准入、Thinking 档位和公网路由。隔离结果和现网抽验各自记录版本及证据。
+
+#### 工具结果控制字符故障
+
+本地 Bash 成功后，Claude Code 在下一次模型请求中携带工具结果。把二进制当文本读取时，该结果可能含实际 NUL。以失败请求的 ID、时间、前端版本为线索，按 JSON 解码后的 `tool_result` 文本计数。JSON 中的 `"\u0000"` 解码后是一个 NUL，`"\\u0000"` 解码后才是六个普通字符。清理源文件只影响后续读取，会话历史中的旧结果仍可能随恢复请求重发。 [JSON 字符串规则](https://www.rfc-editor.org/rfc/rfc8259#section-7)
+
+用相同工具调用和历史，只替换工具结果文本。隔离 CPU 复现中，旧版对普通文本和字面量 `\u0000` 返回 200。仅加入一个实际 NUL 或复现历史的 460 个 NUL 即返回 `400 Invalid request`，对应请求未到伪 worker。实际拒绝点是 Dynamo Rust Frontend 的 `apply_template_inner`，发生在聊天模板渲染之后、分词和 vLLM worker 调度之前。 [Dynamo #20421](https://github.com/ai-dynamo/dynamo/pull/20421)
+
+在现用 Dynamo 基线上回移结构化工具文本重渲染，并扩展到 C0、DEL 和 C1 控制字符。保留 LF、CR、TAB 和普通 Unicode。含控制字符的字符串会将其写作可打印的 `\uXXXX`，并转义该字符串已有的反斜杠，保留实际字符与原有字面量的区别。正常纯文本与字面量对照的 prompt token 应和基线一致。普通用户消息里的实际 NUL 保留原有 400 判定。
+
+按[补丁与可执行回放](../../examples/single-node-kv/deepseek-v41-flash-1214/README.md#工具结果控制字符修复与-cpu-验证)核对实际到达伪 worker 的文本。复验工具结果的字符串和文本块形式、Chat Completions、Messages、count_tokens 和 SSE 终帧，再跑现有 DSML 和 Thinking 回归。上线沿用第 4 节的旁路与排空顺序。原件留在任务目录，Workflow 只保存合成用例、版本和验收摘要。
 
 ### 3.2 官方图片限流
 
@@ -124,6 +135,8 @@ Anthropic `POST /v1/messages` 读取 `output_config.effort`。明确 `thinking.t
 4. 第一次切换异常时平滑恢复原配置，继续保留处理中连接的上游。恢复常驻端口时遇到异常，平滑切回已验证的旁路。回执记录两次切换的请求 ID、首个增量与终帧、各代进程与连接排空、扩展身份和复验范围。对仍活跃的连接继续等待自然排空。
 
 2026-12-16 DSML 修复通过两次平滑切换发布。四条跨切换 SSE 均收到 `message_stop`，A/B 和 Mooncake 全程使用原容器。临时前端排空后销毁并复验公网 `/v1/messages`、`/metrics`、`/metrics/nodeA`、`/metrics/nodeB` 均为 HTTP 200，Messages 保留完整终帧。旁路同版前端的一图请求通过、601 图拒绝，Thinking 档位和不同实际预算的缓存分组通过。
+
+2026-12-17 工具结果控制字符修复沿用现用 Frontend 镜像，扩展 SHA-256 为 `fec0698b1bd61130f061351fa9039ba3ca7a63c6254ac1902c48ce5b7ca34cc0`。隔离控制字符检查通过，DSML 回归通过 11,064／11,064。真实旁路覆盖两个 API、计数、流式、图文和 Thinking。北京时间 11:58:21 切往旁路，11:59:10 回切常驻前端，两次切换各有两条在途 SSE 正常收到 `message_stop`。12:00:48 旁路排空后回收。两组 vLLM worker 与 Mooncake 容器在整个窗口持续运行。公网 18080、三个指标路由和 Claude Code 配置入口均通过复验，真实 NUL 对照从 400 恢复为 200。
 
 ## 5. 独立验收与交付
 

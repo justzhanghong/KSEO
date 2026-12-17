@@ -2,6 +2,7 @@
 """Publish scripted 1214 chunks to a private native Dynamo Frontend."""
 
 import asyncio
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -67,6 +68,19 @@ async def worker(runtime):
 
     async def generate(request):
         prompt = tokenizer.decode(request["token_ids"], skip_special_tokens=False)
+        control_case = re.search(r"CONTROLTEST=([a-z]+)", prompt)
+        if control_case:
+            payload = re.search(r"CTLPAYLOADSTART=(.*?)=CTLPAYLOADEND", prompt, re.S)
+            digest = hashlib.sha256(json.dumps(request["token_ids"]).encode()).hexdigest()
+            with Path("/evidence/tool-output-worker.jsonl").open("a") as evidence:
+                evidence.write(json.dumps({
+                    "case": control_case[1],
+                    "payload": payload[1] if payload else None,
+                    "tokens": digest,
+                }, ensure_ascii=True) + "\n")
+            yield {"token_ids": tokenizer.encode("OK", add_special_tokens=False).ids, "text": "OK"}
+            yield {"token_ids": [], "finish_reason": "stop"}
+            return
         effort_case = re.search(r"EFFORTTEST=([a-z-]+)", prompt)
         if effort_case:
             effort = re.search(r"Reasoning Effort: (\d+) ", prompt)
