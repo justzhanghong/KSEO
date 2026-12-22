@@ -420,6 +420,8 @@ analyst 针对每个新定位的瓶颈开展技术调研，已核对且仍适用
 
 通过 `layer_metrics.router_worker_metrics(attempt, start, stop)` 离线提取正式窗口内的 `dynamo_frontend_worker_*`，保留 Worker/角色标识、均值、峰值和逐快照时间戳。与 Dynamo 实际 Worker 注册信息中的 `runtime_config.total_kv_blocks`、block size、`max_num_seqs`、token budget 对齐，计算逻辑 block 占用与 `decode_busy_threshold` 的关系，并和 vLLM 物理 GPU KV 池、实际 preemption、slots、混合执行及 TPOT 交叉核对。采样占用超过阈值的次数只用于瓶颈定位，每请求 busy guard 需考虑预计新增 KV block 和选中的 D，准确命中次数须由实际路由决策事件得到。
 
+固定前端实际 INFO 日志已提供 `Conditional disagg routing to decode worker`。developer 在该配置容器退出前执行 `python3 conditional_route_audit.py <attempt目录> <frontend容器>`，把输出保存为该 attempt 的 `conditional-route-audit.json`。工具只在实验节点保留旁路事件的时间戳、请求标识和数值字段，从已有正式 AgentX `x_request_id` 关联实际本地 Prefill 路径。evaluator 执行 `python3 conditional_route_audit.py <attempt目录> --verify` 离线验证源文件哈希和分组后重构的正式请求数、token 总量、TTFT/TPOT；根据 phase 启动及 P/D 完成计数核实日志覆盖，识别远端 Prefill 补集。用 `stratify()` 按 ISL、OSL、缓存命中率分组，比较路径差异时采用共同请求构成及相同权重，避免把长输入的请求分布差异误判为路由本身的时延。该能力复用已执行的正式样本，保留路由消息及其实际作用路径，单独记录缺失或重复匹配。源代码 [Dynamo v1.8.0 Prefill Router](https://github.com/ai-dynamo/dynamo/blob/v1.8.0/lib/router/host/src/prefill_router/mod.rs)。
+
 #### 根据监控指标自动优化决策
 
 analyst 必须综合本机日志、原始监控、已有对照实验和技术调研，经过深入因果分析后确定下一步最可能有效的优化方向。以本任务实际版本、请求构成、资源限制和 SLO 边界作为判断依据，按以下顺序完成决策。
