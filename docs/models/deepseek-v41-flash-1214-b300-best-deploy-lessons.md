@@ -185,3 +185,19 @@ Conditional D1 C932 的同法复算显示 Router 自身平均耗时 0.12 ms，P/
 三个正式单轮结果均已复核逐请求 raw、资源采样、分层指标、调度统计及 MFU 原始模型形状。C960 至 C1024 为当前已知区间，C992 已进入二分搜索。C904–C1024 的 Pure Decode 平均执行耗时保持约 21–22 ms，各实例 slots 阻塞约 31%–36%，C1024 的 Waiting 已达到 52.80–60.36 而 KV 峰值为 77.34%。C904 的均匀 Decode query 最大 1152 token，未越过当前 Graph，1153–1344 token 的 NONE 形状记录仅占各实例约 0.58%–0.68%。Dynamo 入口与 backend admission 队列均为零，KV 等待启动均为零，Mooncake GET 平均处于 6.68–8.31 ms，未记录失败键。TTFT 上升先突破 SLO，TPOT 仍有较大余量，候选调整应优先验证扩大 slots 至 224 并将 Graph 覆盖至 1344 的耦合组合。当前记录为搜索阶段，最终性能同比采用各配置自身 C* 对应的 T*。
 
 首次实施支持连续自动粗扫与整数二分的候选队列。每一正式样本写入独立证据目录，离线核对 SLO、Scheduler/Graph 原始记录、资源采样和分层指标后自动进行下一可用并发；若实际运行固定门禁失败或证据不一致，保存现有有效记录并切回 analyst 定位。历史同配置 C800 经配置指纹及原始请求复算，作为有效下界直接复用。原始证据索引为 `supplement-20261222-night/evidence/cases/4tp2-graph1152/`。
+
+### Mooncake high watermark 过高导致 NO_AVAILABLE_HANDLE（20:17）
+
+Graph 1152、192 slots、2 TiB CPU RDMA 共享池、high watermark 0.95 的 C992 为有效达标下界（TTFT 9.99 s、TPOT 36.62 ms、TPGS 250,518.35）。C1008 为有效 SLO 超标点（TTFT 10.84 s、TPOT 36.77 ms、TPGS 249,412.21），另有 Worker C 的 `save_put` 记录三次部分失败、共 3 个键。自动二分在固定门禁告警后暂停。以下是正式窗口中的因果证据。
+
+| 时间（北京时间） | 证据 |
+|---|---|
+| 20:02:55 | 共享池占用 94.70%，尚低于 95.00% 淘汰阈值 |
+| 20:03:01.211 | Master BatchPutStart 空间不足，客户端保存返回 `NO_AVAILABLE_HANDLE (-200)` |
+| 20:03:01.218 | 实际占用 94.79%，失败驱动异步 Evict，未达到配置水位 |
+| 20:03:05.870 | 批量淘汰结束，耗时 4.65 s，淘汰 1,118,481 个键 |
+| 20:03:15 | 池占用回落至 85.40% |
+
+共享池全局占用比例低于阈值时仍可能存在可用分配句柄不足。实际实现对 -200 标记请求跳过后续写入，等待存储成功后解除压力；仅针对全部 shard 已满足的逻辑 KV block 发布完成的缓存事件。客户端表面读写失败与 Master 内部触发回收必须分别记录。社区已指出当淘汰进度落后于持续分配时可以提前触发回收，参考 [Mooncake Issue #915](https://github.com/kvcache-ai/Mooncake/issues/915)、[Mooncake Issue #2430](https://github.com/kvcache-ai/Mooncake/issues/2430)、[Mooncake Store 错误码](https://kvcache-ai.github.io/Mooncake/troubleshooting/error-code.html)。
+
+本轮当前候选调整 `--eviction_high_watermark_ratio=0.90`、保持 `--eviction_ratio=0.1` 与 2 TiB RDMA 共享池，并将四 TP2 slots 提至 224、Graph 至 1344。旧 95% 水位配置的 C992–C1008 有效区间保留，固定存储门禁失败后优先解决真实容量压力。新的高水位是所有后续形态的共同对齐参数，slots/Graph 和水位存在耦合，验证收益时应明确该配置身份。90% 水位当前仅完成配置冻结并进入装载，尚待正式窗口实际主动淘汰和零失败证据验证。增加 `/metrics/summary` 原始快照及 Master `EVICT-TRIGGER / EVICT-RESULT / BatchPutStart` 正式日志证据，以判断最大占用、主动回收、可用句柄失败及淘汰性能。原始索引为 `supplement-20261222-night/analysis/C1008-mooncake-pressure-detail.log` 及 `supplement-20261222-night/evidence/cases/4tp2-graph1152/C1008/`。

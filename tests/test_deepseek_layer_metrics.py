@@ -36,6 +36,10 @@ class LayerMetricsTests(unittest.TestCase):
                 (snapshot / "time.json").write_text(json.dumps({
                     "at": (start + timedelta(seconds=offset)).isoformat()
                 }))
+                (snapshot / "19184-summary.txt").write_text(
+                    f"master={{Mem Storage: 1.8 TB / 2.00 TB ({80+index:.1f}%)"
+                    f" | Mem Eviction: Success/Attempts={index}/{index}, keys={index*100}, size=20 GB}}"
+                )
                 (snapshot / "19181.prom").write_text(
                     f"# TYPE {queue} gauge\n{queue} {depth}\n"
                     f"# TYPE {tokens} counter\n{tokens} {count}\n"
@@ -56,3 +60,7 @@ class LayerMetricsTests(unittest.TestCase):
         self.assertEqual(series[tokens]["reason"], "insufficient_samples_or_reset")
         self.assertAlmostEqual(worker["mooncake_operations"][0]["mean_latency_ms"], 15.0)
         self.assertFalse(result["frontend"]["available"])
+        pool = result["mooncake_master"]["pool_summary"]
+        self.assertEqual(pool["usage_peak_pct"], 83.0)
+        self.assertEqual(pool["eviction_success_delta"], 2)
+        self.assertEqual(pool["evicted_keys_delta"], 200)

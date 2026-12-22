@@ -103,6 +103,24 @@ def summarize(attempt, manifest, start, stop):
     ports={"frontend":19182,"mooncake_master":19184}
     ports.update({name:item["system_port"] for name,item in manifest["instances"].items()})
     result={key:series_stats(snapshots,port) for key,port in ports.items()}
+    pool=[]
+    for stamp,path in snapshots:
+        file=path/"19184-summary.txt"
+        if not file.is_file():
+            continue
+        raw=file.read_text(errors="replace")
+        usage=re.search(r"Mem Storage: .*?\(([\d.]+)%\)",raw)
+        eviction=re.search(r"\bMem Eviction: Success/Attempts=(\d+)/(\d+), keys=(\d+)",raw)
+        if usage and eviction:
+            pool.append({"at":stamp.isoformat(),"usage_pct":float(usage[1]),
+                         "eviction_success":int(eviction[1]),"eviction_attempts":int(eviction[2]),"evicted_keys":int(eviction[3])})
+    if pool:
+        def pool_delta(key):
+            if len(pool)<2 or any(b[key]<a[key] for a,b in zip(pool,pool[1:])):
+                return None
+            return pool[-1][key]-pool[0][key]
+        result["mooncake_master"]["pool_summary"]={"samples":pool,"usage_peak_pct":max(v["usage_pct"] for v in pool),
+            "eviction_success_delta":pool_delta("eviction_success"),"evicted_keys_delta":pool_delta("evicted_keys")}
     for name in manifest["instances"]:
         series=result[name]["series"]
         groups=defaultdict(dict)

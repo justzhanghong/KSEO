@@ -148,6 +148,7 @@ analyst 针对每个新定位的瓶颈开展技术调研，已核对且仍适用
 
 - Dynamo、vLLM 和 Mooncake 均为独立可优化对象。通过[分层指标离线汇总器](../../examples/single-node-kv/deepseek-v41-flash-1214/best-deploy/diagnostics/layer_metrics.py)从每档已有 `metrics-*` 原始快照按正式 profiling 起止时刻复算 Router pending、路由自身耗时、预测/实际 KV 重叠、各 Worker 请求与 token 计数、Mooncake GET/PUT 数量、字节及耗时。命令为 `python3 layer_metrics.py <attempt目录>`。按真实采样跨度计算各操作速率；保留计数器重置或缺少样本的证据。端到端 TPGS 仍以正式 AgentX raw 复算结果为准。
 - Dynamo 参数候选进一步包括 KV overlap credit、prefill load scale、decode active request weight 等已确认镜像支持的权重；Mooncake 候选包括实际 StoreConnector 异步准入、客户端缓冲、元数据查询、NUMA/RDMA。保持 2 TiB CPU 共享池及 KV 正确性，根据边界证据选择候选。GET/PUT 操作本身和请求排队分别定位，路由估计损失也需与实例均衡实测结合。
+- Mooncake Store 同时采集 Master `/metrics/summary`（随同 `metrics-*` 保存为 `19184-summary.txt`）、使用量及淘汰统计和正式窗口的 Master 分配/淘汰日志。若在当前淘汰水位以下实际返回 `NO_AVAILABLE_HANDLE`，结合分配空间、淘汰前后使用量、异步回收耗时及实际写入速率，优先验证降低 `--eviction_high_watermark_ratio` 的安全候选，在相同 2 TiB 池容量、传输和 lease 配置下确认主动回收及正式窗口真实 GET/PUT 失败键为零。候选发生真实失败时保留原始 SLO 记录与独立的固定门禁结果；其他拓扑的后续候选对齐经验证的共享池参数。
 - Slots 阻塞步数占比以实际触发活动序列上限的调度步数除以全部调度步数计算，同时给出有 Waiting 的步数作为另一分母。满槽采样和平均 Running 作为资源观测的补充依据。
 - Token budget 耗尽占比分别记录调度分支次数和实际执行步中的最大批次命中次数。P 或低负载 Worker 存在空调度步时，单列非空执行步的统计，避免空步影响判断。
 - Graph 回退按纯 Decode 与混合 Prefill/Decode 形状区分，特别记录均匀 Decode 范围内/范围外的 NONE 次数及耗时贡献。
