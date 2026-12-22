@@ -1,0 +1,22 @@
+{
+  "upstream": "https://github.com/vllm-project/vllm/pull/63511",
+  "commit": "24f964dcd51c2e4e681ccd40124fc79ea35c1989",
+  "vllm": "0.33.0",
+  "engine_image_id": "sha256:8306073109f81ffae91ef287f8e6718be613114d1fd0dcd3018bf2b71c7dfb6f",
+  "files": {
+    "connector.py": {
+      "original_sha256": "ec01405b7c441afdfa3feabc293a56b14766d4a4402893ac6deda25770568cdf",
+      "patched_sha256": "1855741d8b663c1a4d445cab146ff07ae79a7e634946acee780ae92c44a16dc7"
+    },
+    "data.py": {
+      "original_sha256": "969e70fe152be0a01364c79cf1b2e64d63b2df5d98a19f80aef3050aa1cc1f80",
+      "patched_sha256": "7e50e9fd292ff4ee90c7a31bae0f81021fa7784203d6fdfdb517eb015b6c9fbe"
+    },
+    "scheduler.py": {
+      "original_sha256": "042e9b097c7880ac93239a87ebdfc782897ef5add96860afbb1cd13fb32c5c2e",
+      "patched_sha256": "957c3db6e75191faf928460d5f23f62035b9f852a269bf32ca8415c366e23850"
+    }
+  },
+  "local_revision": "pd-remote-prefill-hash-frontier-v2",
+  "local_extension": "Guard scheduled-new/resumed and cached prefill-classified saves; bound initial tracker by known token IDs and preserve the committed cursor on boundary-only jobs."
+}

@@ -55,3 +55,5 @@
 - 后续Day0必须按docs/day0-stage-timing.md用tools/day0_stage_timing.py记录下载、预检、部署、API／Claude、主要业务／图片／性能／稳定性测试、审核与交付的实际起止和证据，按分钟汇总到报告1.4节并同步HTML／PDF。下载完成→第一次真实成功部署单独派生，含中间等待／失败尝试；部署结束须交付入口真实请求成功及全部成员就绪，不能只看进程／health。复用和未知下载耗时留空，不写0；失败／中断新轮次保留，进行中不伪造结束；并行、父子和跨度行不可相加。原始时间带时区，日志和汇总留TASK_ROOT，阶段耗时不替代负载窗口或上线验收。
 
 - 2026-12-01运营负载更新：后续业务标准／稳态入口总并发261，三小时回放总并发351；Day0有限单轮／固定缓存每档3×并发为783／1053。合同、源画像回放并发及所有可路由实例按新口径冻结。历史21／52原件和有效速度保留原身份，不能重标为新负载通过；原900／10800秒、1200样本和Best最终20分钟冷缓存曲线规则继续按各自合同。
+
+- 本分支 `best_deploy_dsv41_1214` 的 DeepSeek-V4.1-Flash-1214 单机八卡 B300 寻优执行 `docs/models/deepseek-v41-flash-1214-b300-best-deploy.md` 及 `examples/single-node-kv/deepseek-v41-flash-1214/best-deploy/contract.json`。该模型专用 AgentX 合同优先于通用 Best 的 20 分钟冷缓存、P90 SLO、最小步长 4、固定输入上限规则；正式 900 秒、Mean TTFT≤10s/Mean TPOT≤50ms、393 轨迹、Seed 42、每配置每并发一轮有效正式样本、粗扫后整数二分。三个角色由同一 Agent 自主切换；analyst 综合日志与调研进行因果分析和候选选择，developer 执行测试，evaluator 仅离线证据审查及复算，自动推进，无人工验收等待。最终最大 SLO 达标点逐节点、分角色、全机统计 MFU。流程、合同、修复、实验经验及适用性发生变化时，立即更新 Workflow、`docs/models/deepseek-v41-flash-1214-b300-best-deploy-lessons.md` 和必要材料，按 CPU 检查后普通 Git 提交及 push 本分支，核对远端提交。Day0 模型专用分支为 `day0_deploy_dsv41_1214_single_node`。

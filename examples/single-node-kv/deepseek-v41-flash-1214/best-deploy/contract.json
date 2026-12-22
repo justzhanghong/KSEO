@@ -1,0 +1,130 @@
+{
+  "workflow": "best_deploy_dsv41_1214",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "status": "optimization_in_progress",
+  "topology": {
+    "gpu_type": "B300",
+    "gpu_count": 8,
+    "physical_nodes": 1
+  },
+  "components": {
+    "engine": "vLLM",
+    "frontend": "Dynamo",
+    "shared_connector": "MooncakeStoreConnector",
+    "shared_pool_bytes": 2199023255552,
+    "shared_pool_protocol": "rdma",
+    "dspark_draft_tokens": 5,
+    "speculative_acceptance": "standard",
+    "default_router": "kv",
+    "kv_event_transport": "ipc",
+    "pd_decode_kv_writeback": true
+  },
+  "agentx": {
+    "harness_version": "1.0.14",
+    "dataset_loader": "semianalysis_cc_traces_weka_062126",
+    "dataset_revision": "23f152f6f0f9399a85901b89a6458def0ef16729",
+    "trajectory_count": 393,
+    "seed": 42,
+    "formal_duration_seconds": 900,
+    "drain_grace_seconds": 30,
+    "trajectory_start_range": [
+      0.25,
+      0.75
+    ],
+    "additional_warmup_requests_per_lane": 10,
+    "valid_samples_per_configuration_per_concurrency": 1,
+    "slo": {
+      "mean_ttft_seconds_max": 10.0,
+      "mean_tpot_ms_max": 50.0
+    },
+    "search": "coarse_bracket_then_integer_bisection",
+    "minimum_bracket_width": 1
+  },
+  "roles": {
+    "executor": "same_agent_sequential_role_switch",
+    "order": [
+      "analyst",
+      "developer",
+      "evaluator"
+    ],
+    "evaluator": "offline_evidence_review_and_recompute",
+    "human_acceptance_wait": false,
+    "model_retest_by_evaluator": false
+  },
+  "mfu": {
+    "sampling": "maximum_slo_passing_concurrency_only",
+    "aligned_bin_seconds": 30,
+    "groups": [
+      "each_worker",
+      "role_if_applicable",
+      "all_gpus"
+    ],
+    "statistics": [
+      "mean",
+      "min",
+      "p50",
+      "p90",
+      "p95",
+      "p99",
+      "max"
+    ],
+    "reference_dense_flops_per_gpu": {
+      "fp8": 4500000000000000.0,
+      "fp4": 1.35e+16
+    }
+  },
+  "optimization_starts": {
+    "aggregate": {
+      "topology": "4tp2",
+      "max_num_seqs": 192,
+      "max_cudagraph_capture_size": 1152,
+      "max_num_batched_tokens": 16384,
+      "known_passing_concurrency": 800,
+      "first_boundary_probe": 904,
+      "new_boundary_known": false
+    },
+    "conditional_1p3d": {
+      "prefill": {
+        "max_num_seqs": 192,
+        "max_cudagraph_capture_size": 1024,
+        "max_num_batched_tokens": 16384
+      },
+      "decode": {
+        "max_num_seqs": 224,
+        "max_cudagraph_capture_size": 1344,
+        "max_num_batched_tokens": 16384
+      },
+      "known_passing_concurrency": 932,
+      "known_failing_concurrency": 933,
+      "first_prefill_budget_candidate": 24576
+    }
+  },
+  "acceptance": {
+    "zero_eligible_uniform_decode_eager_due_to_insufficient_graph": true,
+    "zero_kv_allocation_failures": true,
+    "zero_preemptions": true,
+    "zero_oom_worker_exits_and_service_errors": true,
+    "zero_mooncake_operation_errors": true,
+    "pd_zero_nixl_transfer_errors": true,
+    "functional_kv_and_dspark_evidence_required": true,
+    "parameter_sufficiency_by_controlled_comparison": true,
+    "performance_convergence_by_effective_candidates": true
+  },
+  "runtime_identity_required": [
+    "image_id_or_digest",
+    "model_revision_and_manifest",
+    "gpu_binding_and_roles",
+    "effective_engine_and_frontend_args",
+    "connector_and_transport",
+    "dataset_identity",
+    "configuration_hash",
+    "formal_window"
+  ],
+  "dedupe_key": [
+    "configuration_hash",
+    "dataset_revision",
+    "seed",
+    "concurrency"
+  ],
+  "sync_branch": "best_deploy_dsv41_1214"
+}

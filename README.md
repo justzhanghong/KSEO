@@ -4,6 +4,8 @@
 
 # DSEO：Day0模型服务上线工具
 
+**本分支任务：[DeepSeek-V4.1-Flash-1214 B300 Best Deploy Workflow](docs/models/deepseek-v41-flash-1214-b300-best-deploy.md) ｜ [已有实测经验](docs/models/deepseek-v41-flash-1214-b300-best-deploy-lessons.md) ｜ [实验合同与诊断材料](examples/single-node-kv/deepseek-v41-flash-1214/best-deploy/README.md)**
+
 Day-zero Serving Enablement Orchestrator，面向新模型的部署、服务验收、性能测试和稳定性验证。给定模型、官方recipe、资源及外部任务合同，完成可追溯的上线流程。
 
 Day0 按当次任务合同中的目标模型、tokenizer／processor、运行时、资源和业务要求执行。
@@ -136,6 +138,8 @@ kseo serving-report "$TASK_ROOT/runs/day0"
 真实配额与取消按[逐引擎队列和全部GPU的验收步骤](docs/messages-quota.md)执行；模型服务和统一入口各保留一个实际队列、独立审核与逐项报告。
 
 ## Workflow关键步骤
+
+**DeepSeek-V4.1-Flash-1214 B300 Best Deploy（本分支）**：执行 [单机八卡自动优化 Workflow](docs/models/deepseek-v41-flash-1214-b300-best-deploy.md)，采用两种形态各自七节架构，按 AgentX 900 秒、平均 TTFT/TPOT SLO、每配置每并发一轮、粗扫和相邻整数二分。由同一个 Agent 切换 analyst、developer、evaluator，日志与调研共同确定首选实验；evaluator 只离线复核。查看[冻结合同和可复用材料](examples/single-node-kv/deepseek-v41-flash-1214/best-deploy/README.md)及[已有实测经验](docs/models/deepseek-v41-flash-1214-b300-best-deploy-lessons.md)。本模型 Best 合同优先于下面历史通用 Best/Day0 口径。每次流程变化或新经验均普通提交并同步 `best_deploy_dsv41_1214` 分支。
 
 [DeepSeek-V4.1-Flash-1214 单机八卡 B300 Day0 Workflow](docs/models/deepseek-v41-flash-1214-b300-day0.md) 采用双 TP4、2 TiB RDMA 共享 KV，定义该模型的指定并发、三小时回放、图片、Thinking 和 18080 发布要求。工具标记外露或空回复按 [DSML 故障定位与验收](docs/models/deepseek-v41-flash-1214-b300-day0.md#dsml-工具解析故障) 执行。工具执行成功后下一轮返回 400 时，按[工具结果控制字符故障](docs/models/deepseek-v41-flash-1214-b300-day0.md#工具结果控制字符故障)区分实际 NUL 与字面量转义，并复验前端。
 

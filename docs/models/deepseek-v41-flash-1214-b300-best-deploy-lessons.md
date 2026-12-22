@@ -1,0 +1,165 @@
+# DeepSeek-V4.1-Flash-1214 B300 Best Deploy 已有实验经验
+
+更新日期 2026-12-22。本文记录此次优化前已经取得的真实实验结论、修复、对照与尚待验证的方向，供 [Best Deploy Workflow](deepseek-v41-flash-1214-b300-best-deploy.md) 后续迭代复用。各项历史结果保留实际配置与测量身份，最终最优形态及上线验收仍需按当前任务合同完成。
+
+## 1. 实验口径和当前基线
+
+单机八卡 B300、1214 权重、vLLM 0.33.0、Dynamo、2 TiB Mooncake RDMA、DSpark 5 standard rejection。AgentX 1.0.14、393 条轨迹、Seed 42、正式 900 秒、每 lane 10 个附加预热请求、平均 TTFT ≤ 10.00 s 且平均 TPOT ≤ 50.00 ms，各配置各并发一轮有效测量。
+
+TP2/TP4 的 Engram 驻留有实际差异：TP4 放在 GPU，TP2 初次启动时 GPU KV 缓存预算为 −25.77 GiB，故将 Engram 表放在锁页 CPU DRAM，以 UVA 访问。比较时记录这一差异及实际 KV 池容量，固定其余能对齐的参数。
+
+| 已测形态 | 最高已测通过并发 | 上方已测失败 | 备注 |
+| --- | ---: | ---: | --- |
+| 双 TP4 | 477 | 478 | 历史原配置边界；IPC 修复版 C477 复测通过，修复版 C478 尚无新样本 |
+| 四 TP2（旧 Graph 1024、已修复 KV 事件） | 904 | 905 | 已确认 |
+| 四 TP2（Graph 1152、192 slots） | 800 | 待测 | C800 已验证吞吐提升，新饱和点待测 |
+| 普通 1P3D TP2（Decode KV、IPC 已修复） | 392 | 393 | 已确认 |
+| 普通 2P2D TP2（Decode KV、IPC 已修复） | 493 | 494 | 已确认 |
+| Conditional 2P2D TP2 | 480 | 待测 | C480 同并发筛选结果 |
+| Conditional 1P3D TP2（原 Graph 1024、D slots 192） | 711 | 712 | 已确认 |
+| Conditional 1P3D D1（D Graph 1344、D slots 224） | 932 | 933 | 已确认 |
+| 1P1D TP4（修复后） | 260 | 325 | 边界尚待收窄 |
+
+100,000 输入、768 输出、95% 目标缓存的独立合成吞吐项目中，双 TP4 C349 达标/C350 超标；C268 时双 TP4 Total TPGS 173,936.76，四 TP2 Total TPGS 250,100.58。四 TP2 在 C104/C140/C268 均更优，四 TP2 的该项目整数饱和边界未完成。合成 100K 结果与 AgentX 回放各自记录。生产 Day0 双 TP4 指定 C104、C140 的测试口径见 [Day0 Workflow](deepseek-v41-flash-1214-b300-day0.md)。
+
+历史单实例固定 256 输出缓存矩阵覆盖 1K/8K/32K/64K/96K/128K/256K、0%/80%/95% 目标缓存、C1/2/4/8/16/32/48 共 147 档，147 档均取得有效样本。1K 档块对齐后实测 80%/95% 目标分别为 75.00%/87.50%，准确保留实际 usage 命中率。最终部署形态的速度矩阵须按实际候选身份验收。
+
+证据索引：历史拓扑补测报告 `supplement-20261219-night/report_by_zh/261220_DeepSeek-V4.1-Flash-1214_B300补测与拓扑对比.md`（路径相对于外部 TASK_ROOT）；12 月 21 日诊断和 MFU 报告见第 9 节。
+
+## 2. DeepSeek 上线 Bug 与原生 API 经验
+
+继承已验证的 [Day0 模型 Workflow](deepseek-v41-flash-1214-b300-day0.md) 和 [部署示例](../../examples/single-node-kv/deepseek-v41-flash-1214/README.md)，包括下列门禁和实际修复。
+
+- Day0 最终定向 Decode 72/72 通过，最长相邻内容事件 73.30 ms；真实 Claude Code 在 A/B 分别发生自动压缩并成功续接。稳定性窗口中曾有相邻 token 间隔超过 1 秒的观测，缺少已确认根因，继续按迭代、调度和原始事件监控。不得仅依据 Kimi 历史 XGrammar 经验认定本模型同一故障。
+- DSML 工具调用标记外露、流式 thinking 解析失败与工具不完整时空回复的问题，经 frontend 原生解析修复和隔离协议回归确认，保留真实 `stop_reason`、截断及工具结构。已有 11,064 项隔离回放通过证据，正式发布时检查真实流式请求及跨切换完整终态。
+- 实际 NUL（U+0000）可由本地二进制文本工具结果引入，JSON 字面转义与实际控制字符须区分。原生 frontend 拒绝含实际 NUL 的工具结果。已修复结构化工具文本渲染，对 C0、DEL、C1 等控制字符做可打印转义，保留 LF/CR/TAB 与正常 Unicode。完整复验原始报错、控制字符变体、两种协议、流式/非流式及 DSML 回归。具体 CPU fixture 和双前端平滑回切见 Day0。
+- Anthropic `/v1/messages` Thinking 映射按 `output_config.effort`：low/medium → low，high → high，xhigh/max/其他/省略/null → max。显式 disabled 关闭思考并保留输出预算。以实际到达模型模板和客户端响应为验收依据。
+- 图片准入按冻结的 [官方策略实现](../../examples/single-node-kv/deepseek-v41-flash-1214/image-admission/policy.json)，单请求数量最多 600 张，覆盖 14/15 图尺寸分界、600/601 边界、格式、真实字节限制和外链；图文请求并发由服务资源与正常调度处理。
+- 统一公网与内网 Nginx 18080 入口；标准 `/v1/messages`、`/v1/chat/completions`、`/metrics` 及每个真实 Worker `/metrics/nodeA`、`/metrics/nodeB` 等子路由分别核对。新增 Worker 时扩展对应子路由并记录真实 GPU 与角色，不将进程 health 或 worker 系统端口冒充模型服务成功。
+
+## 3. KV 事件与 PD Decode 新 KV 写入修复
+
+### KV-aware 事件必须真正入索引
+
+旧 TCP 配置中 vLLM PUB 和 Dynamo SUB 都执行 connect，router stored-event 实测为 0；路由配置写为 kv 仍不足以证明实际使用了事件。修复配置为同容器可达的独立 IPC socket，由 publisher 绑定并发布，subscriber 能收到事件；开启实际原生 KV cache events，核对每个 Worker 的 cache block size、实际事件入索引、命中影响与真实多 Worker 分发。IPC 控制事件通道与 Mooncake RDMA 数据路径分别审计。
+
+保留旧测量的配置身份。架构比较采用已通过实际 KV 事件注册及共享池复用的候选。独立验证保存的 GPU cache 重叠、Mooncake 外部 cache read 及 router 的预测值。
+
+### PD Decode KV 写入断言
+
+历史普通 PD 的 MooncakeStoreConnector 在 DSpark 异步生成中出现发送线程断言
+`token_len // hash_block_size <= len(block_hashes)`。未修复的三个 PD 拓扑累计 25,130 次 TP-rank 异常，按请求 ID 去重为 10,569 个异常请求（含预热与正式回放）。HTTP 请求成功及 put 计数增加不足以证明 D 新生成 KV 完整写入。
+
+已验证的修复以 [vLLM Issue #51805](https://github.com/vllm-project/vllm/issues/51805)、[PR #63511](https://github.com/vllm-project/vllm/pull/63511) 的确认哈希边界及结束补写逻辑为基础，补充 NIXL consumer 远端 Prefill 后首个 token 尚未提交时的边界处理。仅跟踪已知 token/已确认完整块，后续推进补齐相应哈希，并在完成时保留完整块至 worker 写入结束。保留 DSpark 5 和 Decode cache 保存。可复用 [原始补丁及固定版本哈希](../../examples/single-node-kv/deepseek-v41-flash-1214/best-deploy/mooncake-decode-v2/manifest.json)。
+
+验收历史：候选 CPU 回归 312/312，GPU 验证 D 完整新生成对齐 KV 块可由后续 P 跨实例复用，热/冷续写一致，正式窗口发送线程断言为零。PD 每一新配置必须保留上述真实功能探针与日志审计，历史有 Bug 的结果单独归档。
+
+## 4. 四 TP2 TPGS 下降的已验证因果链
+
+原配置同镜像、同观测的 C640 与 C800，Total TPGS 255,096.75 → 206,983.77（−18.86%），Output TPGS 2,029.58 → 1,578.62（−22.22%）。平均每步实际调度 tokens 1,637.17 → 2,313.51，但每 Worker 调度步频 19.01 → 12.01。实际 DSpark 接受率及近似长度/缓存命中的请求子集对照支持真实执行效率下降。
+
+DSpark 5 均匀 Decode 全验证形状每序列 6 tokens；170 序列为 1020 tokens，171 为 1026 tokens，越过 Graph 1024 捕获上限后纯 Decode iteration 耗时出现明显跳变（约 24–31 ms → 123–127 ms）。同时混合批次执行更重和槽位准入等待增加。先验证单变量 Graph 1024→1152（192 slots、budget 16384 固定）。
+
+| C800 观测项 | Graph 1024 | Graph 1152 |
+| --- | ---: | ---: |
+| Total TPGS | 206,983.77 | 258,115.45 |
+| Output TPGS | 1,578.62 | 2,037.85 |
+| 平均 TTFT（s） | 4.38 | 1.64 |
+| 平均 TPOT（ms） | 43.16 | 33.91 |
+| 1025–1152 tokens NONE 步数 | 5,539 | 0 |
+| 1025–1152 tokens FULL 步数 | 0 | 7,248 |
+| 纯 Decode iteration 平均（ms） | 37.79 | 21.68 |
+| 每 Worker 调度步/s | 12.01 | 13.93 |
+| slots 阻塞分支次数 | 10,220 | 6,328 |
+| GPU KV 池峰值（%） | 64.91 | 64.86 |
+
+Graph 扩展后 Total TPGS +24.70%、Output TPGS +29.09%，原回退路径消失、步频及延迟改善，验证主要因果链。混合形状仍有其他 Eager 路径，需要按原因单列。Graph 1152 下仍有 12.62% 的调度步槽位阻塞，优先重新测边界并依据真实证据选择同 Graph 的 slots 对照或预算/分块。192×6=1152、224×6=1344、256×6=1536 是均匀形状覆盖的候选估计，实际捕获列表、padding、混合形状及显存成本须逐候选验证。
+
+## 5. 固定 PD 与 Conditional PD 的比较
+
+固定 PD 在高缓存命中 AgentX 上有静态 P/D 分配代价。修复后普通 1P3D C393 时单 P 平均排队 115.17 个请求，三个 D 均不足 1 个；普通 2P2D C494 时 P 平均排队约 3 个请求，两个 D 分别约 60、43 个。P 或 D 早于整体另一侧成为限制。固定角色原 slots 均为 192，减少专用 D 数量会降低 Decode 准入容量；结合角色 KV 峰值、实际准入与计算等待判断优化空间。
+
+Conditional PD 根据剩余有效输入与 P/D 负载选取本地或远端 Prefill，1P3D C480 约 66.32% 请求估算采用本地 Prefill。同并发 C480，1P3D 条件 PD 的 TTFT 0.73 s、TPOT 18.75 ms、Total TPGS 209,038.27；2P2D 条件 PD 分别 9.55 s、38.01 ms、113,391.09。选择 1P3D 条件 PD 完整遍历，原配置边界 C711/C712，较固定 1P3D C392 提升 81.38%。
+
+诊断版原 Conditional C711 的 D 有等待步中 53.52% 命中实际活动槽位上限，NIXL 单次传输平均约 0.09–0.11 s。KV 等待启动积压与实际加载中、完成后等待必须分开；当前证据优先指向 D 准入和混合计算。D0 固定 D 192 slots、Graph 1024→1344 修复回退，D1 固定 Graph 1344、D slots 192→224 进一步缓解准入等待。
+
+| 配置 | 并发 | 平均 TTFT（s） | 平均 TPOT（ms） | Total TPGS |
+| --- | ---: | ---: | ---: | ---: |
+| 原 Conditional（诊断版） | 711 | 9.81 | 39.82 | 166,054.80 |
+| D0 | 711 | 2.87 | 27.28 | 242,956.19 |
+| D1 | 711 | 1.73 | 31.55 | 232,520.97 |
+| D1 | 904 | 8.54 | 30.99 | 260,047.59 |
+| D1 | 932 | 9.86 | 31.77 | 254,165.03 |
+| D1 | 933 | 10.18 | 32.05 | 254,012.82 |
+
+D1 相对原 C711 的最大通过并发 +31.08%。在 C932 P 平均 Waiting 88.56，实际 tokens/s 为 54,012.98，非空执行步达 16384 token budget 的占比 60.89%，P slots 阻塞 0；D slots 阻塞占比 37.46%、KV 峰值 87.92%。C904 同配置最高实测吞吐，C932 是最大已测达标并发，两个指标分别记录。根据 P 吞吐平台、排队和实际预算命中，优先 C932 验证 P budget 16384→24576，其余固定；随后按 P 分块、条件路由、D 负载与资源等真实瓶颈继续。
+
+当前 Conditional D1 已超过旧四 TP2 C904 的历史并发，四 TP2 新 Graph 1152 仍未完成边界。因此最终形态选择保留待验证。参考历史调研的 [Dynamo Conditional Disaggregation DEP](https://github.com/ai-dynamo/dynamo/issues/11514)、[vLLM PD 文档](https://docs.vllm.ai/en/latest/features/disagg_prefill/)、[InferenceX DeepSeek-V4.1-Flash](https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash)。公开点的引擎、权重、GPU 数、指标口径可能不一致，按实际配置及可比性验证候选，不直接代替本机 AgentX 结果。
+
+## 6. 路由及 Connector 对照
+
+已修复 IPC KV 事件的四 TP2 KV-aware 和 least-loaded 均 C904 通过/C905 超标，最高已测 Total TPGS 分别 209,153.85 和 208,650.73。采用 native kv 作为当前基线，差异很小需保留试验波动与身份记录，最优拓扑参数变更后再根据实际证据判断是否需要新路由对照。
+
+四 TP2 C904 比较：
+
+| Connector | 平均 TTFT（s） | 平均 TPOT（ms） | Total TPGS | 实际缓存命中率 |
+| --- | ---: | ---: | ---: | ---: |
+| MooncakeStoreConnector → Mooncake RDMA | 9.49 | 42.67 | 209,153.85 | 95.07% |
+| LMCacheMPConnector → LMCache → Mooncake L2 RDMA | 109.58 | 38.33 | 53,414.39 | 55.69% |
+
+LMCache MP 初次 GPU 验收遇到 CUDA 扩展与 PyTorch ABI 不兼容、模型非紧密 block stride；重编译同版原生扩展后通过 FP8/BF16 搬运及 L1 清空后跨实例 L2 查询 94,976 缓存 token。将 LMCache chunk 256 与 router block 128 对齐、增加 GPU RPC worker、L1 从 64 GiB 提至 256 GiB 后功能通过，正式 C904 仍因大量预取积压、KV 加载失败和本地重算导致缓存命中率及吞吐下降。实际请求集和长度因积压发生变化，Total/Output TPGS 同时比较。
+
+L1 读锁过期与预取积压有关联，GPU KV 搬运开销亦有证据，具体锁释放到每次 Retrieve 失败的因果链尚待定位。LMCache 官方支持 MPConnector 与 Mooncake L2 的架构，当前组合性能未通过，LMCache 的独立整数饱和点未测。以已达标原生 MooncakeStoreConnector 作为此任务基线。若重新研究 LMCache，先定位并修复加载成功率与实际缓存复用，再考虑 C904 和新饱和边界。历史参考 [LMCache Issue #3388](https://github.com/LMCache/LMCache/issues/3388)。
+
+## 7. MFU 统计经验
+
+使用 [MFU 实际形状估算模块](../../examples/single-node-kv/deepseek-v41-flash-1214/best-deploy/diagnostics/mfu_estimator.py)，按真实调度与模型 decoder replay 保留行数估算主模型逻辑主要矩阵 FLOPs，计入 DSpark 主模型验证，排除独立 draft 网络、无效 padding 及重复 TP 物理运算。FP8 稠密参考每卡 4.50 PFLOPS，FP4 13.50 PFLOPS，30 秒对齐完整区间（历史各 29 个区间）。MFU 是逻辑计算量与参考峰值的比值，结合 SM/HBM 与通信解释。
+
+| 形态（历史最大已测 SLO 并发） | GPU 数 | Mean（%） | Min（%） | P50（%） | P90（%） | P95（%） | P99（%） | Max（%） |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 双 TP4 C477 全机 | 8 | 4.15 | 3.25 | 3.82 | 5.16 | 5.43 | 5.55 | 5.59 |
+| 四 TP2 原配置 C904 全机 | 8 | 7.59 | 6.18 | 7.59 | 8.34 | 9.39 | 10.26 | 10.39 |
+| Conditional D1 C932 全机 | 8 | 9.00 | 7.52 | 9.04 | 9.86 | 9.96 | 10.34 | 10.47 |
+| Conditional D1 C932 P | 2 | 11.59 | 8.63 | 11.56 | 14.22 | 14.39 | 14.50 | 14.51 |
+| Conditional D1 C932 D 汇总 | 6 | 8.13 | 7.15 | 7.97 | 8.92 | 9.33 | 9.47 | 9.50 |
+
+上表均使用 FP8 参考峰值。以下逐节点数值从对应历史正式 case 的 `mfu-summary.json` 与 `input-config.json` 中复核取得，每个节点均有 29 个有效对齐区间。
+
+| 形态 | Worker | 角色 | GPU 数 | Mean（%） | Min（%） | P50（%） | P90（%） | P95（%） | P99（%） | Max（%） |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 双 TP4 C477 | worker-a | agg | 4 | 4.16 | 3.06 | 4.11 | 5.33 | 5.42 | 5.77 | 5.89 |
+| 双 TP4 C477 | worker-b | agg | 4 | 4.14 | 2.85 | 3.95 | 5.29 | 5.37 | 5.58 | 5.65 |
+| 四 TP2 C904 | worker-a | agg | 2 | 7.47 | 5.39 | 7.39 | 8.43 | 8.80 | 10.05 | 10.46 |
+| 四 TP2 C904 | worker-b | agg | 2 | 7.65 | 5.64 | 7.46 | 8.80 | 10.31 | 11.83 | 12.12 |
+| 四 TP2 C904 | worker-c | agg | 2 | 7.86 | 5.19 | 7.91 | 9.47 | 9.75 | 10.38 | 10.60 |
+| 四 TP2 C904 | worker-d | agg | 2 | 7.40 | 5.72 | 7.28 | 8.61 | 9.11 | 9.84 | 10.00 |
+| Conditional D1 C932 | worker-a | prefill | 2 | 11.59 | 8.63 | 11.56 | 14.22 | 14.39 | 14.50 | 14.51 |
+| Conditional D1 C932 | worker-b | decode | 2 | 7.87 | 6.11 | 7.71 | 8.90 | 9.12 | 9.81 | 10.07 |
+| Conditional D1 C932 | worker-c | decode | 2 | 8.06 | 6.70 | 8.14 | 9.10 | 9.16 | 9.40 | 9.49 |
+| Conditional D1 C932 | worker-d | decode | 2 | 8.47 | 6.93 | 8.41 | 9.52 | 9.92 | 10.55 | 10.79 |
+
+下一轮最终最大达标点按每个 Worker 单独输出全部分位数、有效区间数、GPU ID、角色及实际模型形状覆盖率，同时保留 P/D 与全机汇总。汇总分布必须由按时间对齐的 FLOPs/s 与 GPU 峰值计算。
+
+## 8. 生产摘流与恢复经验
+
+借用生产 Kimi 1P2D 的 Decode 机器前，按授权窗口冻结两入口 Nginx 实际 upstream、当前 Worker 集合、发现状态、metrics、容器与备份配置。逐步摘除待退役成员新流量，等待旧 Nginx worker 世代及该 D 的在途请求排空，跨 reload SSE 必须完整结束；验证留守 1P1D 的实际定向及入口请求。
+
+实验结束执行独立恢复流程：先停止新实验，核对资源及实验容器清理，恢复原 Kimi D 容器、注册和原 Nginx 配置，分别验证两个 D 定向模型请求、正式入口完整 SSE 和原配置一致性。公网入口从真实外部路径独立验证。历史不同访问路径出现 TCP reset 和成功完整 SSE 的对照说明，网络路径异常与摘流过程影响需按具体时间、链接、连接世代、请求终态及服务端证据区分。
+
+使用已授权的实际资源窗口，恢复期限优先按用户当前要求更新。实际实验曾在最终并发搜索未完成时按窗口保存最近通过及失败点，停止实验恢复生产。恢复后的 1P1D/1P2D 名称、资源和证据以真实成员为准。
+
+## 9. 证据索引及持续维护
+
+以下文件名相对于外部 TASK_ROOT；仓库内保存经审计的结论、可公开参数、代码、合同和相对证据索引。原始测量、现场部署、服务日志及外部数据留在授权环境。
+
+- `supplement-20261219-night/report_by_zh/261220_DeepSeek-V4.1-Flash-1214_B300补测与拓扑对比.md`
+- `supplement-20261221-night/report_by_zh/20261221_四TP2吞吐与Conditional_1P3D瓶颈排查.md`
+- `supplement-20261221-night/report_by_zh/20261221_DeepSeek四TP2双TP4_SLO最大并发MFU对比.md`
+- `report_by_zh/20261219_PD分离审查与社区调研.md`
+- `report_by_zh/20261219_PD分离参数复核_InferenceX.md`
+- `report_by_zh/20261221_DeepSeek-V4.1-Flash-1214_1P3D参数候选收益优先级.md`
+- `report_by_zh/20261221_DeepSeek-V4.1-Flash-1214_LMCache实验与社区调研总结.md`
+
+后续每条经验须记录日期、候选与配置身份、现象、原始证据及调研来源、验证的因果链、参数调整与对照结果、当前适用范围、剩余不确定性和下一步，并同步修改相关 Workflow 规则及合同。新结果经同一 Agent 的 evaluator 离线复核后普通提交并推送本分支。未执行的候选与有效失败样本分别记录。
+
+本轮起点：四 TP2 的 Graph 1152 新边界待测；Conditional D1 最大达标 C932，优先 P budget 对照、随后按实际瓶颈决策。两种优化形态的完整最终验收尚未完成。

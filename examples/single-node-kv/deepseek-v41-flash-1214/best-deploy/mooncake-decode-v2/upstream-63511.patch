@@ -1,0 +1,233 @@
+From 24f964dcd51c2e4e681ccd40124fc79ea35c1989 Mon Sep 17 00:00:00 2001
+From: Librua <112678612+Li-brua@users.noreply.github.com>
+Date: Sun, 25 Oct 2026 03:29:27 +0800
+Subject: [PATCH] Fix Mooncake decode save frontier under async MTP
+
+Limit decode metadata before advancing the save cursor and pin final confirmed full blocks through worker completion.
+
+Co-authored-by: Codex <noreply@openai.com>
+
+Signed-off-by: Librua <112678612+Li-brua@users.noreply.github.com>
+---
+ .../unit/test_mooncake_store_scheduler.py     | 67 +++++++++++++++++++
+ .../v1/mooncake/store/connector.py            |  2 +
+ .../kv_connector/v1/mooncake/store/data.py    | 11 +--
+ .../v1/mooncake/store/scheduler.py            | 49 ++++++++++++++
+ 4 files changed, 125 insertions(+), 4 deletions(-)
+
+diff --git a/tests/v1/kv_connector/unit/test_mooncake_store_scheduler.py b/tests/v1/kv_connector/unit/test_mooncake_store_scheduler.py
+index ec92fb910242..23929faffbd0 100644
+--- a/tests/v1/kv_connector/unit/test_mooncake_store_scheduler.py
++++ b/tests/v1/kv_connector/unit/test_mooncake_store_scheduler.py
+@@ -61,6 +61,7 @@ def _make_bare_scheduler(
+     scheduler._unfinished_requests = {}
+     scheduler._request_trackers = {}
+     scheduler._finished_partial_tail_metas = {}
++    scheduler._finished_decode_metas = {}
+     scheduler._gpu_block_pool = BlockPool(
+         num_gpu_blocks=64, enable_caching=True, hash_block_size=hash_block_size
+     )
+@@ -425,6 +426,72 @@ def test_cached_request_without_spec_decode_keeps_current_step_save_overlap():
+     assert tracker.num_saved_tokens == 48
+ 
+ 
++def test_async_decode_hash_coverage_does_not_skip_delayed_blocks():
++    """A delayed hash must defer its save without moving the save cursor past it."""
++    scheduler, tracker = _setup_decode_request(save_decode_cache=True, token_len=63)
++    request = scheduler._unfinished_requests["req-0"][0]
++    output = _make_decode_scheduler_output(
++        num_computed_tokens=63, num_scheduled_tokens=4
++    )
++
++    [first] = scheduler.build_connector_meta(output).requests
++
++    assert first.token_len_chunk == 48
++    assert tracker.num_saved_tokens == 48
++    request.block_hashes.append(b"h3")
++    assert first.block_hashes == [b"h0", b"h1", b"h2"]
++    output = _make_decode_scheduler_output(num_computed_tokens=64)
++    output.kv_connector_block_state = _make_connector_block_state(([0, 1, 2, 3],))
++
++    [caught_up] = scheduler.build_connector_meta(output).requests
++
++    assert caught_up.token_ids_start == 48
++    assert caught_up.token_len_chunk == 64
++    assert tracker.num_saved_tokens == 64
++
++
++@pytest.mark.parametrize(
++    "computed,in_flight,known",
++    [(64, 0, 65), (80, 16, 81), (80, 0, 65)],
++)
++def test_finished_decode_flushes_only_confirmed_unsaved_blocks(
++    computed, in_flight, known
++):
++    """Finish must retain and save the final accepted block without another decode."""
++    scheduler, tracker = _setup_decode_request(save_decode_cache=True, token_len=63)
++    tracker.num_saved_tokens = 48
++    request = scheduler._unfinished_requests["req-0"][0]
++    request.request_id = "req-0"
++    request.all_token_ids = list(range(known))
++    request.num_tokens = known
++    request.num_computed_tokens = computed
++    request.num_in_flight_tokens = in_flight
++    request.block_hashes = [b"h0", b"h1", b"h2", b"h3"]
++    scheduler.client = SimpleNamespace(discard=lambda *_: None)
++    block_ids = ([1, 2, 3, 4, 5],)
++    pool = scheduler._gpu_block_pool
++    blocks = [pool.blocks[bid] for bid in block_ids[0]]
++    pool.touch(blocks)
++
++    scheduler.register_finished_decode_save(request, block_ids)
++    pool.free_blocks(blocks)
++
++    assert scheduler.has_pending_push_work()
++    assert all(block.ref_cnt == 1 for block in blocks)
++    output = _make_preemption_scheduler_output()
++    output.preempted_req_ids = set()
++    output.finished_req_ids = {"req-0"}
++    [final] = scheduler.build_connector_meta(output).requests
++
++    assert final.token_ids_start == 48
++    assert final.token_len_chunk == 64
++    assert final.completed_token_len == min(computed - in_flight, known)
++    assert "req-0" not in scheduler._request_trackers
++    scheduler.update_connector_output(_make_worker_output({final.store_job_id: 1}))
++    assert not scheduler.has_pending_push_work()
++    assert all(block.ref_cnt == 0 for block in blocks)
++
++
+ @pytest.mark.parametrize("kv_role", ["kv_consumer", "kv_both"])
+ def test_decode_tracking_is_skipped_by_default(kv_role):
+     scheduler, tracker = _setup_decode_request(kv_role=kv_role)
+diff --git a/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/connector.py b/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/connector.py
+index a1e28b97d06a..86ee5bb9085a 100644
+--- a/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/connector.py
++++ b/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/connector.py
+@@ -269,6 +269,8 @@ def request_finished_all_groups(
+         request: Request,
+         block_ids: tuple[list[int], ...],
+     ) -> tuple[bool, dict[str, Any] | None]:
++        assert self.connector_scheduler is not None
++        self.connector_scheduler.register_finished_decode_save(request, block_ids)
+         # An in-flight store job holds its own reference on the blocks it reads,
+         # so a finishing request never has to defer freeing them.
+         return False, None
+diff --git a/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/data.py b/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/data.py
+index 4cd0402b7b4f..e3ed44c92a82 100644
+--- a/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/data.py
++++ b/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/data.py
+@@ -794,17 +794,20 @@ def from_request_tracker(
+         block_hashes: list[BlockHash] | None = None,
+         save_partial_tail: bool = False,
+         num_prompt_tokens: int | None = None,
++        max_save_tokens: int | None = None,
+     ) -> "ReqMeta | None":
+-        """Create ReqMeta from a RequestTracker."""
++        """Create metadata, deferring saves beyond the confirmed hash frontier."""
+         if save_partial_tail:
+             assert num_prompt_tokens is not None
+         if block_hashes is None:
+             block_hashes = []
+         input_token_len = tracker.token_len
+-
+         token_ids_start = tracker.num_saved_tokens
+         chunk_boundary = cdiv(token_ids_start + 1, block_size) * block_size
+-        num_tokens_to_save = input_token_len // block_size * block_size
++        save_token_len = input_token_len
++        if max_save_tokens is not None:
++            save_token_len = min(save_token_len, max_save_tokens)
++        num_tokens_to_save = save_token_len // block_size * block_size
+ 
+         publish_tail = (
+             save_partial_tail
+@@ -855,7 +858,7 @@ def from_request_tracker(
+             block_ids=tracker.allocated_block_ids,
+             can_save=not skip_save,
+             load_spec=load_spec,
+-            block_hashes=block_hashes,
++            block_hashes=list(block_hashes),
+             token_ids=token_ids,
+             token_ids_start=token_ids_start,
+             num_prompt_tokens=num_prompt_tokens,
+diff --git a/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/scheduler.py b/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/scheduler.py
+index 18d961abb286..30555b22a760 100644
+--- a/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/scheduler.py
++++ b/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/scheduler.py
+@@ -203,6 +203,7 @@ def __init__(
+         self._unfinished_requests: dict[str, tuple[Request, tuple[list[int], ...]]] = {}
+         self._unfinished_request_ids: set[str] = set()
+         self._finished_partial_tail_metas: dict[str, ReqMeta] = {}
++        self._finished_decode_metas: dict[str, ReqMeta] = {}
+ 
+     def bind_gpu_block_pool(self, gpu_block_pool: BlockPool) -> None:
+         self._gpu_block_pool = gpu_block_pool
+@@ -462,6 +463,11 @@ def build_connector_meta(
+                         block_hashes=unfinished_req.block_hashes,
+                         num_prompt_tokens=unfinished_req.num_prompt_tokens,
+                         save_partial_tail=self.enable_partial_hash_hits,
++                        max_save_tokens=(
++                            len(unfinished_req.block_hashes) * self._hash_block_size
++                            if is_decode
++                            else None
++                        ),
+                     )
+ 
+                 if req_meta is not None:
+@@ -519,6 +525,9 @@ def build_connector_meta(
+         for req_meta in self._finished_partial_tail_metas.values():
+             meta.add_request(req_meta)
+         self._finished_partial_tail_metas.clear()
++        for req_meta in self._finished_decode_metas.values():
++            meta.add_request(req_meta)
++        self._finished_decode_metas.clear()
+ 
+         if not self._capacity_only:
+             self._reference_save_blocks(meta)
+@@ -597,6 +606,46 @@ def _reference_save_blocks(self, meta: MooncakeStoreConnectorMetadata) -> None:
+             self._pinned_saves[store_job_id] = (block_ids, self._num_workers)
+             pool.touch([pool.blocks[block_id] for block_id in block_ids])
+ 
++    def register_finished_decode_save(
++        self, request: Request, block_ids: tuple[list[int], ...]
++    ) -> None:
++        """Pin a final confirmed decode prefix before the request is freed."""
++        if not self.save_decode_cache:
++            return
++        tracker = self._request_trackers.get(request.request_id)
++        if tracker is None or not any(block_ids):
++            return
++        completed = max(0, request.num_computed_tokens - request.num_in_flight_tokens)
++        completed = min(completed, request.num_tokens)
++        final_tracker = RequestTracker(
++            req_id=request.request_id,
++            token_len=completed,
++            allocated_block_ids=tuple(
++                block_ids[group_id].copy() for group_id in self._store_group_ids
++            ),
++            num_saved_tokens=tracker.num_saved_tokens,
++            token_ids=(
++                list(request.all_token_ids[:completed])
++                if self.enable_kv_events
++                else None
++            ),
++            prefill_end_tokens=tracker.prefill_end_tokens,
++            partial_tail_sent=tracker.partial_tail_sent,
++        )
++        req_meta = ReqMeta.from_request_tracker(
++            final_tracker,
++            self._block_size,
++            block_hashes=request.block_hashes,
++            num_prompt_tokens=request.num_prompt_tokens,
++            max_save_tokens=len(request.block_hashes) * self._hash_block_size,
++        )
++        if req_meta is None:
++            return
++        meta = MooncakeStoreConnectorMetadata(set(), set())
++        meta.add_request(req_meta)
++        self._reference_save_blocks(meta)
++        self._finished_decode_metas[request.request_id] = req_meta
++
+     def register_finished_partial_tail(
+         self,
+         request: Request,
