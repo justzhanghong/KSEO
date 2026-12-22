@@ -163,3 +163,13 @@ L1 读锁过期与预取积压有关联，GPU KV 搬运开销亦有证据，具�
 后续每条经验须记录日期、候选与配置身份、现象、原始证据及调研来源、验证的因果链、参数调整与对照结果、当前适用范围、剩余不确定性和下一步，并同步修改相关 Workflow 规则及合同。新结果经同一 Agent 的 evaluator 离线复核后普通提交并推送本分支。未执行的候选与有效失败样本分别记录。
 
 本轮起点：四 TP2 的 Graph 1152 新边界待测；Conditional D1 最大达标 C932，优先 P budget 对照、随后按实际瓶颈决策。两种优化形态的完整最终验收尚未完成。
+
+## 10. 2026-12-22 路由与共享池分层复算
+
+在四 TP2、Graph 1152、C800 的历史 25 个正式窗口 Prometheus 快照中，离线复算 Dynamo Router 自身平均耗时 0.18 ms，入口 pending 及 Worker admission queue 均为零。四实例 RPS 为 5.07、5.13、5.02、5.06。Mooncake GET 各实例平均耗时 5.88–6.91 ms、总读取速率约 2.16 GB/s，PUT 平均耗时 0.69–0.81 ms，失败键为零。该采样跨度为 846.47 秒，操作速率使用实际跨度，正式 TPGS 使用 AgentX 原始请求导出窗口。Dynamo 路由选中缓存前缀累计 1.16 G token，最佳可选前缀累计 1.56 G token；应结合真实命中和实例负载评估调高 overlap credit 的收益及代价。
+
+历史 C800 仍有 12.62% slots 准入阻塞，GPU KV 峰值 64.86%。因此第一轮以 Graph 1152 自身 SLO 边界搜索为先，同时采集 Dynamo 路由及 Mooncake 各阶段数据。当前样本支持优先研究 slots、混合迭代和调度容量。路由、共享池在新边界可能成为限制，仍需按新测数据重新定位。相关复算工具位于 `best-deploy/diagnostics/layer_metrics.py`，原始证据索引为 `supplement-20261222-night/evidence/historical-C800-layer-metrics.json`。
+
+Conditional D1 C932 的同法复算显示 Router 自身平均耗时 0.12 ms，P/D Router pending 和 Worker admission queue 均为零。P 的平均请求队列时间 10.07 s，三个 D 为 3.69、4.08、4.15 s。D 上等待启动 KV 加载的平均请求数为 13.20、12.32、14.08，实际 NIXL 交接平均为 0.42、0.37、0.42 s；Mooncake GET 平均为 8.09–13.23 ms。结合 P 的预算命中与 D 的 slots/KV 等待证据，优先验证 P budget，观察 D 准入是否随 P 的服务率提升成为关键路径。D 的加载启动等待、实际 NIXL 交接和 Mooncake 操作是独立的观测阶段，不能由等待数量直接推断 NIXL 带宽饱和。原始证据索引为 `supplement-20261222-night/evidence/cases/1p3d-conditional-d1/C932/`。
+
+离线统计须按 Prometheus 类型区分 gauge 与累计 counter，包括名称以 `_count` 结束的 admission queue gauge。正式采样缺失、计数器中途重置时保留不可复算状态。以 Mooncake GET/PUT 单次操作耗时及请求加载前后等待分别判断传输和准入瓶颈。有效正式性能样本若同时发生 KV 写入或其他真实服务故障，保留其原始 SLO 复算、另外判定固定门禁失败，避免误将真实服务故障归入回放工具无效而重复测试。
