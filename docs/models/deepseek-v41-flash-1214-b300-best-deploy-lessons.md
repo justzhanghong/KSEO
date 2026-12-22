@@ -257,6 +257,19 @@ C1024 平均 TTFT 13.58 s 超标，TPOT 31.39 ms，TPGS 256,860.39；零实际 G
 
 后续 C978 和 C955 均超标，平均 TTFT 11.58 / 10.68 s，TPOT 32.03 / 31.34 ms，TPGS 256,231.45 / 257,430.74。实际匹配本地 Prefill TTFT 分别 3.57 / 3.67 s、远端补集 20.51 / 18.22 s，与 P 平均 Waiting 137.85 / 113.77 的变化一致，所有离线诊断及路由证据复核通过。C955 的 Mooncake Master 正式窗口再次在 `memory_ratio=0.900011, high_watermark=0.90, need_mem_eviction=0` 主动淘汰 1,062,066 个键，耗时 4.42 s，Master 分配、Worker GET/PUT 失败为零；因此 90% 水位修复同时获得四 TP2 和 Conditional 1P3D 的高利用率正式验收证据。
 
+最终 P budget 24576 / D busy 0.85 的整数边界于 06:54 闭合，C932 达标、C933 TTFT 10.44 s / TPOT 32.16 ms 超标。C932 TPGS 260,648.73、八卡 2,085,189.81 tok/s、Output TPGS 2,020.03、缓存命中率 95.26%；较 D1 原边界最大并发提升 0.00%，T* 提升 2.55%。其三 D 纯 Decode query 最大 1344，捕获范围内 NONE、超上限 query、实际 GPU KV 抢占、NIXL 失败、Mooncake 读写与 Master 分配失败均为零，实际调度分配等待分支 22 次。该候选 P 处理能力提高有限，仍有远端 P 队列积压。四 TP2 优化后边界 C1096/T*259,413.57，Conditional 1P3D 边界 C932/T*260,648.73，现有两配置的并发及吞吐各有优势，均保留以便继续寻优。已提交 0.90 D busy 单变量候选，实际自身边界待测。
+
+| C932 MFU（FP8 dense 参考） | Mean（%） | Min（%） | P50（%） | P90（%） | P95（%） | P99（%） | Max（%） |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Worker A（P） | 12.21 | 9.27 | 12.28 | 14.14 | 14.89 | 15.62 | 15.84 |
+| Worker B（D） | 8.25 | 7.04 | 8.24 | 9.18 | 9.37 | 9.60 | 9.64 |
+| Worker C（D） | 8.20 | 6.80 | 8.17 | 9.19 | 9.33 | 9.80 | 9.99 |
+| Worker D（D） | 8.30 | 6.52 | 8.12 | 9.74 | 10.21 | 10.95 | 11.21 |
+| Decode 汇总 | 8.25 | 6.79 | 8.32 | 8.98 | 9.19 | 9.61 | 9.74 |
+| 全机 | 9.24 | 7.92 | 9.37 | 10.16 | 10.24 | 10.74 | 10.92 |
+
+源码进一步确认 P busy 条件使用 active prefill tokens 与 `threshold × prefill_token_capacity` 比较，D busy 保护使用 projected 逻辑 Decode blocks 与 `threshold × total_kv_blocks` 比较。当前 P busy 4.00 对应 98,304 tokens，C932/C943/C955/C978/C1024 超过该线的实测快照分别 19/26、22/25、20/26、18/26、21/25。结合已旁路的绝对 ISL 超阈值请求占比，P busy 现有条件已在高压段发挥作用，继续降低 P 门槛的优先级较低。源码参考 [Dynamo v1.8.0 Scheduler AdvisoryWorkerLoad](https://github.com/ai-dynamo/dynamo/blob/v1.8.0/lib/router/scheduler/src/types.rs)。
+
 ### 四 TP2 的同快照 Dynamo 负载与物理 KV 关联
 
 在 C1096/C1098/C1100 的正式原始快照中逐 Worker 匹配 Dynamo active decode blocks 和实际 vLLM KV 使用率，Pearson r 为 0.98–1.00。逻辑 block 可用于追踪负载变化，但绝对关系随并发/实例变化，例如 C1096 Worker C 的 383,377 逻辑 block 对应 90.82% 物理占用，C1098 Worker B 的 365,257 则对应 98.87%。C1096 平均活动 Decode 请求数已较均衡，Router 活跃 Prefill tokens 的实例峰值约 6.94–19.95 M。C1100 D 的 4 次实际 KV 抢占发生在两个相邻采样间：前一采样活跃 Prefill tokens 17.52 M、物理 KV 93.50%、Running 183，后一采样 Prefill tokens 3.90 M、Running 223、KV 89.11%。该观测提示新到达的长输入与 KV 准入突发需要进一步控制。相比先增加 active request 权重，下一四 TP2 候选冻结 `prefill_load_scale` 从 1.00 提至 1.50，其他 224 slots、Graph 1344、90% 水位及共享池均沿用 C1096 父配置，评估实际 Prefill 峰值、KV 容量与路由局部性及自身 C*/T*。尚未测试该参数收益，应结合路由选中/最佳 KV 前缀及真实请求分布验证。参考 [Dynamo v1.8.0 Router Configuration and Tuning](https://docs.nvidia.com/dynamo/v1.8.0/knowledge-base/modular-components/router/configuration-and-tuning)。
