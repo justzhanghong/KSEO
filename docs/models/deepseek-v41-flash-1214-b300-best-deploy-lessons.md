@@ -201,3 +201,14 @@ Graph 1152、192 slots、2 TiB CPU RDMA 共享池、high watermark 0.95 的 C992
 共享池全局占用比例低于阈值时仍可能存在可用分配句柄不足。实际实现对 -200 标记请求跳过后续写入，等待存储成功后解除压力；仅针对全部 shard 已满足的逻辑 KV block 发布完成的缓存事件。客户端表面读写失败与 Master 内部触发回收必须分别记录。社区已指出当淘汰进度落后于持续分配时可以提前触发回收，参考 [Mooncake Issue #915](https://github.com/kvcache-ai/Mooncake/issues/915)、[Mooncake Issue #2430](https://github.com/kvcache-ai/Mooncake/issues/2430)、[Mooncake Store 错误码](https://kvcache-ai.github.io/Mooncake/troubleshooting/error-code.html)。
 
 本轮当前候选调整 `--eviction_high_watermark_ratio=0.90`、保持 `--eviction_ratio=0.1` 与 2 TiB RDMA 共享池，并将四 TP2 slots 提至 224、Graph 至 1344。旧 95% 水位配置的 C992–C1008 有效区间保留，固定存储门禁失败后优先解决真实容量压力。新的高水位是所有后续形态的共同对齐参数，slots/Graph 和水位存在耦合，验证收益时应明确该配置身份。90% 水位当前仅完成配置冻结并进入装载，尚待正式窗口实际主动淘汰和零失败证据验证。增加 `/metrics/summary` 原始快照及 Master `EVICT-TRIGGER / EVICT-RESULT / BatchPutStart` 正式日志证据，以判断最大占用、主动回收、可用句柄失败及淘汰性能。原始索引为 `supplement-20261222-night/analysis/C1008-mooncake-pressure-detail.log` 及 `supplement-20261222-night/evidence/cases/4tp2-graph1152/C1008/`。
+
+**22:57 更新，90% 水位通过主动淘汰压力复核。** C1120 预热阶段发生两次按水位主动回收。随后正式 900 秒窗口于 22:49:22.160（北京时间）在 `memory_ratio=0.900001`、`need_mem_eviction=0` 条件下触发第三次回收，22:49:29.044 回收结束，6.88 s 内淘汰 1,061,956 个键。Master 空间分配失败键、各 Worker 实际 GET/PUT 失败键均为零；与旧 95% 水位由分配失败触发回收形成可核对的因果对照。正式原始请求、Master 事件、Prometheus 分层序列、资源/调度和模型实际形状全部离线一致。2 TiB RDMA 共享池容量保持原规则。后续候选以 90% 水位对齐并持续观察实际淘汰及故障计数。原始证据位于 `supplement-20261222-night/evidence/cases/4tp2-s224-g1344-mc90/C1120/`。
+
+| 新候选 224/1344/90% | 平均 TTFT（s） | 平均 TPOT（ms） | Total TPGS | SLO |
+|---:|---:|---:|---:|---|
+| C992 | 5.05 | 39.08 | 269,979.97 | 通过 |
+| C1088 | 9.31 | 40.37 | 263,642.92 | 通过 |
+| C1152 | 11.74 | 41.31 | 261,278.18 | 超标 |
+| C1120 | 11.17 | 41.37 | 258,379.26 | 超标 |
+
+C1088–C1120 继续整数二分，最高已测达标并发较旧配置 C992 提升 9.68%。GPU KV 峰值已达 95.06%，C1088 起出现少量 KV 分配等待分支但 preemption 为零，实际高负载 NVML 显存最高 272,612 / 275,040 MiB。进一步优化应同时确认 slots 准入、实际 KV 容量及混合负载/显存峰值，依据真实余量选择参数。
