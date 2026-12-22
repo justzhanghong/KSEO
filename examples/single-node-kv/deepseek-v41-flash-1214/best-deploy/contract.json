@@ -126,5 +126,39 @@
     "seed",
     "concurrency"
   ],
-  "sync_branch": "best_deploy_dsv41_1214"
+  "sync_branch": "best_deploy_dsv41_1214",
+  "optimization_objectives": {
+    "joint_maximize": [
+      "max_slo_passing_concurrency",
+      "total_tpgs_at_max_slo_passing_concurrency"
+    ],
+    "whole_node_throughput": "total_tpgs_at_max_slo_passing_concurrency * 8",
+    "comparison": "each_candidate_own_slo_boundary",
+    "candidate_selection": "pareto_dominance_preserve_nondominated_tradeoffs",
+    "intermediate_concurrency": "boundary_search_or_necessary_causal_diagnostics_only",
+    "boundary_throughput_same_formal_sample": true,
+    "output_tpgs_at_boundary": "corroborating_metric",
+    "reference": {
+      "candidate": "conditional_1p3d_d1",
+      "max_slo_passing_concurrency": 932,
+      "total_tpgs_at_max_slo_passing_concurrency": 254165.03
+    },
+    "ambitious_milestones": [
+      {
+        "concurrency": 1200,
+        "total_tpgs_at_boundary": 320000.0
+      },
+      {
+        "concurrency": 1500,
+        "total_tpgs_at_boundary": 400000.0
+      }
+    ],
+    "milestones_are_stretch_objectives_not_hard_slo_gates": true
+  },
+  "workflow_scope": {
+    "model": "DeepSeek-V4.1-Flash-1214",
+    "operation": "single_node_8_b300_optimization_and_experience",
+    "resource_admission": "externally_authorized_and_handed_over",
+    "resource_release": "stop_and_release_this_deepseek_experiment"
+  }
 }

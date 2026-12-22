@@ -18,7 +18,7 @@ developer 在外部环境准备已校验的 AgentX 1.0.14 客户端、冻结数�
   > "$ATTEMPT_DIR/agentx.log" 2>&1
 ```
 
-以正式合同冻结的离线 Hugging Face 数据及 tokenizer cache 供客户端使用，核验数据 revision 与 393 条轨迹身份。实际完整命令、manifest、input config、预热及正式时间窗口应保存至本次 attempt。同步采集各 Worker、Dynamo、Mooncake、NIXL（适用时）的时间对齐指标及 GPU 资源，结束后排空在途请求。由 evaluator 从 AgentX 原始导出独立验证有效性与 SLO 后决定下一档并发。实验窗口接近恢复时限时，按授权资源窗口保存当前边界及恢复生产。
+以正式合同冻结的离线 Hugging Face 数据及 tokenizer cache 供客户端使用，核验数据 revision 与 393 条轨迹身份。实际完整命令、manifest、input config、预热及正式时间窗口应保存至本次 attempt。 正式 AgentX 优化以每个候选自身的最大 SLO 达标并发及同一点 Total TPGS 同比；中间并发仅用于边界搜索或确有必要的因果验证。同步采集各 Worker、Dynamo、Mooncake、NIXL（适用时）的时间对齐指标及 GPU 资源，结束后排空在途请求。由 evaluator 从 AgentX 原始导出独立验证有效性与 SLO 后决定下一档并发。实验窗口接近截止时，按授权资源窗口保存当前边界、停止 DeepSeek 实验并释放本任务资源。
 
 ## AgentX 结果离线复核
 
