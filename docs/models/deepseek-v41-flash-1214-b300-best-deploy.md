@@ -418,6 +418,8 @@ analyst 针对每个新定位的瓶颈开展技术调研，已核对且仍适用
 
 若当前日志无法直接区分本地和远端 Prefill 路径，优先增加只记录请求标识的匿名映射、路由类别、时间戳和 token 数量的轻量观测，并核对实际 P/D 完成数。结构化记录不得包含真实请求正文或工具结果。P/D completion 数差值可近似估算本地 Prefill 比例，正式决策尽量使用实际路由计数及匹配请求的阶段耗时。
 
+通过 `layer_metrics.router_worker_metrics(attempt, start, stop)` 离线提取正式窗口内的 `dynamo_frontend_worker_*`，保留 Worker/角色标识、均值、峰值和逐快照时间戳。与 Dynamo 实际 Worker 注册信息中的 `runtime_config.total_kv_blocks`、block size、`max_num_seqs`、token budget 对齐，计算逻辑 block 占用与 `decode_busy_threshold` 的关系，并和 vLLM 物理 GPU KV 池、实际 preemption、slots、混合执行及 TPOT 交叉核对。采样占用超过阈值的次数只用于瓶颈定位，每请求 busy guard 需考虑预计新增 KV block 和选中的 D，准确命中次数须由实际路由决策事件得到。
+
 #### 根据监控指标自动优化决策
 
 analyst 必须综合本机日志、原始监控、已有对照实验和技术调研，经过深入因果分析后确定下一步最可能有效的优化方向。以本任务实际版本、请求构成、资源限制和 SLO 边界作为判断依据，按以下顺序完成决策。

@@ -64,3 +64,33 @@ class LayerMetricsTests(unittest.TestCase):
         self.assertEqual(pool["usage_peak_pct"], 83.0)
         self.assertEqual(pool["eviction_success_delta"], 2)
         self.assertEqual(pool["evicted_keys_delta"], 200)
+
+    def test_router_worker_gauges_keep_identity_and_timestamps(self):
+        start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        metric = "dynamo_frontend_worker_active_decode_blocks"
+        with tempfile.TemporaryDirectory() as temporary:
+            attempt = Path(temporary)
+            for index, (offset, a, b) in enumerate([
+                (-30, 99, 99), (0, 3, 21), (30, 8, 12), (60, 99, 99),
+            ]):
+                snapshot = attempt / f"metrics-{index:04d}"
+                snapshot.mkdir()
+                stamp = start + timedelta(seconds=offset)
+                (snapshot / "time.json").write_text(json.dumps({"at": stamp.isoformat()}))
+                (snapshot / "19182.prom").write_text(
+                    f'# TYPE {metric} gauge\n'
+                    f'{metric}{{worker_id="a"}} {a}\n'
+                    f'{metric}{{worker_id="b"}} {b}\n'
+                    'dynamo_frontend_router_pending_requests 17\n'
+                )
+            result = METRICS.router_worker_metrics(attempt, start, start + timedelta(seconds=30))
+        self.assertEqual(result["samples"], 2)
+        self.assertEqual(result["span_seconds"], 30)
+        series = {item["labels"]["worker_id"]: item for item in result["series"]}
+        self.assertEqual(set(series), {"a", "b"})
+        self.assertEqual(series["a"]["mean"], 5.5)
+        self.assertEqual(series["b"]["max"], 21)
+        self.assertEqual(series["b"]["observations"], [
+            {"at": start.isoformat(), "value": 21},
+            {"at": (start + timedelta(seconds=30)).isoformat(), "value": 12},
+        ])

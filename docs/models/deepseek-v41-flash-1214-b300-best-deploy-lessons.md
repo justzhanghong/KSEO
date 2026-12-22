@@ -231,3 +231,9 @@ C1088–C1120 继续整数二分，最高已测达标并发较旧配置 C992 提
 | 八卡汇总 | 9.28 | 7.96 | 9.22 | 10.03 | 10.42 | 10.82 | 10.89 |
 
 另在 C1100 实际发生 4 次 GPU KV preemption：Worker D 两次相邻快照之间计数由 0 增至 4，GPU KV 由 93.50% 回落至 89.11%。实际固定 Scheduler 源码明确运行请求的 KV `allocate_slots` 无法提供新增块时可选择抢占活动请求释放空间。C1098 的实际 GPU KV 峰值已达 98.87%，真实 NVML 峰值距物理显存约 2.37 GiB，当前新边界继续扩 slots 或单纯增加 KV 显存预算存在实际容量限制。应先评估活动请求数、模型/激活/Graph 固定开销、缓存布局以及路由负载差异的可改进方向，保持功能门禁。当前四 TP2 精确边界已核验，随后验证 Conditional 1P3D P budget 24576 候选；两种形态的整体性能收敛及 Day0 正式验收仍待完成。原始证据索引为 `supplement-20261222-night/evidence/cases/4tp2-s224-g1344-mc90/C1096/`、`C1097/`、`C1100/`。
+
+### Conditional 1P3D 的 P budget 与实际路由负载
+
+2026-12-23，P budget 24576、D 224 slots / Graph 1344、Mooncake 2 TiB RDMA / 90% 水位候选在 C932 达标，TTFT 9.83 s、TPOT 30.71 ms、TPGS 260,648.73；原 D1 (P budget 16384 / 95% 水位) 同并发为 9.86 s、31.77 ms、254,165.03。P 调度 tokens/s 从 54,226.87 提升至 57,112.21（+5.32%），非空步 token budget 命中由约 61% 降至 51.24%，P 请求队列历时由 10.07 s 降至 9.15 s。P 平均 Waiting 仍有 95.27，D 端 Waiting 24.81–33.12，GPU KV 峰值 95.70%，NIXL 实际传输均值约 0.36–0.41 s，GPU KV 抢占及 Mooncake 分配和读写失败为零。已验证 IPC 事件与 Decode 新生成完整 KV 块跨角色回读。C932 是本配置已测达标点，其自身 SLO 最大并发仍须完成整数搜索。
+
+新增实际 Dynamo per-worker gauge 审计。C932 P 的活跃 Prefill tokens 均值约 10.61 M，每个 D 约 0.84–1.11 M；各 D 的 `runtime_config.total_kv_blocks=361913`，block size 128。`decode_busy_threshold=0.85` 对应约 307,626 个逻辑 block，26 个正式快照中三个 D 分别有 10、10、9 个快照的 active decode blocks 高于该门槛，峰值为注册容量的 97.65%–98.21%。此处逻辑 block 与 vLLM 物理 KV 占用分别核验。每请求 busy guard 还涉及 projected 新增 blocks，快照计数不能直接作为 guard 命中率。结合 P 排队、D TPOT 余量、实际 GPU KV 及抢占，评估是否允许更多本地 Prefill；若选择调高 D busy threshold，需要以冻结候选自己的 C*/T* 及实际旁路比例、P/D 队列、KV 和 TPOT 验证收益。原始证据索引 `supplement-20261222-night/evidence/cases/1p3d-conditional-d1-p24576-mc90/C932/` 及离线 audit 回执。参数机制参考 [Dynamo Conditional Disaggregation](https://docs.nvidia.com/dynamo/dev/knowledge-base/modular-components/backends/conditional-disaggregation)。

@@ -28,7 +28,7 @@ def profile_times(attempt):
     return tuple(datetime.fromtimestamp(int(value) / 1e9, timezone.utc) for value in match.groups())
 
 
-def parse(path):
+def parse(path, prefixes=PREFIXES):
     types = {}
     rows = {}
     for line in path.read_text(errors="replace").splitlines():
@@ -40,7 +40,7 @@ def parse(path):
         if not item:
             continue
         name, label_text, raw = item.groups()
-        if not name.startswith(PREFIXES) or name.endswith(("_bucket", "_created", "_info")):
+        if not name.startswith(prefixes) or name.endswith(("_bucket", "_created", "_info")):
             continue
         try:
             value = float(raw)
@@ -59,7 +59,7 @@ def parse(path):
     return rows
 
 
-def series_stats(snapshots, port):
+def series_stats(snapshots, port, prefixes=PREFIXES, include_observations=False):
     observations=defaultdict(list)
     available=[]
     for stamp, path in snapshots:
@@ -67,7 +67,7 @@ def series_stats(snapshots, port):
         if not file.is_file():
             continue
         available.append(stamp)
-        for key,(value,counter) in parse(file).items():
+        for key,(value,counter) in parse(file,prefixes).items():
             observations[key].append((stamp,value,counter))
     result=[]
     for (name,labels),values in sorted(observations.items()):
@@ -82,6 +82,8 @@ def series_stats(snapshots, port):
                 record["reason"]="insufficient_samples_or_reset"
         else:
             record.update(mean=mean(observed),min=min(observed),max=max(observed))
+            if include_observations:
+                record["observations"]=[{"at":stamp.isoformat(),"value":value} for stamp,value,_ in values]
         result.append(record)
     return {
         "available": bool(available),
@@ -91,7 +93,7 @@ def series_stats(snapshots, port):
     }
 
 
-def summarize(attempt, manifest, start, stop):
+def formal_snapshots(attempt,start,stop):
     snapshots=[]
     for path in sorted(attempt.glob("metrics-*")):
         try:
@@ -100,6 +102,15 @@ def summarize(attempt, manifest, start, stop):
             continue
         if start<=stamp<=stop:
             snapshots.append((stamp,path))
+    return snapshots
+
+
+def router_worker_metrics(attempt,start,stop):
+    return series_stats(formal_snapshots(attempt,start,stop),19182,("dynamo_frontend_worker_",),include_observations=True)
+
+
+def summarize(attempt, manifest, start, stop):
+    snapshots=formal_snapshots(attempt,start,stop)
     ports={"frontend":19182,"mooncake_master":19184}
     ports.update({name:item["system_port"] for name,item in manifest["instances"].items()})
     result={key:series_stats(snapshots,port) for key,port in ports.items()}
