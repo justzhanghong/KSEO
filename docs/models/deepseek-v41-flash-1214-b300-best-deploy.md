@@ -454,7 +454,7 @@ PD 分离的重点是沿实际请求关键路径区分 P 排队与计算、D 准
 
 P 的各类等待与 D 的 KV 等待应结合请求实际路径进行关联。等待启动 KV 加载的请求积压需要由调度器真值和请求时间戳解释，只有传输本身在请求关键路径占据显著时间时，才将 NIXL 参数优化晋级为主要候选。PD 路由候选既要验证旁路比例，也要验证本地与远端请求的阶段时延和计算量，防止只移动等待位置。
 
-当前 0.33.0 的实际 Scheduler 在 Running 达到 `max_num_active_reqs` 时停止等待队列准入，后续异步 KV 加载尚未执行。若同步快照确认满 slots 时仍有物理 KV 余量且存在 `waiting_to_start`，优先核对上游 [PR #65319](https://github.com/vllm-project/vllm/pull/65319) 对独立异步 KV 加载容量的实现。当前固定镜像没有此参数，CPU 离线应用源码和诊断适配已验证语法，仍需 connector 生命周期单元测试与 GPU 功能/性能验证。候选起步值为 `max_num_inflight_kv_loads=16`，保持 Running slots 与 Decode Graph 配置，根据实际持块请求数、提前启动次数、cap 阻塞、物理 KV 峰值、抢占和 C*/T* 决定后续调整。若每步大量异步加载启动导致 Scheduler 主线程耗时增加，核对 [PR #61725](https://github.com/vllm-project/vllm/pull/61725) 后单独试每步 2/4 个新加载。已加载但等待运行的请求仍占物理 KV，完整验证取消、失败回收与跨角色复用后才晋级。
+当前 0.33.0 的实际 Scheduler 在 Running 达到 `max_num_active_reqs` 时停止等待队列准入，后续异步 KV 加载尚未执行。若同步快照确认满 slots 时仍有物理 KV 余量且存在 `waiting_to_start`，优先核对上游 [PR #65319](https://github.com/vllm-project/vllm/pull/65319) 对独立异步 KV 加载容量的实现。当前固定镜像没有此参数。原 Scheduler 103 项、backport 与带诊断版本各 111 项实际 Engine CPU 检查已通过，覆盖 connector 分类、取消和失败回收。依据历史持块加载量与满 slots 时的物理 KV 余量，首个待验证模型候选为 `max_num_inflight_kv_loads=24`，保持 Running slots 与 Decode Graph 配置，先验证实际 Decode KV 回读和传输，再根据实际持块请求数、提前启动次数、cap 阻塞、物理 KV 峰值、抢占和 C*/T* 决定是否调整至 16 等候选。若每步大量异步加载启动导致 Scheduler 主线程耗时增加，核对 [PR #61725](https://github.com/vllm-project/vllm/pull/61725) 后单独试每步 2/4 个新加载。已加载但等待运行的请求仍占物理 KV，完整验证取消、失败回收与跨角色复用后才晋级。
 
 #### 瓶颈转移定位与进一步优化
 
