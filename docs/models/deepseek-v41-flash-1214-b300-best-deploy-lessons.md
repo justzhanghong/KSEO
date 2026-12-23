@@ -270,6 +270,14 @@ C1024 平均 TTFT 13.58 s 超标，TPOT 31.39 ms，TPGS 256,860.39；零实际 G
 
 源码进一步确认 P busy 条件使用 active prefill tokens 与 `threshold × prefill_token_capacity` 比较，D busy 保护使用 projected 逻辑 Decode blocks 与 `threshold × total_kv_blocks` 比较。当前 P busy 4.00 对应 98,304 tokens，C932/C943/C955/C978/C1024 超过该线的实测快照分别 19/26、22/25、20/26、18/26、21/25。结合已旁路的绝对 ISL 超阈值请求占比，P busy 现有条件已在高压段发挥作用，继续降低 P 门槛的优先级较低。源码参考 [Dynamo v1.8.0 Scheduler AdvisoryWorkerLoad](https://github.com/ai-dynamo/dynamo/blob/v1.8.0/lib/router/scheduler/src/types.rs)。
 
+### 单路由参数候选的初始化耗时与 kernel cache
+
+D busy 0.90 候选仅变更 frontend 路由阈值，实际 Compose、后端参数、D 注册容量 361,913 blocks、P 注册 token budget 24576、2 TiB Pool 及 90% 水位均核对一致。本次装载从 06:56:40 到 07:30:18，持续约 33 分 38 秒，三个 D 先完成初始化，P 的 24576-token FlashInfer autotune 持续运行，日志出现未覆盖的 `mxfp8_gemm` 形状和逐组调优结果，P GPU 实际利用率仍约 77%–79%。原 kernel seed 工具跳过同一实验窗口的已完成运行目录，这两候选都引用较早的 12 月 21 日缓存，额外消耗实验窗口。后续仅修改 frontend 参数时，检查最近完成、已停止的兼容父候选的模型、engine、GPU/TP、角色、后端实际参数及缓存格式，选择已经稳定写入且通过校验的 kernel cache 作为新 seed，再冻结新 Compose 和 manifest。优先进行真实初始化时长及 readiness 兼容性验证。新候选已通过四实例实流、IPC KV 事件、2 TiB RDMA 与 Decode 新完整 KV 回读，07:30:18 开始 C932 正式实验；该启动优化为下一窗口待验证经验。
+
+### D busy 0.90 的首档同并发验证
+
+C932 平均 TTFT 9.48 s、TPOT 30.79 ms、TPGS 262,803.42，对同并发 0.85 父候选分别改善 TTFT 3.52%、提高 TPGS 0.83%。实际旁路比例 50.94% 对 50.90%，整体比例变化很小；P Waiting 由 95.27 降至 56.65、平均请求队列 9.15 s 降至 5.12 s，而三个 D Waiting 从 24.81–33.12 增至 36.15–44.58，KV 等待启动 19.35–23.96。新候选实际 D GPU KV 峰值最高 93.16%，分配等待分支 28 次，零实际抢占、NIXL 失败、Mooncake 失败。D 混合执行均值约 85.16–86.99 ms；实际 NIXL 传输均值 0.44–0.46 s。实际旁路组本地/远端 TTFT 为 5.03/14.10 s，父配置为 3.79/16.08 s。使用 85 个共同 ISL/OSL/缓存分组与 7,886 个同权重请求，标准化值分别为 5.19/13.84 s 和 3.92/15.82 s。提高 D busy 阈值在该并发表现为 P/D 等待位置重新分配、整体 TTFT 小幅改善，尚未证明通过增加整体本地 Prefill 比例获得收益。建议使用两配置自身整数边界判断有关 C*/T* 的结论，持续监控 D KV 准入与混合负载。原始样本与逐请求审计均已通过，C932 为此候选当前通过下界，C1024 正在进行。
+
 ### 四 TP2 的同快照 Dynamo 负载与物理 KV 关联
 
 在 C1096/C1098/C1100 的正式原始快照中逐 Worker 匹配 Dynamo active decode blocks 和实际 vLLM KV 使用率，Pearson r 为 0.98–1.00。逻辑 block 可用于追踪负载变化，但绝对关系随并发/实例变化，例如 C1096 Worker C 的 383,377 逻辑 block 对应 90.82% 物理占用，C1098 Worker B 的 365,257 则对应 98.87%。C1096 平均活动 Decode 请求数已较均衡，Router 活跃 Prefill tokens 的实例峰值约 6.94–19.95 M。C1100 D 的 4 次实际 KV 抢占发生在两个相邻采样间：前一采样活跃 Prefill tokens 17.52 M、物理 KV 93.50%、Running 183，后一采样 Prefill tokens 3.90 M、Running 223、KV 89.11%。该观测提示新到达的长输入与 KV 准入突发需要进一步控制。相比先增加 active request 权重，下一四 TP2 候选冻结 `prefill_load_scale` 从 1.00 提至 1.50，其他 224 slots、Graph 1344、90% 水位及共享池均沿用 C1096 父配置，评估实际 Prefill 峰值、KV 容量与路由局部性及自身 C*/T*。尚未测试该参数收益，应结合路由选中/最佳 KV 前缀及真实请求分布验证。参考 [Dynamo v1.8.0 Router Configuration and Tuning](https://docs.nvidia.com/dynamo/v1.8.0/knowledge-base/modular-components/router/configuration-and-tuning)。
