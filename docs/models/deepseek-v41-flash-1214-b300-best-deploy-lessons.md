@@ -280,11 +280,15 @@ C932 平均 TTFT 9.48 s、TPOT 30.79 ms、TPGS 262,803.42，对同并发 0.85 �
 
 C1024 平均 TTFT 13.71 s、TPOT 31.66 ms、TPGS 258,039.84 超标，P Waiting 134.68、平均队列 14.21 s，D Waiting 41.92–45.32、KV 等待启动 20.36–21.56、物理 KV 峰值 95.70%，实际分配等待分支共 20 次，GPU KV 抢占与 NIXL、Mooncake 失败为零。同并发父配置 D KV 等待启动仅 8.32–9.56。双方实际旁路比例 53.95% 对 53.65%；控制同一 ISL/OSL/cache 分布后的本地 TTFT 由 3.95 增至 5.53 s、远端 24.59 降至 23.25 s。阈值提高缓解了 P 端排队，但 D 端准入积压增大，整体 C1024 TTFT 未改善。当前新配置边界 C932–C1024，已进入 C978。
 
+最后 C978 平均 TTFT 11.56 s、TPOT 31.52 ms、TPGS 256,446.50 超标，P Waiting 91.23、队列 9.23 s，三个 D Waiting 31.54–51.31、KV 启动等待 12.42–23.38、GPU KV 峰值 96.84%，调度分配等待分支 26 次、零实际抢占与 KV/NIXL/Mooncake 失败。相同请求构成下 0.85→0.90 的本地 TTFT 3.71→5.33 s、远端 20.14→18.01 s，P/D 等待变化在三个并发的对照中一致出现。当前 0.90 配置有效下界 C932/T 262,803.42、超标上界 C978，下一待测 C955，精确 C* 未闭合。该窗口共完成 25 个有效正式 Case，四 TP2 与 0.85 Conditional 1P3D 各自精确通过/超标边界已核验。后续继续验证独立异步加载准入和已冻结的非 PD 路由候选；各层数据和配置保持对应的原始身份，整体性能寻优、参数充分性和最终 Day0 验收仍待完成。
+
 ### Decode slots 与异步 KV 加载准入的实现限制
 
 当前固定镜像 vLLM 0.33.0 实际 Scheduler 先检查 `num_running >= max_num_active_reqs`，直接退出等待队列调度循环；该检查位于 connector 查询和异步 KV 加载处理之前。D Running 达 224 slots 时，即使物理 GPU KV 尚有余量，等待启动的异步加载请求也需等待调度容量。这解释了 D 的 `waiting_to_start` 积压与 NIXL 实际传输延迟需要分别定位的原因。0.90 C1024 满 slots 且有启动等待的 11 个快照中，8 个 held loads 小于 16、10 个小于 24；三个 D 此类快照物理 KV 峰值约 83%/73%/84%，整体峰值 95.70%。三个 D held loads 均值 5.64/5.56/7.80、P90 15.80/12.00/22.80，启动等待峰值 81/55/80。
 
 上游 [vLLM PR #65319](https://github.com/vllm-project/vllm/pull/65319) 已于 2026-11-03 合入 main（`56e993a68990cd3bb0719d5d91dab549ce0d5a79`），提供 `--max-num-inflight-kv-loads` 和 `may_load_async` connector hook，允许独立限制已持 KV 块的异步请求，并在运行 slots 满时启动加载。当前固定镜像源码没有该参数。已对实际镜像的 5 个相关 vLLM 源文件保存基线 SHA，离线干净应用 #65319 源码变更且全部语法编译通过；诊断 Scheduler 已适配新增异步队列、cap 阻塞及满 slots 启动加载计数，原 MFU 观察保留。后续 [PR #61725](https://github.com/vllm-project/vllm/pull/61725)（`dc74b8cbbbe3dbb9399fe369757d63defd614cc2`）的顺序 apply-check 也通过。当前状态为源码适用性验证，实际 connector 生命周期和 GPU 测试待完成。
+
+PR #65319 的 remote prefill lifecycle 测试及辅助 fixture 可应用至 v0.33.0 上游测试基线并通过语法编译，P2P offload 的一处测试上下文与该标签不同，需要核对实际测试依赖。测试体尚未运行，候选不得据此认定功能通过。
 
 优先候选在已验证父配置上试 `max_num_inflight_kv_loads=16`，保持 D slots、Graph、token budget、Mooncake 2 TiB 与 SLO。复核 upstream 的 Scheduler、remote prefill/decode lifecycle、KV load failure/cancellation 测试以及本模型 NIXL、Mooncake 新 KV 回读、DSpark；实际统计在 slots 满时成功提前启动、inflight cap 触发、物理 KV 峰值、抢占及各自 C*/T*。若 cap=16 仍限制且物理 KV 余量充分，再测 24；若大量加载启动导致调度步耗时激增，进一步评估 #61725 每步 2 或 4 个新加载。当前 D 物理显存实际峰值距满约 3.17 GiB，增加 slots 或 KV 池均须依据真实显存；另一方面 D 16384 budget 命中仅约 3.61%–4.91%，可另行测试 D budget 12288 能否减少峰值激活开销并扩大可用 KV 容量。上述均未经真实模型候选边界验证。
 
