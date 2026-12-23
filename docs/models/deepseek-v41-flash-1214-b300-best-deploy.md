@@ -448,6 +448,7 @@ PD 分离的重点是沿实际请求关键路径区分 P 排队与计算、D 准
 | D 混合批次耗时明显增长、TPOT 接近 SLO，P 有处理余量 | 降低本地 Prefill 的触发范围或降低 D busy 阈值，另行验证 D 分块和 token budget | 远端路径增多后 P 排队是否可承受，D Decode 延迟和整体 SLO 是否改善 |
 | D 均匀 Decode 因 Graph 形状超限回退且单步时间出现拐点 | 固定 D slots，扩大 D Graph 捕获形状 | 比较各候选边界的实际回退、步频及 C*/T*，重新测量 KV 池 |
 | D slots 阻塞仍明显，Graph 已覆盖完全，KV 容量与 TPOT 确有余量 | 对照 D 224/Graph 1536，再验证 256/Graph 1536 | 明确 slots 扩容的效果及显存成本。C932 现有 D KV 峰值较高，应先缓解负载并实测新配置资源 |
+| D 物理 KV 峰值接近满容量并出现实际抢占，物理显存几乎用尽，PIECEWISE Graph 调用占比较低 | 保持均匀 Decode 捕获上限和 slots，尝试 D `FULL_DECODE_ONLY` 以释放 PIECEWISE Graph 显存 | 先核对实际常驻显存、Graph pool 和 KV 容量，再验证纯 Decode 回退、混合步骤耗时、零抢占和自身 SLO 边界 |
 | D 的异步 KV 等待启动或完成后等待增长，NIXL 实际传输时间及带宽稳定 | 定位 D 准入、KV blocks 预留及 Scheduler 等待路径，选择经过源码和 CLI 验证的相关参数 | 真正得到调度或启动加载的时间是否下降，保留正确 KV 回读 |
 | NIXL 实际 post/transfer 或传输总阶段的延迟明显增长，且形成实质性 TTFT 瓶颈 | 检查 UCX/NIXL 实际 RDMA/传输路径、连接缓冲和传输批次，针对已识别因素做单项调整 | 匹配长度和 KV 字节数对比传输耗时，核对错误、通知和完整 KV 复用，严格保持 2 TiB 共享池 |
 | P 与 D 已分别优化，但 P/D 资源长期失衡且条件策略难以达到均衡 | 在有明确证据的情况下比较 2P2D TP2 或其他可行 P/D 比例的优化配置 | 同八卡及相同回放口径评估 SLO 饱和点、TTFT/TPOT 同时利用程度和吞吐 |
@@ -489,6 +490,7 @@ P、D 独立设置参数，保证同一角色的实例配置对齐。Conditional
 | P | `--max-cudagraph-capture-size` 及捕获列表 | 1024 | 由 Prefill 高频形状及实际 Graph 耗时确定是否值得增加覆盖范围 |
 | D | `--max-num-seqs` | 224 | 192 或其他较小值用于 TPOT/混合负载对照，256 需确认实际 KV 容量和显存可承受 |
 | D | `--max-cudagraph-capture-size` | 1344 | 依据 DSpark 验证形状对齐 slots，256 对应 1536。在同槽位下先验证 Graph 扩展影响 |
+| D | `--compilation-config` 中的 `cudagraph_mode` | `FULL_AND_PIECEWISE` | 在实际物理显存接近耗尽、混合 PIECEWISE 调用较少时验证 `FULL_DECODE_ONLY`，维持均匀 Decode Full Graph 覆盖并复核混合计算、KV 容量和抢占情况 |
 | D | `--max-num-batched-tokens` | 16384 | 8192、12288、24576、32768，依据本地 Prefill 与 Decode 竞争及 token budget 阻塞决定方向 |
 | D | `--long-prefill-token-threshold` | 0 | 8192、4096、2048，验证长本地 Prefill 分块对 Decode 时延的影响 |
 | P/D | 实际活动序列上限、KV 加载准入、GPU KV 分配 | 现有有效配置 | 仅在实际调度原因和镜像支持确认后单独验证，保留 KV 正确性验收 |
