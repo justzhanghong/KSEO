@@ -492,6 +492,7 @@ P、D 独立设置参数，保证同一角色的实例配置对齐。Conditional
 | D | `--max-num-batched-tokens` | 16384 | 8192、12288、24576、32768，依据本地 Prefill 与 Decode 竞争及 token budget 阻塞决定方向 |
 | D | `--long-prefill-token-threshold` | 0 | 8192、4096、2048，验证长本地 Prefill 分块对 Decode 时延的影响 |
 | P/D | 实际活动序列上限、KV 加载准入、GPU KV 分配 | 现有有效配置 | 仅在实际调度原因和镜像支持确认后单独验证，保留 KV 正确性验收 |
+| D | `max_num_inflight_kv_loads` | 24（PR #65319 backport 候选） | 在固定父配置上验证提前加载、普通队列 cap 阻塞、物理 KV 占用及自身 SLO 边界。根据实测比较 16 或 32，并复核 NIXL、Mooncake、DSpark 与失败回收 |
 
 P 的 Graph 扩展需基于真实 Prefill 批次形状和实际捕获成本。C932 约六成 P 执行步处理 16384 个 tokens，小幅扩大 P Graph 上限通常无法覆盖这些长批次。优先测试 P token budget，监测计算吞吐和激活显存变化。同时记录 chunked prefill 的实际分块规则及当前镜像是否支持更细调度控制。
 
