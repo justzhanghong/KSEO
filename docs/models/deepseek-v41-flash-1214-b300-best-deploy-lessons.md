@@ -345,3 +345,13 @@ C720 SLO 数值达标（TTFT 9.89 s、TPOT 25.51 ms、TPGS 218,398.88），但�
 新版实测 Graph pool 从 15.07 GiB 降至 13.06 GiB，每卡实际 KV 容量从 62.82 GiB 增至 66.19 GiB，模型日志的 token 容量提高 5.37%，功能门禁通过。相同 C720 的 TTFT 为 10.14 s、TPOT 27.11 ms、TPGS 214,116.37，原 5 次抢占降为 1 次，仍不符合固定门禁；D 两实例的混合执行均值从 47.93/48.23 ms 增至 63.67/61.64 ms，纯 Decode 执行均值从 24.08/24.58 ms 增至 26.15/26.21 ms。条件 D 仍承担本地 Prefill，此处 Graph 模式节省显存伴随混合计算代价，实际 SLO/TPGS 未获得收益。下一步回到父配置的 `FULL_AND_PIECEWISE`，考察 D token budget 16384→8192：C720 原两 D 实际观测中 query tokens >8192 的比例仅 1.03%/0.93%，该候选有释放激活工作空间的依据，同时维持 slots 224、Graph 1344 与纯 Decode 覆盖。GPU KV 容量及模型性能需重新实测。
 
 实际 C720 原父配置、本地旁路估算有效 ISL ≥4096 的 477 个请求产生 411.75 万实际未命中 tokens，Graph 模式候选对应 401 个请求及 371.43 万 tokens，均占本地实际未命中计算量的一半以上。新增 `conditional_route_audit.py --estimated-isl`，对已通过 route/AgentX 原始证据复核的本地请求按 router net-new-token 分组，分别统计实际未命中 token、TTFT、TPOT。对 C600、两个 C720 的实际存档重新生成上述分组，复算一致。此工具提供可复用的 P busy 调整证据，避免把 router 预测的 net-new token 当作实际计算量。
+
+### D token budget 同时影响激活空间与分组 KV 准入
+
+D budget 8192 保持 FULL_AND_PIECEWISE 后，Graph pool 实际 15.06 GiB（父配置 15.07 GiB），profile KV 显存每卡 66.61 GiB（父配置 62.82 GiB，增加 6.03%）。模型日志的 group-aware KV token capacity 从 30,830,553 增至 39,219,051，增加 27.21%。固定镜像 `config/vllm.py` 的 `max_in_flight_tokens` 等于实际最大并发 batch 数乘以 `max_num_batched_tokens`；`v1/kv_cache_interface.py` 的 sliding/chunked-local spec 把在途 tokens 计入每请求最大 admission blocks；`v1/core/kv_cache_utils.py:get_max_concurrency_for_kv_cache_config` 根据各 group 最大需求及共享 block 数换算 token capacity。因此 budget 调整改变了实际激活空间及每请求计算中的 KV 保留需求，日志 token capacity 增幅不能直接理解为物理 KV 字节增幅。需复核实际块使用、抢占和运行表现。
+
+C720 真实结果 TTFT 9.54 s、TPOT 24.90 ms、TPGS 222,968.34、缓存命中 95.43%，对 D 16K 的同并发 TTFT 改善 3.44%、TPGS 增长 2.09%。两 D 分配等待分支由 601/614 降至 306/245，KV 峰值约 97%，实际抢占从 4/1 次降至 0/1 次，故 SLO 数值达到、固定门禁仍未通过。mixed 执行均值 49.52/48.99 ms，较父配置 47.93/48.23 ms 接近，保留了 mixed Graph 的性能。当前 D 8K 两实例实际 Graph query >4096 的占比仅 2.53%/2.26%，budget 4096 为下一个有证据的单变量候选。维持 slots 224、Graph 1344、P budget 16384、原条件参数及 Mooncake 池，先测已暴露抢占的 C720，核对实际容量、SLO、混合执行和零抢占，再进入自身边界搜索。
+
+D 4K 实测 KV 显存 68.20 GiB/卡、group-aware capacity 44,602,111 tokens，Graph pool 实际 15.07 GiB。C720 TTFT 10.30 s、TPOT 24.91 ms、TPGS 218,366.56、缓存命中 95.37%，实际 KV 抢占 0/1 次，固定门禁仍未通过。实际分配等待分支继续下降至 196/166，但 D 物理 KV 峰值 99.60%/98.37%、Waiting 75.96/82.80，预算命中增加至 4.20%/5.84%，本地/远端 TTFT 2.42/12.06 s。进一步降低 D budget 在该负载已出现 SLO 性能代价，保留 D 8K 为较优的 token budget 方向。
+
+后续在 D 8K 父配置上单独切换 Conditional policy 为 `isl_bounding`，保留 absolute effective ISL 4096、ratio 0.60、D busy 0.85。此策略仍允许满足 ISL 条件的本地 Prefill，排除由 P busy 信号单独放行的重 Prefill。根据 C720 的 P 实际排队低于 0.50 s、较重本地请求占实际未命中计算量一半以上的证据，验证重 Prefill 转回现有 P 后 D 空间与计算是否改善。新候选需验证真实旁路事件的 effective ISL 分布、远端路径的 NIXL/调度等待、P 压力和固定门禁及自身性能边界。

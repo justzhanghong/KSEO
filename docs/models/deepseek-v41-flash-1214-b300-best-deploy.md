@@ -446,6 +446,7 @@ PD 分离的重点是沿实际请求关键路径区分 P 排队与计算、D 准
 | P 的大批次计算/排队阻塞较重、不同长短请求差异明显 | 调整 P Prefill 分块阈值，并根据新数据选择是否联动 budget | 匹配请求长度对比 P 计算阶段耗时、TTFT、吞吐及队列 |
 | P 队列增加而 D 有充足 KV、TPOT 和处理容量，且多次路由决策将可本地处理请求送入 P | 降低 P busy 阈值或适度扩大 effective ISL 条件，一次改一个。若 D busy guard 频繁触发，结合实际 KV 池评估该门槛 | 实际旁路比例是否合理提高，P 等待是否下降，D 混合批次和 TPOT 是否保持余量 |
 | D 混合批次耗时明显增长、TPOT 接近 SLO，P 有处理余量 | 降低本地 Prefill 的触发范围或降低 D busy 阈值，另行验证 D 分块和 token budget | 远端路径增多后 P 排队是否可承受，D Decode 延迟和整体 SLO 是否改善 |
+| P 实际队列很低但 router 的 P busy 信号明显偏忙，重本地 Prefill 占实际未命中计算量较多 | 优先验证较高 P busy 阈值或 `isl_bounding` 单变量候选 | 用实际旁路事件按估算 effective ISL 与真实未命中 token 分组，评估可转移的计算量及新路由下的 P/D 队列、NIXL 和 KV 压力 |
 | D 均匀 Decode 因 Graph 形状超限回退且单步时间出现拐点 | 固定 D slots，扩大 D Graph 捕获形状 | 比较各候选边界的实际回退、步频及 C*/T*，重新测量 KV 池 |
 | D slots 阻塞仍明显，Graph 已覆盖完全，KV 容量与 TPOT 确有余量 | 对照 D 224/Graph 1536，再验证 256/Graph 1536 | 明确 slots 扩容的效果及显存成本。C932 现有 D KV 峰值较高，应先缓解负载并实测新配置资源 |
 | D 物理 KV 峰值接近满容量并出现实际抢占，物理显存几乎用尽，PIECEWISE Graph 调用占比较低 | 保持均匀 Decode 捕获上限和 slots，尝试 D `FULL_DECODE_ONLY` 以释放 PIECEWISE Graph 显存 | 先核对实际常驻显存、Graph pool 和 KV 容量，再验证纯 Decode 回退、混合步骤耗时、零抢占和自身 SLO 边界 |
