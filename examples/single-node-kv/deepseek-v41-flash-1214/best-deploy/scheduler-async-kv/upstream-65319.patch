@@ -1,0 +1,560 @@
+From 56e993a68990cd3bb0719d5d91dab549ce0d5a79 Mon Sep 17 00:00:00 2001
+From: Nick Hill <nickhill123@gmail.com>
+Date: Tue, 3 Nov 2026 15:47:04 -0800
+Subject: [PATCH] [Core][KV Connector] Start capped async KV loads while the
+ batch is full (#65319)
+
+Signed-off-by: Nick Hill <nickhill123@gmail.com>
+Co-authored-by: Dao Le <dao007forever@gmail.com>
+Co-authored-by: Juntian Liu <Juntianl777@gmail.com>
+Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+Co-authored-by: vllm-agent <claw@inferact.ai>
+---
+ .../unit/test_remote_prefill_lifecycle.py     | 172 ++++++++++++++++++
+ tests/v1/kv_connector/unit/utils.py           |   2 +
+ .../v1/kv_offload/tiering/p2p/test_manager.py |   2 +
+ vllm/config/scheduler.py                      |  12 ++
+ .../kv_transfer/kv_connector/v1/base.py       |  12 ++
+ .../kv_connector/v1/multi_connector.py        |   3 +
+ vllm/engine/arg_utils.py                      |   6 +
+ vllm/v1/core/sched/scheduler.py               | 110 +++++++++--
+ 8 files changed, 305 insertions(+), 14 deletions(-)
+
+diff --git a/tests/v1/kv_connector/unit/test_remote_prefill_lifecycle.py b/tests/v1/kv_connector/unit/test_remote_prefill_lifecycle.py
+index c099332f2bfe..76ede96e1853 100644
+--- a/tests/v1/kv_connector/unit/test_remote_prefill_lifecycle.py
++++ b/tests/v1/kv_connector/unit/test_remote_prefill_lifecycle.py
+@@ -36,6 +36,178 @@ def _kv_fetch_stages(scheduler) -> tuple[int, ...]:
+     return tuple(scheduler._kv_fetch_counts[s] for s in KV_FETCH_STAGES)
+ 
+ 
++def _remote_scheduler(max_num_seqs: int, max_num_inflight_kv_loads: int):
++    vllm_config = create_vllm_config(max_num_seqs=max_num_seqs)
++    vllm_config.scheduler_config.max_num_inflight_kv_loads = max_num_inflight_kv_loads
++    return create_scheduler(vllm_config), vllm_config.cache_config.block_size
++
++
++def test_inflight_kv_loads_start_while_batch_full():
++    """With --max-num-inflight-kv-loads, loads start while the running batch is
++    full, up to the cap, and a finished load counts until its request runs."""
++    scheduler, block_size = _remote_scheduler(
++        max_num_seqs=1, max_num_inflight_kv_loads=2
++    )
++    local = create_request(block_size=block_size, num_tokens=block_size)
++    scheduler.add_request(local)
++    scheduler_output = scheduler.schedule()
++    assert scheduler.running == [local]
++
++    remote = [
++        create_request(
++            block_size=block_size, num_tokens=block_size * 3, do_remote_prefill=True
++        )
++        for _ in range(4)
++    ]
++    for request in remote:
++        scheduler.add_request(request)
++
++    scheduler.update_from_output(scheduler_output, create_model_runner_output([local]))
++    scheduler_output = scheduler.schedule()
++    assert scheduler.running == [local]
++    assert [r.status for r in remote] == [RequestStatus.WAITING_FOR_REMOTE_KVS] * 2 + [
++        RequestStatus.WAITING
++    ] * 2
++    assert list(scheduler.async_kv_waiting) == remote[2:]
++
++    # A finished load holds its blocks until its request runs.
++    scheduler.update_from_output(
++        scheduler_output,
++        create_model_runner_output([local], finished_recving={remote[0].request_id}),
++    )
++    scheduler_output = scheduler.schedule()
++    assert _kv_fetch_stages(scheduler)[1:] == (1, 1)
++    assert remote[2].status == RequestStatus.WAITING
++
++    # The freed slot goes to the finished load, which lets the next one start.
++    scheduler.update_from_output(scheduler_output, create_model_runner_output([local]))
++    scheduler.finish_requests(local.request_id, RequestStatus.FINISHED_ABORTED)
++    scheduler.schedule()
++    assert scheduler.running == [remote[0]]
++    assert remote[2].status == RequestStatus.WAITING_FOR_REMOTE_KVS
++    assert list(scheduler.async_kv_waiting) == remote[3:]
++
++
++def test_early_kv_load_does_not_overtake_finished_load():
++    """A load started while the batch is full queues behind older loads, so
++    a finished load gets the next free slot."""
++    scheduler, block_size = _remote_scheduler(
++        max_num_seqs=1, max_num_inflight_kv_loads=2
++    )
++    local = create_request(block_size=block_size, num_tokens=block_size)
++    scheduler.add_request(local)
++    scheduler_output = scheduler.schedule()
++    older, newer = (
++        create_request(
++            block_size=block_size, num_tokens=block_size * 3, do_remote_prefill=True
++        )
++        for _ in range(2)
++    )
++    scheduler.add_request(older)
++    scheduler.update_from_output(scheduler_output, create_model_runner_output([local]))
++    scheduler_output = scheduler.schedule()
++    assert older.status == RequestStatus.WAITING_FOR_REMOTE_KVS
++
++    scheduler.add_request(newer)
++    for finished in (older, newer):
++        scheduler.update_from_output(
++            scheduler_output,
++            create_model_runner_output([local], finished_recving={finished.request_id}),
++        )
++        scheduler_output = scheduler.schedule()
++    assert _kv_fetch_stages(scheduler)[1:] == (0, 2)
++
++    scheduler.update_from_output(scheduler_output, create_model_runner_output([local]))
++    scheduler.finish_requests(local.request_id, RequestStatus.FINISHED_ABORTED)
++    scheduler.schedule()
++    assert scheduler.running == [older]
++
++
++def test_aborted_kv_load_counts_until_transfer_done():
++    """An aborted load keeps its place under the cap while its transfer still
++    writes its blocks, so cancelling loading requests can't exceed the cap."""
++    scheduler, block_size = _remote_scheduler(
++        max_num_seqs=1, max_num_inflight_kv_loads=1
++    )
++    local = create_request(block_size=block_size, num_tokens=block_size)
++    scheduler.add_request(local)
++    scheduler_output = scheduler.schedule()
++    aborted, waiting = (
++        create_request(
++            block_size=block_size, num_tokens=block_size * 3, do_remote_prefill=True
++        )
++        for _ in range(2)
++    )
++    scheduler.add_request(aborted)
++    scheduler.update_from_output(scheduler_output, create_model_runner_output([local]))
++    scheduler_output = scheduler.schedule()
++    assert aborted.status == RequestStatus.WAITING_FOR_REMOTE_KVS
++
++    scheduler.finish_requests(aborted.request_id, RequestStatus.FINISHED_ABORTED)
++    scheduler.add_request(waiting)
++    scheduler.update_from_output(scheduler_output, create_model_runner_output([local]))
++    scheduler_output = scheduler.schedule()
++    assert waiting.status == RequestStatus.WAITING
++
++    scheduler.update_from_output(
++        scheduler_output,
++        create_model_runner_output([local], finished_recving={aborted.request_id}),
++    )
++    scheduler.schedule()
++    assert aborted.request_id not in scheduler.requests
++    assert waiting.status == RequestStatus.WAITING_FOR_REMOTE_KVS
++
++
++def test_inflight_kv_load_cap_does_not_block_local_requests():
++    """Async-load requests past the cap don't hold back local ones."""
++    scheduler, block_size = _remote_scheduler(
++        max_num_seqs=2, max_num_inflight_kv_loads=1
++    )
++    remote = [
++        create_request(
++            block_size=block_size, num_tokens=block_size * 3, do_remote_prefill=True
++        )
++        for _ in range(2)
++    ]
++    local = create_request(block_size=block_size, num_tokens=block_size)
++    for request in (*remote, local):
++        scheduler.add_request(request)
++
++    scheduler.schedule()
++    assert remote[0].status == RequestStatus.WAITING_FOR_REMOTE_KVS
++    assert remote[1].status == RequestStatus.WAITING
++    assert scheduler.running == [local]
++
++
++def test_inflight_kv_loads_follow_connector_may_load_async(monkeypatch):
++    """Only requests the connector's may_load_async flags start early loads."""
++    scheduler, block_size = _remote_scheduler(
++        max_num_seqs=1, max_num_inflight_kv_loads=2
++    )
++    early, late = (
++        create_request(
++            block_size=block_size, num_tokens=block_size * 3, do_remote_prefill=True
++        )
++        for _ in range(2)
++    )
++    monkeypatch.setattr(
++        scheduler.connector, "may_load_async", lambda request: request is early
++    )
++    local = create_request(block_size=block_size, num_tokens=block_size)
++    scheduler.add_request(local)
++    scheduler_output = scheduler.schedule()
++    for request in (early, late):
++        scheduler.add_request(request)
++    assert list(scheduler.async_kv_waiting) == [early]
++    assert list(scheduler.waiting) == [late]
++
++    scheduler.update_from_output(scheduler_output, create_model_runner_output([local]))
++    scheduler.schedule()
++    assert scheduler.running == [local]
++    assert early.status == RequestStatus.WAITING_FOR_REMOTE_KVS
++    assert late.status == RequestStatus.WAITING
++
++
+ def test_basic_lifecycle():
+     """Test lifecycle of a remote prefill."""
+     vllm_config = create_vllm_config()
+diff --git a/tests/v1/kv_connector/unit/utils.py b/tests/v1/kv_connector/unit/utils.py
+index 6d19c9c15bf2..232edea9cb4e 100644
+--- a/tests/v1/kv_connector/unit/utils.py
++++ b/tests/v1/kv_connector/unit/utils.py
+@@ -76,6 +76,7 @@ def assert_scheduler_empty(scheduler: Scheduler):
+     assert len(scheduler.requests) == 0
+     assert len(scheduler.waiting) == 0
+     assert len(scheduler.kv_holding_waiting) == 0
++    assert len(scheduler.async_kv_waiting) == 0
+     assert not scheduler.deferred_waiting
+     assert len(scheduler.running) == 0
+     assert len(scheduler.finished_req_ids) == 0
+@@ -83,6 +84,7 @@ def assert_scheduler_empty(scheduler: Scheduler):
+     assert len(scheduler._inflight_prefills) == 0
+     assert not scheduler._kv_fetch_stages
+     assert not any(scheduler._kv_fetch_counts.values())
++    assert not scheduler._aborted_kv_loads
+ 
+     # EncoderCacheManager.
+     assert len(scheduler.encoder_cache_manager.freed) == 0
+diff --git a/tests/v1/kv_offload/tiering/p2p/test_manager.py b/tests/v1/kv_offload/tiering/p2p/test_manager.py
+index cee7e88570b5..639631c45954 100644
+--- a/tests/v1/kv_offload/tiering/p2p/test_manager.py
++++ b/tests/v1/kv_offload/tiering/p2p/test_manager.py
+@@ -1192,6 +1192,7 @@ def test_B2_idle_manager_does_not_keep_engine_busy(self):
+             scheduler.running = []
+             scheduler.waiting = []
+             scheduler.kv_holding_waiting = []
++            scheduler.async_kv_waiting = []
+             scheduler.num_waiting_for_streaming_input = 0
+             scheduler.finished_req_ids = set()
+             scheduler.requests = {}
+@@ -1249,6 +1250,7 @@ def test_B2_no_poll_thread_keeps_engine_busy(self):
+             scheduler.running = []
+             scheduler.waiting = []
+             scheduler.kv_holding_waiting = []
++            scheduler.async_kv_waiting = []
+             scheduler.num_waiting_for_streaming_input = 0
+             scheduler.finished_req_ids = set()
+             scheduler.requests = {}
+diff --git a/vllm/config/scheduler.py b/vllm/config/scheduler.py
+index 5ad38c0a46f0..05cf1ce21ec1 100644
+--- a/vllm/config/scheduler.py
++++ b/vllm/config/scheduler.py
+@@ -76,6 +76,18 @@ class SchedulerConfig:
+     be ``<= max_num_seqs``. ``None`` (default) keeps current behavior.
+     """
+ 
++    max_num_inflight_kv_loads: int | None = Field(default=None, ge=1)
++    """Maximum number of requests holding KV blocks for an async KV connector
++    load (e.g. a P/D NIXL pull) before they run: loads in progress, or finished
++    and waiting for a running slot.
++
++    Setting it also lets requests the connector may load asynchronously
++    (``KVConnectorBase_V1.may_load_async``, by default P/D remote-prefill
++    requests) start their loads while the running batch is full, so they are
++    ready when a slot frees. ``None`` (default) keeps current behavior: no cap,
++    and loads start only when a running slot is free.
++    """
++
+     long_prefill_token_threshold: int = Field(default=0, ge=0)
+     """For chunked prefill, a request is considered long if the prompt is
+     longer than this number of tokens. 0 disables the cap (default).
+diff --git a/vllm/distributed/kv_transfer/kv_connector/v1/base.py b/vllm/distributed/kv_transfer/kv_connector/v1/base.py
+index 13a00e83a5cd..89fd7273074c 100644
+--- a/vllm/distributed/kv_transfer/kv_connector/v1/base.py
++++ b/vllm/distributed/kv_transfer/kv_connector/v1/base.py
+@@ -625,6 +625,18 @@ def on_new_request(self, request: "Request") -> None:
+         """
+         return
+ 
++    def may_load_async(self, request: "Request") -> bool:
++        """Whether ``get_num_new_matched_tokens`` may return
++        ``load_kv_async=True`` for this request. With --max-num-inflight-kv-loads,
++        such requests can start loading while the running batch is full.
++
++        Called whenever the request enters the waiting queues, so must be cheap.
++        A false positive holds back other async loads until a slot is free.
++        Defaults to the P/D ``do_remote_prefill`` flag.
++        """
++        params = request.kv_transfer_params
++        return bool(params and params.get("do_remote_prefill"))
++
+     def update_connector_output(self, connector_output: KVConnectorOutput):
+         """Update KVConnector state from worker-side connectors output.
+ 
+diff --git a/vllm/distributed/kv_transfer/kv_connector/v1/multi_connector.py b/vllm/distributed/kv_transfer/kv_connector/v1/multi_connector.py
+index e56bfbef3b86..94a25d3717f6 100644
+--- a/vllm/distributed/kv_transfer/kv_connector/v1/multi_connector.py
++++ b/vllm/distributed/kv_transfer/kv_connector/v1/multi_connector.py
+@@ -515,6 +515,9 @@ def on_new_request(self, request: "Request") -> None:
+         for c in self._connectors:
+             c.on_new_request(request)
+ 
++    def may_load_async(self, request: "Request") -> bool:
++        return any(c.may_load_async(request) for c in self._connectors)
++
+     def build_connector_meta(
+         self, scheduler_output: SchedulerOutput
+     ) -> MultiKVConnectorMetadata:
+diff --git a/vllm/engine/arg_utils.py b/vllm/engine/arg_utils.py
+index 640d4ce944bf..3dc1d1187e3c 100644
+--- a/vllm/engine/arg_utils.py
++++ b/vllm/engine/arg_utils.py
+@@ -621,6 +621,7 @@ class EngineArgs:
+     )
+     max_num_seqs: int | None = None
+     max_num_active_seqs: int | None = SchedulerConfig.max_num_active_seqs
++    max_num_inflight_kv_loads: int | None = SchedulerConfig.max_num_inflight_kv_loads
+     max_num_queued_reqs: int | None = None
+     max_num_queued_tokens: int | None = None
+     max_logprobs: int = ModelConfig.max_logprobs
+@@ -1770,6 +1771,10 @@ def add_cli_args(parser: FlexibleArgumentParser) -> FlexibleArgumentParser:
+             "--max-num-active-seqs",
+             **scheduler_kwargs["max_num_active_seqs"],
+         )
++        scheduler_group.add_argument(
++            "--max-num-inflight-kv-loads",
++            **scheduler_kwargs["max_num_inflight_kv_loads"],
++        )
+         scheduler_group.add_argument(
+             "--max-num-queued-reqs", **scheduler_kwargs["max_num_queued_reqs"]
+         )
+@@ -2672,6 +2677,7 @@ def create_engine_config(
+             max_num_scheduled_tokens=self.max_num_scheduled_tokens,
+             max_num_seqs=self.max_num_seqs,
+             max_num_active_seqs=self.max_num_active_seqs,
++            max_num_inflight_kv_loads=self.max_num_inflight_kv_loads,
+             max_num_queued_reqs=self.max_num_queued_reqs,
+             max_num_queued_tokens=self.max_num_queued_tokens,
+             max_model_len=model_config.max_model_len,
+diff --git a/vllm/v1/core/sched/scheduler.py b/vllm/v1/core/sched/scheduler.py
+index fdd7e88b61a3..a42525a587b4 100644
+--- a/vllm/v1/core/sched/scheduler.py
++++ b/vllm/v1/core/sched/scheduler.py
+@@ -233,6 +233,10 @@ def __init__(
+         # self.waiting: a block-holder must never sit behind a request whose
+         # failed allocation would stop the scheduling scan.
+         self.kv_holding_waiting = create_request_queue(self.policy)
++        # With --max-num-inflight-kv-loads, requests that may load KV async but
++        # haven't started, kept apart so their loads can start while the batch
++        # is full without scanning past requests that need a running slot.
++        self.async_kv_waiting = create_request_queue(self.policy)
+         # Waiting requests that are deferred, i.e. were skipped by the scheduling
+         # scan or enqueued in a blocked status.
+         self.deferred_waiting: set[Request] = set()
+@@ -492,11 +496,15 @@ def __init__(
+         self._inflight_prefills: set[Request] = set()
+ 
+         # Requests with an async KV load, by stage (KV_FETCH_STAGES).
+-        # None when not tracked (stats disabled or no KV connector).
++        # None when not tracked (no KV connector, or no stats or load cap).
+         self._kv_fetch_stages: dict[Request, str] | None = (
+-            {} if self.log_stats and self.connector is not None else None
++            {}
++            if self.connector is not None
++            and (self.log_stats or self.scheduler_config.max_num_inflight_kv_loads)
++            else None
+         )
+         self._kv_fetch_counts: dict[str, int] = dict.fromkeys(KV_FETCH_STAGES, 0)
++        self._aborted_kv_loads: set[str] = set()
+ 
+     def _drafts_unused(
+         self, request: Request, num_computed_tokens: int, num_new_tokens: int
+@@ -1049,27 +1057,47 @@ def schedule(self, throttle_prefills: bool = False) -> SchedulerOutput:
+         if not preempted_reqs and self._pause_state != PauseState.PAUSED_ALL:
+             step_skipped_waiting: deque[Request] = deque()
+             step_skipped_kv_holding: deque[Request] = deque()
++            step_skipped_async_kv: deque[Request] = deque()
++            # Async loads started this step: newer than any block-holder.
++            step_started_kv_loads: list[Request] = []
+ 
+             def skip_request(from_queue: RequestQueue) -> None:
+                 request_to_skip = from_queue.pop_request()
+                 self.deferred_waiting.add(request_to_skip)
+-                if self._holds_kv_blocks(request_to_skip):
++                holds_blocks = self._holds_kv_blocks(request_to_skip)
++                if holds_blocks and from_queue is not self.kv_holding_waiting:
++                    step_started_kv_loads.append(request_to_skip)
++                elif holds_blocks:
+                     step_skipped_kv_holding.appendleft(request_to_skip)
++                elif from_queue is self.async_kv_waiting:
++                    step_skipped_async_kv.appendleft(request_to_skip)
+                 else:
+                     step_skipped_waiting.appendleft(request_to_skip)
+ 
+-            while token_budget > 0:
+-                # Requests holding KV blocks are always drained first, and are
+-                # the only ones admitted under PAUSED_NEW (e.g. async KV loads).
+-                request_queue = self.kv_holding_waiting
+-                if not request_queue and self._pause_state == PauseState.UNPAUSED:
+-                    request_queue = self.waiting
+-                if not request_queue or input_budget <= draft_slots:
+-                    break
++            # Cleared once self.async_kv_waiting's head can't start a load.
++            take_async_kv = True
++            while True:
+                 # Paused streaming sessions (WAITING_FOR_STREAMING_REQ) are not
+                 # in `running` but still hold a model-runner request slot.
+                 num_running = len(self.running) + self.num_waiting_for_streaming_input
+-                if num_running >= self.max_num_active_reqs:
++                loads_only = (
++                    num_running >= self.max_num_active_reqs or token_budget <= 0
++                )
++                if not loads_only:
++                    # Requests holding KV blocks are always drained first, and are
++                    # the only ones admitted under PAUSED_NEW (e.g. async KV loads).
++                    request_queue = self.kv_holding_waiting
++                    if not request_queue and self._pause_state == PauseState.UNPAUSED:
++                        request_queue = self._next_waiting_queue(take_async_kv)
++                elif take_async_kv and self._pause_state == PauseState.UNPAUSED:
++                    # No running slot or token budget left: start async KV loads
++                    # only, which take neither until their KV has arrived.
++                    request_queue = self.async_kv_waiting
++                else:
++                    break
++                if not request_queue or (
++                    not loads_only and input_budget <= draft_slots
++                ):
+                     break
+ 
+                 request = request_queue.peek_request()
+@@ -1282,6 +1310,17 @@ def skip_request(from_queue: RequestQueue) -> None:
+                 # has arrived (_update_waiting_for_remote_kv).
+                 num_replay_tokens = 0
+ 
++                if (load_kv_async and not self._admits_inflight_kv_load()) or (
++                    loads_only and not load_kv_async
++                ):
++                    # Past --max-num-inflight-kv-loads, or needs a running slot
++                    # while none is free. It waits at the head of its queue;
++                    # other queues may still admit.
++                    if request_queue is not self.async_kv_waiting:
++                        break
++                    take_async_kv = False
++                    continue
++
+                 if load_kv_async:
+                     # KVTransfer: loading remote KV, do not allocate for new work.
+                     assert num_external_computed_tokens > 0
+@@ -1605,8 +1644,12 @@ def skip_request(from_queue: RequestQueue) -> None:
+             # re-queue requests skipped in this pass ahead of older skipped items.
+             if step_skipped_kv_holding:
+                 self.kv_holding_waiting.prepend_requests(step_skipped_kv_holding)
++            for request in step_started_kv_loads:
++                self.kv_holding_waiting.add_request(request)
+             if step_skipped_waiting:
+                 self.waiting.prepend_requests(step_skipped_waiting)
++            if step_skipped_async_kv:
++                self.async_kv_waiting.prepend_requests(step_skipped_async_kv)
+ 
+             # DP prefill balancing: on a step that admitted prefills (release),
+             # record whether it was capacity-bound.
+@@ -2552,6 +2595,7 @@ def update_from_output(
+         if stopped_preempted_reqs:
+             self.waiting.remove_requests(stopped_preempted_reqs)
+             self.kv_holding_waiting.remove_requests(stopped_preempted_reqs)
++            self.async_kv_waiting.remove_requests(stopped_preempted_reqs)
+             self.deferred_waiting.difference_update(stopped_preempted_reqs)
+         for request in continuing_reqs:
+             self._enqueue_waiting_request(request)
+@@ -2718,9 +2762,37 @@ def _enqueue_waiting_request(self, request: Request) -> None:
+             self.deferred_waiting.add(request)
+         if self._holds_kv_blocks(request):
+             self.kv_holding_waiting.add_request(request)
++        elif (
++            self.connector is not None
++            and self.scheduler_config.max_num_inflight_kv_loads
++            and self.connector.may_load_async(request)
++        ):
++            self.async_kv_waiting.add_request(request)
+         else:
+             self.waiting.add_request(request)
+ 
++    def _next_waiting_queue(self, take_async_kv: bool) -> RequestQueue:
++        """self.waiting or self.async_kv_waiting, whichever head goes first."""
++        async_kv = self.async_kv_waiting
++        if not take_async_kv or not async_kv:
++            return self.waiting
++        if not self.waiting:
++            return async_kv
++        async_head, head = async_kv.peek_request(), self.waiting.peek_request()
++        if self.policy == SchedulingPolicy.PRIORITY:
++            return async_kv if async_head < head else self.waiting
++        return async_kv if async_head.arrival_time < head.arrival_time else self.waiting
++
++    def _admits_inflight_kv_load(self) -> bool:
++        """Whether a new async KV load stays within --max-num-inflight-kv-loads."""
++        limit = self.scheduler_config.max_num_inflight_kv_loads
++        return limit is None or (
++            self._kv_fetch_counts[KV_FETCH_IN_PROGRESS]
++            + self._kv_fetch_counts[KV_FETCH_COMPLETED_WAITING]
++            + len(self._aborted_kv_loads)
++            < limit
++        )
++
+     def _handle_stopped_request(self, request: Request) -> bool:
+         """Return True if finished (can be False for resumable requests)."""
+         if not request.resumable:
+@@ -2923,7 +2995,11 @@ def update_draft_token_ids_in_output(
+ 
+     def get_request_counts(self) -> tuple[int, int]:
+         """Returns (num_running_reqs, num_waiting_reqs)."""
+-        return len(self.running), len(self.waiting) + len(self.kv_holding_waiting)
++        return len(self.running), (
++            len(self.waiting)
++            + len(self.kv_holding_waiting)
++            + len(self.async_kv_waiting)
++        )
+ 
+     def get_kv_cache_usage(self) -> float:
+         """Returns the fraction of the KV cache currently in use (0.0-1.0)."""
+@@ -2949,6 +3025,9 @@ def add_request(self, request: Request) -> None:
+         else:
+             if request.resumable:
+                 request.streaming_queue = deque()
++            if self.connector is not None:
++                # Before enqueueing: may_load_async can use what this records.
++                self.connector.on_new_request(request)
+             self._enqueue_waiting_request(request)
+             self.requests[request.request_id] = request
+             if self.spec_decode_metrics_level != "none":
+@@ -2956,7 +3035,6 @@ def add_request(self, request: Request) -> None:
+                     self.num_spec_tokens
+                 )
+             if self.connector is not None:
+-                self.connector.on_new_request(request)
+                 kv_transfer_params = request.kv_transfer_params
+                 if kv_transfer_params and kv_transfer_params.get("do_remote_prefill"):
+                     # Count P/D requests on arrival: connector matching is
+@@ -3013,6 +3091,7 @@ def finish_requests(
+         if waiting_requests_to_remove:
+             self.waiting.remove_requests(waiting_requests_to_remove)
+             self.kv_holding_waiting.remove_requests(waiting_requests_to_remove)
++            self.async_kv_waiting.remove_requests(waiting_requests_to_remove)
+             self.deferred_waiting.difference_update(waiting_requests_to_remove)
+ 
+         # Second pass: set status and free requests
+@@ -3029,6 +3108,8 @@ def finish_requests(
+ 
+             request.status = finished_status
+             self._free_request(request, delay_free_blocks=delay_free_blocks)
++            if delay_free_blocks:
++                self._aborted_kv_loads.add(request.request_id)
+ 
+         return valid_requests
+ 
+@@ -3579,6 +3660,7 @@ def _update_from_kv_xfer_finished(self, kv_connector_output: KVConnectorOutput):
+                 self._set_kv_fetch_stage(req, KV_FETCH_COMPLETED_WAITING)
+             else:
+                 assert RequestStatus.is_finished(req.status)
++                self._aborted_kv_loads.discard(req_id)
+                 self._free_blocks(self.requests[req_id])
+         for req_id in kv_connector_output.finished_sending or ():
+             logger.debug("Finished sending KV transfer for request %s", req_id)

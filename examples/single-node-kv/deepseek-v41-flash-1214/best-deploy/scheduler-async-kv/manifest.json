@@ -1,0 +1,46 @@
+{
+  "at": "2026-12-23T16:00:36.286326+08:00",
+  "engine_image_id": "sha256:8306073109f81ffae91ef287f8e6718be613114d1fd0dcd3018bf2b71c7dfb6f",
+  "upstream_pr": 65319,
+  "upstream_merge_commit": "56e993a68990cd3bb0719d5d91dab549ce0d5a79",
+  "cpu_lifecycle_passed": true,
+  "gpu_model_tested": false,
+  "cpu_tests": {
+    "baseline": {
+      "passed": 103,
+      "exit": 0,
+      "junit_sha256": "3da0ebe0516228ee3e17085d41d0eface0c25f8790cfeb96a80f18d9bd013510"
+    },
+    "backport": {
+      "passed": 111,
+      "exit": 0,
+      "junit_sha256": "a8d3277f95c86ecf5fbf89475e7373d7404cfd2fac563ea8678af57145e1bd37"
+    },
+    "observed": {
+      "passed": 111,
+      "exit": 0,
+      "junit_sha256": "f9a7ddce4def75981d58830ee601a638498b8527c38dc96fcd09440d5a0664c8"
+    }
+  },
+  "original_files": {
+    "vllm/config/scheduler.py": "61485c7a1ef1c7c65339767f4b223f55de76d2ca152eb19df915c88f526be9de",
+    "vllm/distributed/kv_transfer/kv_connector/v1/base.py": "3af87e036c13ac36132471e4253cc10847be323891e3c18ce20b30c03aaac8f7",
+    "vllm/distributed/kv_transfer/kv_connector/v1/multi_connector.py": "1ea9f7634c7a32ae55604047a7ecf9922beb8b2dda7cca277b004c448f9bf9eb",
+    "vllm/engine/arg_utils.py": "f97af20917395ae717976f6022a78dd996a63c564a31db98567dd979cf0e2aa8",
+    "vllm/v1/core/sched/scheduler.py": "d76cc22257550972137df9c893505d0bd0f5d482374691e6eca4372772de501a"
+  },
+  "files": {
+    "vllm/config/scheduler.py": "69aaaef2a78e889b5e1e0e0dd8180455f8c6d368f6663c43d634417b816fea28",
+    "vllm/distributed/kv_transfer/kv_connector/v1/base.py": "29463c116d95f6dc0ad1e0c9ec4c20a581ecc237803865e1dd76b89a0f06f22c",
+    "vllm/distributed/kv_transfer/kv_connector/v1/multi_connector.py": "7f91469cc4f8b2719eb36a804f6f6b0869ea1f3675da3848630f8344a8669034",
+    "vllm/engine/arg_utils.py": "2ce52e17b18c66713b9eb1d4879ec16eb18e6bc16b21493c253e40ef6feb591d",
+    "vllm/v1/core/sched/scheduler.py": "e24c1ffb116990bab2b635206b9cbcd8cac18e3e49b454d4cea70348d2b386d9"
+  },
+  "observed_scheduler": {
+    "original_sha256": "eff7d5729e46a35cd5142cc3a4d55408f7bbce7cd7e85c76f9bf621af0c426cc",
+    "patched_sha256": "e24c1ffb116990bab2b635206b9cbcd8cac18e3e49b454d4cea70348d2b386d9",
+    "compile_ok": true,
+    "observation_only": true
+  },
+  "initial_cap_candidate": 24
+}

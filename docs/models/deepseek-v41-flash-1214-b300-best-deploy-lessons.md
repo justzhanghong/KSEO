@@ -309,3 +309,9 @@ PR #65319 的 remote prefill lifecycle 测试及辅助 fixture 可应用至 v0.3
 ### 四 TP2 的同快照 Dynamo 负载与物理 KV 关联
 
 在 C1096/C1098/C1100 的正式原始快照中逐 Worker 匹配 Dynamo active decode blocks 和实际 vLLM KV 使用率，Pearson r 为 0.98–1.00。逻辑 block 可用于追踪负载变化，但绝对关系随并发/实例变化，例如 C1096 Worker C 的 383,377 逻辑 block 对应 90.82% 物理占用，C1098 Worker B 的 365,257 则对应 98.87%。C1096 平均活动 Decode 请求数已较均衡，Router 活跃 Prefill tokens 的实例峰值约 6.94–19.95 M。C1100 D 的 4 次实际 KV 抢占发生在两个相邻采样间：前一采样活跃 Prefill tokens 17.52 M、物理 KV 93.50%、Running 183，后一采样 Prefill tokens 3.90 M、Running 223、KV 89.11%。该观测提示新到达的长输入与 KV 准入突发需要进一步控制。相比先增加 active request 权重，下一四 TP2 候选冻结 `prefill_load_scale` 从 1.00 提至 1.50，其他 224 slots、Graph 1344、90% 水位及共享池均沿用 C1096 父配置，评估实际 Prefill 峰值、KV 容量与路由局部性及自身 C*/T*。尚未测试该参数收益，应结合路由选中/最佳 KV 前缀及真实请求分布验证。参考 [Dynamo v1.8.0 Router Configuration and Tuning](https://docs.nvidia.com/dynamo/v1.8.0/knowledge-base/modular-components/router/configuration-and-tuning)。
+
+### 12 月 23 日续测前 CPU 生命周期复核
+
+在与实际 Engine ID 一致、禁止 GPU 与外部网络的本机隔离 NVIDIA 镜像中，完成原 Scheduler 与现有 Mooncake Decode 修复组合的 103 项 CPU 检查。PR #65319 backport 及保留 MFU、细分 cap 阻塞观测的版本分别通过 111 项 CPU 检查，覆盖新增提前加载、队列顺序、取消及失败回收、默认配置、MultiConnector 分类、混合本地与远端异步加载的行为及 Mooncake Store 修复测试。一次 CLI fixture 因默认模型的离线 snapshot 缺失而失败，调整为已有的 OPT-125M fixture 后完整回归通过。源码 patch、附加观测、测试及 SHA 记录在 `scheduler-async-kv/`。仅允许 Decode 角色加载通过校验的模块，初始 cap 24 及对应用例另行完成实际模型功能验证和独立 SLO 边界，CPU 结果不得推导真实回放收益。
+
+新窗口先闭合 Conditional 1P3D D busy 0.90 的已测 C932/C978 区间，随后优化 Conditional 2P2D、双 TP4。如双 TP4 在自身 C* 和 T* 上均优于四 TP2，再推进 Conditional 1P1D。拓扑优选后，从各自最大达标并发向下补采低于边界的 2 的幂并发（最小 C128），先补最优配置，再补同口径 Baseline，历史匹配有效点直接复用。低并发样本用于完整性能曲线，性能优化仍以 C* 与边界 TPGS 为目标。
