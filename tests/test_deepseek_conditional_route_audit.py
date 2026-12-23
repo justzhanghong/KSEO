@@ -63,6 +63,11 @@ class ConditionalRouteAuditTests(unittest.TestCase):
             strata = AUDIT.stratify(records, events)
             self.assertEqual(set(strata["cohorts"]["local"]), {"4/0/2"})
             self.assertEqual(set(strata["cohorts"]["without_local_route_event"]), {"4/0/2"})
+            estimated = AUDIT.estimated_isl_strata(records, events, 4096)
+            self.assertEqual(estimated["local_count"], 1)
+            self.assertEqual(estimated["cohorts"][0]["lower_inclusive"], 4096)
+            self.assertTrue(estimated["cohorts"][0]["absolute_isl_condition_excluded"])
+            self.assertEqual(estimated["cohorts"][0]["actual_uncached_tokens"], 5000)
             events.write_text(events.read_text().replace('"5000"', '"5001"'))
             self.assertFalse(AUDIT.verify_saved(attempt)["passed"])
 
@@ -78,3 +83,19 @@ class ConditionalRouteAuditTests(unittest.TestCase):
             self.assertEqual(result["without_local_route_event"]["requests"], 0)
             with self.assertRaisesRegex(ValueError, "ambiguous"):
                 AUDIT.stratify(records, events)
+            with self.assertRaisesRegex(ValueError, "ambiguous"):
+                AUDIT.estimated_isl_strata(records, events, 4096)
+
+    def test_estimated_isl_bounds_preserve_actual_uncached_tokens(self):
+        records = {key: request(key, 1000, 1200, 100_000, 11, 95_000)
+                   for key in ("a", "b", "c", "remote")}
+        with tempfile.TemporaryDirectory() as directory:
+            events = Path(directory) / "events.jsonl"
+            events.write_text("\n".join(json.dumps({"request_id": key, "worker_id": "7",
+                                                     "net_new_tokens": str(estimate), "overlap_tokens": "1"})
+                                        for key, estimate in (("a", 2047), ("b", 2048), ("c", 4096))))
+            result = AUDIT.estimated_isl_strata(records, events, 4096)
+            self.assertEqual(result["local_count"], 3)
+            self.assertEqual([cohort["lower_inclusive"] for cohort in result["cohorts"]], [0, 2048, 4096])
+            self.assertEqual([cohort["upper_exclusive"] for cohort in result["cohorts"]], [2048, 4096, None])
+            self.assertEqual([cohort["actual_uncached_tokens"] for cohort in result["cohorts"]], [5000, 5000, 5000])

@@ -44,6 +44,7 @@ python3 diagnostics/patch_model_state.py "$SOURCE_MODEL_STATE" "$OBSERVATION_DIR
 将 `diagnostics/mfu_shapes.py` 按实际 Scheduler 的导入目录挂载为 `kseo_mfu_shapes.py`。源码锚点不匹配时记录版本差异，重新针对实际版本确认观测实现，验证功能及性能口径。历史 patch 编译和 GPU 对照证明只适用于原实验镜像身份。
 
 - 采集 `KSEO_SCHED_DIAG`、`KSEO_MFU_SHAPE`、`KSEO_MFU_MODEL` 聚合日志、Graph Runtime Mode/实际与 padding 形状、iteration 构成及时间、原生 Prometheus 等。保存每个 Worker 的正式窗口原始数据，按 Workflow 的阻塞原因和吞吐复算。
+- 对已保存并通过哈希与正式请求指标复核的实际 `Conditional PD` 旁路事件，执行 `python3 diagnostics/conditional_route_audit.py <attempt目录> --estimated-isl`，按路由估算有效 ISL 分组复算实际未命中 tokens、TTFT 和 TPOT。高于或等于绝对 ISL 阈值的组在 `isl_or_load` 下依赖 P busy 分支，由此定位需要转移的计算量。该命令只读取已有正式样本及路由事件。
 - MFU 计算调用 `diagnostics/mfu_estimator.py` 的 `summarize(config, workers, manifest, formal_start, formal_stop)`。config 是真实模型 text_config；workers 包含按 Worker 名称组织的 `mfu_shapes`、`mfu_model` 观测记录（end 为 datetime、seconds 为采样时长、shape 为解析后的聚合字典）；manifest.instances 包含实际 `role` 与 `gpu_ids`；正式起止时间使用相同时区。沿用现有观测解析流程从保存的日志生成输入。
 - 优先读取 `groups.<worker>.fp8_reference_observed_replay_pct` 和 FP4 对应字段及 `model_shape_coverage_pct`。每个 Worker、每个角色和全八卡按 30 秒完整对齐区间统计全部分位数。观察数据缺失时保留 `available=false` 或覆盖不足说明，调度端估算范围与模型侧实际行数口径分别标记。
 - evaluator 离线复算使用 developer 已采集数据，保存独立结果及证据路径。新的 MFU 正式采样只在当前最终最高 SLO 达标并发执行。

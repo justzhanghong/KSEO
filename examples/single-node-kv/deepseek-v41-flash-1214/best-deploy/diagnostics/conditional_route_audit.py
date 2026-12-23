@@ -157,6 +157,32 @@ def stratify(records, events_path):
                         for key, buckets in cohorts.items()}}
 
 
+def estimated_isl_strata(records, events_path, absolute_isl_threshold):
+    """Compare the router estimate with the actual cache miss cost of local routes."""
+    if absolute_isl_threshold < 1:
+        raise ValueError("Positive absolute effective ISL threshold required")
+    local, _, duplicate_local = split_routes(records, events_path)
+    if duplicate_local:
+        raise ValueError("Cannot stratify ambiguous local requests")
+    bounds = sorted({max(1, absolute_isl_threshold // 2), absolute_isl_threshold})
+    groups = defaultdict(list)
+    for row, event in local:
+        estimated = int(event["net_new_tokens"])
+        groups[bisect_right(bounds, estimated)].append((row, estimated))
+    cohorts = []
+    for index, items in sorted(groups.items()):
+        stats = request_stats([row for row, _ in items])
+        stats.update(lower_inclusive=bounds[index - 1] if index else 0,
+                     upper_exclusive=bounds[index] if index < len(bounds) else None,
+                     absolute_isl_condition_excluded=index == len(bounds),
+                     estimated_net_new_tokens=sum(estimated for _, estimated in items),
+                     actual_uncached_tokens=stats["prompt_tokens"] - stats["cache_read_tokens"])
+        cohorts.append(stats)
+    return {"local_count": len(local), "absolute_isl_threshold": absolute_isl_threshold,
+            "cohorts": cohorts,
+            "interpretation": "Actual uncached tokens use formal request cache metrics. The router's logged raw overlap is not its weighted cache credit, so the ratio condition is not inferred."}
+
+
 def audit(attempt, container):
     records_path = attempt / "aiperf_artifacts/profile_export.jsonl"
     records = formal_records(records_path)
@@ -205,10 +231,21 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("attempt", type=Path)
     parser.add_argument("container", nargs="?")
-    parser.add_argument("--verify", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--verify", action="store_true")
+    modes.add_argument("--estimated-isl", action="store_true",
+                       help="从通过复核的实际旁路事件统计估算有效 ISL 与真实未命中 tokens")
     args = parser.parse_args()
     if args.verify:
         result = verify_saved(args.attempt)
+    elif args.estimated_isl:
+        verified = verify_saved(args.attempt)
+        if not verified["passed"]:
+            raise ValueError("Existing route evidence did not pass verification")
+        saved = json.loads((args.attempt / "conditional-route-audit.json").read_text())
+        records = formal_records(args.attempt / "aiperf_artifacts/profile_export.jsonl")
+        result = estimated_isl_strata(records, args.attempt / "conditional-decode-routes.jsonl",
+                                      saved["absolute_isl_threshold"])
     else:
         if not args.container:
             parser.error("container is required for initial route log capture")

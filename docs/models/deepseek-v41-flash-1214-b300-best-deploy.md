@@ -449,6 +449,7 @@ PD 分离的重点是沿实际请求关键路径区分 P 排队与计算、D 准
 | D 均匀 Decode 因 Graph 形状超限回退且单步时间出现拐点 | 固定 D slots，扩大 D Graph 捕获形状 | 比较各候选边界的实际回退、步频及 C*/T*，重新测量 KV 池 |
 | D slots 阻塞仍明显，Graph 已覆盖完全，KV 容量与 TPOT 确有余量 | 对照 D 224/Graph 1536，再验证 256/Graph 1536 | 明确 slots 扩容的效果及显存成本。C932 现有 D KV 峰值较高，应先缓解负载并实测新配置资源 |
 | D 物理 KV 峰值接近满容量并出现实际抢占，物理显存几乎用尽，PIECEWISE Graph 调用占比较低 | 保持均匀 Decode 捕获上限和 slots，尝试 D `FULL_DECODE_ONLY` 以释放 PIECEWISE Graph 显存 | 先核对实际常驻显存、Graph pool 和 KV 容量，再验证纯 Decode 回退、混合步骤耗时、零抢占和自身 SLO 边界 |
+| D 物理 KV 不足，混合执行仍需要 PIECEWISE，极少实际执行形状超过较低 token budget | 保持父 Graph 模式，对照 D 16384→8192 或 12288 | 核对激活工作空间与 KV 容量变化，观察长 Prefill 分块、实际执行步 budget 阻塞、零抢占与边界收益 |
 | D 的异步 KV 等待启动或完成后等待增长，NIXL 实际传输时间及带宽稳定 | 定位 D 准入、KV blocks 预留及 Scheduler 等待路径，选择经过源码和 CLI 验证的相关参数 | 真正得到调度或启动加载的时间是否下降，保留正确 KV 回读 |
 | NIXL 实际 post/transfer 或传输总阶段的延迟明显增长，且形成实质性 TTFT 瓶颈 | 检查 UCX/NIXL 实际 RDMA/传输路径、连接缓冲和传输批次，针对已识别因素做单项调整 | 匹配长度和 KV 字节数对比传输耗时，核对错误、通知和完整 KV 复用，严格保持 2 TiB 共享池 |
 | P 与 D 已分别优化，但 P/D 资源长期失衡且条件策略难以达到均衡 | 在有明确证据的情况下比较 2P2D TP2 或其他可行 P/D 比例的优化配置 | 同八卡及相同回放口径评估 SLO 饱和点、TTFT/TPOT 同时利用程度和吞吐 |
