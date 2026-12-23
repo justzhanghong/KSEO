@@ -355,3 +355,7 @@ C720 真实结果 TTFT 9.54 s、TPOT 24.90 ms、TPGS 222,968.34、缓存命中 9
 D 4K 实测 KV 显存 68.20 GiB/卡、group-aware capacity 44,602,111 tokens，Graph pool 实际 15.07 GiB。C720 TTFT 10.30 s、TPOT 24.91 ms、TPGS 218,366.56、缓存命中 95.37%，实际 KV 抢占 0/1 次，固定门禁仍未通过。实际分配等待分支继续下降至 196/166，但 D 物理 KV 峰值 99.60%/98.37%、Waiting 75.96/82.80，预算命中增加至 4.20%/5.84%，本地/远端 TTFT 2.42/12.06 s。进一步降低 D budget 在该负载已出现 SLO 性能代价，保留 D 8K 为较优的 token budget 方向。
 
 后续在 D 8K 父配置上单独切换 Conditional policy 为 `isl_bounding`，保留 absolute effective ISL 4096、ratio 0.60、D busy 0.85。此策略仍允许满足 ISL 条件的本地 Prefill，排除由 P busy 信号单独放行的重 Prefill。根据 C720 的 P 实际排队低于 0.50 s、较重本地请求占实际未命中计算量一半以上的证据，验证重 Prefill 转回现有 P 后 D 空间与计算是否改善。新候选需验证真实旁路事件的 effective ISL 分布、远端路径的 NIXL/调度等待、P 压力和固定门禁及自身性能边界。
+
+实际 `isl_bounding + D8K` C720 达到 SLO 与零抢占运行门禁，TTFT 9.37 s、TPOT 24.06 ms、TPGS 225,306.05、缓存命中 95.41%。较 `isl_or_load + D8K` 同并发 TPGS 增长 1.05%，实际抢占从 1 次降至零，两 D 分配等待分支 306/245→192/238。本地旁路比例 18.31%→16.14%，有效 ISL ≥4096 的本地请求由 449 降至零，本地/远端 TTFT 1.75/11.29→0.40/11.10 s。P 的实际队列提高到约 1.18/1.23 s，D Waiting 从 65.04/81.72 降至 61.46/70.04，mixed 执行均值 49.52/48.99→46.74/45.49 ms。上述证据支持将重 Prefill 交回 P 的决策，D 物理 KV 峰值仍高，需确认自身边界。C780 TTFT 13.50 s、TPOT 25.12 ms、TPGS 219,354.03，实际 D 抢占 2/2 次，D Waiting 93.64/102.24，KV 启动等待 61.88/68.24，零 NIXL 失败。当前 C720 同时通过、C780 超标且固定门禁失败，采用已测区间整数二分，不重复任何有效样本。
+
+仅 frontend 条件路由变化时，使用同窗口已停止且 Worker 计算参数完全匹配的 D8K 运行目录作为 kernel cache seed，核对原 manifest 与 readiness SHA，并保留候选自己的冻结参数。实测新策略装载用时 9 分 46 秒，较早期相同 D8K Worker 约 18 分钟初始化减少约半数，实流、IPC 及跨角色 KV 回读通过。后续同类参数对照优先采用经过验证的父候选缓存刷新。

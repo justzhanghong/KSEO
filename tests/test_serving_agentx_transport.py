@@ -5,6 +5,9 @@ import base64,gzip,hashlib,importlib.util,json,tempfile,threading,time,unittest
 S=Path(__file__).resolve().parent
 from kseo import serving_agentx_transport as m
 
+STREAM_STALL_SECONDS = 2.0
+STREAM_TIMEOUT_SECONDS = 0.5
+
 class FakeWorkload:
  def payload(self,work,model):return dict(model=model,prompt=[11,12],max_tokens=work['node']['original_output_budget'],stream=True,stream_options=dict(include_usage=True),ignore_eos=True,temperature=0,seed=0)
 class Handler(BaseHTTPRequestHandler):
@@ -16,7 +19,7 @@ class Handler(BaseHTTPRequestHandler):
   self.send_response(200);self.send_header('Content-Type','text/plain'if mode=='bad-mime'else'text/event-stream');self.end_headers()
   try:
    self.wfile.write(b'data: {"choices":[{"text":"A","finish_reason":null}]}\n\n');self.wfile.flush()
-   if mode=='slow':time.sleep(.15)
+   if mode=='slow':time.sleep(STREAM_STALL_SECONDS)
    if mode=='error':self.wfile.write(b'data: {"error":{"message":"real fixture error"}}\n\n');return
    usage=dict(prompt_tokens=2,completion_tokens=True if mode=='bool' else body['max_tokens'],prompt_tokens_details=dict(cached_tokens=0));event=dict(choices=[dict(text='BC',finish_reason='length')],usage=usage);self.wfile.write(('data: '+json.dumps(event)+'\n\ndata: [DONE]\n\n').encode());self.wfile.flush()
   except (BrokenPipeError,ConnectionResetError):pass
@@ -46,5 +49,8 @@ class TransportTests(unittest.TestCase):
     r=self.capture(Path(tmp)/'case',mode);self.assertEqual(r['status'],'transport_or_protocol_error');self.assertIsNotNone(r['exception'])
  def test_total_request_timeout_interrupts_generated_stream(self):
   with tempfile.TemporaryDirectory(dir=S)as tmp:
-   started=time.monotonic();r=self.capture(Path(tmp)/'case','slow',timeout=.04);self.assertEqual(r['status'],'timeout');self.assertLess(time.monotonic()-started,.5);self.assertIsNotNone(r['first_output_monotonic'])
+   r=self.capture(Path(tmp)/'case','slow',timeout=STREAM_TIMEOUT_SECONDS)
+   self.assertEqual(r['status'],'timeout')
+   self.assertIsNotNone(r['first_output_monotonic'])
+   self.assertLess(r['end_monotonic']-r['start_monotonic'],STREAM_STALL_SECONDS)
 if __name__=='__main__':unittest.main(verbosity=2)
