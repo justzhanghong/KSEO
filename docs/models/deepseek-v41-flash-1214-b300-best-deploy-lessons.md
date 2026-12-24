@@ -361,3 +361,9 @@ D 4K 实测 KV 显存 68.20 GiB/卡、group-aware capacity 44,602,111 tokens，G
 仅 frontend 条件路由变化时，使用同窗口已停止且 Worker 计算参数完全匹配的 D8K 运行目录作为 kernel cache seed，核对原 manifest 与 readiness SHA，并保留候选自己的冻结参数。实测新策略装载用时 9 分 46 秒，较早期相同 D8K Worker 约 18 分钟初始化减少约半数，实流、IPC 及跨角色 KV 回读通过。后续同类参数对照优先采用经过验证的父候选缓存刷新。
 
 最优已验收 Conditional 2P2D 的最终整数边界为 C720（C721 TTFT 10.37 s、TPOT 25.17 ms 超标且实际抢占为零）。相邻整数点及 C723/C727/C735/C750/C780 的有效原始证据均离线复核，一轮有效样本直接保留。C720 使用 D slots 224、Graph 1344、D budget 8192、P budget 16384、`isl_bounding`、ISL 4096、ratio 0.60、D busy 0.85 及 Mooncake 90% 水位，TTFT 9.37 s、TPOT 24.06 ms、Total TPGS 225,306.05、八卡 1,802,448.43 tok/s、Output TPGS 1,785.72、缓存命中 95.41%，实际抢占、NIXL、Mooncake 失败为零。MFU 全机均值 7.92%，两个 P 9.20%/8.84%，两个 D 6.73%/6.91%。该点两目标仍低于四 TP2 C1096/259,413.57 和 Conditional 1P3D C932/262,803.42。当前低并发补测形态优先 Conditional 1P3D 与四 TP2，剩余 2P2D 容量及准入优化纳入后续自主探索。双 TP4 先采用 slots 224、Graph 1344 和 Mooncake 90% 水位，保留 Engram GPU、原 16K budget、DSpark、IPC 与 RDMA，基于修复 IPC 的历史 C477 对照从 C576 粗扫，再确认自身整数边界。
+
+### 双 TP4 224 slots / Graph 1344 的确切边界
+
+双 TP4 新配置启动后各实例实际 KV profile 79.27 GiB/卡、group-aware capacity 38,902,944 tokens，功能门禁通过。C576 TTFT 原始值低于 10.00 s，报告四舍五入为 10.00 s，TPOT 35.85 ms、TPGS 145,382.97、缓存命中 95.03%；C640 TTFT 13.48 s 超标，随后 C608/C592/C584/C580/C578/C577 各有效超标样本依次闭合边界。C577 TTFT 10.47 s、TPOT 36.93 ms、TPGS 142,383.57，实际抢占为零。所有正式样本均单轮并通过离线复核。C* C576，T* 145,382.97，八卡总吞吐 1,163,063.78 tok/s，Output TPGS 1,121.83。全机 MFU Mean 5.33%，两实例 5.07%/5.59%。C576 两实例 slots 阻塞约 30%/28%，GPU KV 峰值约 68%/82%，等待启动 KV 加载均为零，mixed 执行约 125 ms，纯 Decode 约 17 ms。后续优先研究槽位准入与长 Prefill 分块对自身边界的影响。
+
+与四 TP2 C1096/T*259,413.57 比较，当前双 TP4 的 C* 低 47.45%、T* 低 43.96%，两目标均未满足优于四 TP2 的条件，因此本轮未触发 Conditional 1P1D。三个优选形态按自身相邻整数边界生成低并发网格：四 TP2 C1024/512/256/128，Conditional 1P3D C512/256/128，双 TP4 C512/256/128。按已验证的配置身份检索历史结果，以上网格均尚需正式补测；先最优配置、再 Baseline。
