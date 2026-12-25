@@ -90,6 +90,8 @@
 - 以当前有效最优配置计算 AgentX 各并发理论最优/可达区间，区分计算/内存/通信/KV/排队与负载时序的约束。根据实际模型执行形状、每请求逻辑 FLOPs、GPU 资源峰值与实测有效服务率、输入/输出和缓存命中、AgentX root trajectory、跨流依赖与 idle cap 等数据推导，记录假设、单位、公式和可复算原始输入。报告计算屋顶、实际资源约束以及无排队/可达情景各自口径；理论估算与正式实测独立记录。每次测得新最优后重新校准。
 - Profiling 必须覆盖服务级（入口路由、TTFT/TPOT 请求阶段及吞吐）、调度级（等待分支、slots、budget、异步 KV 与工作分布）、执行形状级（真实 Prefill/Decode/Mixed、Query、Graph/回退、DSpark 接受及 padding 形状）、GPU 资源级（SM/Tensor 活动、HBM、通信、时钟/功耗/MFU）和 TopK 等关键 kernel 级（名称、形状、调用数、耗时占比、实现与资源限制）。按真实运行身份采用 Nsight Systems/Compute、DCGM、CUPTI/Torch profiler、Prometheus、源码与微基准等合适工具；工具缺失时记录实际可用替代方法及限制。对需插桩或会扰动执行的 kernel 诊断单独冻结配置和测试，解释其与正式 AgentX 的关系，基于未受扰动的正式有效样本确定 C*/T*。用关键路径耗时贡献与同形状等价性、资源瓶颈和实际边界变化对照验证每一项优化。
 
+对于 DeepSeek V4.1 DEP8 等外部数据并行候选，功能门禁还应核对真实 checkpoint 中主模型与 DSpark 草稿的 expert count、EP 本地权重过滤分区和实际加载证据；对各 DP rank 验证 GPU 绑定、IPC 事件地址与独立注册、定向请求实际 stored event、共享 KV 跨 rank readback 以及 source mismatch 计数。rank0 单点就绪或 GPU 权重/Graph 初始化不能作为完整部署验收。已确认的具体修复见模型专用经验及候选补丁。
+
 ### 行业最优验收与 Roofline
 
 本轮允许选择其他同类推理框架、连接器、共享缓存或调度实现，依照相同 1214 权重、8 张 B300、AgentX 轨迹和 SLO、真实接受率、上下文、输出语义及功能回归验证。迁移已经实测有效的本地经验到新的候选。共享 KV 容量、复用正确性与现有服务 API 等功能按冻结合同保留，替代实现须记录等效功能和所有不可对齐项。

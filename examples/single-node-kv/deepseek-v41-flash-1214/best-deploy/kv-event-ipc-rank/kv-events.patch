@@ -1,0 +1,8 @@
+--- upstream/kv_events.py
++++ candidate/kv_events.py
+@@ -562 +562 @@
+-        if "inproc" in endpoint:
++        if "inproc" in endpoint or endpoint.startswith("ipc://"):
+@@ -575 +575 @@
+-        raise ValueError("Invalid endpoint: must contain 'inproc' or 'tcp'")
++        raise ValueError("Invalid endpoint: must contain 'inproc', 'ipc', or 'tcp'")

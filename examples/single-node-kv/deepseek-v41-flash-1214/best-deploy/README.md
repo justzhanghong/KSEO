@@ -71,3 +71,6 @@ python3 diagnostics/patch_model_state.py "$SOURCE_MODEL_STATE" "$OBSERVATION_DIR
 同一 Agent 在本分支记录每次实际流程调整、有效优化、Bug 及失败经验，并更新主 Workflow 和必要的合同或诊断材料。每次更新执行仓库约定的 CPU 测试及入口检查，普通提交并推送，核对远端 commit。模型实际新测结果从外部证据进入 Workflow，不提交原始私有请求、运维日志或密钥。
 
 - [外部 DP 设备映射候选补丁](external-dp-device-mapping/README.md)；通信与 Engram 对称内存启动的已验证微基准、源码限定及实际模型门禁。
+
+- [DSpark EP 权重过滤候选修复](dspark-ep-filter/README.md)，实际 checkpoint 分区及模型装载验证。
+- [KV event IPC rank 候选修复](kv-event-ipc-rank/README.md)，八 rank IPC 端点与真实 PUB/SUB 验证。

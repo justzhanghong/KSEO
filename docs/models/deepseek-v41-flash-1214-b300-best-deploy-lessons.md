@@ -422,3 +422,9 @@ NCCL 主机与 P2P 行为的可复核来源为 NCCL v2.31.2-1 `src/misc/utils.cc
 实际 PyTorch 对称内存复现进一步确认，独立容器的 PID 和文件系统分别生成同名 /tmp/symm_mem-1，跨 rank 句柄交换挂起。统一逻辑 GPU 编号、共享 PID 命名空间和同一个候选专属临时目录后，八个 rank 均完成实际 symmetric_memory.empty、rendezvous 及跨 rank GPU buffer 内容读取。候选 source patch 的八 rank 映射、原行为保留和错配负例均通过 CPU 检查。版本化的实验补丁和验收状态见本模型诊断目录的 external-dp-device-mapping。当前完整模型与正式 C1280 验收仍在推进。
 
 包含唯一 rank 设备映射、共享 PID 及候选专属临时目录的完整 8 rank 模型已跨过 NCCL、Engram 分配并实际装载权重，后续编译及服务功能验收推进中。负载验证之前保留修复状态，不将该启动里程碑写成 AgentX 达标。
+
+### DEP8 草稿专家权重过滤与非零 rank KV 事件
+
+实际 1214 checkpoint 索引中，三个 DSpark MTP 层各128个专家，主模型384个专家。vLLM 0.33.0 的默认 loader EP prefilter 使用主模型计数；DSparkV41DraftModel 复用配置但实际草稿专家映射为128。用实际源函数和 checkpoint 索引复算，EP8 下原过滤只有 rank0 的16个草稿本地专家正确，其余7 rank 各16个均被排除。修正仅对 DSparkV41DraftModel 读取 dspark_n_routed_experts，原主模型仍每 rank 48专家，修正草稿每 rank 16专家。CPU验证8个 rank 及主模型保持原分区。修正后的真实模型加载日志显示48/384与16/128两条预过滤记录。标准真实 DSpark 的接受数据和正式 C1280 后续验证；旧权重错误候选不计入有效 AgentX。公共相关问题与验证可参见 vLLM #70841、#72728，InferenceX #5091。
+
+完成模型、KV 和 CUDA Graph 捕获后，原生 vLLM ZmqEventPublisher.offset_endpoint_port 在非零 DP rank 拒绝 ipc:// 地址，导致 rank1–7 无法启动事件发布器并使 rank0 等待 DP Coordinator。候选独立补丁对 IPC 增加 rank suffix，保留 rank0 与 TCP/inproc 原映射。CPU覆盖八个 rank，独立 ZMQ PUB/SUB IPC 实际传输 8/8 通过。Dynamo legacy 订阅调用同一个 helper，完整功能门禁要求每个 rank 独立定向 block-bearing 请求产生实际 stored 事件、source mismatch 为0、跨 rank Mooncake 真实 KV 回读及 API 推理。未完成这些门禁不得将单 rank 就绪当成 DEP8 完整就绪。

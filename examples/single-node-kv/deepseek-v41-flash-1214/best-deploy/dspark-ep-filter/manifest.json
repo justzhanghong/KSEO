@@ -1,0 +1,16 @@
+{
+  "engine_image_id": "sha256:8306073109f81ffae91ef287f8e6718be613114d1fd0dcd3018bf2b71c7dfb6f",
+  "source_path": "vllm/model_executor/model_loader/default_loader.py",
+  "original_sha256": "995afc9196c02ca600094d73aec7f07e3fbff0d873f1952c64e98e325b3b857d",
+  "patched_sha256": "488c6494d6ceed1079ff72a0f3cb50fc6d648dc06ed00fcca959502680b799a0",
+  "compile_ok": true,
+  "contract": "Use the DSpark V4.1 draft architecture expert count solely for its EP prefilter.",
+  "validation": {
+    "target_partition_preserved": true,
+    "actual_checkpoint_draft_experts_per_layer": 128,
+    "draft_correct_experts_per_rank": 16,
+    "rank_count_verified": 8,
+    "actual_model_loader_observed_target_and_draft_counts": "48/384 and 16/128",
+    "formal_acceptance": "pending"
+  }
+}

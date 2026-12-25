@@ -1,0 +1,10 @@
+--- upstream/default_loader.py
++++ candidate/default_loader.py
+@@ -452,0 +453,7 @@
++        # DSpark V4.1 reuses the backbone Hugging Face configuration, while
++        # its draft MoE has a separate routed-expert count. The EP filter
++        # must follow the draft weight loader's partition for this architecture.
++        if "DSparkV41DraftModel" in model_config.architectures:
++            draft_experts = getattr(model_config.hf_text_config, "dspark_n_routed_experts", 0)
++            if draft_experts:
++                num_experts = draft_experts

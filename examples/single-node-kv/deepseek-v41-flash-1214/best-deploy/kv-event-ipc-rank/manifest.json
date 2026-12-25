@@ -1,0 +1,14 @@
+{
+  "engine_image_id": "sha256:8306073109f81ffae91ef287f8e6718be613114d1fd0dcd3018bf2b71c7dfb6f",
+  "source_path": "vllm/distributed/kv_events.py",
+  "original_sha256": "82b362a0a7f89318d9127addfce254d537f5078a31aa87beb08493b0953895ee",
+  "patched_sha256": "25c63cd68e1aa1b214d51aefb072c278ccf0758f4581fc791f78418b60c2e5a2",
+  "compile_ok": true,
+  "contract": "Keep rank zero and existing TCP/inproc mapping unchanged; give IPC endpoints identical nonzero-rank suffixes in publishers and subscribers.",
+  "validation": {
+    "existing_protocol_and_rank_zero_preserved": true,
+    "distinct_ipc_endpoints_verified": 8,
+    "real_zmq_pubsub_verified": 8,
+    "full_model_qualification": "pending"
+  }
+}
