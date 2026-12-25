@@ -375,6 +375,14 @@ DSpark 5 的完整均匀 Decode 查询通常需要每序列 6 个 tokens，按�
 5. 重新分析新边界的瓶颈，继续参数搜索。若容量限制已缓解，结合实际资源和耗时数据定位后续计算、访存、通信或调度瓶颈。
 6. 输出非 PD 各有效候选的 SLO 边界实验表、各自 C*、T*、八卡总吞吐及两项同比、最优或非支配配置、最终最大达标点逐节点与全八卡 MFU 和验收证据，更新下一步交接记录。
 
+#### 真 1214 native Profiling 与 RDMA 推进门禁
+
+- 分离正式 SLO 样本、独立成熟负载诊断、独立已知工作量的计数器校准以及功能探针。所有物理设备通过实际 Worker DP rank、容器 PID/NSpid、宿主 PID 和 GPU UUID 验证。MODEL/SHAPE 与 SCHED 完整性按真实 batch 数、共同 30 秒窗、unsupported/failed 计数独立核查，并报告各 rank 逻辑 origin FLOP、节点合计和八卡均值/分位数。EP 跨 rank 后的物理执行负载另以实际专家设备计数及真实硬件 profile 验证。
+- CUPTI/NCU 先查询实际设备 chip、SDK 版本、指标名称和可采单 pass 组合。已知工作量/字节采用独立设备实测。PM 不复用 counter image，保留原始 sample、时钟 anchors、实际 image 和 GPU UUID；有异常时仅在已知字节动态工作负载实测资格通过、同 SDK/chip/interval/binary 匹配、相邻样本的微小重叠确由实际同 image API requery 重新映射解释且 union 覆盖至少 99% 时使用。遇到未解释的重叠、重复、时长零、回退或 image reset 回退则该 capture 失效。节点逻辑 shape FLOP 和物理 HBM 只在同一完整窗结合，并注明逻辑估算；实际硬件 math/bytes/time 同 Range 或独立验证过的同形状重放分别标记。
+- GPU Graph 检查由实际每 rank 投票、全 rank 协议达成后的 global uniform eligibility、实际 FULL 和 fallback 分类共同确定；独立报告 local eligible 被其他 rank 阻塞的情形。真实 Torch timeline 分设备计算 union/exclusive、活动及原始算子名称。纯 decode 窗中的 TopK、MoE、attention 耗时不能代替 mixed/prefill 窗。后续物理专家负载优先从实际 DeepGEMM 的 cumulative_local_expert_recv_stats 获取，并验证目标层、物理专家范围和 Graph 行为。
+- 共享 CPU KV 的 RDMA 连接模式必须通过实际 SDK PUT/GET 内容和 HCA 物理读写计数验证，区分传输窗与进程释放窗。在真实隔离网络 RDMA 不可用时，单独验证 host loopback 的 HTTP 路由适配，再引入独立 2 TiB provider；以 Master 实际单 segment、总容量指标、实际地址、真实读写和跨 rank Decode 回读验收。保留实际内存、注册和进程状态证据。独立功能 gate 后重新建立冷池用于正式性能实验。
+- 原生版本升级必须同版 engine 与 frontend 配对，核对实际 image digest、源版本、实际 Python mount path、CUDA/driver/SDK、真实 DSpark 全 rank 及同一模型 API。保留共享池及路由原父点变量，按同一任务书完成 API/质量、视觉、RDMA 与正式性能 gate 后方可参加最终 C* 排名。
+
 #### 失败处理与恢复
 
 启动、回放工具或观测故障造成无有效样本时，developer 保存完整失败记录，修正问题后仅重新执行受影响的无效实验；evaluator 复核现有证据和新补充的有效样本。真实服务错误、OOM、KV 正确性异常及语义回归作为候选失败证据，恢复最近已验证的配置并分析原因。有效超标样本保留用于确定 SLO 搜索边界。窗口到期或外部阻塞时保存当前通过点、超标点、配置、验收状态及待验证候选，以便下次继续。
