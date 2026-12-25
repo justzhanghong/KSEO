@@ -428,3 +428,15 @@ NCCL 主机与 P2P 行为的可复核来源为 NCCL v2.31.2-1 `src/misc/utils.cc
 实际 1214 checkpoint 索引中，三个 DSpark MTP 层各128个专家，主模型384个专家。vLLM 0.33.0 的默认 loader EP prefilter 使用主模型计数；DSparkV41DraftModel 复用配置但实际草稿专家映射为128。用实际源函数和 checkpoint 索引复算，EP8 下原过滤只有 rank0 的16个草稿本地专家正确，其余7 rank 各16个均被排除。修正仅对 DSparkV41DraftModel 读取 dspark_n_routed_experts，原主模型仍每 rank 48专家，修正草稿每 rank 16专家。CPU验证8个 rank 及主模型保持原分区。修正后的真实模型加载日志显示48/384与16/128两条预过滤记录。标准真实 DSpark 的接受数据和正式 C1280 后续验证；旧权重错误候选不计入有效 AgentX。公共相关问题与验证可参见 vLLM #70841、#72728，InferenceX #5091。
 
 完成模型、KV 和 CUDA Graph 捕获后，原生 vLLM ZmqEventPublisher.offset_endpoint_port 在非零 DP rank 拒绝 ipc:// 地址，导致 rank1–7 无法启动事件发布器并使 rank0 等待 DP Coordinator。候选独立补丁对 IPC 增加 rank suffix，保留 rank0 与 TCP/inproc 原映射。CPU覆盖八个 rank，独立 ZMQ PUB/SUB IPC 实际传输 8/8 通过。Dynamo legacy 订阅调用同一个 helper，完整功能门禁要求每个 rank 独立定向 block-bearing 请求产生实际 stored 事件、source mismatch 为0、跨 rank Mooncake 真实 KV 回读及 API 推理。未完成这些门禁不得将单 rank 就绪当成 DEP8 完整就绪。
+
+### 2026-12-25 · DEP8 C1280 正式复现与瓶颈线索
+
+前述 NCCL/P2P、Engram、DSpark 草稿专家过滤和 IPC 地址修复后，八个 rank 实际完成部署与真实 GPU 绑定，八个定向请求分别产生独立 stored 事件，source mismatch 为 0；一个 worker 写入 94,985 token，另一个 worker 的 99,983 token 请求真实复用外部 94,976 token，2 TiB Mooncake 池实际 RDMA 计数增长，无查找或写入失败。原生 API 12 项门禁通过。CPU 全八 rank 权重分片单测通过，启动过滤日志由 rank0 统一打印；正式回放八个 rank 的真实 DSpark 计数均增长。
+
+固定 1214、8 B300、AgentX 1.0.14、393 根、Seed 42、900 秒的 C1280 首轮 27,498/27,498 正式请求成功，Evaluator 对原始回放与诊断证据离线复算一致。平均 TTFT 9.81 秒、TPOT 30.25 毫秒，每卡 Total TPGS 392,681.56、Output TPGS 3,104.53、缓存命中 95.49%。相较历史已闭合四 TP2 C1097 的 269,331.76 TPGS，当前已测达标并发下界提高 16.68%，吞吐提高 45.80%。仍需相邻超标点才能报告 DEP8 自身 C*。公开旧 checkpoint 单机 B300 C1280 的 TPGS 为 625,966.02，使用不同回放窗口、内部 DP8、vLLM-router、合成接受长度 3.51。实际本地 RPS 29.25 对公开 37.85，平均 token/request 为公开 81.16%，两者解释 TPGS 的 62.73%；本地实际草稿验证含目标 token 的平均长度 3.27。
+
+正式完整指标显示八个 rank 平均 Running 77.62–102.15、平均 Waiting 21.58–27.69、GPU 活跃 KV 峰值 23.08–27.00%，除一个同步采样外均在 192 slots 以下，实际 scheduler 仅 B rank 记录 483 次 active slots 等待（3.05% 调度步）。每 rank cadence defer 事件数/总调度步数为 94.20–97.35%，平均余 token budget 63,945.22–64,289.38。mixed 步耗时合计 267.11–331.12 秒，纯 Decode 合计 356.36–433.88 秒；Graph NONE 647–652 次，局部 unpadded 小于等于 8190 的 NONE 197–363 次。优先验证跨 DP 对齐、大 Prefill burst、真实 kernel/资源瓶颈及 Graph 回退原因，slots 当前有实测余量。八卡逻辑 FP8-reference observed MFU 均值 13.32%，GPU activity 98.34%，显存 activity 29.44%。后两项为活动统计，硬件实际 HBM bytes、算术计数与 Roofline 仍需独立校准和诊断采集。
+
+本地 GPU 前缀命中率为 81.56%，外部残余查询命中率为 76.02%。Dynamo 路由原始最佳可选 prefix 与实际选中 prefix token 的累计比为 85.95%。固定源码 05d33cc7 中 `non_max_overlap_selections_total` observer 仅安装在 PD 的 Prefill worker 类型，Aggregated DP8 的零值不能用作最大重叠选择证据。路由估计前缀与 worker 实际 cache reuse 分别记录。公开固定配方使用 vLLM-router 0.1.14 的 consistent hash，现有 AgentX `X-Correlation-ID` 在同 session 内稳定且进入哈希键；Dynamo 原生 affinity 需要明确 session header。尽量保留原有工作负载，通过原生路由能力或明确 opt-in 的服务端映射独立对照。实际收益取决于本地缓存局部性、rank 负载及跨 DP 同步，须正式验证。
+
+检查冻结的 Frontend 版本发现历史 staging 复用旧 Thinking core，未继承后续已验收的 DSML 及工具结果控制字符修复。历史性能比较保留原配置身份和原始证据，完整上线功能状态待验证。新的生产等价 core 以独立配置冻结镜像、SHA 和既有验收证据，真实运行再次通过控制字符、Thinking、工具调用、API、共享 KV 及实际路由门禁后再进行正式对照。后续实验初始化直接核对该模型最近生产发布清单，避免从旧窗口复制过时的 core。
