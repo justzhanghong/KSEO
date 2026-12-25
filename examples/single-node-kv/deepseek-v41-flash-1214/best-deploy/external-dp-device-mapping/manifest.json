@@ -1,0 +1,16 @@
+{
+  "engine_image_id": "sha256:8306073109f81ffae91ef287f8e6718be613114d1fd0dcd3018bf2b71c7dfb6f",
+  "source_path": "vllm/config/parallel.py",
+  "original_sha256": "61f4e257fbe61145ddac89740952d0bcceed80f9a0fc48eb653e549d3738007a",
+  "patched_sha256": "8b1a0e73dd6d1ba51a81b8159b6b94e31005cf85a5461b5f9dc3c0aa6943549a",
+  "compile_ok": true,
+  "contract": "On co-located TP1 external DP only, each rank uses its unique ordinal in a common CUDA visibility space.",
+  "validation": {
+    "eight_rank_explicit_mapping": true,
+    "existing_mapping_unchanged_without_override": true,
+    "wrong_rank_and_topology_rejected": true,
+    "symmetric_memory_peer_read_microprobe": "8/8 ranks passed with shared PID and task-scoped common temp directory",
+    "full_model_qualification": "pending",
+    "full_model_weight_load": "all eight ranks progressed through NCCL/Engram and loaded model; later functional and formal benchmark gates pending"
+  }
+}

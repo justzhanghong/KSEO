@@ -242,7 +242,18 @@
         "topk_and_other_critical_kernels"
       ],
       "diagnostic_profiler_and_formal_measurement_identity": "separate_when_profiler_perturbs_performance",
-      "quantified_bottleneck_and_controlled_comparison_required": true
+      "quantified_bottleneck_and_controlled_comparison_required": true,
+      "roofline": {
+        "required": true,
+        "measured_kernel_duration_and_shape": true,
+        "measured_executed_flops_or_hardware_operation_counts": true,
+        "measured_hbm_read_write_bytes_and_bandwidth": true,
+        "per_dtype_compute_and_memory_bandwidth_roofs": true,
+        "raw_counter_runtime_identity_and_scope_required": true,
+        "note_measurement_limitations_and_missing_counters": true,
+        "estimated_logic_flops_and_memory_activity_are_diagnostic_only": true,
+        "retain_communication_and_kv_roofs_when_relevant": true
+      }
     },
     "iteration": {
       "significant_improvement_threshold_pct": 10.0,
@@ -254,6 +265,19 @@
       "significant_improvement": "check_theoretical_optimality_fill_below_boundary_powers_of_two_recompute_and_iterate_if_not_reached",
       "no_significant_improvement": "continue_profiling_based_candidate_proposals_and_comparative_experiments",
       "improve_workflow_experience_and_skills_from_evidence": true
+    },
+    "industry_best_acceptance": {
+      "exceed_leading_reproducible_public_configuration_on_local_frozen_protocol": true,
+      "verified_service_to_kernel_profiling_and_measured_roofline": true,
+      "evidence_of_theoretical_achievable_convergence": true,
+      "continue_if_credible_high_gain_direction_remains": true,
+      "distinguish_unverified_public_comparability_and_window_exit_from_completion": true
+    },
+    "cross_framework": {
+      "allowed_with_equivalent_functional_contract": true,
+      "fixed_checkpoint_gpu_count_agentx_slo_and_true_regression": true,
+      "migrate_proven_local_optimizations": true,
+      "freeze_actual_versions_and_document_all_differences": true
     }
   }
 }

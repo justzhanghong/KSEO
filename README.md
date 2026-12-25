@@ -12,7 +12,7 @@
 
 ## 整体目标
 
-固定单机 8×B300、1214 模型、2 TiB Mooncake RDMA、DSpark 5 和一致的 AgentX 负载，以 RSI 方式优化非 PD 分离及 PD 分离两种形态，并通过 Profiling 寻求可验证的业界最优。可提升 Dynamo、vLLM、Mooncake、模型执行与 GPU kernel、相关 Workflow、合同、经验和 skill。每个候选独立搜索最大 SLO 达标并发 C*，以 C* 同一正式窗口 Total TPGS T* 为吞吐目标。SLO 为平均 TTFT≤10.00s、平均 TPOT≤50.00ms。
+固定单机 8×B300、1214 模型、2 TiB Mooncake RDMA、DSpark 5 和一致的 AgentX 负载，以 RSI 方式优化非 PD 分离及 PD 分离两种形态，并通过 Profiling 寻求可验证的业界最优。可提升或对照切换 Dynamo、vLLM、Mooncake 等同类框架与工具，优化模型执行与 GPU kernel、相关 Workflow、合同、经验和 skill。每个候选独立搜索最大 SLO 达标并发 C*，以 C* 同一正式窗口 Total TPGS T* 为吞吐目标。SLO 为平均 TTFT≤10.00s、平均 TPOT≤50.00ms。
 
 | 挑战级别 | C* | T*（tok/s/GPU） | 八卡总吞吐（tok/s） |
 | --- | ---: | ---: | ---: |
@@ -28,6 +28,7 @@
 
 - 至少 8 小时持续深度调研行业结果与优化实现，与实验并行；基于实际瓶颈将显著优势方向纳入可证伪候选，复现领先的公开配置。
 - 对当前最优建立不同 AgentX 并发理论可达结果，覆盖服务、调度、执行形状、GPU 资源和 TopK 等关键 kernel Profiling，循证提出对照优化。C* 或其对应 T* 提升 ≥10% 时补齐自身 `2^n` 并发网格（n≥7），未达理论水平则重新计算上限并循环。无显著提升则继续基于 Profiling 探索。
+- 行业最优要求同口径超过已复现的领先公开方案、实测服务到算子级 Profiling 和 Roofline，并以对照验证理论可达水平及剩余优化空间收敛。
 - 优化层级不限，保留固定模型、正式回放、SLO、功能、资源窗口及验收证据。主 Agent 依次切换三角色，用户授权下可并行调用 Claude-code 辅助独立检索及离线任务。完整流程及验收参见 [RSI 自主优化与业界最优目标](docs/models/deepseek-v41-flash-1214-b300-best-deploy.md#rsi-自主优化与业界最优目标)。
 
 ## 实验闭环
@@ -47,7 +48,7 @@ flowchart TD
     F --> U
     U --> N{"收益及窗口决策"}
     N -->|"有潜在收益、窗口允许"| A
-    N -->|"收益收敛"| Z["冻结最优配置<br/>输出边界吞吐与逐节点 MFU<br/>按 Day0 验收交付"]
+    N -->|"行业对照、Roofline 与理论证据收敛"| Z["冻结最优配置<br/>输出边界吞吐、MFU 与 Roofline<br/>按 Day0 验收交付"]
     N -->|"窗口到期或阻塞"| W["保存边界、证据与待测候选<br/>释放本任务资源，后续续测"]
 ```
 

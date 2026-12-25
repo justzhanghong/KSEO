@@ -397,3 +397,28 @@ least-loaded 从 C1096 开始，依次测 C1152、C1124、C1110、C1103、C1099�
 已从 InferenceX 官方最新快照及历史接口核对公开 DeepSeek-V4.1-Flash 单节点 B300 八卡曲线。2026-11-10 发布的旧 checkpoint 聚合 DEP8/EP8 配置 C1280，平均 TTFT 4.52966 s，平均 TPOT 21.47 ms，Total TPGS 625,966.02，Output TPGS 4,690.82，测量窗口约 3,630 秒，来源 [官方 GitHub Actions run 42108214901 attempt 2](https://github.com/SemiAnalysisAI/InferenceX/actions/runs/42108214901/attempts/2) 及 [官方 API](https://inferencex.semianalysis.com/api/v1/benchmarks?model=DeepSeek-V4.1-Flash&date=2026-12-25)。API 的 TP8/EP8/DPA 展示对应真实 [历史 recipe](https://github.com/SemiAnalysisAI/InferenceX/blob/87a237ac8e6b1d2b9e56a7d69597144fdb7618d5/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/dsv41flash/vllm/b300-fp4-mtp/agentic.yaml) 的 TP1+DP8+EP 并行、`FLASHMLA_MEGA_ATTN_DSV41`、`deep_gemm_mega_moe`、`deep_select`、V2 runner、`prefill-schedule-interval=96`、64K budget、8K long-prefill threshold、Engram 跨 DP 及 NUMA 绑定。样本早于 1214，公开窗口与合成接受长度策略和本任务存在差异，C1280 只是公开实测达标下界。12 月 14 日后的公开 B300 AgentX 记录全部为多节点；公开 [PR #5648](https://github.com/SemiAnalysisAI/InferenceX/pull/5648) 是 exact-1214 的 B300 DSpark 接受长度采集提案，抓取时没有 GPU 测量。
 
 将该配置作为高优先级复现候选，固定本任务 1214 权重、900 秒正式 AgentX、真实接受长度及 KV 正确性，核对现行镜像和各层参数支持。若复现接近公开结果且优于本机当前最优，则闭合自身相邻 SLO 边界并重新比较、Profiling、推导可达上限和继续 RSI；若差异显著则按实际形状、GPU/通信、缓存/调度、模型版本及负载差异查因。该公开源资料与本地复现实验分别记账。
+
+### DEP8 外部 rank 的单节点通信拓扑和启动诊断
+
+单机 8 卡的公开 DEP8 配方采用 TP1、DP8、EP8。在将其适配到 Dynamo 外部 DP rank 时，必须先验证通信拓扑，再比较模型吞吐。单一进程容器的内部 DP 与多个独立容器的外部 DP 在 NCCL 主机识别、共享内存和 GPU 设备可访问性方面存在差异。
+
+已验证的 PyNccl 启动微基准使用相同 vLLM 镜像和 NCCL 2.31.2，八个 rank 每个提交一个 1 元素 all-reduce，并逐 rank 校验最终求和为 36。仅在已独占的 8 张实验卡执行。四组通信条件的观察结果如下。
+
+| 条件 | 实际传输或异常 | 验收 |
+|---|---|---|
+| 独立 IPC、每容器只挂载一张物理 GPU | NCCL 识别 8 个节点，采用 NET/Socket | 8/8 求和正确 |
+| 共享 IPC、统一物理主机 NCCL_HOSTID、每容器仍只挂载一张物理 GPU | P2P/CUMEM 选择成功，导入 peer shareable buffer 时 CUDA 101 invalid device ordinal | 未通过 |
+| 共享 IPC、统一 NCCL_HOSTID、挂载全部八张物理 GPU，CUDA_VISIBLE_DEVICES 仅本 rank | P2P/CUMEM | 8/8 求和正确 |
+| 同一条件下全部 CUDA 设备可见，由各 rank 明确指定其 GPU | P2P/CUMEM | 8/8 求和正确 |
+
+实施外部 rank 配方时，仅在确认同一物理 NVLink 节点上的 rank 之间统一 NCCL_HOSTID 和 IPC；同时区分 NVIDIA 容器设备挂载与 CUDA 逻辑枚举。允许 CUDA IPC/CUMEM 导入 peer GPU 设备，但通过 CUDA_VISIBLE_DEVICES 限制每个 rank 的执行 GPU。冻结每个 rank 的物理 GPU 计划，并在模型实际加载后按 GPU UUID、容器进程 PID 核验显存主要分配所在设备。
+
+曾观察到完整模型启动停在 CUDA stream synchronize、各 GPU 仅初始少量显存而持续忙碌；当时权重加载尚未开始。应取得实际两端 rank 栈、初始化与通信日志，再使用轻量微基准缩小问题范围。NET/Socket 的一元素通信通过不能证明生产负载下通信充分；最终仍需真实模型初始化、共享 KV 回读、正确的 API 行为及同口径 AgentX。启动失败与轻量微基准均不构成正式 AgentX 吞吐样本。
+
+NCCL 主机与 P2P 行为的可复核来源为 NCCL v2.31.2-1 `src/misc/utils.cc`、`src/transport/shm.cc`、`src/transport/p2p.cc`，以及 NVIDIA Container Toolkit GPU 枚举文档。通过源码定位、受控微基准和完整模型验收的链路形成复现经验。
+
+完整模型在通信修正后已到达 Engram 跨 DP 分片的 GPU 对称内存分配，并报不同 rank 的逻辑设备 ordinal 重叠。PyTorch CUDA Symmetric Memory 通过 hostname 与逻辑 device index 判定重复。各 rank 即使绑定不同物理 GPU，如果分别只看见本卡，则逻辑 ordinal 都为 0。下一候选统一 GPU 逻辑编号空间，候选专属 vLLM device 映射将外部 TP1 rank 指向对应唯一逻辑 GPU，限制适用范围并验证原路径与负例。完整模型及对称分配验收仍在推进，暂无有效 C1280 正式样本。
+
+实际 PyTorch 对称内存复现进一步确认，独立容器的 PID 和文件系统分别生成同名 /tmp/symm_mem-1，跨 rank 句柄交换挂起。统一逻辑 GPU 编号、共享 PID 命名空间和同一个候选专属临时目录后，八个 rank 均完成实际 symmetric_memory.empty、rendezvous 及跨 rank GPU buffer 内容读取。候选 source patch 的八 rank 映射、原行为保留和错配负例均通过 CPU 检查。版本化的实验补丁和验收状态见本模型诊断目录的 external-dp-device-mapping。当前完整模型与正式 C1280 验收仍在推进。
+
+包含唯一 rank 设备映射、共享 PID 及候选专属临时目录的完整 8 rank 模型已跨过 NCCL、Engram 分配并实际装载权重，后续编译及服务功能验收推进中。负载验证之前保留修复状态，不将该启动里程碑写成 AgentX 达标。
