@@ -1,0 +1,74 @@
+{
+  "source_commit": "05d33cc7e09862f9ae4033c1e6abf3441486abf3",
+  "source_path": "lib/frontend/protocols/src/agents.rs",
+  "source_sha256": "1c7e876a6b4c5822593abc056972d44a41f8fe170782667d39a5ecd09b5312e2",
+  "patched_sha256": "f8ca5bc9a53cb3b77214a17aed460332a63c47a84f4bb91532020a05f2a8463b",
+  "patch_sha256": "1da6e6dad409a6ea7ca4cfc679d8dd6f492830cfd9071e747928b759afe6342d",
+  "complete_parent_release_sha256": "fec0698b1bd61130f061351fa9039ba3ca7a63c6254ac1902c48ce5b7ca34cc0",
+  "candidate_core_sha256": "5a256d96195f0544e62b778822459ba25a860a1b43203e6e968e9acf081e2926",
+  "inherited_patches": [
+    {
+      "path": "deployment/frontend-effort-mapping.patch",
+      "sha256": "492408e46d4361414885cd07be27bf16c39fca263f8886b8184be3c48f13cb3d",
+      "workflow_path": "examples/single-node-kv/deepseek-v41-flash-1214/deployment/frontend-effort-mapping.patch",
+      "workflow_sha256": "e089558596b2490a3b2776eec57981d8bd1e524d9decf4915ea34da36a23d365",
+      "workflow_patch_equivalence": "Only empty context-line whitespace differs; reverse git apply --check passed on the exact compiled source."
+    },
+    {
+      "path": "deployment/dsml-hotfix/dynamo.patch",
+      "sha256": "8c8d91a27880a0de78c8177b040264099d1bb67545fd050a30187bc3a5220c27",
+      "workflow_path": "examples/single-node-kv/deepseek-v41-flash-1214/deployment/dsml-dynamo.patch",
+      "workflow_sha256": "8c8d91a27880a0de78c8177b040264099d1bb67545fd050a30187bc3a5220c27"
+    },
+    {
+      "path": "deployment/dsml-hotfix/frontend-crates.patch",
+      "sha256": "7089c9148286bae0772cca1200b98f4f3f5d647fd8c0bba770086b84a44264a0",
+      "workflow_path": "examples/single-node-kv/deepseek-v41-flash-1214/deployment/dsml-frontend-crates.patch",
+      "workflow_sha256": "7089c9148286bae0772cca1200b98f4f3f5d647fd8c0bba770086b84a44264a0"
+    },
+    {
+      "path": "deployment/tool-output-controls/dynamo-tool-output-controls.patch",
+      "sha256": "095ffbb0522c15fb516bed3a922991119b3ab11e078d34a7fef1929da70ed3a1",
+      "workflow_path": "examples/single-node-kv/deepseek-v41-flash-1214/deployment/dynamo-tool-output-controls.patch",
+      "workflow_sha256": "095ffbb0522c15fb516bed3a922991119b3ab11e078d34a7fef1929da70ed3a1"
+    }
+  ],
+  "opt_in_env": "DYN_ROUTER_TRUST_CORRELATION_ID_AS_SESSION",
+  "native_session_mode": "hard",
+  "initial_ttl_secs": 3600,
+  "native_protocol_tests": {
+    "passed": 1202,
+    "failed": 0,
+    "ignored": 10
+  },
+  "header_tests": {
+    "passed": 7,
+    "failed": 0
+  },
+  "configured_process_tests": {
+    "passed": 3,
+    "failed": 0
+  },
+  "historical_native_dsml_scanner": {
+    "passed": 2226,
+    "total": 2226
+  },
+  "gpu_formal_result": "pending separate candidate, no performance claim",
+  "pinned_image_cpu_http_fixture": {
+    "dsml": {
+      "passed": 11064,
+      "total": 11064,
+      "result_sha256": "096efb2cf632107fe89323061db160ddbe86b05fdcb6f0f9a51c3bb62d172161"
+    },
+    "tool_output_controls": {
+      "passed": 11,
+      "total": 11,
+      "result_sha256": "dd166e86d23c4da2d413e0aa6af7c09790da947448eedeed86ca46f74597a728"
+    },
+    "thinking": {
+      "passed": 9,
+      "total": 9,
+      "result_sha256": "785ce5071c00abe4ec28fc7208db9f7cef106d9c6f95dc7039844c3f44bb9ae8"
+    }
+  }
+}

@@ -440,3 +440,13 @@ NCCL 主机与 P2P 行为的可复核来源为 NCCL v2.31.2-1 `src/misc/utils.cc
 本地 GPU 前缀命中率为 81.56%，外部残余查询命中率为 76.02%。Dynamo 路由原始最佳可选 prefix 与实际选中 prefix token 的累计比为 85.95%。固定源码 05d33cc7 中 `non_max_overlap_selections_total` observer 仅安装在 PD 的 Prefill worker 类型，Aggregated DP8 的零值不能用作最大重叠选择证据。路由估计前缀与 worker 实际 cache reuse 分别记录。公开固定配方使用 vLLM-router 0.1.14 的 consistent hash，现有 AgentX `X-Correlation-ID` 在同 session 内稳定且进入哈希键；Dynamo 原生 affinity 需要明确 session header。尽量保留原有工作负载，通过原生路由能力或明确 opt-in 的服务端映射独立对照。实际收益取决于本地缓存局部性、rank 负载及跨 DP 同步，须正式验证。
 
 检查冻结的 Frontend 版本发现历史 staging 复用旧 Thinking core，未继承后续已验收的 DSML 及工具结果控制字符修复。历史性能比较保留原配置身份和原始证据，完整上线功能状态待验证。新的生产等价 core 以独立配置冻结镜像、SHA 和既有验收证据，真实运行再次通过控制字符、Thinking、工具调用、API、共享 KV 及实际路由门禁后再进行正式对照。后续实验初始化直接核对该模型最近生产发布清单，避免从旧窗口复制过时的 core。
+
+### 2026-12-25 · 生产等价 Frontend 与跨 DP 执行步复算
+
+独立生产等价 Frontend 候选使用完整已验收的控制字符修复 core，冻结其他实际配方。原生 API 12 项、工具结果 NUL/控制字符 11 项、Thinking SSE 10 项、实际缓存映射 8 项均通过，八 rank 真实 GPU、共享池和 IPC 门禁通过，原版本的确定性 DSML 11,064/11,064 已验收。同并发新配置 C1280 的 28,643/28,643 正式请求成功，TTFT 9.45 秒、TPOT 27.06 毫秒、Total TPGS 412,908.32、Output TPGS 3,253.35，使用口径缓存命中 95.52%。相对旧 core C1280 实测吞吐提高 5.15%，真实 RPS 提高 4.16%、实际 token/请求提高 0.95%。两个配置各一轮有效正式样本，仍有闭环回放时序与实际请求组成差异，不能从该同比单独推断 core 改善了哪一执行阶段。
+
+使用冻结的 per-rank 迭代 ID 及实际结束日志时间对齐。旧 C1280 15,849 个共同步均通过时间对齐，global mixed 815 步各 rank 最大 elapsed 均值 647.69 ms、求和 527.86 秒；全局纯 Decode 15,034 步均值 19.47 ms、求和 292.66 秒。局部仅 Decode 但其他 rank 含 Prefill 的步，平均耗时 301.96–636.26 ms，全部 rank 纯 Decode 时本地均值 15.68–16.93 ms；B rank 局部 query ≤192 分档，分别约 526.83/13.91 ms。最新生产等价 C1280 独立样本 16,360 个对齐步，global mixed 576 步均值 882.88 ms、求和 508.54 秒，纯 Decode 15,784 步均值 19.16 ms、求和 302.40 秒。跨 DP mixed 干扰在两次真实样本均出现，但各 rank 单独 Prefill 的执行形状和 skew 显著变化。旧 B 是较多小混合步的来源，新样本该现象减少，slot 假锁存、跨 rank release、cadence 和预算候选应依据最新实际分支与对齐证据排序。上述各步最大耗时是实际引擎迭代参考量，需结合 GPU 时间线确认关键路径与重叠。
+
+共享池事件确切证据包括真实 IPC 中 GPU group 8 的 medium=GPU，以及 Mooncake 写入 group 0 的 medium=cpu（小写）。固定 Dynamo v1.7.1 ZMQ preprocess 只接受已定义介质，未知介质直接过滤。旧 C1280 的同一 885.43 秒正式计数区间，8 rank `dynamo_component_kv_publisher_zmq_filtered_events_total{event_type="stored",reason="unknown_medium"}` 增量合计 1,156,808，与 Mooncake 实际 save_put keys 总数精确一致，失败 key 为 0；共享池真实 readback 已通过。普通 per-worker 事件索引没有应用这些 CPU stored 事件。共享池 metadata 要考虑全局 owner、Master 对象事件及驱逐，不能只改变 medium 大小写，实际路由 shared cache 感知与性能需独立验证。
+
+基于公开 consistent hash 的 session 局部性机制，完成候选独立 native opt-in patch，原始源码及完整继承补丁核对，实际锁定 Rust 编译及 1,202 项原生协议测试、7 项 Header 和既有 2,226 项 DSML scanner 通过。镜像实际 import 通过。隔离 CPU HTTP fixture 使用相同新 core 与锁定镜像，DSML 11,064/11,064、工具结果控制字符 11/11、Thinking 9/9 通过。显式约定 `X-Correlation-ID` native affinity alias、hard TTL 3600，原生 Header 优先级保持不变。8 rank 模型、GPU、worker 参数、DSpark、Mooncake、原调度配方保持一致。在同一完整功能版本基础上对照真实 session rank 绑定、GPU-local/外部 KV 命中、路由、SLO 及吞吐，依据实际性能决定是否晋级。

@@ -74,3 +74,4 @@ python3 diagnostics/patch_model_state.py "$SOURCE_MODEL_STATE" "$OBSERVATION_DIR
 
 - [DSpark EP 权重过滤候选修复](dspark-ep-filter/README.md)，实际 checkpoint 分区及模型装载验证。
 - [KV event IPC rank 候选修复](kv-event-ipc-rank/README.md)，八 rank IPC 端点与真实 PUB/SUB 验证。
+- [原生 Session affinity opt-in 对照补丁](frontend-session-affinity/README.md)，完整生产等价父源码、实际 CPU native 验收及独立实流对照。

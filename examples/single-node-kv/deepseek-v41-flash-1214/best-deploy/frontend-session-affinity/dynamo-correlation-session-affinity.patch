@@ -1,0 +1,83 @@
+--- a/lib/frontend/protocols/src/agents.rs
++++ b/lib/frontend/protocols/src/agents.rs
+@@ -9 +9 @@
+-use std::sync::Arc;
++use std::sync::{Arc, OnceLock};
+@@ -20,0 +21,13 @@
++const HEADER_CORRELATION_ID: &str = "x-correlation-id";
++const TRUST_CORRELATION_ID_ENV: &str = "DYN_ROUTER_TRUST_CORRELATION_ID_AS_SESSION";
++
++/// Correlation IDs may be per-request in general deployments. Opt in only
++/// when the ingress contract guarantees a stable session identifier.
++fn trust_correlation_id_as_session() -> bool {
++    static ENABLED: OnceLock<bool> = OnceLock::new();
++    *ENABLED.get_or_init(|| {
++        std::env::var(TRUST_CORRELATION_ID_ENV)
++            .ok()
++            .is_some_and(|value| value == "1" || value.eq_ignore_ascii_case("true"))
++    })
++}
+@@ -66,0 +80,7 @@
++    agent_context_header_values_with_correlation_alias(headers, trust_correlation_id_as_session())
++}
++
++fn agent_context_header_values_with_correlation_alias(
++    headers: &HeaderMap,
++    trust_correlation_id: bool,
++) -> Option<AgentContextHeaderValues> {
+@@ -73 +93,7 @@
+-    mapped_agent_context_header_values(headers)
++    mapped_agent_context_header_values(headers).or_else(|| {
++        if !trust_correlation_id {
++            return None;
++        }
++        let session_id = borrowed_header_value(headers, HEADER_CORRELATION_ID)?;
++        Some(dynamo_agent_context_header_values(headers, session_id.to_owned()))
++    })
+@@ -189,0 +216,7 @@
++    session_affinity_header_value_with_correlation_alias(headers, trust_correlation_id_as_session())
++}
++
++fn session_affinity_header_value_with_correlation_alias(
++    headers: &HeaderMap,
++    trust_correlation_id: bool,
++) -> Option<String> {
+@@ -203,0 +237,3 @@
++    if trust_correlation_id {
++        return borrowed_header_value(headers, HEADER_CORRELATION_ID).map(str::to_owned);
++    }
+@@ -213,0 +250,34 @@
++    #[test]
++    fn trusted_correlation_alias_requires_opt_in_and_preserves_native_precedence() {
++        let mut headers = HeaderMap::new();
++        headers.insert("x-request-id", "per-request-1".parse().unwrap());
++        headers.insert("x-session-affinity", "untrusted".parse().unwrap());
++        assert!(session_affinity_header_value_with_correlation_alias(&headers, true).is_none());
++        assert!(agent_context_header_values_with_correlation_alias(&headers, true).is_none());
++        headers.insert("x-correlation-id", " stable-session ".parse().unwrap());
++        assert!(session_affinity_header_value_with_correlation_alias(&headers, false).is_none());
++        assert!(agent_context_header_values_with_correlation_alias(&headers, false).is_none());
++        for request_id in ["request-a", "request-b"] {
++            headers.insert("x-request-id", request_id.parse().unwrap());
++            assert_eq!(session_affinity_header_value_with_correlation_alias(&headers, true).as_deref(), Some("stable-session"));
++            let context = agent_context_header_values_with_correlation_alias(&headers, true).unwrap();
++            assert_eq!(context.session_id, "stable-session");
++            assert_eq!(context.parent_session_id, None);
++        }
++        headers.insert("x-session-id", "native-session".parse().unwrap());
++        assert_eq!(session_affinity_header_value_with_correlation_alias(&headers, true).as_deref(), Some("native-session"));
++        assert_eq!(agent_context_header_values_with_correlation_alias(&headers, true).unwrap().session_id, "native-session");
++        headers.insert("x-dynamo-session-id", "explicit-session".parse().unwrap());
++        headers.insert("x-dynamo-parent-session-id", "explicit-parent".parse().unwrap());
++        assert_eq!(session_affinity_header_value_with_correlation_alias(&headers, true).as_deref(), Some("explicit-session"));
++        let context = agent_context_header_values_with_correlation_alias(&headers, true).unwrap();
++        assert_eq!(context.session_id, "explicit-session");
++        assert_eq!(context.parent_session_id.as_deref(), Some("explicit-parent"));
++        headers.remove("x-dynamo-session-id");
++        headers.remove("x-session-id");
++        headers.remove("x-dynamo-parent-session-id");
++        headers.insert("x-correlation-id", "   ".parse().unwrap());
++        assert!(session_affinity_header_value_with_correlation_alias(&headers, true).is_none());
++        assert!(agent_context_header_values_with_correlation_alias(&headers, true).is_none());
++    }
++
