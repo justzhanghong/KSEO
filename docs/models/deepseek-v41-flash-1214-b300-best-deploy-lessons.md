@@ -391,3 +391,9 @@ least-loaded 从 C1096 开始，依次测 C1152、C1124、C1110、C1103、C1099�
 保留 KV-aware 并将前端的 --router-prefill-load-scale 调到 1.50，归一化运行目录及任务标识后所有 Worker 参数相同。在默认 KV-aware 首个超标点 C1097 先做单变量筛选。通过后独立测试 C1104、C1100、C1098，三档均因 TTFT 超标。候选相对 least-loaded 达标并发增加 0.09%，对应吞吐增加 1.87%。调权的单变量对照对象是默认 KV-aware。单轮边界用于本次筛选，单轮取样未量化重复测量的波动。饱和边界也不代表低并发吞吐峰值。
 
 复核时从同一档原始窗口读取 total_tpgs，该字段已经按 GPU 数归一化。八卡吞吐乘 8，不能再次除以 8。未满足相邻档验收时仅列已测下界。对第二份独立计算程序，用精确已知的 C1096 每卡及八卡绝对值校验单位，百分比一致仍可能掩盖单位偏差。
+
+## 2026-12-25 · 公开单机八卡 DEP8 配置的候选依据（待本地复现）
+
+已从 InferenceX 官方最新快照及历史接口核对公开 DeepSeek-V4.1-Flash 单节点 B300 八卡曲线。2026-11-10 发布的旧 checkpoint 聚合 DEP8/EP8 配置 C1280，平均 TTFT 4.52966 s，平均 TPOT 21.47 ms，Total TPGS 625,966.02，Output TPGS 4,690.82，测量窗口约 3,630 秒，来源 [官方 GitHub Actions run 42108214901 attempt 2](https://github.com/SemiAnalysisAI/InferenceX/actions/runs/42108214901/attempts/2) 及 [官方 API](https://inferencex.semianalysis.com/api/v1/benchmarks?model=DeepSeek-V4.1-Flash&date=2026-12-25)。API 的 TP8/EP8/DPA 展示对应真实 [历史 recipe](https://github.com/SemiAnalysisAI/InferenceX/blob/87a237ac8e6b1d2b9e56a7d69597144fdb7618d5/inferencex-e2e/benchmarks/single_node/srt-slurm-recipes/dsv41flash/vllm/b300-fp4-mtp/agentic.yaml) 的 TP1+DP8+EP 并行、`FLASHMLA_MEGA_ATTN_DSV41`、`deep_gemm_mega_moe`、`deep_select`、V2 runner、`prefill-schedule-interval=96`、64K budget、8K long-prefill threshold、Engram 跨 DP 及 NUMA 绑定。样本早于 1214，公开窗口与合成接受长度策略和本任务存在差异，C1280 只是公开实测达标下界。12 月 14 日后的公开 B300 AgentX 记录全部为多节点；公开 [PR #5648](https://github.com/SemiAnalysisAI/InferenceX/pull/5648) 是 exact-1214 的 B300 DSpark 接受长度采集提案，抓取时没有 GPU 测量。
+
+将该配置作为高优先级复现候选，固定本任务 1214 权重、900 秒正式 AgentX、真实接受长度及 KV 正确性，核对现行镜像和各层参数支持。若复现接近公开结果且优于本机当前最优，则闭合自身相邻 SLO 边界并重新比较、Profiling、推导可达上限和继续 RSI；若差异显著则按实际形状、GPU/通信、缓存/调度、模型版本及负载差异查因。该公开源资料与本地复现实验分别记账。

@@ -8,6 +8,10 @@
 
 对每项 C* 或历史已验证正锚点独立生成小于该锚点的二次幂网格，最低 C128。优选组三种形态按四 TP2、较优 Conditional PD、双 TP4 顺序完成，再执行对应 Baseline。四 TP2 的 least-loaded 候选仅闭合自身边界，与同一形态 KV-aware 各自的 C*、T* 比较。历史复用与新正式点保留独立来源，原始结果和证据逐点复核。
 
+## RSI 理论与 Profiling 证据
+
+在保留正式 AgentX 原始证据的基础上，按主 Workflow 的 RSI 闭环同步维护各并发理论容量估算和五层诊断。公开行业原始来源、实际版本/配方及复现差异，软件/源码变更与语义等价验证，服务、调度、执行形状、GPU 资源、TopK 等关键 kernel 的采样与耗时分布均在外部任务目录按候选归档。专门的 profiler 插桩或 microbenchmark 数据单独注明配置身份和测量条件；正式对照采用统一有效样本。显著提高（C* 或其 T* ≥10%）后补齐自身 `2^n` 网格、重新计算实际可达区间；无显著提高时继续验证 Profiling 支持的其他候选。
+
 ## 正式 AgentX 单点执行
 
 developer 在外部环境准备已校验的 AgentX 1.0.14 客户端、冻结数据集 revision、目标模型 tokenizer 和路由入口，每次为新候选/新并发创建独立 attempt 目录。使用现有运行器；下列为已验证的正式单点命令口径，客户端环境及服务地址由本次合同提供。
@@ -22,7 +26,7 @@ developer 在外部环境准备已校验的 AgentX 1.0.14 客户端、冻结数�
   > "$ATTEMPT_DIR/agentx.log" 2>&1
 ```
 
-以正式合同冻结的离线 Hugging Face 数据及 tokenizer cache 供客户端使用，核验数据 revision 与 393 条轨迹身份。实际完整命令、manifest、input config、预热及正式时间窗口应保存至本次 attempt。 正式 AgentX 优化以每个候选自身的最大 SLO 达标并发及同一点 Total TPGS 同比；中间并发仅用于边界搜索或确有必要的因果验证。同步采集各 Worker、Dynamo、Mooncake、NIXL（适用时）的时间对齐指标及 GPU 资源，结束后排空在途请求。由 evaluator 从 AgentX 原始导出独立验证有效性与 SLO 后决定下一档并发。实验窗口接近截止时，按授权资源窗口保存当前边界、停止 DeepSeek 实验并释放本任务资源。
+以正式合同冻结的离线 Hugging Face 数据及 tokenizer cache 供客户端使用，核验数据 revision 与 393 条轨迹身份。实际完整命令、manifest、input config、预热及正式时间窗口应保存至本次 attempt。 正式 AgentX 优化以每个候选自身的最大 SLO 达标并发及同一点 Total TPGS 同比；中间并发用于边界搜索、确有必要的因果验证和 RSI 低并发补测。同步采集各 Worker、Dynamo、Mooncake、NIXL（适用时）的时间对齐指标及 GPU 资源，结束后排空在途请求。由 evaluator 从 AgentX 原始导出独立验证有效性与 SLO 后决定下一档并发。实验窗口接近截止时，按授权资源窗口保存当前边界、停止 DeepSeek 实验并释放本任务资源。
 
 ## AgentX 结果离线复核
 

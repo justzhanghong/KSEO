@@ -1,6 +1,10 @@
 # DeepSeek-V4.1-Flash-1214 Best Deploy 持续同步约定
 
-本分支 `best_deploy_dsv41_1214` 维护本次单机八卡 DeepSeek 自动优化的 [模型专用 Workflow](models/deepseek-v41-flash-1214-b300-best-deploy.md)、[冻结合同](../examples/single-node-kv/deepseek-v41-flash-1214/best-deploy/contract.json) 与 [历史经验](models/deepseek-v41-flash-1214-b300-best-deploy-lessons.md)。执行目标为各配置自身的最大 SLO 达标并发 C* 与同一点 Total TPGS T* 双指标最大化，以各配置 SLO 边界同比；中间并发用于搜索边界和必要诊断。此模型的 Day0 验收交付由 [DeepSeek Day0 专用分支](https://github.com/justzhanghong/KSEO/tree/day0_deploy_dsv41_1214_single_node) 提供参考。
+本分支 `best_deploy_dsv41_1214` 维护本次单机八卡 DeepSeek 自动优化的 [模型专用 Workflow](models/deepseek-v41-flash-1214-b300-best-deploy.md)、[冻结合同](../examples/single-node-kv/deepseek-v41-flash-1214/best-deploy/contract.json) 与 [历史经验](models/deepseek-v41-flash-1214-b300-best-deploy-lessons.md)。执行目标为各配置自身的最大 SLO 达标并发 C* 与同一点 Total TPGS T* 双指标最大化，以各配置 SLO 边界同比；中间并发用于搜索边界、必要诊断和 RSI 低并发补测。此模型的 Day0 验收交付由 [DeepSeek Day0 专用分支](https://github.com/justzhanghong/KSEO/tree/day0_deploy_dsv41_1214_single_node) 提供参考。
+
+## RSI 研究与自我改进
+
+面向业界最优，由 analyst 持续至少 8 小时深入调研并把有显著收益潜力的方向转为实验候选。每轮核对公开实测身份、用户约定的复现与理论/Profiling/对比闭环。Dynamo、vLLM、Mooncake、连接器、执行与关键 kernel、Best Deploy Workflow、合同、经验、诊断工具和 skill 均可根据证据持续改进。改进源码或工具时记录适用仓库/版本、实际差异、语义等价与回归、构建身份、可回退方法和可复算证据；同时把有效经验和流程变化持续普通提交至本分支。历史实测、同口径正式对照和外部参考保持可追溯。
 
 ## 自动维护
 

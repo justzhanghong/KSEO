@@ -49,7 +49,12 @@
     ],
     "evaluator": "offline_evidence_review_and_recompute",
     "human_acceptance_wait": false,
-    "model_retest_by_evaluator": false
+    "model_retest_by_evaluator": false,
+    "bounded_assistance": {
+      "allowed_when_user_authorized": true,
+      "parallel_independent_research_or_offline_review": true,
+      "main_agent_retains_three_roles_and_execution": true
+    }
   },
   "mfu": {
     "sampling": "maximum_slo_passing_concurrency_only",
@@ -153,13 +158,24 @@
         "total_tpgs_at_boundary": 400000.0
       }
     ],
-    "milestones_are_stretch_objectives_not_hard_slo_gates": true
+    "milestones_are_stretch_objectives_not_hard_slo_gates": true,
+    "industry_objective": "profiling_driven_industry_best_on_comparable_single_node_8_b300_agentx_slo"
   },
   "workflow_scope": {
     "model": "DeepSeek-V4.1-Flash-1214",
     "operation": "single_node_8_b300_optimization_and_experience",
     "resource_admission": "externally_authorized_and_handed_over",
-    "resource_release": "stop_and_release_this_deepseek_experiment"
+    "resource_release": "stop_and_release_this_deepseek_experiment",
+    "rsi_update_scope": [
+      "dynamo",
+      "vllm",
+      "mooncake",
+      "connectors_and_routing",
+      "model_execution_and_gpu_kernels",
+      "best_deploy_dsv41_1214_workflow_contract",
+      "experience_and_diagnostics",
+      "skills"
+    ]
   },
   "supplemental_measurement": {
     "low_grid": {
@@ -177,7 +193,8 @@
         "better_conditional_pd",
         "2tp4"
       ],
-      "boundary_objectives_unchanged": true
+      "boundary_objectives_unchanged": true,
+      "on_significant_improvement": true
     },
     "router_control": {
       "parent": "4tp2-s224-g1344-mc90",
@@ -185,7 +202,58 @@
       "from": "kv",
       "to": "least-loaded",
       "search_own_adjacent_boundary_only": true,
-      "low_grid": false
+      "low_grid": false,
+      "selection": "current_best_4tp2_same_effective_worker_parameters_reuse_matching_boundary"
+    }
+  },
+  "rsi": {
+    "objective": "industry_best_via_profiling",
+    "research": {
+      "minimum_duration_seconds": 28800,
+      "parallel_with_ongoing_experiments": true,
+      "required_evidence": [
+        "source_url_and_date",
+        "checkpoint_and_hardware",
+        "actual_topology_image_recipe_and_commit",
+        "workload_and_slo",
+        "actual_measurement_or_recipe_status",
+        "comparison_limitations"
+      ],
+      "candidate_conversion": "evaluate_local_bottleneck_compatibility_expected_gain_risk_and_falsifiable_experiment"
+    },
+    "public_reproduction": {
+      "prioritize_credible_leading_single_node_configuration": true,
+      "preserve_frozen_local_protocol_and_document_differences": true,
+      "when_comparable_result_matches_and_exceeds_current_best": "search_own_adjacent_slo_boundary_then_profile_and_iterate",
+      "when_mismatch": "diagnose_checkpoint_protocol_resource_and_implementation_differences"
+    },
+    "theory": {
+      "recompute_for_each_new_best": true,
+      "different_agentx_concurrencies": true,
+      "record_assumptions_formulas_and_source_evidence": true,
+      "distinguish_reference_roofs_achievable_scenarios_and_measurements": true
+    },
+    "profiling": {
+      "required_levels": [
+        "service",
+        "scheduler",
+        "execution_shapes",
+        "gpu_resources",
+        "topk_and_other_critical_kernels"
+      ],
+      "diagnostic_profiler_and_formal_measurement_identity": "separate_when_profiler_perturbs_performance",
+      "quantified_bottleneck_and_controlled_comparison_required": true
+    },
+    "iteration": {
+      "significant_improvement_threshold_pct": 10.0,
+      "significant_improvement_metrics_any": [
+        "max_slo_passing_concurrency",
+        "total_tpgs_at_max_slo_passing_concurrency"
+      ],
+      "preserve_pareto_selection_and_functional_gate": true,
+      "significant_improvement": "check_theoretical_optimality_fill_below_boundary_powers_of_two_recompute_and_iterate_if_not_reached",
+      "no_significant_improvement": "continue_profiling_based_candidate_proposals_and_comparative_experiments",
+      "improve_workflow_experience_and_skills_from_evidence": true
     }
   }
 }
