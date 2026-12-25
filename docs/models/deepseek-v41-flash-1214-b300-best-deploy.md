@@ -98,13 +98,13 @@
 
 对于 DeepSeek V4.1 DEP8 等外部数据并行候选，功能门禁还应核对真实 checkpoint 中主模型与 DSpark 草稿的 expert count、EP 本地权重过滤分区和实际加载证据；对各 DP rank 验证 GPU 绑定、IPC 事件地址与独立注册、定向请求实际 stored event、共享 KV 跨 rank readback 以及 source mismatch 计数。rank0 单点就绪或 GPU 权重/Graph 初始化不能作为完整部署验收。已确认的具体修复见模型专用经验及候选补丁。
 
-每轮冻结实际 Frontend 镜像及 core SHA-256，并与该模型最近已验收的生产发布清单核对。历史性能复现确需沿用旧 core 时，明确记录功能差异及其适用范围，完整功能门禁使用包含已修复 Thinking、DSML 解析与工具结果控制字符的版本。新版 core 以独立候选身份验收，保留旧样本及其配置，不覆盖原有结果。新增路由能力需保留显式原生 session ID 的优先级、既有 API 和异常处理，并记录实际路由生效证据。对于公开与本地使用的不同 AgentX 版本或 session header 策略，分别冻结真实客户端、路由机制和相应可比条件。
+每轮冻结实际 Frontend 镜像及 core SHA-256，并与该模型最近已验收的生产发布清单核对。历史性能复现确需沿用旧 core 时，明确记录功能差异及其适用范围，完整功能门禁使用包含已修复 Thinking、DSML 解析与工具结果控制字符的版本。新版 core 以独立候选身份验收，保留旧样本及其配置，不覆盖原有结果。 对独立 native Rust frontend 与 Python engine，还必须核查双方版本的 EngineCoreRequest/Output 与外层协议字段、序列化方式和真实终止帧。若跨版本 wire 不兼容，按同一引擎版本的配套 frontend 冻结联合运行环境并单独正式对照，不能把单个 frontend 二进制当作可独立替换的组件。新增路由能力需保留显式原生 session ID 的优先级、既有 API 和异常处理，并记录实际路由生效证据。对于公开与本地使用的不同 AgentX 版本或 session header 策略，分别冻结真实客户端、路由机制和相应可比条件。
 
 对共享 KV 路由感知分别核对真实 store/readback、事件 wire metadata、publisher 过滤计数、Dynamo 实际索引与 worker cache 命中。`dynamo_component_kv_publisher_zmq_filtered_events_total` 按事件类型与原因统计；遇到共享池介质或 group 不兼容时，以实际源代码和完整同窗计数定位。共享 Mooncake 的 owner、全局 key 和驱逐语义需要按实际 provider 验证，避免将共享池事件错误标记为单 rank 本地缓存。
 
 对于 session affinity 或其他局部性路由策略，实际串行请求以各 Worker 完成请求计数器增量确认承接 rank，验证原生 session header 优先级。正式对照同时统计各 rank 完成请求、输入/输出、未命中 token、平均 Running/Waiting 的变异系数，区分 GPU 本地命中和外部残余 KV 命中。局部命中提高仍须用实际 C*/T*、SLO 和跨 rank 负载来决定晋级。
 
-外部 DP 与其他需要同步的多 rank 拓扑，应使用实际迭代 ID 和时间戳关联所有 rank 的执行形状。分别计算全局 mixed、全局纯 Decode 及其他 rank Prefill 时本地仅 Decode 的耗时，并按本地实际 query token 分档比较。根据多个有效配置和实际 slots、token budget、Graph、路由分布与同步耗时决定 cadence、budget 或跨 DP release 优化，保留各轮执行形状差异。
+外部 DP 与其他需要同步的多 rank 拓扑，应使用实际迭代 ID 和时间戳关联所有 rank 的执行形状。分别计算全局 mixed、全局纯 Decode 及其他 rank Prefill 时本地仅 Decode 的耗时，并按本地实际 query token 分档比较。根据多个有效配置和实际 slots、token budget、Graph、路由分布与同步耗时决定 cadence、budget 或跨 DP release 优化，保留各轮执行形状差异。 对内部 DP8/EP8 等拓扑的 30 秒 MFU 逻辑估算，逐 DP rank 的 scheduled/model FLOP 表示请求 origin，专家执行跨 rank；需分列 8 卡/节点逻辑 MFU 与物理每 GPU 实际资源利用。最终 C* 同正式 900 秒窗口冻结同一经过覆盖率和开销验证的逻辑 shape 观察，并报告完整共同窗口及 Mean/Min/P50/P90/P95/P99/Max。重 GPU 采样、按 expert destination 的分层观测与实际硬件 counter 在独立诊断中取得，避免把逻辑 origin 当物理执行。
 
 ### 行业最优验收与 Roofline
 
