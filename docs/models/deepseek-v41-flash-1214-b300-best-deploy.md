@@ -102,6 +102,7 @@
 - 完成原始复现与可比迁移后，以本地有效高潜力候选搜索自身相邻 SLO 边界，基于新边界执行 Profiling 和后续迭代。若原始复现有显著性能差异，以原运行的模型、负载、缓存/接受率、拓扑、实现与资源时间线逐项定位原因。
 - 以当前有效最优配置计算 AgentX 各并发理论最优/可达区间，区分计算/内存/通信/KV/排队与负载时序的约束。根据实际模型执行形状、每请求逻辑 FLOPs、GPU 资源峰值与实测有效服务率、输入/输出和缓存命中、AgentX root trajectory、跨流依赖与 idle cap 等数据推导，记录假设、单位、公式和可复算原始输入。报告计算屋顶、实际资源约束以及无排队/可达情景各自口径；理论估算与正式实测独立记录。每次测得新最优后重新校准。
 - Profiling 必须覆盖服务级（入口路由、TTFT/TPOT 请求阶段及吞吐）、调度级（等待分支、slots、budget、异步 KV 与工作分布）、执行形状级（真实 Prefill/Decode/Mixed、Query、Graph/回退、DSpark 接受及 padding 形状）、GPU 资源级（SM/Tensor 活动、HBM、通信、时钟/功耗/MFU）和 TopK 等关键 kernel 级（名称、形状、调用数、耗时占比、实现与资源限制）。按真实运行身份采用 Nsight Systems/Compute、DCGM、CUPTI/Torch profiler、Prometheus、源码与微基准等合适工具；工具缺失时记录实际可用替代方法及限制。对需插桩或会扰动执行的 kernel 诊断单独冻结配置和测试，解释其与正式 AgentX 的关系，基于未受扰动的正式有效样本确定 C*/T*。用关键路径耗时贡献与同形状等价性、资源瓶颈和实际边界变化对照验证每一项优化。
+- 当实际 PM Start 调用耗时使完整采样出现在 `capture_started` 之前时，以调用前 `capture_before`、调用返回 `capture_started`、实际 `capture_stopped` 的同设备计时证明采样范围，校验保留的全部 raw 无 reset/overflow、重查询及原 known-byte 校准。排除完整的早期/跨边界样本，只采用调用返回后完整、八卡共同内域的样本；保留原严格验收失败与独立修订收据。Torch 自动完成捕获后显式 stop API 出错时，独立核对停止后的实际每 rank trace 完整 JSON、SHA 及实际步数、CPU PID/GPU 身份，基于有效原始证据补齐诊断；显式 stop 错误及任何对齐歧义单列。Kineto CPU `user_annotation` 与 `gpu_user_annotation` 为不同轨道，跨 rank 时间对齐先验证实际进程、线程、step 范围及独立时钟；异步重叠无法唯一匹配的步骤保持未验证。
 
 对于 DeepSeek V4.1 DEP8 等外部数据并行候选，功能门禁还应核对真实 checkpoint 中主模型与 DSpark 草稿的 expert count、EP 本地权重过滤分区和实际加载证据；对各 DP rank 验证 GPU 绑定、IPC 事件地址与独立注册、定向请求实际 stored event、共享 KV 跨 rank readback 以及 source mismatch 计数。rank0 单点就绪或 GPU 权重/Graph 初始化不能作为完整部署验收。已确认的具体修复见模型专用经验及候选补丁。
 
