@@ -31,7 +31,14 @@ def logical_flops(config, shape, trim):
     projections = 2 * (h * (q + dim) + q * heads * dim + heads * dim * o + groups * o * h)
     mhc = 4 * hc * h * (2 + hc) * hc
     total = 0
-    for layer, ratio in enumerate(config['compress_ratios']):
+    # DeepSeek-V4.1 appends DSpark draft entries to compress_ratios.
+    # This reference counts only the declared target layers, whose expert
+    # and attention dimensions are the target-model dimensions above.
+    ratios = config['compress_ratios']
+    target_layers = config.get('num_hidden_layers', len(ratios))
+    if type(target_layers) is not int or not 0 < target_layers <= len(ratios):
+        raise ValueError('Invalid target layer count for compress_ratios')
+    for layer, ratio in enumerate(ratios[:target_layers]):
         label = 'tail' if trim and layer >= cut else 'all'
         n = shape.get(label + '_tokens', 0)
         total += n * (ffn + router + projections + mhc)

@@ -9,7 +9,7 @@
 - 单机八卡 B300，固定 DeepSeek-V4.1-Flash-1214 权重及模型上下文配置，采用 Dynamo、vLLM、MooncakeStoreConnector 和 Mooncake。CPU KV 共享池为 2 TiB，RDMA 传输，DSpark 5，保持已验证的 KV 事件 IPC 修复与 PD Decode KV 写入修复。TP2 实例的 Engram CPU offload 按现有有效配置保持一致。
 - 采用已验证的 AgentX `agentx-harness==1.0.14`、393 条轨迹、Seed 42、900 秒正式发压、每 lane 10 个附加预热请求。维持相同的数据集版本、轨迹启动区间、缓存预热方式、采样参数和结果复算方式。
 - SLO 为平均 TTFT ≤ 10 秒且平均 TPOT ≤ 50 毫秒。最大 SLO 通过并发 C* 与 C* 对应 Total TPGS T* 为共同优化目标，记录该点八卡总吞吐、Output TPGS 和 P90 interactivity。各配置按自身 C* 进行同比。MFU 在各优化形态最终最大 SLO 通过点，按每个 vLLM Worker 节点（独立 TP 实例）、P/D 角色（适用时）和全八卡分别统计 Mean、Min、P50、P90、P95、P99、Max。采用已实现的实际模型执行形状估算口径，以 30 秒完整对齐区间为采样单位，分别注明 FP8、FP4 稠密参考峰值。
-- 每个 Worker 节点的 MFU 以该实例实际执行的目标模型逻辑 FLOPs/s 除以该实例 GPU 数量与单卡参考峰值的乘积计算。保留真实 Worker 名称、角色、GPU ID、有效采样区间数和模型形状覆盖率。角色及全机汇总按同一时间区间合计逻辑 FLOPs/s 和 GPU 参考峰值后计算各分位数，采用[已验证的 MFU 估算模块](../../examples/single-node-kv/deepseek-v41-flash-1214/best-deploy/diagnostics/mfu_estimator.py)，不同精度参考值分别列出。
+- 每个 Worker 节点的 MFU 以该实例实际执行的目标模型逻辑 FLOPs/s 除以该实例 GPU 数量与单卡参考峰值的乘积计算。保留真实 Worker 名称、角色、GPU ID、有效采样区间数和模型形状覆盖率。角色及全机汇总按同一时间区间合计逻辑 FLOPs/s 和 GPU 参考峰值后计算各分位数，采用[已验证的 MFU 估算模块](../../examples/single-node-kv/deepseek-v41-flash-1214/best-deploy/diagnostics/mfu_estimator.py)，不同精度参考值分别列出。 模型配置的 compress_ratios 如包含 DSpark 附加层，目标 MFU 依实际 num_hidden_layers 限定目标模型层集合；草稿层使用不同维度及执行形状，另计。保留此前冻结估算器与历史结果，以同一原始形状、GPU 归属及对齐区间独立复算并标明修正版本及差异。
 - 每种配置的每个并发仅进行一轮有效正式采样。先以较大步长定位通过和超标区间，再进行二分搜索，直至获得相邻的通过点和超标点。历史结果可作为搜索起点，经配置、协议、数据一致性核对后复用同一配置的有效结果。
 - 所有性能候选使用一致的观测设置。记录真实请求输入长度、输出长度、缓存命中率、完成数、取消数、错误数及正式窗口时长。TPGS 变化须同时核对请求构成及服务端实际计算量。
 - 每轮冻结实际启动配置和镜像身份，验证模型、API、各 Worker、共享池和 KV 正确性后进入发压。实验只使用外部资源管理流程已完成交接的授权隔离单机八卡 B300 及实验时间窗口；记录资源可用证明和本任务释放结果。
