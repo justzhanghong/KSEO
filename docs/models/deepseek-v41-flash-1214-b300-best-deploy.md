@@ -92,6 +92,8 @@
 - JIT 编译缓存的部署适配必须保留实际原子提交的文件系统语义。对 DeepJIT 等从 root 下临时目录 rename 到最终 cache 子目录的实现，挂载整个候选专属 JIT root，保持 tmp/cache 同文件系统，验证新条目可写及原子提交。只复制已经完整验证的编译缓存版本，保留失败候选及父点证据。预热过程中编译错误属于运行失败，需要先修复、复核功能门禁，再开展独立正式测试。
 - 复现中的指标必须保留原官方聚合，但也要核对原始 metrics series 的 endpoint_url、完整 labels 与物理 rank。原 router 可能镜像 backend worker 指标，同一计数域在两个端口出现时须按物理 worker 域单独复算。实际逐请求记录继续作为正式吞吐、TTFT 和 TPOT 的统计来源。
 - API 的 prompt cache 用量与物理 worker 缓存计数分别验收。原始记录未包含 `usage_prompt_cache_read_tokens` 时报告覆盖率和 unavailable，不能把累计初值 0 当成缓存未命中。原生完整生产候选须验证 cold、local、external 和 Chat SSE 最终 usage 的 cached_tokens 与同请求实际 local/external 增量一致，正式逐请求缓存字段完整覆盖全部成功记录；与同一物理 worker 域的 local/external/computed 计数交叉核对，保留取消与窗口边界差异，不混用分母。
+- 实际生产功能与固定运行检查通过的超标并发属于有效边界证据。保留原900秒数据、SLO失败项、完整逐请求缓存 usage 覆盖与物理计数，允许在该完整父点独立安排成熟服务诊断；按真实 CPU/调度、混合批次、GPU资源及 kernel 时间选择参数候选，再确认相邻 SLO 边界。功能和固定运行检查继续适用于新候选。
+- 同引擎框架替换先在真实目标镜像中用独立只读 wheel overlay 验证实际 Python ABI 和用到的模块，不改动现有引擎及系统依赖。区分实际导入结果、发行包依赖声明不匹配、真实启动、模型 token/控制字符等语义以及 GPU 性能。依赖缺项按实际运行路径补证并冻结，保留原版本与逐项证据。
 - 网络可靠性须以实际二进制、任务专属 netns 和对应阶段计数为依据。预热加速连接 burst 与正式发送分别核对实际 router/worker listen Send-Q、ListenOverflows/ListenDrops、reset/abort、错误类型及时间交集。grace 截止取消产生的连接事件独立记录。发现入口容量问题时，优先保持原 wheel、路由、pool、timeout/retry 和服务配置，通过独立单变量候选调整实际监听队列，验证目标端口、功能、完整预热和正式发送无新增 listen overflow/drop、零正式服务错误、SLO 与吞吐；保留失败原始样本及不确定根因，再继续后续迁移。
 - 真实 DSpark 方法迁移必须冻结有效草稿权重分区、probabilistic draft、实际5 token 配方及adaptive设置；验证实际八rank每位置接受计数与含目标bonus的实际接受长度，结合实际每请求token组成、验证步数与GPU kernel时间/流量判断收益。合成接受长度用于历史复现桥接，实时真实算法和模型质量依实际功能门禁。独立原始记录复核、固定任务书SLO、零正式服务错误与可靠性证据均通过后，可自动启动后续预定单变量，保留决策receipt。
 - AgentX条件理论优先使用真实导出的 source_trace_id/source_outer_idx/source_inner_idx 逐源对齐根及嵌套请求，核对完整有效请求数与actual/recorded输入输出长度。按实际输入输出长度联合桶的参考时延进行条件时序，保留原历史聚合、历史模型和实际匹配比例，避免root-only索引错配和均值乘积偏差。进一步以真实GPU资源服务量、HBM/通信、锁步/队列与实测kernel上限约束条件情景。

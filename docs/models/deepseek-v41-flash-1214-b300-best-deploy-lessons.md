@@ -655,3 +655,8 @@ Dense保真2TiB共享文本C1280正式实际完成，原14,174预热phase成功/
 
 
 用户于2026-12-26明确授权移除/替换Dynamo、vLLM、Mooncake及任意组合；按实际效果和共同功能要求决策。历史实际C1280 Dynamo外部DP8完整图文+Mooncake2TiB T412908.32、TTFT9.451s、TPOT27.065ms，与旧native内部DP8 text无共享host T520983.62、TTFT4.107s、TPOT22.572ms，T比1.261742=request rate比1.233460×每请求token比1.022929；但实际engine镜像身份不同、外部8worker与单容器内部DP、图文和共享、路由以及原native保真cache后来失败，不能证明26.17%归因于单独Dynamo。当前v0.36 native完整共享保真路线也必须基于同模型/真实DSpark/共享容量/输入状态的实际测量，严格区分纯HTTP代理额外开销、框架请求平面、外部DP布局、路由与cache分布及真实GPU算子影响。替换共享层仍需2TiB RDMA物理、完整生成KV回读并且读写失败0的相同实际语义，替换其他框架也须通过原API/模型功能和固定数值协议。
+
+
+完整 native v0.36 生产配置实际 C1280 正式回放完成，完整图文与 cache usage、自有真实1214/DSpark5 standard、2 TiB RDMA/保真1024稀疏+生成末块发布、固定 AgentX 1.0.14。真实14,174预热成功、0阶段错误/取消，1451.94秒。正式13,613发送、12,938成功、675协议取消、0实际正式错误，独立940.003267秒导出；另17原始预热记录错误。25份原始及独立证据通过，14/14协议、16/16固定运行及功能检查通过，验收SHA 61a1c71c…。T163,727.45、Output1,057.80/GPU、平均TTFT15.232秒、TPOT111.499毫秒、P90 interactivity3.4523，SLO失败；相对同C1280文本父点T+1.61%。全部12,938成功请求有cache usage，逐请求读1,159,088,128/输入1,223,279,994=94.75248%，物理本地92.43709%+外部2.21463%，计数窗口与取消边界独立。真实AL3.214492、目标40层FP8逻辑MFU共同30个30秒区间均值9.91247%。正式Graph全局可捕获均匀覆盖、GPU KV分配/抢占、实际服务和2 TiB共享读写零失败均通过；实际正式物理RDMA及全8rank活动通过。完整功能父点已具备有效超标边界证据，以独立720秒成熟Profiling定位DP mixed、CPU同步lookup与GPU kernel，再控制策略并搜索各自相邻SLO。
+
+Dynamo同引擎独立兼容性检查已实际在精确v0.36目标镜像、runc无网络、0可见GPU执行。官方ai-dynamo1.8.0和ai-dynamo-runtime1.8.0实际wheel SHA固定且只在临时本地overlay解包；12/12真实模块导入通过，包括AsyncLLM、instrumented_scheduler、handler、worker_factory、worker和frontend。真实引擎仍vLLM0.36.0、torch2.14.0+cu132、Mooncake0.3.14，收据SHA4f86b8e3…。发行包声明10项未满足，包括vLLM0.35与pydantic版本、可选/未安装依赖；CPU导入通过只覆盖当前导入路径。后续真实worker启动、同真实渲染token、完整API/2TiB共享与正式性能须独立验证，不能依据导入结果直接宣称Dynamo性能优劣。CPU普通渲染8项与当前native实际相同，工具结果NUL/0x1F和literal DSML/Thinking归属两类官方路径不同；同源renderer局部修复的CPU实测与官方原始对照均保留，完整core构建与实际运行待验。
