@@ -599,3 +599,10 @@ v0.36 同raw局部前缀第三次功能对照仅关闭SWAbounded replay，8/8 ra
 
 
 同保真配方的实际2TiB共享gate首次已启动专属池和模型权重加载，但在KV connector初始化前后旧观测代码访问KVCacheGroup.kv_cache_spec.prefix_cacheable导致AttributeError，八rank worker失败并清理，未发送功能或正式测试请求。实际v0.36 KVCacheGroup提供kv_cache_specs集合及group.prefix_cacheable属性；原实际worker源码5b72145e…多处以该属性判断。原观察文件ec4cd16f…只增加一条日志的字段不兼容，修正候选c49afc14…仅替换该属性为group.prefix_cacheable。CPU原AST提取新增日志并去除后逐字节还原真实原worker，实际属性fixture三个cacheable选择与chunk输出全部通过；独立核对Mooncake coordinator/cacheable_groups投影、token_db同group顺序及hash/chunk/scheduler对齐。继续同模型、真实DSpark5、no-SWA+dense、2TiB RDMA，不改实际connector逻辑，独立重试。新增启动阶段geometry诊断只在功能gate挂载原coordinator最小日志版，异常记录后继续；不进入正式性能源。首轮并不证明RDMA读写/缓存功能失败，后续仍须实际严格跨rank完整生成KV及冷重算、真RDMA验收。
+
+
+新版保真同配方2TiB共享文本gate第二轮实际通过。全8rank实际真实模型与原生API26/26、真1214质量/普通控制及统一Graph观察通过。真实的固定和多样化16组跨rank环形回读，每组期望/实际external hit1536、local0，目标加载44对象/0失败、源写396对象，warm/cold贪心8 tokens逐一等；分歧尾部common1088实际1024命中且无越界、并发重复key两个目标各1152及41 loads且0失败。Master与单Segment实际2,199,023,255,552B，HCA真实rdma read2088/write320677、实际接收1,404,402,824B/发出629,612,564B，四类precleanup CQE错误均0；功能gate receipt266006684...、独立pool audit43b97abb...，并保留实际原始KV/quality/observer/geometry SHA。实际8rank物理pool每卡949014 slots×126720B约112GiB；cacheable 8组SWA32与1组Full128，hash32、scheduler/store128，额外circular group8 token不可cache。按真实层页大小全dense保留情景GPU约32670B/token、2TiB共享padded payload约23600B/token，容量条件不代表实际工作集；需结合实际master分配/逐key/eviction、worker源分域与带宽。已经冻结通过功能gate的真模型/同runtime编译产品，独立共享正式样本使用新的2TiB池和KV初态。
+
+正式共享第一次尝试在通过功能gate清理后，老脚本对固定loopback端口6100/8000/18000/9401逐个无reuse bind时遇EADDRINUSE，未创建pool、模型或发送请求。实际复查无该任务残留监听、原四个精确bind全部成功，保留无正式样本的首失败receipt，直接以同一不可变manifest与原检查重试。此类临时端口状态需等待拥有者实际停止和原bind探针通过，不能依靠删除其他服务或改变监听语义。当前共享正式retry2运行中。
+
+第二次正式共享启动完成实际模型和router，仍未发任何性能请求：几何验证将8个异步rank日志的外层到达顺序作为身份，导致明明每rank block128/hash32/cacheable chunks32×8+128/store128全部相同却报不同。原实际gate顺序6,7,5,0,2,3,4,1，formal顺序7,1,4,0,3,5,2,6；独立逐rank排序后实际字段完全一致。新版本只按rank排序外层并要求恰好8个不重复真实rank，保留每rank内部chunks顺序与store_unit；真实两receipt复算相同，修改hash/修改store unit两负例均拒绝。正式、边界及独立profile runner同修复，保留首/第二次失效启动与未发压证明，第三次相同性能参数重新启动。
