@@ -277,7 +277,11 @@
       "allowed_with_equivalent_functional_contract": true,
       "fixed_checkpoint_gpu_count_agentx_slo_and_true_regression": true,
       "migrate_proven_local_optimizations": true,
-      "freeze_actual_versions_and_document_all_differences": true
+      "freeze_actual_versions_and_document_all_differences": true,
+      "component_identity_is_baseline_label": true,
+      "allow_remove_or_replace_dynamo_vllm_mooncake_in_any_combination": true,
+      "preserve_equivalent_shared_cache_2tib_rdma_and_zero_actual_operation_errors": true,
+      "dynamo_inference_impact_verification": "matched_engine_model_dp_gpu_cache_and_protocol_controlled_measurement_or_explicit_confounding_differences"
     }
   }
 }

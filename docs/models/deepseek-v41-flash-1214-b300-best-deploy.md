@@ -6,7 +6,7 @@
 
 共同实验口径如下。
 
-- 单机八卡 B300，固定 DeepSeek-V4.1-Flash-1214 权重及模型上下文配置，采用 Dynamo、vLLM、MooncakeStoreConnector 和 Mooncake。CPU KV 共享池为 2 TiB，RDMA 传输，DSpark 5，保持已验证的 KV 事件 IPC 修复与 PD Decode KV 写入修复。TP2 实例的 Engram CPU offload 按现有有效配置保持一致。
+- 单机八卡 B300，固定 DeepSeek-V4.1-Flash-1214 权重及模型上下文配置。历史基线采用 Dynamo、vLLM、MooncakeStoreConnector 和 Mooncake。CPU KV 共享池为 2 TiB，RDMA 传输，DSpark 5，保持已验证的 KV 事件 IPC 修复与 PD Decode KV 写入修复。TP2 实例的 Engram CPU offload 按现有有效配置保持一致。
 - 采用已验证的 AgentX `agentx-harness==1.0.14`、393 条轨迹、Seed 42、900 秒正式发压、每 lane 10 个附加预热请求。维持相同的数据集版本、轨迹启动区间、缓存预热方式、采样参数和结果复算方式。
 - SLO 为平均 TTFT ≤ 10 秒且平均 TPOT ≤ 50 毫秒。最大 SLO 通过并发 C* 与 C* 对应 Total TPGS T* 为共同优化目标，记录该点八卡总吞吐、Output TPGS 和 P90 interactivity。各配置按自身 C* 进行同比。MFU 在各优化形态最终最大 SLO 通过点，按每个 vLLM Worker 节点（独立 TP 实例）、P/D 角色（适用时）和全八卡分别统计 Mean、Min、P50、P90、P95、P99、Max。采用已实现的实际模型执行形状估算口径，以 30 秒完整对齐区间为采样单位，分别注明 FP8、FP4 稠密参考峰值。
 - 每个 Worker 节点的 MFU 以该实例实际执行的目标模型逻辑 FLOPs/s 除以该实例 GPU 数量与单卡参考峰值的乘积计算。保留真实 Worker 名称、角色、GPU ID、有效采样区间数和模型形状覆盖率。角色及全机汇总按同一时间区间合计逻辑 FLOPs/s 和 GPU 参考峰值后计算各分位数，采用[已验证的 MFU 估算模块](../../examples/single-node-kv/deepseek-v41-flash-1214/best-deploy/diagnostics/mfu_estimator.py)，不同精度参考值分别列出。 模型配置的 compress_ratios 如包含 DSpark 附加层，目标 MFU 依实际 num_hidden_layers 限定目标模型层集合；草稿层使用不同维度及执行形状，另计。保留此前冻结估算器与历史结果，以同一原始形状、GPU 归属及对齐区间独立复算并标明修正版本及差异。
@@ -76,7 +76,7 @@
 
 ## RSI 自主优化与业界最优目标
 
-自 2026 年 12 月 25 日起，本任务按递归式自我改进（RSI）执行。最终目标是在单机八卡 B300 与固定 DeepSeek-V4.1-Flash-1214、AgentX SLO 口径下取得业界最优、可复核的服务容量与吞吐，并通过 Profiling 建立和验证实现这一目标的因果路径。阶段挑战值、既定参数列表和已有部署拓扑均为寻优起点。优化对象包含 Dynamo、vLLM、Mooncake、连接器、调度与路由、模型执行与 GPU kernel、资源布局，以及本 Best Deploy Workflow、合同、经验、诊断工具和可复用 skill。按实际瓶颈选择具有收益潜力的语义等价改进，允许调整源码、构建镜像和跨层协同优化，也可对照切换同类框架与工具。冻结版本、实际代码差异、回退方式及功能与性能对照证据，沿用共同固定模型、负载、正确性、功能、资源窗口和上线验收要求。
+自 2026 年 12 月 25 日起，本任务按递归式自我改进（RSI）执行。最终目标是在单机八卡 B300 与固定 DeepSeek-V4.1-Flash-1214、AgentX SLO 口径下取得业界最优、可复核的服务容量与吞吐，并通过 Profiling 建立和验证实现这一目标的因果路径。阶段挑战值、既定参数列表和已有部署拓扑均为寻优起点。优化对象包含 Dynamo、vLLM、Mooncake、连接器、调度与路由、模型执行与 GPU kernel、资源布局，以及本 Best Deploy Workflow、合同、经验、诊断工具和可复用 skill。按实际瓶颈选择具有收益潜力的语义等价改进，允许调整源码、构建镜像和跨层协同优化，也可对照切换同类框架与工具。 用户于2026-12-26明确允许移除或替换Dynamo、vLLM、Mooncake及任意组合。组件名称为历史基线标识；替代实现需独立证明固定容量2 TiB CPU RDMA共享、实际Decode生成块跨实例完整回读、真实DSpark5、错误与API语义门禁，再以相同AgentX口径比较。针对Dynamo影响，优先匹配同一engine、模型、DP/GPU布局、缓存语义和实际输入分布的单变量前端/请求平面/路由实验；含多因素对照应披露差异，避免将全部差值归于Dynamo。冻结版本、实际代码差异、回退方式及功能与性能对照证据，沿用共同固定模型、负载、正确性、功能、资源窗口和上线验收要求。
 
 ### 业界深度调研与候选生成
 
