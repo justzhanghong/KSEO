@@ -383,6 +383,7 @@ DSpark 5 的完整均匀 Decode 查询通常需要每序列 6 个 tokens，按�
 - GPU Graph 检查由实际每 rank 投票、全 rank 协议达成后的 global uniform eligibility、实际 FULL 和 fallback 分类共同确定；独立报告 local eligible 被其他 rank 阻塞的情形。真实 Torch timeline 分设备计算 union/exclusive、活动及原始算子名称。纯 decode 窗中的 TopK、MoE、attention 耗时不能代替 mixed/prefill 窗。后续物理专家负载优先从实际 DeepGEMM 的 cumulative_local_expert_recv_stats 获取，并验证目标层、物理专家范围和 Graph 行为。
 - 共享 CPU KV 的 RDMA 连接模式必须通过实际 SDK PUT/GET 内容和 HCA 物理读写计数验证，区分传输窗与进程释放窗。在真实隔离网络 RDMA 不可用时，单独验证 host loopback 的 HTTP 路由适配，再引入独立 2 TiB provider；以 Master 实际单 segment、总容量指标、实际地址、真实读写和跨 rank Decode 回读验收。保留实际内存、注册和进程状态证据。独立功能 gate 后重新建立冷池用于正式性能实验。
 - CPU KV 池容量归因同时核对真实 Master allocated bytes、live keys、成功/重复/失败 PUT、实际 eviction 触发原因与耗时、worker GET/PUT 错误和各物理 HCA 的独立计数。利用相同布局的真实未填充对象尺寸、实际默认 allocator 与对应版本分配舍入模型估算有效容量，明确区分可见 payload、条件 reserved 及直接测得的物理占用。出现持续淘汰或分配失败时，按请求源及完整生成块的正确性设计保留策略或独立 allocator/水位候选。逐次验证同配置冷池与非周期生成 KV 的外部及本地完整命中、冷重算贪心一致、零失败和正式性能。源历史的条件工作集不代替真实驻留、请求命中及 SLO。
+- Mooncake 正式零读写失败按实际900s发送窗独立验收，预热、grace与whole replay单列。使用实际worker完整累积物理scrape、8rank和完整operation标签反查，区分lazy新标签与缺失指标，校验实际进程身份与单调。整体超集零错误是正式零的充分证据，正式内部正增量是实际失败，跨边界不能归属则待验证。长回放HCA counters若下降，保存原值和轨迹，核查实际计数器宽度、回绕证据；可用正式内部严格无回绕的实际RDMA读写/数据/CQE计数联合独立功能gate确认传输，不用未证实的重建值。
 - 原生版本升级必须同版 engine 与 frontend 配对，核对实际 image digest、源版本、实际 Python mount path、CUDA/driver/SDK、真实 DSpark 全 rank 及同一模型 API。保留共享池及路由原父点变量，按同一任务书完成 API/质量、视觉、RDMA 与正式性能 gate 后方可参加最终 C* 排名。
 
 #### 失败处理与恢复
