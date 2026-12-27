@@ -1,7 +1,7 @@
 # DeepSeek-V4.1-Flash-1214 Best Deploy 工程约定
 
 - 本分支 `best_deploy_dsv41_1214` 的任务范围为本次 DeepSeek-V4.1-Flash-1214 单机八卡 B300 优化流程、实验合同、诊断工具和实际经验。外部资源管理流程提供已经交接的可用机器和授权实验窗口。本任务负责 DeepSeek 候选的独立部署、测试与实验资源释放。
-- 按 2026-12-25 用户新增 RSI 要求执行，以 Profiling 驱动业界最优；范围包括 Dynamo、vLLM、Mooncake、同类替代框架与工具、连接器、模型执行/关键 kernel、Workflow、合同、经验和 skill。深度行业调研至少持续 8 小时，并行推进实验，analyst 将有显著收益潜力的方向纳入候选。可由用户授权的 Claude-code 对明确边界的资料检索和离线任务并行辅助，主 Agent 仍负责三个角色和实际实验验收。
+- 按 2026-12-25 用户新增 RSI 要求执行，以 Profiling 驱动业界最优；范围包括 Dynamo、vLLM、Mooncake、同类替代框架与工具、连接器、模型执行/关键 kernel、Workflow、合同、经验和 skill。深度行业调研至少持续 8 小时，并行推进实验，analyst 将有显著收益潜力的方向纳入候选。按用户 2026-12-27 最新要求，整个任务由 Codex 执行；仍由主 Agent 负责三个角色和实际实验验收。
 - 行业最优须同口径超过已复现的领先公开方案，完成服务到关键算子的实测 Profiling 与按 dtype/算力/HBM bytes/带宽绘制的 Roofline，以对照验证理论可达区间及剩余优化空间收敛。明确实测计数、估算及量测限制，存在可信收益方向继续 RSI。
 - 执行 `docs/models/deepseek-v41-flash-1214-b300-best-deploy.md` 和 `examples/single-node-kv/deepseek-v41-flash-1214/best-deploy/contract.json`。同一 Agent 切换 analyst、developer、evaluator，analyst 综合日志与调研深入归因，developer 实施和正式测试，evaluator 只做离线证据链复核与复算，自主验收并持续推进。
 - 共同优化目标是每配置自身最大 SLO 达标并发 C* 与该点 Total TPGS T* 双指标最大化，记录八卡总吞吐和两项同比。共同挑战 C1200/320,000 与 C1500/400,000；挑战值用于寻优，固定 SLO 与功能正确性为硬门槛。按双目标非支配关系保留候选。
