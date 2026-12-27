@@ -42,6 +42,7 @@
   },
   "roles": {
     "executor": "same_agent_sequential_role_switch",
+    "execution_model": "Codex",
     "order": [
       "analyst",
       "developer",
@@ -52,6 +53,8 @@
     "model_retest_by_evaluator": false,
     "bounded_assistance": {
       "allowed_when_user_authorized": true,
+      "codex_only": true,
+      "external_model_assistance": false,
       "parallel_independent_research_or_offline_review": true,
       "main_agent_retains_three_roles_and_execution": true
     }

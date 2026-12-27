@@ -81,7 +81,7 @@
 ### 业界深度调研与候选生成
 
 - 本次长周期优化任务的行业调研持续至少 8 小时，与已有实验和本机离线分析并行，随后随新实测和候选持续补证。记录开始和结束时间、检索方向、网站/仓库、查询与版本范围、源链接、发布日期、commit/运行 ID 和真实配置，持续补证及随实测结果追查新方向。至少覆盖准确 checkpoint 的发布与性能、公开行业 benchmark、Dynamo/vLLM/SGLang/Mooncake/DeepSeek/NVIDIA 等官方源码与技术材料、相关 PR/Issue 和独立公开验证，按模型与负载实际适用性扩展方向。区分公开正式实测、microbenchmark、recipe、未完成实验与假设，核对单机八卡、精确模型版本、GPU、精度、负载、窗口、真实/合成接受率和 SLO 的差异。未发现同口径公开结果也应给出检索证据与明确结论。
-- 同一 Agent 仍依次担任 analyst、developer、evaluator。对明确边界的独立资料检索、源码检查和离线复算，可在用户授权的环境调用多个 Claude-code 并行协助，例如用户指定的 `claude --dangerously-skip-permissions --autocompact 512k --effort max --model fable`。辅助任务有明确输入、输出、权限边界与复核要求，由主 Agent 归纳证据、排序候选、实施实际部署和正式测试并独立完成最终验收。
+- 同一 Codex Agent 仍依次担任 analyst、developer、evaluator。用户于 2026-12-27 明确要求本任务由 Codex 完成，停止调用 Claude-code 等外部模型。按用户明确授权的范围使用 Codex 进行独立资料检索、源码检查和离线复算，由主 Agent 归纳证据、排序候选、实施实际部署、正式测试及最终独立验收。
 - analyst 的调研交付是可证伪的候选优化方向与排序。每个有显著优势的公开方向都要评估其实际收益机制、适用硬件/模型/版本、对应当前实测服务瓶颈、预期 C*/T* 变化及证据、可行性、功能风险、对照与否定判据。具备显著收益潜力的方向纳入候选并实验，随 Profiling 与新结果重新排序。按方向持续发现优化机会，不能以一条公开数字代替技术分析，也不能因低于阈值的单轮结果停止寻找其他瓶颈。
 
 ### 公开最优方案复现、理论上限及五层 Profiling
@@ -90,6 +90,7 @@
 - 优先检索公开结果的 reproduction artifact、recipe lock、实际 server/router/client 命令、实际安装依赖与数据窗口，再核对仓库中的声明配方。发布的 recipe fingerprint 与权重 SHA 仍须结合真实运行身份。若有后续找到的准确锁，保留先前有效近原版点，并为改变的 revision、客户端运行时、路由哈希身份或资源分配独立冻结新配置。路由按 worker URL 构造 consistent-hash ring 时，连接地址本身也是影响负载分配的变量。仅在隔离网络内复现历史地址，记录宿主硬件和调度环境的适配。
 - 原始公开复现通过独立验收后，以其精确冻结点为父点，每轮只迁移一个可审核因素。先进行 AgentX 运行时版本及正式发送时长的单独对照，再对草稿正确性、真实 rejection 方法、目标 checkpoint 和生产功能逐项验证。完整保留此前有效点，任何候选均从可比的请求与 KV 初态开始；可复用已验证相同版本的编译/autotune 缓存，记录其来源与文件身份。历史连续回放的首 900 秒 cohort 可解释 trace maturity，但仅独立 900 秒正式实验用于实际时长迁移验收。
 - JIT 编译缓存的部署适配必须保留实际原子提交的文件系统语义。对 DeepJIT 等从 root 下临时目录 rename 到最终 cache 子目录的实现，挂载整个候选专属 JIT root，保持 tmp/cache 同文件系统，验证新条目可写及原子提交。只复制已经完整验证的编译缓存版本，保留失败候选及父点证据。预热过程中编译错误属于运行失败，需要先修复、复核功能门禁，再开展独立正式测试。
+- 独立候选复制 Day0 图像准入资产时，按实际容器用户验证 bind mount 的目录访问、源文件读取、模块导入和 app factory。真实 UID65534 的只读挂载需要对应目录可遍历；曾因克隆目录的 0700 权限导致 ASGI 启动失败。仅修复该候选所需的目录权限，逐文件核对原内容 SHA，再在独立实际尝试中完成全部功能门禁。
 - 复现中的指标必须保留原官方聚合，但也要核对原始 metrics series 的 endpoint_url、完整 labels 与物理 rank。原 router 可能镜像 backend worker 指标，同一计数域在两个端口出现时须按物理 worker 域单独复算。实际逐请求记录继续作为正式吞吐、TTFT 和 TPOT 的统计来源。
 - API 的 prompt cache 用量与物理 worker 缓存计数分别验收。原始记录未包含 `usage_prompt_cache_read_tokens` 时报告覆盖率和 unavailable，不能把累计初值 0 当成缓存未命中。原生完整生产候选须验证 cold、local、external 和 Chat SSE 最终 usage 的 cached_tokens 与同请求实际 local/external 增量一致，正式逐请求缓存字段完整覆盖全部成功记录；与同一物理 worker 域的 local/external/computed 计数交叉核对，保留取消与窗口边界差异，不混用分母。
 - 实际生产功能与固定运行检查通过的超标并发属于有效边界证据。保留原900秒数据、SLO失败项、完整逐请求缓存 usage 覆盖与物理计数，允许在该完整父点独立安排成熟服务诊断；按真实 CPU/调度、混合批次、GPU资源及 kernel 时间选择参数候选，再确认相邻 SLO 边界。功能和固定运行检查继续适用于新候选。
