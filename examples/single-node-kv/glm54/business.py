@@ -15,7 +15,7 @@ import replay
 if __name__=='__main__':
     port = 'http://127.0.0.1:18080'
     replay.MODEL = 'GLM-5.4'
-    replay.CONTEXT = 263168
+    replay.CONTEXT = 1048576
     performance.METRICS.clear()
     performance.METRICS.update(frontend=port+'/metrics',nodeA=port+'/metrics/nodeA',
                                mooncake='http://127.0.0.1:19003/metrics')

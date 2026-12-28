@@ -31,7 +31,6 @@ export PYTHONPATH="$PWD/src"
 bench/bin/python smoke.py
 bench/bin/python fixed.py slo
 bench/bin/python audit.py
-bench/bin/python fixed.py cache
 bench/bin/python fixed.py matrix
 bench/bin/python campaign.py agentx-smoke
 bench/bin/python campaign.py agentx
@@ -49,3 +48,9 @@ bench/bin/python business.py
 在不并跑其他压测的条件下执行 `bench/bin/python stability.py decode`，然后执行 `bash soak.sh`。脚本沿用参考分支 validation 中的画像校验、SSE 解析及业务合约。双路时通过统一网关发送 72 个流请求，覆盖普通文本、自动工具、严格工具；保留两组指标快照，按网关总并发记录，逐个检查终止帧及 30 秒无输出事件。
 
 闭环回放校验 data 中的匿名元数据摘要与 46,848 个唯一 ID，按照画像构造合成负载，正式派发 10,800 秒。C140 每完成一条补发一条，按会话内串行顺序调度。不中途清空缓存。窗口后等待所有已发送请求自然完成，按派发时间切分小时，以全部发出请求为分母。该档免首字和 TPOT 门槛。保留超时、各类 HTTP 错误、终止事件、超过 1 秒及 30 秒的内容停顿、指标采集、健康探测、引擎启动时间、重启次数、显存和温度。画像覆盖比例按实际发出的唯一来源 ID 单独统计。输出在 results/replay-c140 和 stability-evidence 中。禁止将原始会话、数据源凭据或网关密钥放入 Git。
+
+## 验收形状
+
+- 固定输入 100000、输出 768，缓存只取 95%。正式点运行 900 秒并排空。C104 是验收档，C140 是性能观察档，继续按相同形状收窄饱和并发。旧命令 `fixed.py cache` 兼容复用两个 95% 窗口。
+- 长度矩阵使用 1、8、32、64、96、128、256 Ki 输入，输出 256；并发 1、2、4、8、16、32、48；命中率 0%、80%、95%。每个组合独立检查冷缓存和实测命中。
+- AgentX 图回放另以根会话并发扫点；区分请求在途数、根会话数和实际成功请求数。分别归档长稳、流式、API、字段适配和视觉准入测试。

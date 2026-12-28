@@ -90,7 +90,7 @@ async def point(client, name, n, m, rate, c, seconds=0):
     folder = OUT/name
     if (folder/'summary.json').exists():
         return json.loads((folder/'summary.json').read_text())['passed']
-    if name.startswith(('matrix-', 'cache-')):
+    if name.startswith('matrix-'):
         from campaign import reset
         reset(name)
     folder.mkdir()
@@ -166,11 +166,6 @@ async def point(client, name, n, m, rate, c, seconds=0):
 async def run(mode):
     async with aiohttp.ClientSession(connector=aiohttp.TCPConnector(limit=1024),
                                      timeout=aiohttp.ClientTimeout(total=3600)) as client:
-        if mode == 'cache':
-            for c in (104,140):
-                for rate in (.95,.8,0):
-                    await point(client,f'cache-c{c}-{int(rate*100)}',100000,768,rate,c)
-            return
         if mode == 'matrix':
             for rate in [0,.8,.95]:
                 for k in [1,8,32,64,96,128,256]:
@@ -185,6 +180,11 @@ async def run(mode):
             if path.exists():
                 return json.loads(path.read_text())['passed']
             return await point(client,name,100000,768,.95,c,900)
+        if mode == 'cache':
+            # Compatibility for the original runner. Reuse the two 95% formal windows.
+            for c in (104,140):
+                await formal(c)
+            return
         if mode == 'slo':
             a = await formal(104)
             b = await formal(140)

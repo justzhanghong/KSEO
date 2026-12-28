@@ -21,12 +21,12 @@ if [[ -s kv.json ]]; then
 fi
 docker run --name "glm54-day0$suffix" --gpus "$devices" --network host --ipc host \
     --ulimit memlock=-1 -v "$PWD/flash-cache$suffix:/root/.cache/flashinfer" -v "$model_dir:/model:ro" -v "$PWD:/task" -v "$PWD/cache$suffix:/task/cache" \
-    -e VLLM_USE_RUST_FRONTEND=1 -e VLLM_ENGINE_READY_TIMEOUT_S=3600 -e VLLM_CACHE_ROOT=/task/cache \
+    -e OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}" -e VLLM_SERVER_DEV_MODE="${CACHE_ADMIN:-1}" -e VLLM_USE_RUST_FRONTEND=1 -e VLLM_ENGINE_READY_TIMEOUT_S=3600 -e VLLM_CACHE_ROOT=/task/cache \
     -e MOONCAKE_CONFIG_PATH=/task/mooncake.json \
     --entrypoint vllm "$image" serve /model --served-model-name GLM-5.4 \
     --host 127.0.0.1 --port "$port" --tensor-parallel-size "$tp" \
     --attention-backend FLASHINFER_MLA_SPARSE --kv-cache-dtype nvfp4_ds_mla \
     --kernel-config '{"sparse_indexer_topk_backend":"flashinfer_gvr2"}' \
     --chat-template /task/glm.jinja --tool-call-parser glm47 --enable-auto-tool-choice --reasoning-parser glm47 \
-    --enable-prompt-tokens-details --enable-prefix-caching --max-model-len 263168 --max-num-seqs "$seqs" \
+    --enable-prompt-tokens-details --enable-prefix-caching --max-model-len "${MAX_CONTEXT:-1048576}" --max-num-seqs "$seqs" \
     --gpu-memory-utilization "$utilization" --max-num-batched-tokens "$batch" "${args[@]}"

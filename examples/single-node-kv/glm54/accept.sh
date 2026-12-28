@@ -21,7 +21,6 @@ stage -c "from campaign import observe;from pathlib import Path;p=Path('replay-i
 bash soak.sh
 stage campaign.py agentx-smoke
 stage campaign.py agentx
-stage fixed.py cache
 stage fixed.py matrix
 stage audit.py
 date -Is

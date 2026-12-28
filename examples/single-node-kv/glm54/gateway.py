@@ -10,7 +10,7 @@ from PIL import Image, UnidentifiedImageError
 import os
 import hmac
 
-from aiohttp import ClientConnectorError, ClientSession, ClientTimeout, TCPConnector, web
+from aiohttp import ClientConnectionError, ClientSession, ClientTimeout, TCPConnector, web
 
 UPSTREAM = 'http://127.0.0.1:19181'
 NODES = {'nodeA': UPSTREAM}
@@ -23,8 +23,14 @@ DROP = {'content-length', 'transfer-encoding', 'content-encoding', 'connection',
 def adapt(data):
     config = data.get('output_config') or {}
     effort = config.get('effort', data.get('reasoning_effort'))
+    template = data.get('chat_template_kwargs') or {}
+    if 'thinking' in template:
+        value = template.pop('thinking')
+        if type(value) is not bool:
+            raise ValueError('chat_template_kwargs.thinking must be boolean')
+        template.setdefault('enable_thinking',value)
     enabled = ((data.get('thinking') or {}).get('type') != 'disabled'
-               and (data.get('chat_template_kwargs') or {}).get('enable_thinking', True))
+               and template.get('enable_thinking', True))
     level = EFFORT.get(effort, 'max') if enabled else 'off'
     if config:
         config.pop('effort', None)
@@ -71,7 +77,7 @@ def images(data):
 
 
 async def clients(app):
-    async with ClientSession(connector=TCPConnector(limit=2048),
+    async with ClientSession(connector=TCPConnector(limit=2048,force_close=True),
                              timeout=ClientTimeout(total=7200)) as client:
         app['client'] = client
         yield
@@ -118,7 +124,7 @@ async def proxy(req):
             raise web.HTTPNotFound()
         try:
             return await forward(req, '/metrics', {}, b'', False, None, NODES[node])
-        except (ClientConnectorError, TimeoutError):
+        except (ClientConnectionError, TimeoutError):
             raise web.HTTPServiceUnavailable()
     if path not in {'/metrics','/health','/v1/models','/v1/chat/completions',
                     '/v1/messages','/v1/completions','/v1/messages/count_tokens',
@@ -146,13 +152,13 @@ async def proxy(req):
                     if health.status != 200:
                         return web.json_response({'ready':False},status=health.status)
             return web.json_response({'ready':True})
-        except (ClientConnectorError,OSError,TimeoutError):
+        except (ClientConnectionError,OSError,TimeoutError):
             return web.json_response({'ready':False},status=503)
     try:
         if path in ('/v1/chat/completions','/v1/completions'):
             return await req.app['admission'].forward(req, path, headers, raw, anthropic, level)
         return await forward(req, path, headers, raw, anthropic, level)
-    except ClientConnectorError:
+    except ClientConnectionError:
         raise web.HTTPServiceUnavailable()
 
 
