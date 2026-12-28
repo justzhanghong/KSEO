@@ -16,10 +16,12 @@ done
 test -s results/slo-104/summary.json
 test -s results/slo-140/summary.json
 stage audit.py
+stage stability.py decode
+stage -c "from campaign import observe;from pathlib import Path;p=Path('replay-initial');p.mkdir(exist_ok=True);observe(p,'warm-state')"
+bash soak.sh
 stage campaign.py agentx-smoke
 stage campaign.py agentx
 stage fixed.py cache
 stage fixed.py matrix
 stage audit.py
-stage business.py
 date -Is
