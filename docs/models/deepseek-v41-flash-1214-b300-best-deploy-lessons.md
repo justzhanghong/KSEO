@@ -950,3 +950,7 @@ C1892对C1888实际共同源最小重频33113，长度标准化TTFT增4.878%、T
 原O6a旧镜像开启多模态Python8与2TiB共享池首轮实际独立功能门禁未通过，未启动正式性能。真实池2199023255552B、8×112GiB KV、128单cacheable group、基础质量与usage5/5及observer smoke通过。API26/28，实际Anthropic两个HTTP400校验错误返回OpenAI错误格式；600图count_tokens真实400，实际decoded media累计716262400B超过旧默认715827880B。语义0/12因Python实际源码默认关闭VLLM_COMPUTE_NANS_IN_LOGITS并不注册corrupted_requests计数，首样本前终止，物理语义RDMA无资格。原全时段Graph audit包含建图前每rank8 eligible未FULL，实际ready后完整区间eligible均FULL，原失败保持并按真实时间窗口重验。真实响应、原源、池、observer隔离审计00ffe0c9…。
 
 重新冻结独立attempt2，实际目标旧镜像29/29 CPU/CLI和四项API错误结构正负控制通过42df85d5…，实际绑定64eafb1a…。仅修正Anthropic validation响应路径，媒体解码预算768MiB满足实际600图原样本，语义诊断实际启用NaN计算及物理计数，Graph按真实就绪后完整日志窗口重验；正式生产配置保留API/媒体修正，NaN计算仅诊断。所有真实语义/读写/图像及正式SLO须新实测，原attempt1不改判。
+
+O6a多模态共享独立attempt2实际API28/28、600图边界8/8、基础质量、usage5/5、observer smoke、实际ready后Graph/allocator与物理HCA均通过，2TiB/8×112GiB/128单cacheable group保持。12组84条真实语义/物理路径全部记录，12组canonical事实冷/暖/跨rank答案及reader逐token均正确，首logprob严格相等1/12。联合门禁仍仅1/12通过，真实11条首次跨rank正向读缺生成完成最后128-token块，producer PUT=H/128−1，H256因≤128旧配置策略实际命中0，其余H1024/1536/1664/2176/8192/25088/99328及自然续写实际命中H−128，source-local准确完整H。实际独立语义和raw计数对照保留3c4f52bf…/27d2049f…/be8bb20a…/1cdecced…。自然r2一条早事实改写负例物理零命中但回答沿用自然生成note中的旧事实，保存准确旧raw1593 tokens以独立新salt冷对照，后续验证不凭主观解释放行。
+
+实际目标旧镜像store scheduler源码0ea5fad3…已核，完成回调存在原lookahead最终保存逻辑但无lookahead时提前return，正好符合本轮最后完整块缺口。独立下一轮仅以真实最终cacheable block边界、引用固定/释放、实际旧源码可验证方式修复最终decode保存，维持原近似SWA配方、2TiB/112GiB、slots、DSpark、正确性合同与原历史记录。仍须完整实际语义、物理读写、API及Graph重新验收，未进入多模态正式性能。
