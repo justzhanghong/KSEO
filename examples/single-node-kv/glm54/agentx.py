@@ -7,7 +7,7 @@ from pathlib import Path
 
 from kseo.serving_agentx_engine import GraphReplay
 from kseo.serving_agentx_transport import Workload, capture, sha, write
-from kseo.serving_agentx_auditor import statistics
+from kseo.serving_agentx_auditor import audit_core
 
 
 def workload():
@@ -42,10 +42,16 @@ def point(concurrency, duration, out):
                   duration_seconds=duration,request_timeout_seconds=3600,seed=20261128,
                   max_http_inflight=2048,phase='day0_diagnostic')
     out.mkdir(parents=True)
-    write(out/'config.json',config)
+    cold = Path('epochs')/out.name/'cold.json'
+    if not cold.exists():
+        raise RuntimeError('a verified cold epoch is required')
+    config.update(cold_start_evidence=dict(path=str(cold.resolve()),sha256=sha(cold)),
+                  cache_epoch=out.name,case_id=out.name)
+    write(out/'task.json',config)
     (out/'raw').mkdir()
     jobs = {}
-    records = []
+    index = []
+    closed = None
     t0 = time.monotonic()
     engine = GraphReplay(data.graphs,concurrency=concurrency,start=t0,window_seconds=duration,
                          seed=config['seed'],context_length=data.context_length,
@@ -58,17 +64,24 @@ def point(concurrency, duration, out):
             concurrent.futures.ThreadPoolExecutor(max_workers=config['max_http_inflight']) as pool:
         while True:
             for task in [t for t in jobs if t.done()]:
-                work = jobs.pop(task)
+                work, folder = jobs.pop(task)
                 row = task.result()
                 engine.complete_request(work['handle'],end_monotonic=row['end_monotonic'],
                                         status=row['status'],posted=row['posted'])
+                reference = dict(path=str(folder.relative_to(out)),meta_sha256=sha(folder/'meta.json'),
+                                 record_id=row['id'],posted=row['posted'])
+                index.append(reference)
                 if row['posted']:
-                    requests.write(json.dumps(row)+'\n')
-                    records.append(row)
+                    keys = ['id','status','http_status','start_monotonic','first_output_monotonic',
+                            'end_monotonic','input_tokens','output_tokens','cache_read_tokens','instance_id',
+                            'node_id','trace_ordinal','source_path','request_wire_sha256','original_output_budget']
+                    requests.write(json.dumps(dict({k:row.get(k) for k in keys},raw=reference))+'\n')
             now = time.monotonic()
+            if now >= engine.deadline and closed is None:
+                closed = now
             for work in engine.ready_requests(now):
                 folder = out/'raw'/f'{serial:07d}'
-                jobs[pool.submit(capture,work,data,config,folder)] = work
+                jobs[pool.submit(capture,work,data,config,folder)] = (work,folder)
                 serial += 1
             for event in engine.drain_events():
                 events.write(json.dumps(event)+'\n')
@@ -81,8 +94,18 @@ def point(concurrency, duration, out):
                 time.sleep(pause)
     state = engine.snapshot()
     write(out/'scheduler_state.json',state)
-    summary = statistics(records,window,config)
-    summary['independent_audit_required'] = True
+    write(out/'capture_index.json',index)
+    write(out/'completed_trees.json',engine.completed)
+    write(out/'result.json',dict(status='COLLECTED',measurement_verified=False,
+        identity=None,case_id=out.name,cache_epoch=out.name,window_seconds=duration,
+        requests=sum(i['posted'] for i in index),retries=0,local_error=None,
+        request_rows_sha256=sha(out/'requests.jsonl'),events_sha256=sha(out/'events.jsonl'),
+        observed_window_close_monotonic=closed,drained_monotonic=time.monotonic()))
+    verified = audit_core(out,config)
+    write(out/'numerical-audit.json',verified)
+    summary = verified['statistics']
+    summary['raw_evidence_valid'] = verified['raw_evidence_valid']
+    summary['physical_evidence_pending'] = verified['physical_evidence_pending']
     write(out/'summary.json',summary)
     print(json.dumps(summary),flush=True)
 

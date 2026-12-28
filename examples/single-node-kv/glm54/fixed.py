@@ -1,4 +1,4 @@
-"""Single TP8 fixed-shape acceptance, using actual streamed usage and wall clock."""
+"""GLM single-node fixed-shape acceptance, using actual streamed usage and wall clock."""
 import asyncio
 import json
 import math
@@ -125,12 +125,18 @@ async def point(client, name, n, m, rate, c, seconds=0):
         if not warm['ok']:
             raise RuntimeError(warm)
         if chat:
-            for retry in range(5):
+            replicas = 2 if Path('deploymentB.json').exists() else 1
+            ready = 0
+            for retry in range(5*replicas):
                 await asyncio.sleep(2)
                 check = await request(client,make(2**23 + retry),4,salt)
                 (folder/f'warm-check-{retry}.json').write_text(json.dumps(check))
                 if check['ok'] and abs(check['hit']-target) <= 256:
-                    break
+                    ready += 1
+                    if ready >= replicas:
+                        break
+                else:
+                    ready = 0
             else:
                 raise RuntimeError(check)
     rows = []

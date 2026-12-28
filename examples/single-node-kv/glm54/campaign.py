@@ -30,30 +30,46 @@ def marker(message):
     print(time.strftime('%F %T'),message,flush=True)
 
 
+def nodes():
+    return (19181,19182) if Path('deploymentB.json').exists() else (19181,)
+
+
 def observe(folder,name):
-    with http.urlopen('http://localhost:18080/metrics',timeout=10) as response:
-        text=response.read()
-        (folder/(name+'.prom')).write_bytes(text)
+    counters = {}
+    for index, port in enumerate(nodes()):
+        with http.urlopen(f'http://127.0.0.1:{port}/metrics',timeout=10) as response:
+            text=response.read()
+            suffix = '-B' if index else ''
+            (folder/(name+suffix+'.prom')).write_bytes(text)
+        metrics = {line.split('{')[0]:float(line.split()[-1]) for line in text.decode().splitlines()
+                   if line.startswith(('vllm:num_requests_running{','vllm:kv_cache_usage_perc{','vllm:num_requests_waiting{'))}
+        for key in ['vllm:num_requests_running','vllm:kv_cache_usage_perc','vllm:num_requests_waiting']:
+            counters[key] = counters.get(key,0) + metrics[key]
     with http.urlopen('http://localhost:19003/metrics',timeout=10) as response:
         (folder/(name+'.pool.prom')).write_bytes(response.read())
-    return {line.split('{')[0]:float(line.split()[-1]) for line in text.decode().splitlines()
-            if line.startswith(('vllm:num_requests_running{','vllm:kv_cache_usage_perc{','vllm:num_requests_waiting{'))}
+    return counters
 
 
 def reset(name):
     dest=Path('epochs')/name
-    dest.mkdir(parents=True)
+    dest.mkdir(parents=True,exist_ok=True)
+    dest = dest / str(time.time_ns())
+    dest.mkdir()
     before=observe(dest,'before')
     if any(before.get(key,1) for key in ['vllm:num_requests_running','vllm:num_requests_waiting']):
         raise RuntimeError('engine is not idle')
-    url='http://127.0.0.1:19181/reset_prefix_cache?reset_connector=true&reset_external=true'
-    with http.urlopen(http.Request(url,method='POST'),timeout=180) as response:
-        (dest/'ack.json').write_text(json.dumps(dict(status=response.status,body=response.read().decode())))
+    for port in nodes():
+        url=f'http://127.0.0.1:{port}/reset_prefix_cache?reset_connector=true&reset_external=true'
+        with http.urlopen(http.Request(url,method='POST'),timeout=180) as response:
+            (dest/f'ack-{port}.json').write_text(json.dumps(dict(status=response.status,body=response.read().decode())))
     for i in range(15):
         counters=observe(dest,'after')
         log=subprocess.check_output(['docker','logs','--tail','2','glm54-mooncake'],stderr=subprocess.STDOUT,text=True)
         (dest/'pool.log').write_text(log)
         if counters.get('vllm:kv_cache_usage_perc') == 0 and 'Mem Storage: 0 B / 2.00 TB' in log:
+            cold=dict(passed=True,ready_wall_time=time.time(),case_id=name,epoch=dest.name,
+                      native_idle_counters_zero=True,proof=str(dest.resolve()),ports=nodes())
+            (dest.parent/'cold.json').write_text(json.dumps(cold))
             return
         time.sleep(2)
     raise RuntimeError('cold cache reset unverified')
@@ -103,6 +119,7 @@ if __name__=='__main__':
         response=subprocess.run([sys.executable,'vision.py'],check=False)
         Path('vision-status.json').write_text(json.dumps({'http_check_exit':response.returncode}))
         print('vision checks',response.returncode,flush=True)
+        reset('ax-wire-check')
         execute(sys.executable,'agentx.py','4',str(LOG/'ax-wire-check'),'--seconds','60')
     if args.stage=='matrix':
         execute(sys.executable,'fixed.py','matrix')

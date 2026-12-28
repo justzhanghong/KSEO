@@ -1,6 +1,6 @@
 # GLM-5.4 单机 Day0
 
-本目录基于 `day0_deploy_dsv41_1214_single_node` 的 `c28adbd`。每台主机独立任务根目录，单实例 TP8 入口统一使用 18080。配置文件不包含账号、Token、访问密钥、真实会话或业务内容。
+本目录基于 `day0_deploy_dsv41_1214_single_node` 的 `c28adbd`。每台主机独立任务根目录，TP8 或双 TP4 入口统一使用 18080。配置文件不包含账号、Token、访问密钥、真实会话或业务内容。
 
 ## 工作目录和启动
 
@@ -15,6 +15,12 @@ bash start.sh
 ```
 
 服务基于 vLLM GLM54 专用镜像。TP8 使用 MXFP8、稀疏 MLA、FlashInfer GVR2、NVFP4 KV、TP8 单实例，最大上下文设为 263168。八个工作进程各提供 256 GiB Mooncake 存储。主控、推理后端、共享池指标仅绑定本机。GPU 为空闲状态、主控及服务名可用时启动。Mooncake 存储容量以实际注册量为准，使用率由主控独立核对。令牌由 `start.sh` 首启产生，保存在根目录权限 0600 的 `gateway.key`。公网和私网使用同一端口并要求 Bearer 或 x-api-key 认证。单节点指标为 `/metrics` 和 `/metrics/nodeA`。正式负载走 127.0.0.1:18080。
+
+## 双 TP4 及短筛
+
+在新的任务目录中执行 `DUAL=1 bash start.sh`，另一终端执行 `DUAL=1 bash verify_ready.sh`。实例 A 使用 0–3 卡，实例 B 使用 4–7 卡。18080 统一提供 `/metrics/nodeA` 和 `/metrics/nodeB`，健康检查要求两个实例就绪。负载分发使用最少在途请求，同负载轮转。每路单独注册 1 TiB，合计 2 TiB。
+
+单 TP8 的原生 MTP1 和 MTP2 按 `MTP=1` 或 `MTP=2` 启动。不设草稿深度时默认关闭。切换实验请使用独立的工作目录，保留各自校准、草稿原始计数器、形状核验及配置。用 `bench/bin/python fixed.py scout140 140 180` 进行 C140 短筛。C140 仅记录性能，参考线用于收窄总并发饱和区间。C104 执行 900 秒正式验收。双实例入口并发取整机之和。
 
 ## 验证
 

@@ -1,4 +1,7 @@
 """One public port for the GLM-5.4 instance, API and Prometheus routes."""
+import asyncio
+from pathlib import Path
+
 import messages
 import base64
 import json
@@ -7,9 +10,12 @@ from PIL import Image, UnidentifiedImageError
 import os
 import hmac
 
-from aiohttp import ClientSession, ClientTimeout, TCPConnector, web
+from aiohttp import ClientConnectorError, ClientSession, ClientTimeout, TCPConnector, web
 
 UPSTREAM = 'http://127.0.0.1:19181'
+NODES = {'nodeA': UPSTREAM}
+if os.environ.get('DUAL') == '1':
+    NODES['nodeB'] = 'http://127.0.0.1:19182'
 EFFORT = {'low': 'low', 'medium': 'low', 'high': 'high'}
 DROP = {'content-length', 'transfer-encoding', 'content-encoding', 'connection', 'host','authorization','x-api-key'}
 
@@ -71,6 +77,34 @@ async def clients(app):
         yield
 
 
+class Admission:
+    """Apply a new in-flight limit only between workloads, including queueing in TTFT."""
+    def __init__(self):
+        self.active = dict.fromkeys(NODES, 0)
+        self.pending = 0
+        self.semaphore = None
+
+    async def forward(self, req, path, headers, raw, anthropic, level):
+        if not self.pending:
+            config = Path('max-inflight')
+            limit = int(config.read_text()) if config.exists() else 2048
+            if limit < 1:
+                raise web.HTTPServiceUnavailable()
+            self.semaphore = asyncio.Semaphore(limit)
+        self.pending += 1
+        try:
+            async with self.semaphore:
+                node = min(self.active, key=self.active.get)
+                self.active[node] += 1
+                try:
+                    return await forward(req, path, headers, raw, anthropic, level, NODES[node])
+                finally:
+                    self.active[node] -= 1
+                    self.active[node] = self.active.pop(node)
+        finally:
+            self.pending -= 1
+
+
 async def proxy(req):
     if req.remote not in ('127.0.0.1', '::1'):
         expected = req.app['api_key']
@@ -78,8 +112,14 @@ async def proxy(req):
         if not expected or not hmac.compare_digest(supplied.encode(),expected.encode()):
             raise web.HTTPUnauthorized()
     path = req.path
-    if path == '/metrics/nodeA':
-        path = '/metrics'
+    if path.startswith('/metrics/'):
+        node = path.removeprefix('/metrics/')
+        if node not in NODES:
+            raise web.HTTPNotFound()
+        try:
+            return await forward(req, '/metrics', {}, b'', False, None, NODES[node])
+        except (ClientConnectorError, TimeoutError):
+            raise web.HTTPServiceUnavailable()
     if path not in {'/metrics','/health','/v1/models','/v1/chat/completions',
                     '/v1/messages','/v1/completions','/v1/messages/count_tokens',
                     '/tokenize','/detokenize'}:
@@ -101,11 +141,23 @@ async def proxy(req):
             return web.json_response({'error':{'message':'invalid request or image outside policy'}},status=400)
     if path=='/health':
         try:
-            async with req.app['client'].get(UPSTREAM+'/health',timeout=4) as health:
-                return web.json_response({'ready':health.status==200},status=health.status)
-        except (OSError,TimeoutError):
+            for endpoint in NODES.values():
+                async with req.app['client'].get(endpoint+'/health', timeout=4) as health:
+                    if health.status != 200:
+                        return web.json_response({'ready':False},status=health.status)
+            return web.json_response({'ready':True})
+        except (ClientConnectorError,OSError,TimeoutError):
             return web.json_response({'ready':False},status=503)
-    async with req.app['client'].request(req.method, UPSTREAM+path, params=req.query,
+    try:
+        if path in ('/v1/chat/completions','/v1/completions'):
+            return await req.app['admission'].forward(req, path, headers, raw, anthropic, level)
+        return await forward(req, path, headers, raw, anthropic, level)
+    except ClientConnectorError:
+        raise web.HTTPServiceUnavailable()
+
+
+async def forward(req, path, headers, raw, anthropic, level, upstream=UPSTREAM):
+    async with req.app['client'].request(req.method, upstream+path, params=req.query,
                                          headers=headers, data=raw) as res:
         if anthropic:
             return await messages.messages(req,res,level)
@@ -122,6 +174,7 @@ async def proxy(req):
 
 if __name__ == '__main__':
     app = web.Application(client_max_size=48*1024*1024)
+    app['admission'] = Admission()
     app['api_key'] = os.environ.get('GLM_API_KEY','')
     app.cleanup_ctx.append(clients)
     app.router.add_route('*','/{tail:.*}',proxy)

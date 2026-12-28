@@ -19,6 +19,8 @@ if __name__=='__main__':
     performance.METRICS.clear()
     performance.METRICS.update(frontend=port+'/metrics',nodeA=port+'/metrics/nodeA',
                                mooncake='http://127.0.0.1:19003/metrics')
+    if (root/'deploymentB.json').is_file():
+        performance.METRICS.update(nodeB=port+'/metrics/nodeB')
     source = root/'data/business-replay-v3/source_profile.jsonl.gz'
     args = SimpleNamespace(base=port,model=Path('/data/b300/models/GLM-5.4'),
                            out=Path('results/replay-c140'),source=source,
