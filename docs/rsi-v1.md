@@ -39,3 +39,14 @@
 - 先将每臂 48 小时改为 24 小时，随后改为 12 小时。当前以 12 小时为准。正式窗口包含同一臂内的全部任务和递归代际。
 - 新增 100K 集群饱和扫描。AgentX 和 100K 均覆盖全体实例，常规长度、并发、缓存扫描仅覆盖单实例。
 - 既有补充回填到本分支，后续补充也在本分支更新并核验远端提交。
+
+## 100K 入口证据复核
+
+在仓库根目录执行 `python3 tools/rsi_cluster_scan.py observations.json`。输入 JSON 包含一个冻结的 `profile` 和按运行顺序排列的 `points` 数组。复核器只读取本地原始记录。采集端应提供入口日志和后端路由、清空凭证，审计者另行核对这些来源的真实性。
+
+- `profile` 包含统一入口标识 `gateway`、拓扑摘要 `topology`、负载摘要 `workload`、实际后端标识列表 `instances`、`input=100000` 和冻结的 `output`（业务配置为 768）。
+- 每个点记录相同的 `gateway`、`topology`、`workload`，另有 `scope="cluster"`、`concurrency`、`cold_members`、`shared_cache_reset`、`start_ns`、`stop_ns` 和 `requests`。每点一次有效稳态窗口，全部请求排空后才能进入下一点。
+- 每个请求包含全局唯一 `id`、`gateway`、`instance`、实际 `input`、`cached`、`output` 与 `status`。入口记录的 `sent_ns`、`first_ns`、`end_ns` 与窗口使用同一纳秒时钟。完成状态填 `ok`，失败用原始错误类别。若入口拒绝尚未选中后端的请求，须单列拒绝记录并将该点交审，禁止丢弃后只提交成功样本。
+- 复核器从各请求在途区间的重叠重算入口总并发。按成功且窗口内完成的请求统计完整输出吞吐与时延，另列超窗与失败。对未覆盖全部实例、重复有效点、跨点重用请求或输入截断的记录拒绝验收。返回最高观测点、是否测过更高并发和是否有相邻细化点。最终饱和判定仍需核对完整曲线、路由、缓存与失败原因。
+
+回归检查命令为 `python3 -B -m unittest discover -s tests -p test_rsi_cluster_scan.py`。

@@ -1,0 +1,105 @@
+"""Audit one gateway's 100K sweep. Inputs are per-request gateway observations."""
+import argparse
+import json
+import math
+from collections import Counter
+from pathlib import Path
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def validate_point(point, profile):
+    concurrency = point["concurrency"]
+    require(type(concurrency) is int and concurrency > 0, "bad concurrency")
+    require(point["scope"] == "cluster" and point["gateway"] == profile["gateway"], "gateway")
+    require(point["topology"] == profile["topology"] and point["workload"] == profile["workload"],
+            "configuration drift")
+    require(isinstance(profile["instances"], list) and all(isinstance(n, str) and n for n in profile["instances"]),
+            "instance roster")
+    members = set(profile["instances"])
+    require(members and len(members) == len(profile["instances"]), "invalid inventory")
+    require(isinstance(point["cold_members"], list) and len(point["cold_members"]) == len(members) and set(point["cold_members"]) == members
+            and point["shared_cache_reset"] is True, "cold start proof")
+    start, stop = point["start_ns"], point["stop_ns"]
+    require(type(start) is int and type(stop) is int and 0 < start < stop and
+            stop - start == 1200 * 10**9, "measurement interval")
+    events, ratios, distribution, ids = [], [], Counter(), set()
+    first_ms, tpot_ms = [], []
+    generated = 0
+    errors = Counter()
+    for row in point["requests"]:
+        require(type(row["id"]) is str and row["id"] not in ids and row["id"], "duplicate request")
+        ids.add(row["id"])
+        require(row["gateway"] == profile["gateway"] and row["instance"] in members, "route")
+        require(type(row["input"]) is int and row["input"] == 100000, "truncated prompt")
+        require(type(row["cached"]) is int and 0 <= row["cached"] <= row["input"], "cache usage")
+        begin, end = row["sent_ns"], row["end_ns"]
+        require(type(begin) is int and type(end) is int and start <= begin < stop and begin < end,
+                "request window")
+        events.extend([(begin, 1), (min(stop, end), -1)])
+        distribution[row["instance"]] += 1
+        require(type(row["status"]) is str and row["status"], "missing status")
+        if row["status"] != "ok":
+            errors[row["status"]] += 1
+            continue
+        require(type(row["output"]) is int and row["output"] == profile["output"], "short output")
+        require(type(row["first_ns"]) is int and begin < row["first_ns"] <= end, "first token")
+        if end <= stop:
+            first_ms.append((row["first_ns"] - begin) / 1e6)
+            tpot_ms.append((end - row["first_ns"]) / (1e6 * (row["output"] - 1)))
+            ratios.append((end - begin) / (10**9 * row["output"]))
+            generated += row["output"]
+        else:
+            errors["late"] += 1
+    current = peak = 0
+    for _, change in sorted(events):
+        current += change
+        peak = max(current, peak)
+    require(current == 0 and peak == concurrency, "unobserved aggregate concurrency")
+    require(set(distribution) == members, "missing backend coverage")
+    require(ratios, "no valid completions")
+
+    def q90(values):
+        return sorted(values)[math.ceil(.90 * len(values)) - 1]
+
+    return {"concurrency": concurrency, "routed": dict(distribution), "errors": dict(errors),
+            "requests": len(ids), "succeeded": len(ratios), "output_tokens_per_second": generated / 1200,
+            "inverse_q90": 1 / q90(ratios), "ttft_p90_ms": q90(first_ms),
+            "tpot_p90_ms": q90(tpot_ms), "last_end_ns": max(row["end_ns"] for row in point["requests"])}
+
+
+def audit(profile, points):
+    require(profile["input"] == 100000 and type(profile["output"]) is int and profile["output"] >= 2,
+            "frozen lengths")
+    require(profile["gateway"] and profile["workload"] and profile["topology"], "profile")
+    rows = []
+    previous_end = 0
+    request_ids = set()
+    observed = set()
+    for point in points:
+        require(point["start_ns"] >= previous_end, "overlapping trials or incomplete drain")
+        row = validate_point(point, profile)
+        ids = {r["id"] for r in point["requests"]}
+        require(ids.isdisjoint(request_ids), "request replay across points")
+        request_ids.update(ids)
+        require(row["concurrency"] not in observed, "repeated valid point")
+        observed.add(row["concurrency"])
+        previous_end = max(row["last_end_ns"], point["stop_ns"])
+        rows.append(row)
+    require(rows, "empty sweep")
+    best = max(rows, key=lambda row: row["output_tokens_per_second"])
+    peak = best["concurrency"]
+    return {"points": rows, "observed_peak_concurrency": peak,
+            "higher_load_measured": any(c > peak for c in observed),
+            "adjacent_step_4_measured": {peak - 4, peak + 4} <= observed,
+            "scope": "cluster", "saturation_review_required": True}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("observations", type=Path)
+    payload = json.loads(parser.parse_args().observations.read_bytes())
+    print(json.dumps(audit(payload["profile"], payload["points"]), sort_keys=True, allow_nan=False))
