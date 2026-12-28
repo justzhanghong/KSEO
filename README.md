@@ -61,6 +61,8 @@ System 层负责外部大流程。下图仅保留一条主线和一条位于主�
 
 Configuration、Scheduling 和 Kernel 的内部小流程单独展开，见 [Architecture 与子流程说明](docs/architecture.md)。
 
+[RSI 实验补充要求与集群／单实例评测口径](docs/rsi-v1.md)
+
 ## 快速开始
 
 要求 Linux、Python 3.10 及以上和 Git。运行时不依赖第三方 Python 包。
