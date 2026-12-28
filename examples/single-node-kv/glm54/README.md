@@ -1,0 +1,39 @@
+# GLM-5.4 单机 Day0
+
+本目录基于 `day0_deploy_dsv41_1214_single_node` 的 `c28adbd`。每台主机独立任务根目录，单实例 TP8 入口统一使用 18080。配置文件不包含账号、Token、访问密钥、真实会话或业务内容。
+
+## 工作目录和启动
+
+在目标八卡节点检出 KSEO 到任务目录。进入本目录后把本目录的运行文件复制到任务根，保留仓库的 `src`、`examples` 和 `data`。设置 `MODEL_DIR`，默认 `/data/b300/models/GLM-5.4`。模型仓库 ZhipuAI/GLM-5.4 的原生 MXFP8 权重含一个 MTP 层。为避免混合量化，保留已有标准版权重。下载清单使用 ModelScope 文件 API 的 master 版本，校验每个文件的长度和 SHA-256。
+
+```bash
+curl -fsSL 'https://www.modelscope.cn/api/v1/models/ZhipuAI/GLM-5.4/repo/files?Revision=master&Recursive=true' -o files.json
+python3 download.py >download.log
+python3 -m venv bench
+bench/bin/python -m pip install -r requirements.txt
+bash start.sh
+```
+
+服务基于 vLLM GLM54 专用镜像。TP8 使用 MXFP8、稀疏 MLA、FlashInfer GVR2、NVFP4 KV、TP8 单实例，最大上下文设为 263168。八个工作进程各提供 256 GiB Mooncake 存储。主控、推理后端、共享池指标仅绑定本机。GPU 为空闲状态、主控及服务名可用时启动。Mooncake 存储容量以实际注册量为准，使用率由主控独立核对。令牌由 `start.sh` 首启产生，保存在根目录权限 0600 的 `gateway.key`。公网和私网使用同一端口并要求 Bearer 或 x-api-key 认证。单节点指标为 `/metrics` 和 `/metrics/nodeA`。正式负载走 127.0.0.1:18080。
+
+## 验证
+
+在任务根目录执行。所有阶段串行占有整机。GPU 采样、时钟、镜像、实际参数和 API 证据应同步冻结。脚本按 KSEO 合同取 C104 和 C140，分别等于 52×2、70×2。两个数字都是入口总并发。固定形状使用不同后缀、校准到 100000 输入、768 输出，校验真实 usage。缓存值以实际命中 token 计，TTFT 从发起到首个有效增量，TPOT 为有效输出间隔除以实际输出减一。成功率按所有正式发出请求计算。校准、预热和短筛单独记账。
+
+```bash
+export PYTHONPATH="$PWD/src"
+bench/bin/python smoke.py
+bench/bin/python fixed.py slo
+bench/bin/python audit.py
+bench/bin/python fixed.py cache
+bench/bin/python fixed.py matrix
+bench/bin/python campaign.py agentx-smoke
+bench/bin/python campaign.py agentx
+bench/bin/python business.py
+```
+
+- 900 秒闭环，窗口结束后自然排空，按固定档再细化相邻并发。窗口内吞吐和含排空吞吐分开。正式门槛为平均 TTFT ≤10 秒，平均 TPOT ≤50 毫秒，请求成功率≥99.90%。原始 SSE 时间信息在每档 requests.jsonl，输入输出预算和随机种子在 case.json。冷缓存矩阵覆盖 0%、80%、95%，每档 3×并发条。
+- AgentX 调用 KSEO 的工作流调度和真实 HTTP/SSE 采集器。采用哈希校验的 215 条完整匿名工作流，14,436 条请求。显式 ID 的固化映射来自仓库，GLM tokenizer 的普通词表中逐个检查 ID。起点 C64，步长 64，首个超限后细化到 4。窗口 1200 秒，P90 TTFT ≤10 秒且 P90 TPOT ≤50 毫秒。原始报文、调度事件和技术错误应独立复核。技术错误不能直接作为容量边界。短探测与正式点分目录。
+- 历史业务压力复用原分支 46,848 行匿名画像，配置为 C140 三小时。禁止上传原始请求、访问凭据及运行日志。阶段入口 `business.py` 引用同分支既有回放脚本。
+- API 覆盖 OpenAI、Messages 流式与非流式、模型列表、错误路径、工具与监控。思考等级沿用基线分组，low/medium 映射 low，high 映射 high，xhigh/max/其他/未传映射 max，显式关闭优先。GLM 原生模板以枚举控制，旧模型的 50/75/100 标签仅用于分组对照。
+- 图片准入依据 KSEO 的云端政策快照，静态 JPEG/PNG/WebP，Base64 内嵌，每次不超过 10 张，每图 ≤10,000,000 字节，最长宽 7680、高 4320，最短边 15。模型实测边界以独立结果为准。
