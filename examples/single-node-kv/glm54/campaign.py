@@ -100,6 +100,9 @@ if __name__=='__main__':
     if args.stage=='agentx':
         curve()
     if args.stage=='agentx-smoke':
+        response=subprocess.run([sys.executable,'vision.py'],check=False)
+        Path('vision-status.json').write_text(json.dumps({'http_check_exit':response.returncode}))
+        print('vision checks',response.returncode,flush=True)
         execute(sys.executable,'agentx.py','4',str(LOG/'ax-wire-check'),'--seconds','60')
     if args.stage=='matrix':
         execute(sys.executable,'fixed.py','matrix')
