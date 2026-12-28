@@ -1,6 +1,6 @@
 import unittest
 
-from tools.rsi_cluster_scan import audit
+from tools.rsi_cluster_scan import audit, propose
 
 
 class ClusterScope(unittest.TestCase):
@@ -56,3 +56,39 @@ class ClusterScope(unittest.TestCase):
         rows[1].update(sent_ns=offset + 105, first_ns=offset + 125, end_ns=offset + 150)
         another["concurrency"] = 1
         self.assertEqual(len(audit(self.profile, [self.point, another])["points"]), 2)
+
+    def test_drain_lifetime_counts_only_towards_latency(self):
+        stop = self.point["stop_ns"]
+        self.rows[1].update(first_ns=stop - 100, end_ns=stop + 3000)
+        result = audit(self.profile, [self.point])["points"][0]
+        self.assertEqual((result["succeeded"], result["window_completions"], result["drained"]), (2, 1, 1))
+        self.assertEqual(result["errors"], {})
+        self.assertEqual(result["output_tokens_per_second"], 768 / 1200)
+        self.assertGreater(result["ttft_p90_ms"], 1_000_000)
+
+    def test_scope_and_interval_refinement(self):
+        policy = dict(initial_step=16, ttft_ms=10000, tpot_ms=50)
+
+        def point(c, first):
+            return dict(concurrency=c, window_completions=2, errors={}, ttft_p90_ms=first, tpot_p90_ms=46)
+
+        points = [point(16, 9000), point(32, 12000)]
+        self.assertEqual(propose(points, **policy)["next_load"], 24)
+        points.append(point(24, 11000))
+        self.assertEqual(propose(points, **policy)["next_load"], 20)
+        points.append(point(20, 10100))
+        self.assertEqual(propose(points, **policy)["bracket"], [16, 20])
+        self.assertEqual(propose([point(4, 52000)], **policy)["state"], "no_passing_load")
+        self.assertEqual(propose(points + [point(36, 1)], **policy)["state"], "non_monotone")
+        self.assertEqual(propose([dict(points[0], errors={"OOM": 1})], **policy)["state"], "inspect_trace")
+        with self.assertRaises(ValueError):
+            propose([point(1, 1)], **policy)
+
+    def test_distinguish_last_token_and_transport_drain(self):
+        self.rows[1].update(last_ns=92, end_ns=120)
+        self.rows[0].update(last_ns=92, end_ns=130)
+        point = audit(self.profile, [self.point])["points"][0]
+        self.assertAlmostEqual(point["tpot_p90_ms"], (92 - 50) / (1e6 * 767))
+        self.rows[0]["last_ns"] = 200
+        with self.assertRaises(ValueError):
+            audit(self.profile, [self.point])

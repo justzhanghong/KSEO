@@ -35,7 +35,6 @@ def validate_point(point, profile):
         ids.add(row["id"])
         require(row["gateway"] == profile["gateway"] and row["instance"] in members, "route")
         require(type(row["input"]) is int and row["input"] == 100000, "truncated prompt")
-        require(type(row["cached"]) is int and 0 <= row["cached"] <= row["input"], "cache usage")
         begin, end = row["sent_ns"], row["end_ns"]
         require(type(begin) is int and type(end) is int and start <= begin < stop and begin < end,
                 "request window")
@@ -45,15 +44,17 @@ def validate_point(point, profile):
         if row["status"] != "ok":
             errors[row["status"]] += 1
             continue
+        require(type(row["cached"]) is int and 0 <= row["cached"] <= row["input"], "cache usage")
+        require(row["cached"] == 0, "cold profile recorded a cache hit")
         require(type(row["output"]) is int and row["output"] == profile["output"], "short output")
         require(type(row["first_ns"]) is int and begin < row["first_ns"] <= end, "first token")
+        first_ms.append((row["first_ns"] - begin) / 1e6)
+        last = row.get("last_ns", end)
+        require(type(last) is int and row["first_ns"] < last <= end, "last token")
+        tpot_ms.append((last - row["first_ns"]) / (1e6 * (row["output"] - 1)))
+        ratios.append((end - begin) / (1e9 * row["output"]))
         if end <= stop:
-            first_ms.append((row["first_ns"] - begin) / 1e6)
-            tpot_ms.append((end - row["first_ns"]) / (1e6 * (row["output"] - 1)))
-            ratios.append((end - begin) / (10**9 * row["output"]))
             generated += row["output"]
-        else:
-            errors["late"] += 1
     current = peak = 0
     for _, change in sorted(events):
         current += change
@@ -65,10 +66,45 @@ def validate_point(point, profile):
     def q90(values):
         return sorted(values)[math.ceil(.90 * len(values)) - 1]
 
+    complete = generated // profile["output"]
     return {"concurrency": concurrency, "routed": dict(distribution), "errors": dict(errors),
-            "requests": len(ids), "succeeded": len(ratios), "output_tokens_per_second": generated / 1200,
+            "requests": len(ids), "succeeded": len(ratios), "window_completions": complete,
+            "drained": len(ratios) - complete, "output_tokens_per_second": generated / 1200,
             "inverse_q90": 1 / q90(ratios), "ttft_p90_ms": q90(first_ms),
             "tpot_p90_ms": q90(tpot_ms), "last_end_ns": max(row["end_ns"] for row in point["requests"])}
+
+
+def propose(rows, *, initial_step, ttft_ms, tpot_ms):
+    """Propose a load, never grant final acceptance or reinterpret failed transports."""
+    require(type(initial_step) is int and initial_step >= 4 and initial_step.bit_count() == 1, "step")
+    require(all(type(v) in (float, int) and math.isfinite(v) and v > 0
+                for v in (ttft_ms, tpot_ms)), "latency limits")
+    seen = set()
+    above, below = [], []
+    for row in rows:
+        c = row["concurrency"]
+        require(type(c) is int and c >= 4 and not c % 4 and c not in seen, "point grid")
+        seen.add(c)
+        if row["errors"] or not row["window_completions"]:
+            return dict(state="inspect_trace", next_load=None)
+        if row["ttft_p90_ms"] <= ttft_ms and row["tpot_p90_ms"] <= tpot_ms:
+            below.append(c)
+        else:
+            above.append(c)
+    if not above:
+        return dict(state="coarse", next_load=max(seen, default=0) + initial_step)
+    upper = min(above)
+    lower = max(below, default=0)
+    if lower > upper:
+        return dict(state="non_monotone", next_load=None)
+    if upper - lower == 4:
+        return dict(state="boundary_candidate" if lower else "no_passing_load",
+                    next_load=None, bracket=[lower, upper] if lower else None)
+    step = initial_step
+    while step >= upper - lower:
+        step //= 2
+    require(step >= 4 and lower + step not in seen, "refinement conflict")
+    return dict(state="refine", next_load=lower + step)
 
 
 def audit(profile, points):
@@ -92,10 +128,18 @@ def audit(profile, points):
     require(rows, "empty sweep")
     best = max(rows, key=lambda row: row["output_tokens_per_second"])
     peak = best["concurrency"]
-    return {"points": rows, "observed_peak_concurrency": peak,
+    report = {"points": rows, "observed_peak_concurrency": peak,
             "higher_load_measured": any(c > peak for c in observed),
             "adjacent_step_4_measured": {peak - 4, peak + 4} <= observed,
             "scope": "cluster", "saturation_review_required": True}
+
+    if "scan_policy" in profile:
+        policy = profile["scan_policy"]
+        for index, row in enumerate(rows):
+            expected = propose(rows[:index], **policy)["next_load"]
+            require(row["concurrency"] == expected, "off-policy sweep")
+        report["plan"] = propose(rows, **policy)
+    return report
 
 
 if __name__ == "__main__":
