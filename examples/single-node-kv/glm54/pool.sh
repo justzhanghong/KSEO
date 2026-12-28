@@ -14,11 +14,11 @@ cat > mooncake.json <<'JSON'
 }
 JSON
 cat > kv.json <<'JSON'
-{"kv_connector":"MooncakeStoreConnector","kv_role":"kv_both"}
+{"kv_connector":"MooncakeStoreConnector","kv_role":"kv_both","kv_load_failure_policy":"recompute"}
 JSON
 docker run -d --name glm54-mooncake --network host --ipc host --ulimit memlock=-1 \
     --entrypoint mooncake_master "$image" --rpc_address=127.0.0.1 --metrics_host=127.0.0.1 --http_metadata_server_host=127.0.0.1 --rpc_port=50051 --enable_http_metadata_server=true \
-    --http_metadata_server_port=18088 --metrics_port=19003
+    --http_metadata_server_port=18088 --metrics_port=19003 --default_kv_lease_ttl=120000
 for i in {1..30}; do
     if curl -fsS http://127.0.0.1:19003/metrics >pool-initial.txt 2>/dev/null; then
         exit 0
