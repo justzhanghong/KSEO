@@ -8,7 +8,7 @@ import json
 import io
 from PIL import Image, UnidentifiedImageError
 import os
-import hmac
+from ipaddress import ip_address
 
 from aiohttp import ClientConnectionError, ClientSession, ClientTimeout, TCPConnector, web
 
@@ -131,12 +131,20 @@ class Admission:
             self.pending -= 1
 
 
+def trusted_clients(path):
+    addresses = {ip_address('127.0.0.1'), ip_address('::1')}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            value = line.split('#', 1)[0].strip()
+            if value:
+                addresses.add(ip_address(value))
+    return addresses
+
+
 async def proxy(req):
-    if req.remote not in ('127.0.0.1', '::1'):
-        expected = req.app['api_key']
-        supplied = req.headers.get('Authorization', '').removeprefix('Bearer ') or req.headers.get('x-api-key','')
-        if not expected or not hmac.compare_digest(supplied.encode(),expected.encode()):
-            raise web.HTTPUnauthorized()
+    # Only the actual TCP peer is trusted, including for metrics.
+    if not req.remote or ip_address(req.remote) not in req.app['clients_allowed']:
+        raise web.HTTPForbidden()
     path = req.path
     if path.startswith('/metrics/'):
         node = path.removeprefix('/metrics/')
@@ -202,7 +210,7 @@ async def forward(req, path, headers, raw, anthropic, level, upstream=UPSTREAM):
 if __name__ == '__main__':
     app = web.Application(client_max_size=336_000_000)
     app['admission'] = Admission()
-    app['api_key'] = os.environ.get('GLM_API_KEY','')
+    app['clients_allowed'] = trusted_clients(Path('gateway.clients'))
     app.cleanup_ctx.append(clients)
     app.router.add_route('*','/{tail:.*}',proxy)
     web.run_app(app,host=os.environ.get('BIND_HOST','0.0.0.0'),port=18080,

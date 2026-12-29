@@ -13,6 +13,16 @@ import messages
 
 
 class Day0Tests(unittest.TestCase):
+    def test_gateway_clients(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'gateway.clients'
+            self.assertEqual({str(a) for a in gateway.trusted_clients(path)}, {'127.0.0.1','::1'})
+            path.write_text('# NAT\n192.0.2.1\n')
+            self.assertEqual({str(a) for a in gateway.trusted_clients(path)}, {'127.0.0.1','::1','192.0.2.1'})
+            path.write_text('0.0.0.0/0')
+            with self.assertRaises(ValueError):
+                gateway.trusted_clients(path)
+
     def test_effort_groups_and_disabled_precedence(self):
         for value,group in [(None,'max'),('low','low'),('medium','low'),('high','high'),
                             ('max','max'),('xhigh','max'),('other','max')]:
