@@ -28,7 +28,8 @@ bash start.sh
 
 ```bash
 export PYTHONPATH="$PWD/src"
-bench/bin/python smoke.py
+DUAL=1 bench/bin/python smoke.py
+bench/bin/python vision.py
 bench/bin/python fixed.py slo
 bench/bin/python audit.py
 bench/bin/python fixed.py matrix
@@ -41,7 +42,7 @@ bench/bin/python business.py
 - AgentX 调用 KSEO 的工作流调度和真实 HTTP/SSE 采集器。采用哈希校验的 215 条完整匿名工作流，14,436 条请求。显式 ID 的固化映射来自仓库，GLM tokenizer 的普通词表中逐个检查 ID。起点 C64，步长 64，首个超限后细化到 4。窗口 1200 秒，P90 TTFT ≤10 秒且 P90 TPOT ≤50 毫秒。原始报文、调度事件和技术错误应独立复核。技术错误不能直接作为容量边界。短探测与正式点分目录。
 - 历史业务压力复用原分支 46,848 行匿名画像，配置为 C140 三小时。禁止上传原始请求、访问凭据及运行日志。阶段入口 `business.py` 引用同分支既有回放脚本。
 - API 覆盖 OpenAI、Messages 流式与非流式、模型列表、错误路径、工具与监控。思考等级沿用基线分组，low/medium 映射 low，high 映射 high，xhigh/max/其他/未传映射 max，显式关闭优先。GLM 原生模板以枚举控制，旧模型的 50/75/100 标签仅用于分组对照。
-- 图片准入依据 KSEO 的云端政策快照，静态 JPEG/PNG/WebP，Base64 内嵌，每次不超过 10 张，每图 ≤10,000,000 字节，最长宽 7680、高 4320，最短边 15。模型实测边界以独立结果为准。
+- 图片准入按[GLM-5.4 证据矩阵与选择记录](image-policy.md)执行。每请求至多 50 张，单图解码后文件小于 5,000,000 字节，宽高各至多 6000 像素。内嵌静态 JPEG、PNG、WebP。
 
 ## 长时间运行与流式进度
 

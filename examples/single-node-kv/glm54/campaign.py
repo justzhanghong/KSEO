@@ -119,6 +119,8 @@ if __name__=='__main__':
         response=subprocess.run([sys.executable,'vision.py'],check=False)
         Path('vision-status.json').write_text(json.dumps({'http_check_exit':response.returncode}))
         print('vision checks',response.returncode,flush=True)
+        if response.returncode:
+            raise SystemExit(response.returncode)
         reset('ax-wire-check')
         execute(sys.executable,'agentx.py','4',str(LOG/'ax-wire-check'),'--seconds','60')
     if args.stage=='matrix':

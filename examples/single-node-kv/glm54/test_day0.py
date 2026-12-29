@@ -39,13 +39,34 @@ class Day0Tests(unittest.TestCase):
         self.assertEqual(json.loads(request['messages'][0]['tool_calls'][0]['function']['arguments']),{'city':'Tokyo'})
 
     def test_image_limits(self):
-        f=BytesIO()
-        Image.new('RGB',(224,224)).save(f,format='PNG')
-        item={'type':'image_url','image_url':{'url':'data:image/png;base64,'+base64.b64encode(f.getvalue()).decode()}}
-        sample=lambda n:dict(messages=[dict(role='user',content=[item]*n)])
-        self.assertEqual(gateway.images(sample(10)),10)
+        def item(fmt='PNG', size=(224,224), length=0, animated=False):
+            f = BytesIO()
+            image = Image.new('RGB', size, 'red')
+            options = dict(save_all=True, append_images=[Image.new('RGB', size, 'blue')]) if animated else {}
+            image.save(f, format=fmt, **options)
+            blob = f.getvalue().ljust(length, b'\0')
+            uri = 'data:image/' + fmt.lower() + ';base64,' + base64.b64encode(blob).decode()
+            return dict(type='image_url', image_url=dict(url=uri))
+
+        def request(*parts):
+            return dict(messages=[dict(role='user',content=list(parts))])
+
+        webp = item('WEBP')
+        self.assertEqual(gateway.images(request(*[webp]*50)), 50)
+        history = request(*[webp]*50)
+        history['messages'].append(dict(role='user',content=[
+            dict(type='tool_result',content=[webp])]))
         with self.assertRaises(ValueError):
-            gateway.images(sample(11))
+            gateway.images(history)
+        self.assertEqual(gateway.images(request(item('JPEG',(6000,100)), item('PNG',(100,6000)))), 2)
+        self.assertEqual(gateway.images(request(item(length=4_999_999))), 1)
+        source = dict(type='base64',media_type='image/webp',data=webp['image_url']['url'].split(',')[1])
+        self.assertEqual(gateway.images(request(dict(type='image',source=source))), 1)
+        for invalid in [item('PNG',(6001,100)), item('JPEG',(100,6001)),
+                        item(length=5_000_000), item('WEBP',animated=True),
+                        item('GIF'), dict(type='image',source=dict(source,media_type='image/png'))]:
+            with self.assertRaises(ValueError):
+                gateway.images(request(invalid))
 
     def test_shape_audit(self):
         with tempfile.TemporaryDirectory() as td:

@@ -44,36 +44,56 @@ def adapt(data):
     return level
 
 
+MAX_IMAGES = 50
+IMAGE_BYTES = 5_000_000  # Exclusive, decoded file bytes.
+IMAGE_TYPES = {'image/png': 'PNG', 'image/jpg': 'JPEG', 'image/jpeg': 'JPEG',
+               'image/webp': 'WEBP'}
+
+
+def image_parts(content):
+    if not isinstance(content, list):
+        return
+    for part in content:
+        if part.get('type') == 'tool_result':
+            yield from image_parts(part.get('content'))
+        elif part.get('type') in ('image_url', 'image'):
+            yield part
+
+
+def check_image(part):
+    if part['type'] == 'image':
+        source = part['source']
+        if source['type'] != 'base64':
+            raise ValueError('supply inline base64 images')
+        mime, encoded = source['media_type'], source['data']
+    else:
+        url = part['image_url']['url']
+        header, sep, encoded = url.partition(';base64,')
+        if not sep or not header.startswith('data:'):
+            raise ValueError('supply inline base64 images')
+        mime = header[5:]
+    if mime not in IMAGE_TYPES or len(encoded) > 4 * ((IMAGE_BYTES + 1) // 3):
+        raise ValueError('unsupported format or oversized image')
+    blob = base64.b64decode(encoded, validate=True)
+    if len(blob) >= IMAGE_BYTES:
+        raise ValueError('each image must be smaller than 5 MB')
+    with Image.open(io.BytesIO(blob), formats=('PNG', 'JPEG', 'WEBP')) as im:
+        if im.format != IMAGE_TYPES[mime] or getattr(im, 'is_animated', False):
+            raise ValueError('expected matching static JPEG, PNG or WebP')
+        if max(im.size) > 6000:
+            raise ValueError('both image dimensions must be at most 6000')
+        im.load()
+
+
 def images(data):
-    count = 0
+    parts = list(image_parts(data.get('system')))
     for message in data.get('messages', []):
-        content = message.get('content', [])
-        if not isinstance(content, list):
-            continue
-        for part in content:
-            if part.get('type') not in ('image_url','image'):
-                continue
-            count += 1
-            if count > 10:
-                raise ValueError('at most 10 images per request')
-            if part['type'] == 'image':
-                image = part.get('source',{}).get('data','')
-            else:
-                url = part.get('image_url',{}).get('url','')
-                if not url.startswith('data:image/') or ';base64,' not in url:
-                    raise ValueError('supply inline base64 images')
-                image = url.split(';base64,',1)[1]
-            blob = base64.b64decode(image,validate=True)
-            if len(blob) > 10000000:
-                raise ValueError('individual image exceeds 10 MB')
-            with Image.open(io.BytesIO(blob)) as im:
-                w,h = im.size
-                if im.format not in ('PNG','JPEG','WEBP') or getattr(im,'is_animated',False):
-                    raise ValueError('only static PNG, JPEG and WebP images')
-                if min(w,h)<15 or w>7680 or h>4320 or max(w,h)>min(w,h)*200:
-                    raise ValueError('image outside dimension limits')
-                im.verify()
-    return count
+        parts.extend(image_parts(message.get('content')))
+    if len(parts) > MAX_IMAGES:
+        raise ValueError('at most 50 images per request')
+    for part in parts:
+        check_image(part)
+    return len(parts)
 
 
 async def clients(app):
@@ -134,11 +154,12 @@ async def proxy(req):
     anthropic = path == '/v1/messages'
     raw = await req.read()
     level = None
-    if raw and path in ('/v1/messages','/v1/chat/completions'):
+    if raw and path in ('/v1/messages','/v1/chat/completions','/v1/messages/count_tokens'):
         try:
             data = json.loads(raw)
             images(data)
-            level = adapt(data)
+            if path != '/v1/messages/count_tokens':
+                level = adapt(data)
             if anthropic:
                 path = '/v1/chat/completions'
                 data = messages.convert(data)
@@ -179,7 +200,7 @@ async def forward(req, path, headers, raw, anthropic, level, upstream=UPSTREAM):
 
 
 if __name__ == '__main__':
-    app = web.Application(client_max_size=48*1024*1024)
+    app = web.Application(client_max_size=336_000_000)
     app['admission'] = Admission()
     app['api_key'] = os.environ.get('GLM_API_KEY','')
     app.cleanup_ctx.append(clients)
