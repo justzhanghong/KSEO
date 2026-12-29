@@ -103,6 +103,18 @@ async def clients(app):
         yield
 
 
+def serving_nodes():
+    # Keep both metric endpoints addressable during a rolling upgrade.
+    marker = Path("maintenance-node")
+    try:
+        draining = marker.read_text().strip()
+    except FileNotFoundError:
+        return NODES
+    if draining not in NODES or len(NODES) < 2:
+        raise web.HTTPServiceUnavailable()
+    return {key: url for key, url in NODES.items() if key != draining}
+
+
 class Admission:
     """Apply a new in-flight limit only between workloads, including queueing in TTFT."""
     def __init__(self):
@@ -120,7 +132,8 @@ class Admission:
         self.pending += 1
         try:
             async with self.semaphore:
-                node = min(self.active, key=self.active.get)
+                eligible = serving_nodes()
+                node = min((key for key in self.active if key in eligible), key=self.active.get)
                 self.active[node] += 1
                 try:
                     return await forward(req, path, headers, raw, anthropic, level, NODES[node])
@@ -176,7 +189,7 @@ async def proxy(req):
             return web.json_response({'error':{'message':'invalid request or image outside policy'}},status=400)
     if path=='/health':
         try:
-            for endpoint in NODES.values():
+            for endpoint in serving_nodes().values():
                 async with req.app['client'].get(endpoint+'/health', timeout=4) as health:
                     if health.status != 200:
                         return web.json_response({'ready':False},status=health.status)
@@ -186,7 +199,7 @@ async def proxy(req):
     try:
         if path in ('/v1/chat/completions','/v1/completions'):
             return await req.app['admission'].forward(req, path, headers, raw, anthropic, level)
-        return await forward(req, path, headers, raw, anthropic, level)
+        return await forward(req, path, headers, raw, anthropic, level, next(iter(serving_nodes().values())))
     except ClientConnectionError:
         raise web.HTTPServiceUnavailable()
 

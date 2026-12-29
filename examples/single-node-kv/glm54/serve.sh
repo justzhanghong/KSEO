@@ -19,7 +19,17 @@ fi
 if [[ -s kv.json ]]; then
     args+=(--kv-transfer-config "$(cat kv.json)")
 fi
-docker run --name "glm54-day0$suffix" --gpus "$devices" --network host --ipc host \
+mounts=()
+if [[ -n ${KV75724_DIR:-} ]]; then
+    patch_dir=$(realpath "$KV75724_DIR")
+    (cd "$patch_dir" && sha256sum -c ../sha256.after)
+    docker run --rm --network none --entrypoint sh -v "$patch_dir/../sha256.before:/baseline:ro" \
+        "$image" -ec 'cd /usr/local/lib/python3.14/dist-packages/vllm && sha256sum -c /baseline'
+    for f in kv_cache_coordinator.py kv_cache_manager.py single_type_kv_cache_manager.py sched/scheduler.py; do
+        mounts+=(-v "$patch_dir/v1/core/$f:/usr/local/lib/python3.14/dist-packages/vllm/v1/core/$f:ro")
+    done
+fi
+docker run "${mounts[@]}" --name "glm54-day0$suffix" --gpus "$devices" --network host --ipc host \
     --ulimit memlock=-1 -v "$PWD/flash-cache$suffix:/root/.cache/flashinfer" -v "$model_dir:/model:ro" -v "$PWD:/task" -v "$PWD/cache$suffix:/task/cache" \
     -e OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}" -e VLLM_SERVER_DEV_MODE="${CACHE_ADMIN:-1}" -e VLLM_USE_RUST_FRONTEND=1 -e VLLM_ENGINE_READY_TIMEOUT_S=3600 -e VLLM_CACHE_ROOT=/task/cache \
     -e MOONCAKE_CONFIG_PATH=/task/mooncake.json \

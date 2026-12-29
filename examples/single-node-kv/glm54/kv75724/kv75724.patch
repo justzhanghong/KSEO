@@ -1,0 +1,205 @@
+diff -urN original/v1/core/kv_cache_coordinator.py patched/v1/core/kv_cache_coordinator.py
+--- original/v1/core/kv_cache_coordinator.py	2026-12-24 21:50:39.000000000 +0800
++++ patched/v1/core/kv_cache_coordinator.py	2026-12-29 15:26:58.383756421 +0800
+@@ -143,6 +143,14 @@
+             self.retention_interval, self.scheduler_block_size, kv_cache_config
+         )
+
++    def num_recyclable_hit_blocks(
++        self, groups: tuple[Sequence[KVCacheBlock], ...]
++    ) -> int:
++        return sum(
++            manager.num_recyclable_hit_blocks(blocks)
++            for manager, blocks in zip(self.single_type_managers, groups)
++        )
++
+     def get_num_blocks_to_allocate(
+         self,
+         request_id: str,
+diff -urN original/v1/core/kv_cache_manager.py patched/v1/core/kv_cache_manager.py
+--- original/v1/core/kv_cache_manager.py	2026-12-24 21:50:39.000000000 +0800
++++ patched/v1/core/kv_cache_manager.py	2026-12-29 15:26:58.386756438 +0800
+@@ -439,6 +439,7 @@
+         reserved_blocks: int = 0,
+         has_scheduled_reqs: bool = True,
+         skip_zeroing_group_ids: tuple[int, ...] = (),
++        num_decode_step_tokens: int = 0,
+     ) -> KVCacheBlocks | None:
+         """Add slots for a request with new tokens to append.
+
+@@ -464,13 +465,9 @@
+                 free blocks to hold the full sequence, accounting for prefix cache hits
+                 and sliding window. Used as an admission gate to prevent over-admitting
+                 requests when chunked prefill would otherwise only check the first chunk
+-            reserved_blocks: Number of free blocks that must be left available for
+-                other in-flight sequences to complete. The actual allocation is only
+-                made if it fits within (free blocks - reserved_blocks). Used to gate
+-                async KV-connector loads so their initial allocation cannot consume
+-                blocks an already in-flight (prefilling) sequence is relying on.
+-            has_scheduled_reqs: Whether any requests are already scheduled to run
+-                this step, controls whether watermark is applied.
++            reserved_blocks: Capacity reserved for other in-flight prefills,
++                subtracted for both full-sequence admission and allocation.
++            num_decode_step_tokens: Extra tokens needed for speculative decode.
+             skip_zeroing_group_ids: Groups whose external-token blocks will be
+                 written by an async load and must not be zeroed concurrently.
+
+@@ -583,7 +580,7 @@
+
+             num_blocks_to_allocate = self.coordinator.get_num_blocks_to_allocate(
+                 request_id=request.request_id,
+-                num_tokens=full_num_tokens,
++                num_tokens=min(full_num_tokens + num_decode_step_tokens, self.max_model_len),
+                 new_computed_blocks=new_computed_block_list,
+                 num_encoder_tokens=num_encoder_tokens,
+                 total_computed_tokens=total_computed_tokens,
+@@ -594,7 +591,7 @@
+             )
+             required_blocks = num_blocks_to_allocate + watermark_blocks
+             full_sequence_shortfall = (
+-                required_blocks - self.block_pool.get_num_free_blocks()
++                required_blocks + reserved_blocks - self.block_pool.get_num_free_blocks()
+             )
+             if full_sequence_shortfall > 0 and self.reclaim_blocks is None:
+                 return None
+diff -urN original/v1/core/sched/scheduler.py patched/v1/core/sched/scheduler.py
+--- original/v1/core/sched/scheduler.py	2026-12-24 21:50:39.000000000 +0800
++++ patched/v1/core/sched/scheduler.py	2026-12-29 15:26:58.401756527 +0800
+@@ -39,7 +39,6 @@
+ from vllm.multimodal.inputs import MultiModalKwargsItem
+ from vllm.multimodal.utils import get_mm_features_in_window
+ from vllm.outputs import RequestError
+-from vllm.utils.math_utils import cdiv
+ from vllm.v1.core.encoder_cache_manager import (
+     EncoderCacheManager,
+     EncoderDecoderCacheManager,
+@@ -407,17 +406,11 @@
+                 self.cache_config.enable_mamba_shared_prefix_checkpoint
+             ),
+         )
+-        # Mamba managers already account for their speculative state blocks.
+-        num_spec_decode_tokens = (
++        self._decode_step_tokens = (
+             1 + self.num_spec_tokens + self.num_lookahead_tokens
+             if self.num_spec_tokens
+             else 0
+         )
+-        self._spec_decode_step_blocks = sum(
+-            cdiv(num_spec_decode_tokens, manager.block_size)
+-            for manager in self.kv_cache_manager.coordinator.single_type_managers
+-            if not isinstance(manager, MambaManager)
+-        )
+         # Bind after construction so connectors can access the cache manager.
+         if self.connector is not None:
+             self.connector.bind_kv_cache_manager(self.kv_cache_manager)
+@@ -1519,17 +1512,13 @@
+                         for i in encoder_inputs_to_schedule
+                     )
+
++                # A shared prefix hit reduces what a parked load can recycle.
++                shared = self.kv_cache_manager.coordinator.num_recyclable_hit_blocks(
++                    new_computed_blocks.blocks
++                )
+                 reserved_blocks = 0
+                 if load_kv_async:
+-                    # An async load holds its blocks for the whole transfer with
+-                    # no forward progress and isn't preemptible here. Admit it
+-                    # only if it fits in (free - other in-flight reservations)
+-                    # plus its own spec decode step blocks, to avoid deadlock and
+-                    # predictable preemptions.
+-                    reserved_blocks = (
+-                        self._inflight_prefill_reserved_blocks()
+-                        + self._spec_decode_step_blocks
+-                    )
++                    reserved_blocks = self._inflight_prefill_reserved_blocks() + shared
+
+                 # Replayed tokens are already counted in the adopted hit; a
+                 # chunk that ends inside the replayed range needs no new slots.
+@@ -1548,7 +1537,8 @@
+                         else ()
+                     ),
+                     num_encoder_tokens=num_encoder_tokens,
+-                    full_sequence_must_fit=self.scheduler_reserve_full_isl,
++                    full_sequence_must_fit=self.scheduler_reserve_full_isl or load_kv_async,
++                    num_decode_step_tokens=self._decode_step_tokens,
+                     reserved_blocks=reserved_blocks,
+                     has_scheduled_reqs=bool(self.running),
+                 )
+@@ -1562,6 +1552,10 @@
+                         self.encoder_cache_manager.free(request)
+                     break
+
++                if shared:
++                    for parked in self._parked_reservations:
++                        self._reserve_parked(parked)
++
+                 # KVTransfer: the connector uses this info to determine
+                 # if a load is needed. Note that
+                 # This information is used to determine if a load is
+@@ -3863,9 +3857,7 @@
+     def _request_remaining_blocks(self, request: Request) -> int:
+         """Blocks `request` still needs to hold its full sequence and be promoted."""
+         full_num_tokens = min(request.num_tokens, self.max_model_len)
+-        num_tokens = full_num_tokens
+-        if self.num_spec_tokens:
+-            num_tokens += 1 + self.num_spec_tokens + self.num_lookahead_tokens
++        num_tokens = min(full_num_tokens + self._decode_step_tokens, self.max_model_len)
+         return self.kv_cache_manager.coordinator.get_num_blocks_to_allocate(
+             request_id=request.request_id,
+             num_tokens=num_tokens,
+diff -urN original/v1/core/single_type_kv_cache_manager.py patched/v1/core/single_type_kv_cache_manager.py
+--- original/v1/core/single_type_kv_cache_manager.py	2026-12-24 21:50:39.000000000 +0800
++++ patched/v1/core/single_type_kv_cache_manager.py	2026-12-29 15:26:58.380756403 +0800
+@@ -322,19 +322,19 @@
+             The number of blocks to allocate.
+
+         """
+-        num_required_blocks = cdiv(num_tokens, self.block_size)
+-        if apply_admission_cap and self.max_admission_blocks_per_request is not None:
+-            # Recycling-aware specs (SWA, chunked-local) cap the per-request
+-            # reservation here so admission matches the startup pool sizer
+-            # (`max_admission_blocks`). `remove_skipped_blocks` runs from
+-            # `allocate_slots` before each chunk's `get_num_blocks_to_allocate`,
+-            # so per-request peak real-held blocks <= this cap, which keeps
+-            # `sum(reservations) <= pool` <=> `sum(peak_real_held) <= pool`.
+-            # Drift between the two would re-introduce the deadlock from
+-            # issue #39734 or, worse, mid-prefill OOM.
+-            num_required_blocks = min(
+-                num_required_blocks, self.max_admission_blocks_per_request
++        cap = self.max_admission_blocks_per_request
++        if apply_admission_cap and cap is not None:
++            # Only private live blocks can return to this request's window.
++            held = self.req_to_blocks.get(request_id, ())
++            return min(
++                self.get_num_blocks_to_allocate(
++                    request_id, num_tokens, new_computed_blocks,
++                    total_computed_tokens, num_local_computed_tokens,
++                    num_tokens_main_model, prefill_end=prefill_end,
++                ),
++                max(0, cap - self._num_recyclable_blocks(held)),
+             )
++        num_required_blocks = cdiv(num_tokens, self.block_size)
+         num_req_blocks = len(self.req_to_blocks.get(request_id, ()))
+         num_unbacked_blocks = self._num_unbacked_leading_blocks(num_tokens_main_model)
+
+@@ -379,6 +379,20 @@
+             num_new_blocks += 1
+         return num_new_blocks + num_evictable_blocks
+
++    def num_recyclable_hit_blocks(self, blocks: Sequence[KVCacheBlock]) -> int:
++        if self.max_admission_blocks_per_request is None:
++            return 0
++        return self._num_recyclable_blocks(blocks)
++
++    @staticmethod
++    def _num_recyclable_blocks(blocks: Sequence[KVCacheBlock]) -> int:
++        count = 0
++        for block in reversed(blocks):
++            if block.is_null:
++                break
++            count += block.ref_cnt == 1
++        return count
++
+     def add_local_computed_blocks(
+         self,
+         request_id: str,
