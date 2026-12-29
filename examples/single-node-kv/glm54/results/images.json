@@ -1,0 +1,182 @@
+[
+  {
+    "case": "basic",
+    "images": 1,
+    "format": "PNG",
+    "shape": [
+      224,
+      224
+    ],
+    "expected": 200,
+    "http": 200,
+    "ok": true
+  },
+  {
+    "case": "jpeg",
+    "images": 1,
+    "format": "JPEG",
+    "shape": [
+      224,
+      224
+    ],
+    "expected": 200,
+    "http": 200,
+    "ok": true
+  },
+  {
+    "case": "webp",
+    "images": 1,
+    "format": "WEBP",
+    "shape": [
+      224,
+      224
+    ],
+    "expected": 200,
+    "http": 200,
+    "ok": true
+  },
+  {
+    "case": "eleven",
+    "images": 11,
+    "format": "PNG",
+    "shape": [
+      224,
+      224
+    ],
+    "expected": 200,
+    "http": 200,
+    "ok": true
+  },
+  {
+    "case": "fifty",
+    "images": 50,
+    "format": "WEBP",
+    "shape": [
+      224,
+      224
+    ],
+    "expected": 200,
+    "http": 200,
+    "ok": true
+  },
+  {
+    "case": "fifty-one",
+    "images": 51,
+    "format": "PNG",
+    "shape": [
+      224,
+      224
+    ],
+    "expected": 400,
+    "http": 400,
+    "ok": true
+  },
+  {
+    "case": "width-limit",
+    "images": 1,
+    "format": "JPEG",
+    "shape": [
+      6000,
+      512
+    ],
+    "expected": 200,
+    "http": 200,
+    "ok": true
+  },
+  {
+    "case": "height-limit",
+    "images": 1,
+    "format": "PNG",
+    "shape": [
+      512,
+      6000
+    ],
+    "expected": 200,
+    "http": 200,
+    "ok": true
+  },
+  {
+    "case": "outside-width",
+    "images": 1,
+    "format": "JPEG",
+    "shape": [
+      6001,
+      512
+    ],
+    "expected": 400,
+    "http": 400,
+    "ok": true
+  },
+  {
+    "case": "outside-height",
+    "images": 1,
+    "format": "PNG",
+    "shape": [
+      512,
+      6001
+    ],
+    "expected": 400,
+    "http": 400,
+    "ok": true
+  },
+  {
+    "case": "oversize",
+    "images": 1,
+    "format": "PNG",
+    "shape": [
+      224,
+      224
+    ],
+    "expected": 400,
+    "http": 400,
+    "ok": true
+  },
+  {
+    "case": "below-limit",
+    "images": 1,
+    "format": "PNG",
+    "shape": [
+      224,
+      224
+    ],
+    "expected": 200,
+    "http": 200,
+    "ok": true
+  },
+  {
+    "case": "messages-static-webp",
+    "images": 1,
+    "format": "WEBP",
+    "shape": [
+      224,
+      224
+    ],
+    "expected": 200,
+    "http": 200,
+    "ok": true
+  },
+  {
+    "case": "messages-animated-webp",
+    "images": 1,
+    "format": "WEBP",
+    "shape": [
+      224,
+      224
+    ],
+    "expected": 400,
+    "http": 400,
+    "ok": true
+  },
+  {
+    "case": "messages-multi-turn",
+    "images": 51,
+    "format": "WEBP",
+    "shape": [
+      224,
+      224
+    ],
+    "expected": 400,
+    "http": 400,
+    "ok": true
+  }
+]

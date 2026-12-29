@@ -1,0 +1,28 @@
+[
+  {
+    "sent": 144,
+    "valid": 144,
+    "c": 48,
+    "n": 262144,
+    "hits": 0.7664794921875,
+    "hit_target": 0.8,
+    "ttft_s": 29.353671642689733,
+    "tpot_ms": 162.1279434021334,
+    "hit_check": false,
+    "zero_cache": 6,
+    "requests_sha256": "2460fef33880486a95ff2a30ea94a353fc784a1470a81f6f49f62a80259df750"
+  },
+  {
+    "sent": 144,
+    "valid": 144,
+    "c": 48,
+    "n": 262144,
+    "hits": 0.7664794921875,
+    "hit_target": 0.8,
+    "ttft_s": 29.383221067999127,
+    "tpot_ms": 162.4136570547626,
+    "hit_check": false,
+    "zero_cache": 6,
+    "requests_sha256": "84fa0974ea73a901167e4c66c93ef82d3884af45163568ce7be4078742e6b405"
+  }
+]

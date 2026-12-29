@@ -1,0 +1,137 @@
+{
+  "bad-input": {
+    "http": 400,
+    "ok": true,
+    "effort": "max"
+  },
+  "bad-model": {
+    "http": 404,
+    "ok": true,
+    "effort": "max"
+  },
+  "budget": {
+    "http": 200,
+    "ok": true,
+    "effort": null
+  },
+  "chat": {
+    "http": 200,
+    "ok": true,
+    "effort": "max"
+  },
+  "default": {
+    "http": 200,
+    "ok": true,
+    "effort": "max"
+  },
+  "disabled": {
+    "http": 200,
+    "ok": true,
+    "effort": "off"
+  },
+  "health": {
+    "http": 200,
+    "ok": true,
+    "effort": null
+  },
+  "messages-None-False": {
+    "http": 200,
+    "ok": true,
+    "effort": "max"
+  },
+  "messages-None-True": {
+    "http": 200,
+    "ok": true,
+    "effort": "max"
+  },
+  "messages-high-False": {
+    "http": 200,
+    "ok": true,
+    "effort": "high"
+  },
+  "messages-high-True": {
+    "http": 200,
+    "ok": true,
+    "effort": "high"
+  },
+  "messages-low-False": {
+    "http": 200,
+    "ok": true,
+    "effort": "low"
+  },
+  "messages-low-True": {
+    "http": 200,
+    "ok": true,
+    "effort": "low"
+  },
+  "messages-max-False": {
+    "http": 200,
+    "ok": true,
+    "effort": "max"
+  },
+  "messages-max-True": {
+    "http": 200,
+    "ok": true,
+    "effort": "max"
+  },
+  "messages-medium-False": {
+    "http": 200,
+    "ok": true,
+    "effort": "low"
+  },
+  "messages-medium-True": {
+    "http": 200,
+    "ok": true,
+    "effort": "low"
+  },
+  "messages-other-False": {
+    "http": 200,
+    "ok": true,
+    "effort": "max"
+  },
+  "messages-other-True": {
+    "http": 200,
+    "ok": true,
+    "effort": "max"
+  },
+  "messages-xhigh-False": {
+    "http": 200,
+    "ok": true,
+    "effort": "max"
+  },
+  "messages-xhigh-True": {
+    "http": 200,
+    "ok": true,
+    "effort": "max"
+  },
+  "metrics": {
+    "http": 200,
+    "ok": true,
+    "effort": null
+  },
+  "models": {
+    "http": 200,
+    "ok": true,
+    "effort": null
+  },
+  "nodeA": {
+    "http": 200,
+    "ok": true,
+    "effort": null
+  },
+  "off": {
+    "http": 200,
+    "ok": true,
+    "effort": "off"
+  },
+  "sse": {
+    "http": 200,
+    "ok": true,
+    "effort": "max"
+  },
+  "tools": {
+    "http": 200,
+    "ok": true,
+    "effort": "max"
+  }
+}

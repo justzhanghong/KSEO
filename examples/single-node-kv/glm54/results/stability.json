@@ -1,0 +1,51 @@
+{
+  "elapsed_with_drain_seconds": 10868.041019308846,
+  "sent": 15652,
+  "source_rows": 46848,
+  "distinct_source_rows_sent": 15652,
+  "status_counts": {
+    "success": 15652
+  },
+  "peak_requests_on_wire": 140,
+  "success_ratio_all": 1.0,
+  "hours": [
+    {
+      "hour": 1,
+      "counts": {
+        "success": 3639
+      },
+      "fraction": 1.0
+    },
+    {
+      "hour": 2,
+      "counts": {
+        "success": 5232
+      },
+      "fraction": 1.0
+    },
+    {
+      "hour": 3,
+      "counts": {
+        "success": 6781
+      },
+      "fraction": 1.0
+    }
+  ],
+  "peak": 140,
+  "worst_hour": 1.0,
+  "missing_terminal": 0,
+  "timeout": 0,
+  "sse_gap_over_1s": 549,
+  "sse_gap_over_30s": 0,
+  "worst_sse_gap_s": 24.582203857135028,
+  "receipt_sha256": "ac9220cf17e18aee9c98b4b1f0337f3819744763729aadf0afbc36ecc99c7af9",
+  "health": {
+    "200": 725
+  },
+  "stream": {
+    "total": 72,
+    "passed": 72,
+    "entry_concurrency": 16,
+    "max_sse_output_gap_s": 0.17578552709892392
+  }
+}
