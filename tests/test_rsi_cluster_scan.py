@@ -92,3 +92,36 @@ class ClusterScope(unittest.TestCase):
         self.rows[0]["last_ns"] = 200
         with self.assertRaises(ValueError):
             audit(self.profile, [self.point])
+
+    def test_all_failed_keeps_evidence_and_stops(self):
+        self.profile["scan_policy"] = dict(initial_step=4, ttft_ms=10000, tpot_ms=50)
+        rows = [dict(row, id=str(i), status="timeout") for i, row in enumerate(self.rows * 2)]
+        result = audit(self.profile, [dict(self.point, concurrency=4, requests=rows)])
+        failed = result["points"][0]
+        self.assertEqual(failed["errors"], {"timeout": 4})
+        self.assertEqual(failed["success_rate"], 0)
+        self.assertEqual(failed["output_tokens_per_second"], 0)
+        for key in ("inverse_q90", "ttft_p90_ms", "tpot_p90_ms"):
+            self.assertIsNone(failed[key])
+        self.assertIsNone(result["observed_peak_concurrency"])
+        self.assertFalse(result["higher_load_measured"])
+        self.assertEqual(result["plan"], dict(state="inspect_trace", next_load=None))
+
+    def test_bounded_scan_refines_below_resource_limit(self):
+        policy = dict(initial_step=16, ttft_ms=10000, tpot_ms=50, max_load=28)
+        passing = dict(concurrency=16, errors={}, window_completions=2,
+                       ttft_p90_ms=100, tpot_p90_ms=45)
+        last = dict(passing, concurrency=28)
+        self.assertEqual(propose([passing], **policy)["next_load"], 28)
+        self.assertEqual(propose([passing, last], **policy),
+                         dict(state="resource_limit", next_load=None, passing_through=28))
+        bad = dict(last, tpot_p90_ms=51)
+        self.assertEqual(propose([passing, bad], **policy)["next_load"], 24)
+        for cap in (True, 12, 26, 28.0):
+            with self.assertRaises(ValueError):
+                propose([], **dict(policy, max_load=cap))
+
+    def test_profile_token_contract(self):
+        for change in (dict(input=99999), dict(output=1), dict(output=768.0)):
+            with self.assertRaises(ValueError):
+                audit(dict(self.profile, **change), [self.point])

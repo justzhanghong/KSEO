@@ -12,6 +12,8 @@ def require(ok, reason):
 
 
 def validate_point(point, profile):
+    require(type(profile["input"]) is int and profile["input"] == 100000, "input contract")
+    require(type(profile["output"]) is int and profile["output"] > 1, "output contract")
     concurrency = point["concurrency"]
     require(type(concurrency) is int and concurrency > 0, "bad concurrency")
     require(point["scope"] == "cluster" and point["gateway"] == profile["gateway"], "gateway")
@@ -61,24 +63,28 @@ def validate_point(point, profile):
         peak = max(current, peak)
     require(current == 0 and peak == concurrency, "unobserved aggregate concurrency")
     require(set(distribution) == members, "missing backend coverage")
-    require(ratios, "no valid completions")
+
 
     def q90(values):
-        return sorted(values)[math.ceil(.90 * len(values)) - 1]
+        return sorted(values)[math.ceil(.90 * len(values)) - 1] if values else None
 
     complete = generated // profile["output"]
     return {"concurrency": concurrency, "routed": dict(distribution), "errors": dict(errors),
             "requests": len(ids), "succeeded": len(ratios), "window_completions": complete,
             "drained": len(ratios) - complete, "output_tokens_per_second": generated / 1200,
-            "inverse_q90": 1 / q90(ratios), "ttft_p90_ms": q90(first_ms),
+            "success_rate": len(ratios) / len(ids),
+            "inverse_q90": 1 / q90(ratios) if ratios else None, "ttft_p90_ms": q90(first_ms),
             "tpot_p90_ms": q90(tpot_ms), "last_end_ns": max(row["end_ns"] for row in point["requests"])}
 
 
-def propose(rows, *, initial_step, ttft_ms, tpot_ms):
+def propose(rows, *, initial_step, ttft_ms, tpot_ms, max_load=None):
     """Propose a load, never grant final acceptance or reinterpret failed transports."""
     require(type(initial_step) is int and initial_step >= 4 and initial_step.bit_count() == 1, "step")
     require(all(type(v) in (float, int) and math.isfinite(v) and v > 0
                 for v in (ttft_ms, tpot_ms)), "latency limits")
+    if max_load is not None:
+        require(type(max_load) is int and max_load >= initial_step and max_load % 4 == 0,
+                "load ceiling")
     seen = set()
     above, below = [], []
     for row in rows:
@@ -92,7 +98,13 @@ def propose(rows, *, initial_step, ttft_ms, tpot_ms):
         else:
             above.append(c)
     if not above:
-        return dict(state="coarse", next_load=max(seen, default=0) + initial_step)
+        highest = max(seen, default=0)
+        if highest == max_load:
+            return dict(state="resource_limit", next_load=None, passing_through=highest)
+        target = highest + initial_step
+        if max_load is not None:
+            target = min(target, max_load)
+        return dict(state="coarse", next_load=target)
     upper = min(above)
     lower = max(below, default=0)
     if lower > upper:
@@ -127,10 +139,10 @@ def audit(profile, points):
         rows.append(row)
     require(rows, "empty sweep")
     best = max(rows, key=lambda row: row["output_tokens_per_second"])
-    peak = best["concurrency"]
+    peak = best["concurrency"] if best["window_completions"] else None
     report = {"points": rows, "observed_peak_concurrency": peak,
-            "higher_load_measured": any(c > peak for c in observed),
-            "adjacent_step_4_measured": {peak - 4, peak + 4} <= observed,
+            "higher_load_measured": peak is not None and any(c > peak for c in observed),
+            "adjacent_step_4_measured": peak is not None and {peak - 4, peak + 4} <= observed,
             "scope": "cluster", "saturation_review_required": True}
 
     if "scan_policy" in profile:
