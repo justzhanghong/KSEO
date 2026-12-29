@@ -50,6 +50,7 @@
 
 - 固定输入/缓存/并发结果三表列名、顺序和单位逐字按当前参考合同，末列为“每GPU总吞吐（tok/s）”；实际数值仍按真实窗口及实际GPU数归一化。HTML必须有可点击左侧目录；PDF必须有完整分层书签并设置PageMode=UseOutlines请求打开左侧目录，不能仅提供正文目录页。更新模板及持续报告渲染器后验证实际PDF元数据和跳转。
 
+- 每次特定模型调研先执行 docs/day0-model-research.md，按任务 assets/Gap_Matrix_EGMs.pdf 完成当前型号证据矩阵、缺口和方案选择，再冻结配置。图片限流逐家查目标模型官方条款。禁止直接继承历史示例或跨型号套用参数。
 - 当前Kimi-K3／K3.1 Day0图片策略按docs/day0-kimi-image-admission.md及examples/day0-kimi-image-limits.json冻结：不设格式白名单，以Base64及原生图片解析成功为准；宽、高各15～4096像素，长短边比≤150，完整单图Data URI≤10000000字节、完整UTF-8 JSON≤64000000字节，完整输入加原输出／thinking预算不超限。此用户策略优先于历史五家云示例，不沿用JPEG／PNG、10图、16MiB、1024字符、1QPS或2160短边限制。Frontend总C261／351实测张数，有限case3×并发；失败仅下调张数25%，单图仍失败则终止。检查在vLLM模型服务层落实，不改Dynamo；worker19181仅系统／metrics。新JSON仅为交付策略，不自动安装准入、请求GPU或授予实机验收信用。每case更新第0章和MD／HTML／PDF。
 
 - 后续Day0必须按docs/day0-stage-timing.md用tools/day0_stage_timing.py记录下载、预检、部署、API／Claude、主要业务／图片／性能／稳定性测试、审核与交付的实际起止和证据，按分钟汇总到报告1.4节并同步HTML／PDF。下载完成→第一次真实成功部署单独派生，含中间等待／失败尝试；部署结束须交付入口真实请求成功及全部成员就绪，不能只看进程／health。复用和未知下载耗时留空，不写0；失败／中断新轮次保留，进行中不伪造结束；并行、父子和跨度行不可相加。原始时间带时区，日志和汇总留TASK_ROOT，阶段耗时不替代负载窗口或上线验收。
