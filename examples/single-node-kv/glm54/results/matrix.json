@@ -10,10 +10,8 @@
     "seconds": 0,
     "elapsed": 6.194668923038989,
     "ttft": 0.09085927375902732,
-    "ttft90": 0.09192905900999904,
     "ttft99": 0.09192905900999904,
     "tpot": 7.7402720033051144,
-    "tpot90": 7.743295163427498,
     "tpot99": 7.743295163427498,
     "out_s": 123.97756999469046,
     "tpgs": 77.48598124668153,
@@ -21,7 +19,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.008662714622914791,
     "latency_gate": true,
-    "requests_sha256": "f2ae132525e5d2dbffaa78584ee19f9a2865731f170bf9ad7183c73b923276f4"
+    "requests_sha256": "f2ae132525e5d2dbffaa78584ee19f9a2865731f170bf9ad7183c73b923276f4",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -34,10 +33,8 @@
     "seconds": 0,
     "elapsed": 6.188943560235202,
     "ttft": 0.08884587783056001,
-    "ttft90": 0.0892269853502512,
     "ttft99": 0.0892269853502512,
     "tpot": 7.738284421536852,
-    "tpot90": 7.7427372792918305,
     "tpot99": 7.7427372792918305,
     "out_s": 248.18452213217896,
     "tpgs": 155.11532633261186,
@@ -45,7 +42,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.008366786874830723,
     "latency_gate": true,
-    "requests_sha256": "493e94e680778e3427f3763f3e289ac50d371616b79489027e03c8e9e4aaa9f8"
+    "requests_sha256": "493e94e680778e3427f3763f3e289ac50d371616b79489027e03c8e9e4aaa9f8",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -58,10 +56,8 @@
     "seconds": 0,
     "elapsed": 7.203361693304032,
     "ttft": 0.13814538488319764,
-    "ttft90": 0.18231111578643322,
     "ttft99": 0.18424001708626747,
     "tpot": 8.855181098215622,
-    "tpot90": 9.107242637843479,
     "tpot99": 9.12466414418875,
     "out_s": 426.4675481804021,
     "tpgs": 266.5422176127513,
@@ -69,7 +65,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.09412041073665023,
     "latency_gate": true,
-    "requests_sha256": "dfcd698bd154f763aaef35ceb85325754acc100490569f05acf261d1ad58b933"
+    "requests_sha256": "dfcd698bd154f763aaef35ceb85325754acc100490569f05acf261d1ad58b933",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -82,10 +79,8 @@
     "seconds": 0,
     "elapsed": 9.260424457024783,
     "ttft": 0.23382645758101717,
-    "ttft90": 0.2842141087166965,
     "ttft99": 0.284428671002388,
     "tpot": 11.137622241478633,
-    "tpot90": 11.656037109958774,
     "tpot99": 11.738368467080827,
     "out_s": 663.4685082214863,
     "tpgs": 414.6678176384289,
@@ -93,7 +88,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.18813083320856094,
     "latency_gate": true,
-    "requests_sha256": "17a46e5f79184fee8161d2aca285d31ed850e599830de884d8dc96aaff6ddf10"
+    "requests_sha256": "17a46e5f79184fee8161d2aca285d31ed850e599830de884d8dc96aaff6ddf10",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -106,10 +102,8 @@
     "seconds": 0,
     "elapsed": 12.370597451925278,
     "ttft": 0.4103578092278137,
-    "ttft90": 0.5015561170876026,
     "ttft99": 0.5024343589320779,
     "tpot": 14.502282433700291,
-    "tpot90": 15.583990463146977,
     "tpot99": 15.836234938572435,
     "out_s": 993.323083040551,
     "tpgs": 620.8269269003443,
@@ -117,7 +111,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.3675386249087751,
     "latency_gate": true,
-    "requests_sha256": "c11771a1cf4c79b29f42b9a859153c20ada6cea645926bba6b5366f017afabef"
+    "requests_sha256": "c11771a1cf4c79b29f42b9a859153c20ada6cea645926bba6b5366f017afabef",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -130,10 +125,8 @@
     "seconds": 0,
     "elapsed": 17.684813891071826,
     "ttft": 0.605485328254872,
-    "ttft90": 0.8593351966701448,
     "ttft99": 0.9095968208275735,
     "tpot": 20.571705817779087,
-    "tpot90": 21.907426254349012,
     "tpot99": 22.72653021283594,
     "out_s": 1389.6668718921146,
     "tpgs": 868.5417949325716,
@@ -141,7 +134,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 0.40130774676799774,
     "latency_gate": true,
-    "requests_sha256": "0cb0b10c06e29c53f0ab522a6480dcece1731747e5c19a9e86ac5af74d9058a3"
+    "requests_sha256": "0cb0b10c06e29c53f0ab522a6480dcece1731747e5c19a9e86ac5af74d9058a3",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -154,10 +148,8 @@
     "seconds": 0,
     "elapsed": 21.517368752043694,
     "ttft": 0.8105140347260102,
-    "ttft90": 1.2176338657736778,
     "ttft99": 1.3066480560228229,
     "tpot": 24.889856538900695,
-    "tpot90": 26.602645808209974,
     "tpot99": 27.594509768281497,
     "out_s": 1713.2206277079626,
     "tpgs": 1070.7628923174766,
@@ -165,7 +157,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 0.4017618065699935,
     "latency_gate": true,
-    "requests_sha256": "76662e93191e0246e6e4ceade389e5a5c1b3b16936e4192d6ae9a06809d6129a"
+    "requests_sha256": "76662e93191e0246e6e4ceade389e5a5c1b3b16936e4192d6ae9a06809d6129a",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -178,10 +171,8 @@
     "seconds": 0,
     "elapsed": 7.061650176066905,
     "ttft": 0.34532570792362094,
-    "ttft90": 0.3462820379063487,
     "ttft99": 0.3462820379063487,
     "tpot": 7.875648204821582,
-    "tpot90": 7.8773559326780775,
     "tpot99": 7.8773559326780775,
     "out_s": 108.75644939236419,
     "tpgs": 448.6203537435023,
@@ -189,7 +180,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.015762514900416136,
     "latency_gate": true,
-    "requests_sha256": "e26595fb73f32d512c5a0c096a1b97ba78a00a121244e2a62614bb1db07fffbe"
+    "requests_sha256": "e26595fb73f32d512c5a0c096a1b97ba78a00a121244e2a62614bb1db07fffbe",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -202,10 +194,8 @@
     "seconds": 0,
     "elapsed": 7.057101693935692,
     "ttft": 0.3439510159660131,
-    "ttft90": 0.3446754915639758,
     "ttft99": 0.3446754915639758,
     "tpot": 7.875263033239962,
-    "tpot90": 7.877014062422163,
     "tpot99": 7.877014062422163,
     "out_s": 217.653091398685,
     "tpgs": 897.8190020195757,
@@ -213,7 +203,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.008548465091735125,
     "latency_gate": true,
-    "requests_sha256": "aba544d6b664cc29f99456454f9f11d6a71309776da29b2d4ee353b52150c0c2"
+    "requests_sha256": "aba544d6b664cc29f99456454f9f11d6a71309776da29b2d4ee353b52150c0c2",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -226,10 +217,8 @@
     "seconds": 0,
     "elapsed": 8.935720952227712,
     "ttft": 0.4691341177482779,
-    "ttft90": 0.6933219563215971,
     "ttft99": 0.6935526174493134,
     "tpot": 9.808522235036042,
-    "tpot90": 10.27694650213508,
     "tpot99": 10.279219013218786,
     "out_s": 343.7887123404562,
     "tpgs": 1418.1284384043818,
@@ -237,7 +226,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.3503104578703642,
     "latency_gate": true,
-    "requests_sha256": "ebf2c5bdff75079d41a1615814edbb295b0955f285b734c1db823e907589891a"
+    "requests_sha256": "ebf2c5bdff75079d41a1615814edbb295b0955f285b734c1db823e907589891a",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -250,10 +240,8 @@
     "seconds": 0,
     "elapsed": 12.625883447937667,
     "ttft": 0.9300208432832733,
-    "ttft90": 1.3659783690236509,
     "ttft99": 1.4012847980484366,
     "tpot": 12.77850342639022,
-    "tpot90": 14.951810973020745,
     "tpot99": 15.053507793402554,
     "out_s": 486.6194136303049,
     "tpgs": 2007.3050812250078,
@@ -261,7 +249,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.34651930816471577,
     "latency_gate": true,
-    "requests_sha256": "7e64e129c655949bef95b57433ef02b66baa2fa37f0bc2093ad4531b813d225b"
+    "requests_sha256": "7e64e129c655949bef95b57433ef02b66baa2fa37f0bc2093ad4531b813d225b",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -274,10 +263,8 @@
     "seconds": 0,
     "elapsed": 19.05373754305765,
     "ttft": 1.3310193628421985,
-    "ttft90": 2.3925667628645897,
     "ttft99": 2.7580075161531568,
     "tpot": 19.55550616265433,
-    "tpot90": 23.174193503298596,
     "tpot99": 23.5070662737331,
     "out_s": 644.9128404456904,
     "tpgs": 2660.265466838473,
@@ -285,7 +272,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.3568898690864444,
     "latency_gate": true,
-    "requests_sha256": "d9049e850233879df7a55ac672fd89836c6c1b49d5fe069b16b52b97c17f22a9"
+    "requests_sha256": "d9049e850233879df7a55ac672fd89836c6c1b49d5fe069b16b52b97c17f22a9",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -298,10 +286,8 @@
     "seconds": 0,
     "elapsed": 30.759508680086583,
     "ttft": 1.897532146894567,
-    "ttft90": 4.422996473032981,
     "ttft99": 5.490897919051349,
     "tpot": 32.591716601651044,
-    "tpot90": 35.84200666998239,
     "tpot99": 38.588563403954694,
     "out_s": 798.9724496448239,
     "tpgs": 3295.7613547848982,
@@ -309,7 +295,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 0.6821541129611433,
     "latency_gate": true,
-    "requests_sha256": "bd9a4fad6224aa3d2213e60b5ca2ebe5a7d2f978a2cc35a67e188000e4b724e2"
+    "requests_sha256": "bd9a4fad6224aa3d2213e60b5ca2ebe5a7d2f978a2cc35a67e188000e4b724e2",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -322,10 +309,8 @@
     "seconds": 0,
     "elapsed": 41.27479297295213,
     "ttft": 2.381747161025285,
-    "ttft90": 6.142179541289806,
     "ttft99": 8.228160020895302,
     "tpot": 44.27211919278495,
-    "tpot90": 49.09980387846921,
     "tpot99": 51.92018341747861,
     "out_s": 893.1359152826624,
     "tpgs": 3684.1856505409824,
@@ -333,7 +318,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 1.0260295369662344,
     "latency_gate": true,
-    "requests_sha256": "44fbf9055db7d6e47e465df661a0e861b5989b8d03d39edb409c9ffb8689d73c"
+    "requests_sha256": "44fbf9055db7d6e47e465df661a0e861b5989b8d03d39edb409c9ffb8689d73c",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -346,10 +332,8 @@
     "seconds": 0,
     "elapsed": 10.027169649954885,
     "ttft": 1.3328887533086042,
-    "ttft90": 1.3350599939003587,
     "ttft99": 1.3350599939003587,
     "tpot": 7.879218234516242,
-    "tpot90": 7.880514226488623,
     "tpot99": 7.880514226488623,
     "out_s": 76.59190248201848,
     "tpgs": 1235.0444275225482,
@@ -357,7 +341,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.02353870775550604,
     "latency_gate": true,
-    "requests_sha256": "00ca70d49b84abd1bf0befd7050a01f3fadf136c8e8711125da89d32ca42e4ff"
+    "requests_sha256": "00ca70d49b84abd1bf0befd7050a01f3fadf136c8e8711125da89d32ca42e4ff",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -370,10 +355,8 @@
     "seconds": 0,
     "elapsed": 10.024267263244838,
     "ttft": 1.3306028342340142,
-    "ttft90": 1.33250519214198,
     "ttft99": 1.33250519214198,
     "tpot": 7.881623229279724,
-    "tpot90": 7.8825379100938635,
     "tpot99": 7.8825379100938635,
     "out_s": 153.22815719727723,
     "tpgs": 2470.8040348060954,
@@ -381,7 +364,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.008770958986133337,
     "latency_gate": true,
-    "requests_sha256": "ca1f3bdcd70a290ea13915de22c154888df75ca794627844fbe31a3a19d08a78"
+    "requests_sha256": "ca1f3bdcd70a290ea13915de22c154888df75ca794627844fbe31a3a19d08a78",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -394,10 +378,8 @@
     "seconds": 0,
     "elapsed": 14.873137374874204,
     "ttft": 1.6910049520277728,
-    "ttft90": 2.684900887776166,
     "ttft99": 2.68884583003819,
     "tpot": 12.74398552098622,
-    "tpot90": 14.06108492291441,
     "tpot99": 14.09796814562059,
     "out_s": 206.54687189198256,
     "tpgs": 3330.5683092582185,
@@ -405,7 +387,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.34265973791480064,
     "latency_gate": true,
-    "requests_sha256": "64cede0906b930b1b38e0e1c8586e179df1a8440bee32afde65c1f3dcf1edff9"
+    "requests_sha256": "64cede0906b930b1b38e0e1c8586e179df1a8440bee32afde65c1f3dcf1edff9",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -418,10 +401,8 @@
     "seconds": 0,
     "elapsed": 24.35324190929532,
     "ttft": 2.4744909467408434,
-    "ttft90": 4.359658917412162,
     "ttft99": 5.384917784016579,
     "tpot": 21.94419867318014,
-    "tpot90": 26.29036144992592,
     "tpot99": 26.330850771902238,
     "out_s": 252.28673960056685,
     "tpgs": 4068.1236760591405,
@@ -429,7 +410,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.3421338200569153,
     "latency_gate": true,
-    "requests_sha256": "7a9d3075eeeb0645e87283a10413cb26dbc7b2f967aa8de495fbabae417c419b"
+    "requests_sha256": "7a9d3075eeeb0645e87283a10413cb26dbc7b2f967aa8de495fbabae417c419b",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -442,10 +424,8 @@
     "seconds": 0,
     "elapsed": 42.57307950500399,
     "ttft": 3.5411478858538126,
-    "ttft90": 8.403010780923069,
     "ttft99": 10.790442967787385,
     "tpot": 41.404471099924514,
-    "tpot90": 49.346323183500296,
     "tpot99": 49.89090288678805,
     "out_s": 288.6331020182762,
     "tpgs": 4654.208770044704,
@@ -453,7 +433,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.6779653672128916,
     "latency_gate": true,
-    "requests_sha256": "9c24d394d6abd337aa2de14e09646af22b9aabe991ac93f47d88ea81e6dacc42"
+    "requests_sha256": "9c24d394d6abd337aa2de14e09646af22b9aabe991ac93f47d88ea81e6dacc42",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -466,10 +447,8 @@
     "seconds": 0,
     "elapsed": 77.08133239718154,
     "ttft": 5.424267545245432,
-    "ttft90": 16.44197174999863,
     "ttft99": 21.62275013886392,
     "tpot": 78.95535188070818,
-    "tpot90": 91.66357780751936,
     "tpot99": 94.40353506189935,
     "out_s": 318.8320600552906,
     "tpgs": 5141.166968391561,
@@ -477,7 +456,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 1.0144629259593785,
     "latency_gate": false,
-    "requests_sha256": "daf80c3292e88c51bd408740e7a93b61ab0713f246c20854ea59ee02a024b1d8"
+    "requests_sha256": "daf80c3292e88c51bd408740e7a93b61ab0713f246c20854ea59ee02a024b1d8",
+    "latency_slo_pass": false
   },
   {
     "n": 32768,
@@ -490,10 +470,8 @@
     "seconds": 0,
     "elapsed": 110.69734375318512,
     "ttft": 7.255231918217356,
-    "ttft90": 23.224524645600468,
     "ttft99": 32.414405330084264,
     "tpot": 115.22738051124948,
-    "tpot90": 133.8530545652497,
     "tpot99": 137.4327240201334,
     "out_s": 333.01612080406676,
     "tpgs": 5369.884947965576,
@@ -501,7 +479,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 0.6839874060824513,
     "latency_gate": false,
-    "requests_sha256": "b83df5cd43898585ccef10c14dffd594856cd368be3eca65eb6b7461b5e55808"
+    "requests_sha256": "b83df5cd43898585ccef10c14dffd594856cd368be3eca65eb6b7461b5e55808",
+    "latency_slo_pass": false
   },
   {
     "n": 65536,
@@ -514,10 +493,8 @@
     "seconds": 0,
     "elapsed": 14.064533750060946,
     "ttft": 2.6707396817704043,
-    "ttft90": 2.674455665051937,
     "ttft99": 2.674455665051937,
     "tpot": 7.909252262656011,
-    "tpot90": 7.914218348542265,
     "tpot99": 7.914218348542265,
     "out_s": 54.60543617357184,
     "tpgs": 1754.1996370759955,
@@ -525,7 +502,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.023658608086407185,
     "latency_gate": true,
-    "requests_sha256": "670243cfc7d908bda7bde4156e948ef42fb119b1159b2a3ae1afac9862a70b86"
+    "requests_sha256": "670243cfc7d908bda7bde4156e948ef42fb119b1159b2a3ae1afac9862a70b86",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -538,10 +516,8 @@
     "seconds": 0,
     "elapsed": 14.052883876021951,
     "ttft": 2.6659129745482155,
-    "ttft90": 2.6679846001788974,
     "ttft99": 2.6679846001788974,
     "tpot": 7.9095040886279415,
-    "tpot90": 7.911959051282382,
     "tpot99": 7.911959051282382,
     "out_s": 109.30140841915264,
     "tpgs": 3511.3077454652785,
@@ -549,7 +525,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.009132218081504107,
     "latency_gate": true,
-    "requests_sha256": "27e8d37d7a29af691b4528e9be9dc5a242ed933af509c7cf824d6399d3131b30"
+    "requests_sha256": "27e8d37d7a29af691b4528e9be9dc5a242ed933af509c7cf824d6399d3131b30",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -562,10 +539,8 @@
     "seconds": 0,
     "elapsed": 23.01030165888369,
     "ttft": 3.2744432075414807,
-    "ttft90": 5.382934634108096,
     "ttft99": 5.386586009990424,
     "tpot": 17.165761437948817,
-    "tpot90": 19.3544435387879,
     "tpot99": 19.380181034406025,
     "out_s": 133.50542055210212,
     "tpgs": 4288.861635236281,
@@ -573,7 +548,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.34592787362635136,
     "latency_gate": true,
-    "requests_sha256": "57e7324f00dafb94d30f6e3b96ffadad39cc637833b125536fdaaca5f5af9fe2"
+    "requests_sha256": "57e7324f00dafb94d30f6e3b96ffadad39cc637833b125536fdaaca5f5af9fe2",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -586,10 +562,8 @@
     "seconds": 0,
     "elapsed": 40.55995810870081,
     "ttft": 4.524930890106286,
-    "ttft90": 8.43013066984713,
     "ttft99": 10.816941861063242,
     "tpot": 35.05855706836906,
-    "tpot90": 41.98174271732569,
     "tpot99": 42.027992671172996,
     "out_s": 151.47944639227833,
     "tpgs": 4866.277215351942,
@@ -597,7 +571,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.3514601830393076,
     "latency_gate": true,
-    "requests_sha256": "855c9b148b3622254a4de4650a62d5f09ca2af783bdcf7f58e4f607c411ad45c"
+    "requests_sha256": "855c9b148b3622254a4de4650a62d5f09ca2af783bdcf7f58e4f607c411ad45c",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -610,10 +585,8 @@
     "seconds": 0,
     "elapsed": 74.73122970480472,
     "ttft": 6.509324044939906,
-    "ttft90": 16.5522572780028,
     "ttft99": 21.70731429895386,
     "tpot": 71.72915805287178,
-    "tpot90": 85.92033747072314,
     "tpot99": 86.20879618524044,
     "out_s": 164.42924930499254,
     "tpgs": 5282.2896339228855,
@@ -621,7 +594,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.6721052378416061,
     "latency_gate": false,
-    "requests_sha256": "ae5b75762e8b348483fd5cc12e94a39538659605888a892749485d10b07679c1"
+    "requests_sha256": "ae5b75762e8b348483fd5cc12e94a39538659605888a892749485d10b07679c1",
+    "latency_slo_pass": false
   },
   {
     "n": 65536,
@@ -634,10 +608,8 @@
     "seconds": 0,
     "elapsed": 141.38102880772203,
     "ttft": 10.231359847729133,
-    "ttft90": 32.84638707200065,
     "ttft99": 43.56011685822159,
     "tpot": 143.57295955801033,
-    "tpot90": 169.07884690581875,
     "tpot99": 172.07512419269074,
     "out_s": 173.8281310247312,
     "tpgs": 5584.22870916949,
@@ -645,7 +617,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 1.0315914899110794,
     "latency_gate": false,
-    "requests_sha256": "6ae25a4c561c7b3f8d23c56700bf25131c2766b143457edea15348a8d1dce433"
+    "requests_sha256": "6ae25a4c561c7b3f8d23c56700bf25131c2766b143457edea15348a8d1dce433",
+    "latency_slo_pass": false
   },
   {
     "n": 65536,
@@ -658,10 +631,8 @@
     "seconds": 0,
     "elapsed": 209.21869983896613,
     "ttft": 19.489644716131604,
-    "ttft90": 46.599408463109285,
     "ttft99": 68.16411883803084,
     "tpot": 192.8116822311039,
-    "tpot90": 222.66860391725513,
     "tpot99": 225.01372956835172,
     "out_s": 176.19839922709542,
     "tpgs": 5660.373575170441,
@@ -669,7 +640,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 1.021154258865863,
     "latency_gate": false,
-    "requests_sha256": "361711fc29ae629a55a0c5cd5c412b38209911c76c4ee42de7708c87e1116f61"
+    "requests_sha256": "361711fc29ae629a55a0c5cd5c412b38209911c76c4ee42de7708c87e1116f61",
+    "latency_slo_pass": false
   },
   {
     "n": 98304,
@@ -682,10 +654,8 @@
     "seconds": 0,
     "elapsed": 18.181143772322685,
     "ttft": 4.032969593225668,
-    "ttft90": 4.03552468912676,
     "ttft99": 4.03552468912676,
     "tpot": 7.949193840347279,
-    "tpot90": 7.952920475280752,
     "tpot99": 7.952920475280752,
     "out_s": 42.241566846258216,
     "tpgs": 2032.8754044761768,
@@ -693,7 +663,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.00880111986771226,
     "latency_gate": true,
-    "requests_sha256": "57afb8f9a00d260ecb7eadaa3eb2d1b582a160aa7819aa8e23b326152a52d0b0"
+    "requests_sha256": "57afb8f9a00d260ecb7eadaa3eb2d1b582a160aa7819aa8e23b326152a52d0b0",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -706,10 +677,8 @@
     "seconds": 0,
     "elapsed": 18.18726667109877,
     "ttft": 4.033666846264775,
-    "ttft90": 4.0417427169159055,
     "ttft99": 4.0417427169159055,
     "tpot": 7.949521240711309,
-    "tpot90": 7.955828646891842,
     "tpot99": 7.955828646891842,
     "out_s": 84.45469172345972,
     "tpgs": 4064.382039191499,
@@ -717,7 +686,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.008840123191475868,
     "latency_gate": true,
-    "requests_sha256": "feda6213e865aebf784835589316b1328517dd468495baf073e96a4ac89c2f50"
+    "requests_sha256": "feda6213e865aebf784835589316b1328517dd468495baf073e96a4ac89c2f50",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -730,10 +700,8 @@
     "seconds": 0,
     "elapsed": 31.23364203935489,
     "ttft": 5.0284583799851434,
-    "ttft90": 8.135986987035722,
     "ttft99": 8.141694543883204,
     "tpot": 20.96303038198647,
-    "tpot90": 24.636016899318086,
     "tpot99": 24.674357455589025,
     "out_s": 98.35548464470556,
     "tpgs": 4733.357698526455,
@@ -741,7 +709,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.34952682070434093,
     "latency_gate": true,
-    "requests_sha256": "925533b61dcb654045bdbe98be6654ba4220ee708c36a738f7c8240b88a523ab"
+    "requests_sha256": "925533b61dcb654045bdbe98be6654ba4220ee708c36a738f7c8240b88a523ab",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -754,10 +723,8 @@
     "seconds": 0,
     "elapsed": 56.95615158230066,
     "ttft": 6.666244048974477,
-    "ttft90": 12.58073695609346,
     "ttft99": 16.354929795954376,
     "tpot": 48.02965478122454,
-    "tpot90": 57.84679198016723,
     "tpot99": 57.87901655387353,
     "out_s": 107.87245678145977,
     "tpgs": 5191.361982607752,
@@ -765,7 +732,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.35526200104504824,
     "latency_gate": true,
-    "requests_sha256": "9264c92745b7492c5ad07cac3e2c603b3278d5b41e70234523acd6bbfcdc850a"
+    "requests_sha256": "9264c92745b7492c5ad07cac3e2c603b3278d5b41e70234523acd6bbfcdc850a",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -778,10 +746,8 @@
     "seconds": 0,
     "elapsed": 107.226368336007,
     "ttft": 9.536191594670527,
-    "ttft90": 24.912198190111667,
     "ttft99": 32.85009769676253,
     "tpot": 102.1517933142414,
-    "tpot90": 122.5431181946952,
     "tpot99": 122.83840557268145,
     "out_s": 114.59867745864564,
     "tpgs": 5515.061352697321,
@@ -789,7 +755,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.6929601090960205,
     "latency_gate": false,
-    "requests_sha256": "52a505f99f2dc2e89fdee1feb81e7ac0cc2003b4dcf0c26a9d22f0ea63232d69"
+    "requests_sha256": "52a505f99f2dc2e89fdee1feb81e7ac0cc2003b4dcf0c26a9d22f0ea63232d69",
+    "latency_slo_pass": false
   },
   {
     "n": 98304,
@@ -802,10 +769,8 @@
     "seconds": 0,
     "elapsed": 207.60966577893123,
     "ttft": 20.620562756720272,
-    "ttft90": 49.54047300014645,
     "ttft99": 68.08320653485134,
     "tpot": 186.5785216814283,
-    "tpot90": 216.61401389020622,
     "tpot99": 218.43249997233644,
     "out_s": 118.37599134796177,
     "tpgs": 5696.844583620661,
@@ -813,7 +778,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 1.0420012292452157,
     "latency_gate": false,
-    "requests_sha256": "ccf582ff3c16fae45c86a1265feaf23a3edb3e7fdc8558a7caa181de9fc18ba1"
+    "requests_sha256": "ccf582ff3c16fae45c86a1265feaf23a3edb3e7fdc8558a7caa181de9fc18ba1",
+    "latency_slo_pass": false
   },
   {
     "n": 98304,
@@ -826,10 +792,8 @@
     "seconds": 0,
     "elapsed": 310.5111344498582,
     "ttft": 49.08982548976524,
-    "ttft90": 72.20020973077044,
     "ttft99": 101.01563129108399,
     "tpot": 196.63958169473233,
-    "tpot90": 217.02753791731655,
     "tpot99": 218.5729310391288,
     "out_s": 118.7203803989607,
     "tpgs": 5713.418306699984,
@@ -837,7 +801,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 0.6862787739373744,
     "latency_gate": false,
-    "requests_sha256": "1bc1d2a9ad22e88f65a4f2137598fdd5990762f1f5eacd1fd2d6363a5cc23cad"
+    "requests_sha256": "1bc1d2a9ad22e88f65a4f2137598fdd5990762f1f5eacd1fd2d6363a5cc23cad",
+    "latency_slo_pass": false
   },
   {
     "n": 131072,
@@ -850,10 +815,8 @@
     "seconds": 0,
     "elapsed": 22.246380717027932,
     "ttft": 5.382936504514267,
-    "ttft90": 5.38334146887064,
     "ttft99": 5.38334146887064,
     "tpot": 7.969054393470287,
-    "tpot90": 7.9779501602638,
     "tpot99": 7.9779501602638,
     "out_s": 34.52246950948537,
     "tpgs": 2213.753357295749,
@@ -861,7 +824,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.023947030305862427,
     "latency_gate": true,
-    "requests_sha256": "f7c15d49a36b40dfb21ec80dbbc3d9354304f100d834bf2cac706d479876d102"
+    "requests_sha256": "f7c15d49a36b40dfb21ec80dbbc3d9354304f100d834bf2cac706d479876d102",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -874,10 +838,8 @@
     "seconds": 0,
     "elapsed": 22.247289716266096,
     "ttft": 5.3838600915235775,
-    "ttft90": 5.389861996751279,
     "ttft99": 5.389861996751279,
     "tpot": 7.962126869196986,
-    "tpot90": 7.971580638824141,
     "tpot99": 7.971580638824141,
     "out_s": 69.04211792041141,
     "tpgs": 4427.325811646382,
@@ -885,7 +847,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.023915421683341265,
     "latency_gate": true,
-    "requests_sha256": "8d2189601802737581dc830a1c188461289d2512bf796a39c35ac96ba545d94d"
+    "requests_sha256": "8d2189601802737581dc830a1c188461289d2512bf796a39c35ac96ba545d94d",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -898,10 +861,8 @@
     "seconds": 0,
     "elapsed": 39.269947493914515,
     "ttft": 6.755034132899406,
-    "ttft90": 10.842903853859752,
     "ttft99": 10.864731383975595,
     "tpot": 24.726111955752025,
-    "tpot90": 29.711420341011355,
     "tpot99": 29.742207792678883,
     "out_s": 78.22775929293142,
     "tpgs": 5016.3550646592275,
@@ -909,7 +870,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.3505870448425412,
     "latency_gate": true,
-    "requests_sha256": "5ad96e4c676618c748c0f1dff42735e07da7757a037fa7184aa1569efe35400b"
+    "requests_sha256": "5ad96e4c676618c748c0f1dff42735e07da7757a037fa7184aa1569efe35400b",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -922,10 +884,8 @@
     "seconds": 0,
     "elapsed": 72.95846258988604,
     "ttft": 8.862235210059831,
-    "ttft90": 16.686987546738237,
     "ttft99": 21.840107571799308,
     "tpot": 60.2856275716833,
-    "tpot90": 72.03767948656106,
     "tpot99": 73.17091188229182,
     "out_s": 84.212300833923,
     "tpgs": 5400.113790975312,
@@ -933,7 +893,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 1.036725090816617,
     "latency_gate": false,
-    "requests_sha256": "a7482bc7eeb1293d3693f90a398aa1c74b904e33f29f3d7f7c3ec459b50f9082"
+    "requests_sha256": "a7482bc7eeb1293d3693f90a398aa1c74b904e33f29f3d7f7c3ec459b50f9082",
+    "latency_slo_pass": false
   },
   {
     "n": 131072,
@@ -946,10 +907,8 @@
     "seconds": 0,
     "elapsed": 139.0183219332248,
     "ttft": 12.538880059379153,
-    "ttft90": 33.15942585002631,
     "ttft99": 43.84413162339479,
     "tpot": 131.6671378746571,
-    "tpot90": 157.22613607843718,
     "tpot99": 158.72247751217847,
     "out_s": 88.39122663199993,
     "tpgs": 5668.087407776996,
@@ -957,7 +916,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 1.3925984809175134,
     "latency_gate": false,
-    "requests_sha256": "afee204856bba63b1be2d97267bbbc549dc62ad665532370ee1116ccc3dec49c"
+    "requests_sha256": "afee204856bba63b1be2d97267bbbc549dc62ad665532370ee1116ccc3dec49c",
+    "latency_slo_pass": false
   },
   {
     "n": 131072,
@@ -970,10 +930,8 @@
     "seconds": 0,
     "elapsed": 274.79204645892605,
     "ttft": 42.62461925402749,
-    "ttft90": 67.89736743457615,
     "ttft99": 90.39922190504149,
     "tpot": 179.647411325006,
-    "tpot90": 200.02427518039065,
     "tpot99": 201.44752770589264,
     "out_s": 89.4349029263969,
     "tpgs": 5735.013150155201,
@@ -981,7 +939,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 1.0941473841667175,
     "latency_gate": false,
-    "requests_sha256": "de6248c509c8e6d9c7ee96745bb3a71518b6ca32e474d742010b3d84fc80aae0"
+    "requests_sha256": "de6248c509c8e6d9c7ee96745bb3a71518b6ca32e474d742010b3d84fc80aae0",
+    "latency_slo_pass": false
   },
   {
     "n": 131072,
@@ -994,10 +953,8 @@
     "seconds": 0,
     "elapsed": 411.83551982883364,
     "ttft": 80.51933486182436,
-    "ttft90": 95.58754559792578,
     "ttft99": 135.65871897991747,
     "tpot": 186.14493625403142,
-    "tpot90": 200.01013746631205,
     "tpot99": 201.3446533376826,
     "out_s": 89.5114632543627,
     "tpgs": 5739.922581186008,
@@ -1005,7 +962,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 1.3740291381254792,
     "latency_gate": false,
-    "requests_sha256": "ea26d42cf6166f64cd26c80d1ee63220a2ff5bc367791997cb0ce847052334cb"
+    "requests_sha256": "ea26d42cf6166f64cd26c80d1ee63220a2ff5bc367791997cb0ce847052334cb",
+    "latency_slo_pass": false
   },
   {
     "n": 262144,
@@ -1018,10 +976,8 @@
     "seconds": 0,
     "elapsed": 39.393307781312615,
     "ttft": 11.088427090862146,
-    "ttft90": 11.09251416893676,
     "ttft99": 11.09251416893676,
     "tpot": 8.004997181858307,
-    "tpot90": 8.01222062322731,
     "tpot99": 8.01222062322731,
     "out_s": 19.495697194646944,
     "tpgs": 2497.88620306414,
@@ -1029,7 +985,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.02397215599194169,
     "latency_gate": false,
-    "requests_sha256": "1c041043b2be0905f1bb4becddf472b666aa35dd959324ced77d619862c7a673"
+    "requests_sha256": "1c041043b2be0905f1bb4becddf472b666aa35dd959324ced77d619862c7a673",
+    "latency_slo_pass": false
   },
   {
     "n": 262144,
@@ -1042,10 +999,8 @@
     "seconds": 0,
     "elapsed": 39.41389902262017,
     "ttft": 11.09067935628506,
-    "ttft90": 11.100381422787905,
     "ttft99": 11.100381422787905,
     "tpot": 8.009688347103257,
-    "tpot90": 8.01657154863956,
     "tpot99": 8.01657154863956,
     "out_s": 38.97102387963365,
     "tpgs": 4993.162434578061,
@@ -1053,7 +1008,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.02418967429548502,
     "latency_gate": false,
-    "requests_sha256": "b4e6c6950ef8f5fee2e3be03323850d8859694b57e8a1f035f0f51793be7a9d3"
+    "requests_sha256": "b4e6c6950ef8f5fee2e3be03323850d8859694b57e8a1f035f0f51793be7a9d3",
+    "latency_slo_pass": false
   },
   {
     "n": 262144,
@@ -1066,10 +1022,8 @@
     "seconds": 0,
     "elapsed": 73.78052173228934,
     "ttft": 13.676738079753704,
-    "ttft90": 22.357439170125872,
     "ttft99": 22.394005928188562,
     "tpot": 42.5814010530065,
-    "tpot90": 51.9322889601337,
     "tpot99": 51.98179830559621,
     "out_s": 41.637005646919526,
     "tpgs": 5334.741348511564,
@@ -1077,7 +1031,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 1.086783641949296,
     "latency_gate": false,
-    "requests_sha256": "14af07ad6fdb1bfeff3b0d103c276fdc507cb1be01c187dcb144b9cb105e8500"
+    "requests_sha256": "14af07ad6fdb1bfeff3b0d103c276fdc507cb1be01c187dcb144b9cb105e8500",
+    "latency_slo_pass": false
   },
   {
     "n": 262144,
@@ -1090,10 +1045,8 @@
     "seconds": 0,
     "elapsed": 141.6566770300269,
     "ttft": 17.728854075345833,
-    "ttft90": 34.01380414701998,
     "ttft99": 44.98926301905885,
     "tpot": 114.95701688930721,
-    "tpot90": 138.53604187093237,
     "tpot99": 139.56625013082635,
     "out_s": 43.37247017800409,
     "tpgs": 5557.097741556775,
@@ -1101,7 +1054,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 1.09507793514058,
     "latency_gate": false,
-    "requests_sha256": "7a422e60e7857662a1acd08e9052f3c4d4ebd8fd077658019e66ed91cc8167d8"
+    "requests_sha256": "7a422e60e7857662a1acd08e9052f3c4d4ebd8fd077658019e66ed91cc8167d8",
+    "latency_slo_pass": false
   },
   {
     "n": 262144,
@@ -1114,10 +1068,8 @@
     "seconds": 0,
     "elapsed": 281.7892973632552,
     "ttft": 48.396079181547975,
-    "ttft90": 69.52789265010506,
     "ttft99": 92.4562025195919,
     "tpot": 165.1183682407505,
-    "tpot90": 184.9182966585253,
     "tpot99": 185.0599409007997,
     "out_s": 43.6070500724501,
     "tpgs": 5587.153290532669,
@@ -1125,7 +1077,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 1.0979297449812293,
     "latency_gate": false,
-    "requests_sha256": "264c582af9c504adeced2dd04d5eb37a1e3508e32d211efb93bbbcf5bd2160c0"
+    "requests_sha256": "264c582af9c504adeced2dd04d5eb37a1e3508e32d211efb93bbbcf5bd2160c0",
+    "latency_slo_pass": false
   },
   {
     "n": 262144,
@@ -1138,10 +1091,8 @@
     "seconds": 0,
     "elapsed": 563.6927289660089,
     "ttft": 126.49850922606613,
-    "ttft90": 142.35641061794013,
     "ttft99": 186.69919049693272,
     "tpot": 174.35407600775696,
-    "tpot90": 185.0306448727554,
     "tpot99": 185.5086428204588,
     "out_s": 43.5982206921139,
     "tpgs": 5586.022026177094,
@@ -1149,7 +1100,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 1.462952143047005,
     "latency_gate": false,
-    "requests_sha256": "522e2cd9a709d70c8328cc427f417da9c5c3c59e8f488c1cab4a6134940ab3d3"
+    "requests_sha256": "522e2cd9a709d70c8328cc427f417da9c5c3c59e8f488c1cab4a6134940ab3d3",
+    "latency_slo_pass": false
   },
   {
     "n": 262144,
@@ -1162,10 +1114,8 @@
     "seconds": 0,
     "elapsed": 845.6437676949427,
     "ttft": 204.67278634035677,
-    "ttft90": 235.33532018307596,
     "ttft99": 279.2479652031325,
     "tpot": 177.56901999505862,
-    "tpot90": 185.18555324670731,
     "tpot99": 185.5134204030037,
     "out_s": 43.59282408062199,
     "tpgs": 5585.3305853296915,
@@ -1173,7 +1123,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 1.4550887732766569,
     "latency_gate": false,
-    "requests_sha256": "cbe80da4babd9fa8ee642c2b74849ae1166a3d8283e09a1c2053ce21669e35fa"
+    "requests_sha256": "cbe80da4babd9fa8ee642c2b74849ae1166a3d8283e09a1c2053ce21669e35fa",
+    "latency_slo_pass": false
   },
   {
     "n": 1024,
@@ -1186,10 +1137,8 @@
     "seconds": 0,
     "elapsed": 6.106681093107909,
     "ttft": 0.06260554616649945,
-    "ttft90": 0.0632226848974824,
     "ttft99": 0.0632226848974824,
     "tpot": 7.736088452994628,
-    "tpot90": 7.741831317909208,
     "tpot99": 7.741831317909208,
     "out_s": 125.76389503404332,
     "tpgs": 78.60243439627708,
@@ -1197,7 +1146,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.023255906999111176,
     "latency_gate": true,
-    "requests_sha256": "9dc0407a967af8b894b34d7845fe426558b75f342a54ef084d6c9976c8a7bf24"
+    "requests_sha256": "9dc0407a967af8b894b34d7845fe426558b75f342a54ef084d6c9976c8a7bf24",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -1210,10 +1160,8 @@
     "seconds": 0,
     "elapsed": 6.121258643921465,
     "ttft": 0.06608804726662736,
-    "ttft90": 0.07889101793989539,
     "ttft99": 0.07889101793989539,
     "tpot": 7.736051019609851,
-    "tpot90": 7.738633804461536,
     "tpot99": 7.738633804461536,
     "out_s": 250.9287859491576,
     "tpgs": 156.8304912182235,
@@ -1221,7 +1169,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.00848813820630312,
     "latency_gate": true,
-    "requests_sha256": "b59b38554df4d27348ec2cb63fe8d0cc8b2586310287a3ce4156dbbf9f8ebf10"
+    "requests_sha256": "b59b38554df4d27348ec2cb63fe8d0cc8b2586310287a3ce4156dbbf9f8ebf10",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -1234,10 +1183,8 @@
     "seconds": 0,
     "elapsed": 7.205246836878359,
     "ttft": 0.09051182582819213,
-    "ttft90": 0.1598372869193554,
     "ttft99": 0.16204134793952107,
     "tpot": 8.894049114961591,
-    "tpot90": 9.164879567848116,
     "tpot99": 9.165287372090068,
     "out_s": 426.3559694133852,
     "tpgs": 266.47248088336573,
@@ -1245,7 +1192,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.10115170292556286,
     "latency_gate": true,
-    "requests_sha256": "34e1ae0c48ed745765c5931feb365e1345a2394f1996233f97b3308dfd1ca5e5"
+    "requests_sha256": "34e1ae0c48ed745765c5931feb365e1345a2394f1996233f97b3308dfd1ca5e5",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -1258,10 +1206,8 @@
     "seconds": 0,
     "elapsed": 8.888916817028075,
     "ttft": 0.1469498648851489,
-    "ttft90": 0.18415744602680206,
     "ttft99": 0.18461848376318812,
     "tpot": 11.03679908445604,
-    "tpot90": 11.330891721973233,
     "tpot99": 11.404851957352138,
     "out_s": 691.1978283147201,
     "tpgs": 431.9986426967001,
@@ -1269,7 +1215,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.1166401500813663,
     "latency_gate": true,
-    "requests_sha256": "7a8c95c1d00f30772f9760d0eb5b7a4fb075fc2449f30f675fdecb7cabf0fcee"
+    "requests_sha256": "7a8c95c1d00f30772f9760d0eb5b7a4fb075fc2449f30f675fdecb7cabf0fcee",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -1282,10 +1229,8 @@
     "seconds": 0,
     "elapsed": 11.675631982740015,
     "ttft": 0.16196269041392952,
-    "ttft90": 0.2100033718161285,
     "ttft99": 0.21067450335249305,
     "tpot": 14.555178366310809,
-    "tpot90": 14.86765206517542,
     "tpot99": 15.011047663203641,
     "out_s": 1052.4483829368075,
     "tpgs": 657.7802393355047,
@@ -1293,7 +1238,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.13533864030614495,
     "latency_gate": true,
-    "requests_sha256": "f010e12cef5e7cd8e68e0033f6c615520f7479e377de4df122dd40c59bd0e023"
+    "requests_sha256": "f010e12cef5e7cd8e68e0033f6c615520f7479e377de4df122dd40c59bd0e023",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -1306,10 +1252,8 @@
     "seconds": 0,
     "elapsed": 16.125389303080738,
     "ttft": 0.28688214665453415,
-    "ttft90": 0.3808030211366713,
     "ttft99": 0.38214574707672,
     "tpot": 19.735972093170194,
-    "tpot90": 20.252604223787785,
     "tpot99": 20.736449427318338,
     "out_s": 1524.0562282303958,
     "tpgs": 952.5351426439973,
@@ -1317,7 +1261,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 0.22106701089069247,
     "latency_gate": true,
-    "requests_sha256": "758f9ef029b9c1dadcfcd9e93d9d264d60e9aca3271504eab86c54fe0474501b"
+    "requests_sha256": "758f9ef029b9c1dadcfcd9e93d9d264d60e9aca3271504eab86c54fe0474501b",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -1330,10 +1275,8 @@
     "seconds": 0,
     "elapsed": 19.230608847923577,
     "ttft": 0.35640995131689124,
-    "ttft90": 0.42018948774784803,
     "ttft99": 0.4337140987627208,
     "tpot": 23.478250055952294,
-    "tpot90": 24.324424380400018,
     "tpot99": 24.715469443403624,
     "out_s": 1916.943987136444,
     "tpgs": 1198.0899919602775,
@@ -1341,7 +1284,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 0.3144937939941883,
     "latency_gate": true,
-    "requests_sha256": "302dabe4577c43186ddb8e798a14656f51b9621e9c494b9e2428692263ad6cf2"
+    "requests_sha256": "302dabe4577c43186ddb8e798a14656f51b9621e9c494b9e2428692263ad6cf2",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -1354,10 +1298,8 @@
     "seconds": 0,
     "elapsed": 6.409046404063702,
     "ttft": 0.1275290468086799,
-    "ttft90": 0.1313144569285214,
     "ttft99": 0.1313144569285214,
     "tpot": 7.876811352454954,
-    "tpot90": 7.883723629821165,
     "tpot99": 7.883723629821165,
     "out_s": 119.83061934347114,
     "tpgs": 494.3013047918185,
@@ -1365,7 +1307,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.008574610110372305,
     "latency_gate": true,
-    "requests_sha256": "6116f155d243e1143cc0586178bf5b2c2c6388c5f7517b340a8ef62de487b1cb"
+    "requests_sha256": "6116f155d243e1143cc0586178bf5b2c2c6388c5f7517b340a8ef62de487b1cb",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -1378,10 +1321,8 @@
     "seconds": 0,
     "elapsed": 6.400765874888748,
     "ttft": 0.12316305454199512,
-    "ttft90": 0.1264672060497105,
     "ttft99": 0.1264672060497105,
     "tpot": 7.875566407916398,
-    "tpot90": 7.879829483435435,
     "tpot99": 7.879829483435435,
     "out_s": 239.97128312816116,
     "tpgs": 989.8815429036648,
@@ -1389,7 +1330,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.008937681093811989,
     "latency_gate": true,
-    "requests_sha256": "02809a629d5663531f0cdbd2368b13314faaf0d70490e01de1fe2a2153356417"
+    "requests_sha256": "02809a629d5663531f0cdbd2368b13314faaf0d70490e01de1fe2a2153356417",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -1402,10 +1344,8 @@
     "seconds": 0,
     "elapsed": 7.546040245331824,
     "ttft": 0.1828348640507708,
-    "ttft90": 0.23940277192741632,
     "ttft99": 0.2416526540182531,
     "tpot": 9.140626112686993,
-    "tpot90": 9.36986683484386,
     "tpot99": 9.387588219753667,
     "out_s": 407.10092977577466,
     "tpgs": 1679.2913353250703,
@@ -1413,7 +1353,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.11565621895715594,
     "latency_gate": true,
-    "requests_sha256": "5f62bf9f71a7589089fa8b607141777a58ab87313424ee0cbaa9629f1bbd0258"
+    "requests_sha256": "5f62bf9f71a7589089fa8b607141777a58ab87313424ee0cbaa9629f1bbd0258",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -1426,10 +1367,8 @@
     "seconds": 0,
     "elapsed": 9.577023075893521,
     "ttft": 0.2990165381731155,
-    "ttft90": 0.3712170887738466,
     "ttft99": 0.41997505677863955,
     "tpot": 11.289466901536228,
-    "tpot90": 11.96987832549448,
     "tpot99": 12.037981285110993,
     "out_s": 641.5354699797227,
     "tpgs": 2646.3338136663565,
@@ -1437,7 +1376,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.23930380027741194,
     "latency_gate": true,
-    "requests_sha256": "dc3f1ef245a91ee6d3c1ff425c1a93b13dfef0b69c8318ce2abedd6bc1020103"
+    "requests_sha256": "dc3f1ef245a91ee6d3c1ff425c1a93b13dfef0b69c8318ce2abedd6bc1020103",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -1450,10 +1390,8 @@
     "seconds": 0,
     "elapsed": 12.709873718675226,
     "ttft": 0.4661249036726076,
-    "ttft90": 0.6442041713744402,
     "ttft99": 0.6602750136516988,
     "tpot": 14.738604518070549,
-    "tpot90": 15.711965254854922,
     "tpot99": 16.22585406271266,
     "out_s": 966.8074028103563,
     "tpgs": 3988.0805365927195,
@@ -1461,7 +1399,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.3381217308342457,
     "latency_gate": true,
-    "requests_sha256": "e38660c7f33aacdff0a568ab3a6f5d7d85b6ab683a35989f305c5921b0027aec"
+    "requests_sha256": "e38660c7f33aacdff0a568ab3a6f5d7d85b6ab683a35989f305c5921b0027aec",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -1474,10 +1413,8 @@
     "seconds": 0,
     "elapsed": 18.33283508196473,
     "ttft": 0.7438021341270845,
-    "ttft90": 1.1515554352663457,
     "ttft99": 1.2170494818128645,
     "tpot": 20.941639584230465,
-    "tpot90": 22.52808245191095,
     "tpot99": 23.623053665619853,
     "out_s": 1340.5455233804562,
     "tpgs": 5529.750283944382,
@@ -1485,7 +1422,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 0.34604039462283254,
     "latency_gate": true,
-    "requests_sha256": "d30ab9543cd02562b661ec407e87bcb2ebc904bcd66291a29c140c3ad8179cce"
+    "requests_sha256": "d30ab9543cd02562b661ec407e87bcb2ebc904bcd66291a29c140c3ad8179cce",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -1498,10 +1436,8 @@
     "seconds": 0,
     "elapsed": 22.587245832197368,
     "ttft": 0.9288267362183736,
-    "ttft90": 1.501715490128845,
     "ttft99": 1.7708871932700276,
     "tpot": 25.70731662514859,
-    "tpot90": 27.483035107234528,
     "tpot99": 28.6107101751601,
     "out_s": 1632.0714917553867,
     "tpgs": 6732.29490349097,
@@ -1509,7 +1445,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 0.41453123092651367,
     "latency_gate": true,
-    "requests_sha256": "526ccce80bbb26892907606e1cf13856a95eae3c53d660d47f6e2ba26286f982"
+    "requests_sha256": "526ccce80bbb26892907606e1cf13856a95eae3c53d660d47f6e2ba26286f982",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -1522,10 +1459,8 @@
     "seconds": 0,
     "elapsed": 6.924989099148661,
     "ttft": 0.29677563191701967,
-    "ttft90": 0.2977773528546095,
     "ttft99": 0.2977773528546095,
     "tpot": 7.8873482745846895,
-    "tpot90": 7.8917979956695845,
     "tpot99": 7.8917979956695845,
     "out_s": 110.90270165109946,
     "tpgs": 1788.3060641239788,
@@ -1533,7 +1468,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.023678571917116642,
     "latency_gate": true,
-    "requests_sha256": "5bd6f6fe9d0c3bd6221837faab311f9d0b81d6ac5fbf60b78ddbbdaf720b2a80"
+    "requests_sha256": "5bd6f6fe9d0c3bd6221837faab311f9d0b81d6ac5fbf60b78ddbbdaf720b2a80",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -1546,10 +1482,8 @@
     "seconds": 0,
     "elapsed": 6.921713395044208,
     "ttft": 0.29363334900699556,
-    "ttft90": 0.2955767740495503,
     "ttft99": 0.2955767740495503,
     "tpot": 7.890019915827544,
-    "tpot90": 7.896382383563939,
     "tpot99": 7.896382383563939,
     "out_s": 221.91037281314505,
     "tpgs": 3578.304761611964,
@@ -1557,7 +1491,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.023780914023518562,
     "latency_gate": true,
-    "requests_sha256": "d8c1efb2bd23aeade814e034770f90a2fb6dd8168344187f807b3777e4d23e47"
+    "requests_sha256": "d8c1efb2bd23aeade814e034770f90a2fb6dd8168344187f807b3777e4d23e47",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -1570,10 +1505,8 @@
     "seconds": 0,
     "elapsed": 8.533704638015479,
     "ttft": 0.4368687201834594,
-    "ttft90": 0.5793297872878611,
     "ttft99": 0.5809819330461323,
     "tpot": 9.433633234394483,
-    "tpot90": 9.989943333408412,
     "tpot99": 9.996590889332925,
     "out_s": 359.9843362652866,
     "tpgs": 5804.747422277746,
@@ -1581,7 +1514,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.28999678464606404,
     "latency_gate": true,
-    "requests_sha256": "9c76545f0897cecd1aec28d187f36cc4b95fd5380c2bf69c339c2344690d7086"
+    "requests_sha256": "9c76545f0897cecd1aec28d187f36cc4b95fd5380c2bf69c339c2344690d7086",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -1594,10 +1528,8 @@
     "seconds": 0,
     "elapsed": 11.743842278141528,
     "ttft": 0.6865368392124461,
-    "ttft90": 0.9736172519624233,
     "ttft99": 1.149619905743748,
     "tpot": 12.603194807698719,
-    "tpot90": 14.084731940837468,
     "tpot99": 14.141620065578643,
     "out_s": 523.1677890834458,
     "tpgs": 8436.080598970562,
@@ -1605,7 +1537,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.5627151988446712,
     "latency_gate": true,
-    "requests_sha256": "82305936de24824eb63ef3fa794f9b193f161119414523eae1272ecd67ad7df9"
+    "requests_sha256": "82305936de24824eb63ef3fa794f9b193f161119414523eae1272ecd67ad7df9",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -1618,10 +1551,8 @@
     "seconds": 0,
     "elapsed": 17.25370184192434,
     "ttft": 0.98672419336314,
-    "ttft90": 1.9925268799997866,
     "ttft99": 2.260157572105527,
     "tpot": 18.576953291445605,
-    "tpot90": 21.088709791793544,
     "tpot99": 21.451696258622643,
     "out_s": 712.1949893756536,
     "tpgs": 11484.144203682414,
@@ -1629,7 +1560,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.9223490860313177,
     "latency_gate": true,
-    "requests_sha256": "1ba1e84ec50bc3aed5f56f56b333b054c43ddc0c9a86fa0311a81aab8dd5f7be"
+    "requests_sha256": "1ba1e84ec50bc3aed5f56f56b333b054c43ddc0c9a86fa0311a81aab8dd5f7be",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -1642,10 +1574,8 @@
     "seconds": 0,
     "elapsed": 27.047451353166252,
     "ttft": 1.4924985329562332,
-    "ttft90": 3.328099508304149,
     "ttft99": 4.407483346760273,
     "tpot": 29.30720424541315,
-    "tpot90": 32.70631656598519,
     "tpot99": 33.96539621091649,
     "out_s": 908.6253517606591,
     "tpgs": 14651.583797140627,
@@ -1653,7 +1583,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 0.9244534447789192,
     "latency_gate": true,
-    "requests_sha256": "832b1a3e00d45864b8f15583dc827d06c6a43326df4a82ce58eaef3bc71f0b35"
+    "requests_sha256": "832b1a3e00d45864b8f15583dc827d06c6a43326df4a82ce58eaef3bc71f0b35",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -1666,10 +1597,8 @@
     "seconds": 0,
     "elapsed": 35.61532481992617,
     "ttft": 1.940398574257011,
-    "ttft90": 4.722986780107021,
     "ttft99": 6.597285668831319,
     "tpot": 38.6451658566177,
-    "tpot90": 43.04681497571223,
     "tpot99": 45.01477786723305,
     "out_s": 1035.0600531200325,
     "tpgs": 16690.343356560526,
@@ -1677,7 +1606,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 1.0082107069902122,
     "latency_gate": true,
-    "requests_sha256": "65327e676d8140f3070ac34557db0c50af1d9f6e829df60a2bb41f6de014cb04"
+    "requests_sha256": "65327e676d8140f3070ac34557db0c50af1d9f6e829df60a2bb41f6de014cb04",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -1690,10 +1620,8 @@
     "seconds": 0,
     "elapsed": 7.793893460649997,
     "ttft": 0.5814178672929605,
-    "ttft90": 0.582315247040242,
     "ttft99": 0.582315247040242,
     "tpot": 7.90641202220048,
-    "tpot90": 7.909379169052722,
     "tpot99": 7.909379169052722,
     "out_s": 98.53868337789034,
     "tpgs": 3165.555203514727,
@@ -1701,7 +1629,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.023747487924993038,
     "latency_gate": true,
-    "requests_sha256": "dd8eb016e2b7f79b3cac61d862d7dcd6412a629ea0feb3735b8138aee4554d76"
+    "requests_sha256": "dd8eb016e2b7f79b3cac61d862d7dcd6412a629ea0feb3735b8138aee4554d76",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -1714,10 +1643,8 @@
     "seconds": 0,
     "elapsed": 7.788623251952231,
     "ttft": 0.5801123126099507,
-    "ttft90": 0.5869323220103979,
     "ttft99": 0.5869323220103979,
     "tpot": 7.901997515761288,
-    "tpot90": 7.90541418006315,
     "tpot99": 7.90541418006315,
     "out_s": 197.21072008650555,
     "tpgs": 6335.394382778991,
@@ -1725,7 +1652,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.023830512072890997,
     "latency_gate": true,
-    "requests_sha256": "19645b4f73e00c34e3fa9231efcf721bd9d004856bcdb7c52c9cdb46133b9e90"
+    "requests_sha256": "19645b4f73e00c34e3fa9231efcf721bd9d004856bcdb7c52c9cdb46133b9e90",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -1738,10 +1666,8 @@
     "seconds": 0,
     "elapsed": 10.285796323791146,
     "ttft": 0.8902642018316934,
-    "ttft90": 1.1519388458691537,
     "ttft99": 1.1571137877181172,
     "tpot": 9.93901373197635,
-    "tpot90": 11.143692104401541,
     "tpot99": 11.148059746140943,
     "out_s": 298.66428454299006,
     "tpgs": 9594.590140943556,
@@ -1749,7 +1675,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.45892240293323994,
     "latency_gate": true,
-    "requests_sha256": "ebaae8fec39f3d31669ff3418a53a98b9ca602feec73179df9369bbdd0ed7069"
+    "requests_sha256": "ebaae8fec39f3d31669ff3418a53a98b9ca602feec73179df9369bbdd0ed7069",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -1762,10 +1689,8 @@
     "seconds": 0,
     "elapsed": 15.096135394647717,
     "ttft": 1.233193392554919,
-    "ttft90": 1.9457936459220946,
     "ttft99": 2.248485272284597,
     "tpot": 14.769890301729998,
-    "tpot90": 17.253566474891176,
     "tpot99": 17.442874714513035,
     "out_s": 406.99158025426385,
     "tpgs": 13074.604515668227,
@@ -1773,7 +1698,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.8617875138297677,
     "latency_gate": true,
-    "requests_sha256": "343a98210aa9e70fc9ac4156098a8852ea5491a4ee7b16740de7869514509d77"
+    "requests_sha256": "343a98210aa9e70fc9ac4156098a8852ea5491a4ee7b16740de7869514509d77",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -1786,10 +1712,8 @@
     "seconds": 0,
     "elapsed": 23.89542996743694,
     "ttft": 1.726465486814656,
-    "ttft90": 3.6918320283293724,
     "ttft99": 4.494943463243544,
     "tpot": 24.343960992406043,
-    "tpot90": 28.6314291258653,
     "tpot99": 28.709872989166602,
     "out_s": 514.2405898008635,
     "tpgs": 16519.978947352738,
@@ -1797,7 +1721,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.6392701142467558,
     "latency_gate": true,
-    "requests_sha256": "eb57eb1d90a6220ea1815c6118ac747f148657f1b6fa450f4ca7f1f06a0dd30a"
+    "requests_sha256": "eb57eb1d90a6220ea1815c6118ac747f148657f1b6fa450f4ca7f1f06a0dd30a",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -1810,10 +1735,8 @@
     "seconds": 0,
     "elapsed": 40.25805463967845,
     "ttft": 2.5908281616138993,
-    "ttft90": 6.81683496106416,
     "ttft99": 8.949940661899745,
     "tpot": 42.14371277154058,
-    "tpot90": 47.44280825789068,
     "tpot99": 50.00061019159415,
     "out_s": 610.4616882251888,
     "tpgs": 19611.08173423419,
@@ -1821,7 +1744,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 1.043416565284133,
     "latency_gate": true,
-    "requests_sha256": "cb160a8e9ad405e769b9fc32d45060f8e01cc00012fcb9f6370c0a3fda58f7b2"
+    "requests_sha256": "cb160a8e9ad405e769b9fc32d45060f8e01cc00012fcb9f6370c0a3fda58f7b2",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -1834,10 +1758,8 @@
     "seconds": 0,
     "elapsed": 55.53293074993417,
     "ttft": 3.393032033643168,
-    "ttft90": 9.626170294824988,
     "ttft99": 13.408558764029294,
     "tpot": 58.80366232561167,
-    "tpot90": 66.43293547791009,
     "tpot99": 69.32924126694893,
     "out_s": 663.8223393250986,
     "tpgs": 21325.292650818792,
@@ -1845,7 +1767,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 1.0532473963685334,
     "latency_gate": false,
-    "requests_sha256": "669f9bf10f36c9934e0742a31fb96ad10bc02051751838be05ffd0fddc292077"
+    "requests_sha256": "669f9bf10f36c9934e0742a31fb96ad10bc02051751838be05ffd0fddc292077",
+    "latency_slo_pass": false
   },
   {
     "n": 98304,
@@ -1858,10 +1781,8 @@
     "seconds": 0,
     "elapsed": 8.68341730022803,
     "ttft": 0.8657313409882287,
-    "ttft90": 0.8663133438676596,
     "ttft99": 0.8663133438676596,
     "tpot": 7.953863088771993,
-    "tpot90": 7.958839046677538,
     "tpot99": 7.958839046677538,
     "out_s": 88.44444225660237,
     "tpgs": 4256.388783598989,
@@ -1869,7 +1790,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.016022616997361183,
     "latency_gate": true,
-    "requests_sha256": "92fa51e2200e3e73c772f6b2ea44d35cc0d786152a9d897c7dfdf0f5c0ead94e"
+    "requests_sha256": "92fa51e2200e3e73c772f6b2ea44d35cc0d786152a9d897c7dfdf0f5c0ead94e",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -1882,10 +1804,8 @@
     "seconds": 0,
     "elapsed": 8.695107584819198,
     "ttft": 0.8661027340373645,
-    "ttft90": 0.8748410730622709,
     "ttft99": 0.8748410730622709,
     "tpot": 7.9567531090278445,
-    "tpot90": 7.961365277422409,
     "tpot99": 7.961365277422409,
     "out_s": 176.65106325788364,
     "tpgs": 8501.33241928565,
@@ -1893,7 +1813,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.023953204974532127,
     "latency_gate": true,
-    "requests_sha256": "411e02c0f8ae15061bf902aca656c0585a5278721d9169e674328384220ba638"
+    "requests_sha256": "411e02c0f8ae15061bf902aca656c0585a5278721d9169e674328384220ba638",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -1906,10 +1827,8 @@
     "seconds": 0,
     "elapsed": 11.883345997426659,
     "ttft": 1.3636368571703013,
-    "ttft90": 1.6862928769551218,
     "ttft99": 1.689034088049084,
     "tpot": 10.166410485349498,
-    "tpot90": 11.399555741352778,
     "tpot99": 11.400539619738565,
     "out_s": 258.51304848527025,
     "tpgs": 12440.94045835363,
@@ -1917,7 +1836,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.3379108398221433,
     "latency_gate": true,
-    "requests_sha256": "8ec8c8392a3b90d997a0b7be52c6336178c41ab1cf3c93aef868a2a246811a8d"
+    "requests_sha256": "8ec8c8392a3b90d997a0b7be52c6336178c41ab1cf3c93aef868a2a246811a8d",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -1930,10 +1850,8 @@
     "seconds": 0,
     "elapsed": 18.352625012397766,
     "ttft": 1.9017079966530825,
-    "ttft90": 2.7905938257463276,
     "ttft99": 3.384542857296765,
     "tpot": 16.469476311741506,
-    "tpot90": 19.777615901594068,
     "tpot99": 19.797567482672484,
     "out_s": 334.77499790082004,
     "tpgs": 16111.046773976967,
@@ -1941,7 +1859,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.6957634082064033,
     "latency_gate": true,
-    "requests_sha256": "4eccafc311869a8ce141534636e8a7b0da23f600256b24935b69c93927bba0f7"
+    "requests_sha256": "4eccafc311869a8ce141534636e8a7b0da23f600256b24935b69c93927bba0f7",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -1954,10 +1873,8 @@
     "seconds": 0,
     "elapsed": 30.444562236778438,
     "ttft": 2.4136107700857488,
-    "ttft90": 5.261643609032035,
     "ttft99": 6.774707936216146,
     "tpot": 30.137069440398097,
-    "tpot90": 35.15997986656193,
     "tpot99": 35.40629504211977,
     "out_s": 403.6188763179366,
     "tpgs": 19424.158422800698,
@@ -1965,7 +1882,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 1.0542215602472425,
     "latency_gate": true,
-    "requests_sha256": "cadf4ad75060c2b697e2642ba637f2a8447cf85634105a8e5e978ff1f07775df"
+    "requests_sha256": "cadf4ad75060c2b697e2642ba637f2a8447cf85634105a8e5e978ff1f07775df",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -1978,10 +1896,8 @@
     "seconds": 0,
     "elapsed": 53.227768952958286,
     "ttft": 3.632887696614489,
-    "ttft90": 10.135163408704102,
     "ttft99": 13.512697342783213,
     "tpot": 54.912612542093065,
-    "tpot90": 62.68269653779034,
     "tpot99": 65.0538629340921,
     "out_s": 461.7138851286405,
     "tpgs": 22219.980721815824,
@@ -1989,7 +1905,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 1.0690695778466761,
     "latency_gate": false,
-    "requests_sha256": "34691e9cf30fc21eefd989ade879c64af0c66df2b42cc8ae4a07f5d27a84ad7c"
+    "requests_sha256": "34691e9cf30fc21eefd989ade879c64af0c66df2b42cc8ae4a07f5d27a84ad7c",
+    "latency_slo_pass": false
   },
   {
     "n": 98304,
@@ -2002,10 +1919,8 @@
     "seconds": 0,
     "elapsed": 75.20799803594127,
     "ttft": 4.808271043490903,
-    "ttft90": 14.40220918878913,
     "ttft99": 20.291532177943736,
     "tpot": 78.72853287650894,
-    "tpot90": 90.42606070710748,
     "tpot99": 92.88630116840496,
     "out_s": 490.16063401106624,
     "tpgs": 23588.980511782564,
@@ -2013,7 +1928,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 1.0753707070834935,
     "latency_gate": false,
-    "requests_sha256": "567e3f27d6d520231c4edd0bc997299dcca21b0f9555e190e026dbcb71c2ec0c"
+    "requests_sha256": "567e3f27d6d520231c4edd0bc997299dcca21b0f9555e190e026dbcb71c2ec0c",
+    "latency_slo_pass": false
   },
   {
     "n": 131072,
@@ -2026,10 +1942,8 @@
     "seconds": 0,
     "elapsed": 9.654460654128343,
     "ttft": 1.1834701988846064,
-    "ttft90": 1.1945882919244468,
     "ttft99": 1.1945882919244468,
     "tpot": 7.976215232309758,
-    "tpot90": 7.984056504552855,
     "tpot99": 7.984056504552855,
     "out_s": 79.54872131273285,
     "tpgs": 5101.061754178993,
@@ -2037,7 +1951,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.023962924256920815,
     "latency_gate": true,
-    "requests_sha256": "4e3cb5ef47263bc5bcbeeb8219c7b39753d8cbc575c080cf9e3dd2ea0acdeef3"
+    "requests_sha256": "4e3cb5ef47263bc5bcbeeb8219c7b39753d8cbc575c080cf9e3dd2ea0acdeef3",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -2050,10 +1965,8 @@
     "seconds": 0,
     "elapsed": 9.649164645001292,
     "ttft": 1.1787919367974002,
-    "ttft90": 1.185828442685306,
     "ttft99": 1.185828442685306,
     "tpot": 7.976953168186585,
-    "tpot90": 7.998608337605701,
     "tpot99": 7.998608337605701,
     "out_s": 159.18476433042503,
     "tpgs": 10207.723012688504,
@@ -2061,7 +1974,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.024029426276683807,
     "latency_gate": true,
-    "requests_sha256": "9105ff643b1ec87da3f4ca3d5ba4061dabb76665f08648130a258b1632950766"
+    "requests_sha256": "9105ff643b1ec87da3f4ca3d5ba4061dabb76665f08648130a258b1632950766",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -2074,10 +1988,8 @@
     "seconds": 0,
     "elapsed": 13.701436887029558,
     "ttft": 1.8452506017250319,
-    "ttft90": 2.287199864163995,
     "ttft99": 2.288302949629724,
     "tpot": 10.647896891368516,
-    "tpot90": 12.310092832308774,
     "tpot99": 12.31535039294292,
     "out_s": 224.21006098331947,
     "tpgs": 14377.47016055536,
@@ -2085,7 +1997,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.6887146909721196,
     "latency_gate": true,
-    "requests_sha256": "e81c0e52d7c86e6dce7b590cce4444a72767cab62396e6b41fac5af1fdefe179"
+    "requests_sha256": "e81c0e52d7c86e6dce7b590cce4444a72767cab62396e6b41fac5af1fdefe179",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -2098,10 +2011,8 @@
     "seconds": 0,
     "elapsed": 21.8352556549944,
     "ttft": 2.468223486755354,
-    "ttft90": 3.5347436210140586,
     "ttft99": 4.530832096002996,
     "tpot": 18.79765912373033,
-    "tpot90": 22.80985192012261,
     "tpot99": 22.856294526262026,
     "out_s": 281.3798059925475,
     "tpgs": 18043.48005927211,
@@ -2109,7 +2020,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.710903209168464,
     "latency_gate": true,
-    "requests_sha256": "d0dc09a14999af433ebd67cd18d36e3ac3561c353038b699978c5b6344368fb9"
+    "requests_sha256": "d0dc09a14999af433ebd67cd18d36e3ac3561c353038b699978c5b6344368fb9",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -2122,10 +2034,8 @@
     "seconds": 0,
     "elapsed": 37.49917418509722,
     "ttft": 3.3331736000836827,
-    "ttft90": 7.087718121241778,
     "ttft99": 9.109363495372236,
     "tpot": 35.73543869538744,
-    "tpot90": 42.86815328888741,
     "tpot99": 42.993072776452586,
     "out_s": 327.68721623964325,
     "tpgs": 21012.942741367122,
@@ -2133,7 +2043,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 1.0665508229285479,
     "latency_gate": true,
-    "requests_sha256": "3106cc1691a2dde286ad0ad501f61c2364047e5a35621fe248fad24e7521a37b"
+    "requests_sha256": "3106cc1691a2dde286ad0ad501f61c2364047e5a35621fe248fad24e7521a37b",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -2146,10 +2057,8 @@
     "seconds": 0,
     "elapsed": 67.58373400615528,
     "ttft": 4.7052782761699445,
-    "ttft90": 13.82009313814342,
     "ttft99": 18.255093357060105,
     "tpot": 69.43551028471477,
-    "tpot90": 79.53343820374678,
     "tpot99": 81.94472653718263,
     "out_s": 363.6377948244426,
     "tpgs": 23318.273593117385,
@@ -2157,7 +2066,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 1.0760316038504243,
     "latency_gate": false,
-    "requests_sha256": "2ca13c1c28b6906b4a78e874084c428031993ec22a660035950355bc63b851d8"
+    "requests_sha256": "2ca13c1c28b6906b4a78e874084c428031993ec22a660035950355bc63b851d8",
+    "latency_slo_pass": false
   },
   {
     "n": 131072,
@@ -2170,10 +2080,8 @@
     "seconds": 0,
     "elapsed": 96.55584110505879,
     "ttft": 6.266627092499726,
-    "ttft90": 19.565340521745384,
     "ttft99": 27.387002144940197,
     "tpot": 100.81288617100233,
-    "tpot90": 116.40043566916503,
     "tpot99": 119.0154146384813,
     "out_s": 381.78943477784696,
     "tpgs": 24482.24750512944,
@@ -2181,7 +2089,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 1.0851928819902241,
     "latency_gate": false,
-    "requests_sha256": "acabf8de8ba389d3ef5b5efd4b85b11b0376f559616d8a188f7ce7b08971fafb"
+    "requests_sha256": "acabf8de8ba389d3ef5b5efd4b85b11b0376f559616d8a188f7ce7b08971fafb",
+    "latency_slo_pass": false
   },
   {
     "n": 262144,
@@ -2194,10 +2103,8 @@
     "seconds": 0,
     "elapsed": 13.34357158979401,
     "ttft": 2.401765543346604,
-    "ttft90": 2.4040570510551333,
     "ttft99": 2.4040570510551333,
     "tpot": 8.019868681949923,
-    "tpot90": 8.027766042334193,
     "tpot99": 8.027766042334193,
     "out_s": 57.55580466832538,
     "tpgs": 7374.33747312919,
@@ -2205,7 +2112,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.024069831240922213,
     "latency_gate": true,
-    "requests_sha256": "d8524e1e7ec67e8b8bcd5e4dec3e9d592725a961523d51ec4346a8eafeac21fe"
+    "requests_sha256": "d8524e1e7ec67e8b8bcd5e4dec3e9d592725a961523d51ec4346a8eafeac21fe",
+    "latency_slo_pass": true
   },
   {
     "n": 262144,
@@ -2218,10 +2126,8 @@
     "seconds": 0,
     "elapsed": 13.32019785605371,
     "ttft": 2.391621191830685,
-    "ttft90": 2.398282231297344,
     "ttft99": 2.398282231297344,
     "tpot": 8.021027508672644,
-    "tpot90": 8.041235910472917,
     "tpot99": 8.041235910472917,
     "out_s": 115.31360244036652,
     "tpgs": 14774.55531267196,
@@ -2229,7 +2135,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.02412688499316573,
     "latency_gate": true,
-    "requests_sha256": "337f9af17969d30d5f3f002d0844f75d5ba7ce5d2bef9c6a07f68bb4e4e9ae2d"
+    "requests_sha256": "337f9af17969d30d5f3f002d0844f75d5ba7ce5d2bef9c6a07f68bb4e4e9ae2d",
+    "latency_slo_pass": true
   },
   {
     "n": 262144,
@@ -2242,10 +2149,8 @@
     "seconds": 0,
     "elapsed": 21.04610943282023,
     "ttft": 3.5300762207480147,
-    "ttft90": 4.731328496243805,
     "ttft99": 4.748607377987355,
     "tpot": 13.584991251696753,
-    "tpot90": 17.207607944660328,
     "tpot99": 17.229470157740163,
     "out_s": 145.9652203085758,
     "tpgs": 18701.793852036273,
@@ -2253,7 +2158,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.724405974149704,
     "latency_gate": true,
-    "requests_sha256": "b2de35107a280a1f22f7404e5f5f9e28d38d25d83a03d36a009755af7fb5232b"
+    "requests_sha256": "b2de35107a280a1f22f7404e5f5f9e28d38d25d83a03d36a009755af7fb5232b",
+    "latency_slo_pass": true
   },
   {
     "n": 262144,
@@ -2266,10 +2172,8 @@
     "seconds": 0,
     "elapsed": 36.53702634898946,
     "ttft": 4.534750536219993,
-    "ttft90": 7.437525768298656,
     "ttft99": 9.53079448081553,
     "tpot": 29.834121560184833,
-    "tpot90": 37.180386863502804,
     "tpot99": 37.23993554126982,
     "out_s": 168.15818401077763,
     "tpgs": 21545.267326380883,
@@ -2277,7 +2181,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 1.1271700817160308,
     "latency_gate": true,
-    "requests_sha256": "4a77d836e2578bc6abfff25450c35353895f6a0744631a9c6a2fce949bed596c"
+    "requests_sha256": "4a77d836e2578bc6abfff25450c35353895f6a0744631a9c6a2fce949bed596c",
+    "latency_slo_pass": true
   },
   {
     "n": 262144,
@@ -2290,10 +2195,8 @@
     "seconds": 0,
     "elapsed": 66.36784469010308,
     "ttft": 6.1616797262686305,
-    "ttft90": 14.470941288862377,
     "ttft99": 19.00366637483239,
     "tpot": 62.11026258339795,
-    "tpot90": 74.67499171365418,
     "tpot99": 76.11161065927031,
     "out_s": 185.1499028991733,
     "tpgs": 23722.331308956578,
@@ -2301,7 +2204,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 1.1283024037256837,
     "latency_gate": false,
-    "requests_sha256": "79cbfa6f5929675f0acc3bdd78ce0e6175074b86ca4f83d52a289212f1185267"
+    "requests_sha256": "79cbfa6f5929675f0acc3bdd78ce0e6175074b86ca4f83d52a289212f1185267",
+    "latency_slo_pass": false
   },
   {
     "n": 262144,
@@ -2314,10 +2218,8 @@
     "seconds": 0,
     "elapsed": 125.46338615799323,
     "ttft": 9.286481305554238,
-    "ttft90": 28.575237817130983,
     "ttft99": 38.1252609831281,
     "tpot": 126.44311425048215,
-    "tpot90": 147.86811430810712,
     "tpot99": 151.94090514754257,
     "out_s": 195.88184850241484,
     "tpgs": 25097.3618393719,
@@ -2325,7 +2227,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 1.1340866382233799,
     "latency_gate": false,
-    "requests_sha256": "d8030ac4f6e33904ac55b61bd22f953c3addc0daf9854e135e89b46f5ba67bc0"
+    "requests_sha256": "d8030ac4f6e33904ac55b61bd22f953c3addc0daf9854e135e89b46f5ba67bc0",
+    "latency_slo_pass": false
   },
   {
     "n": 262144,
@@ -2338,10 +2241,8 @@
     "seconds": 0,
     "elapsed": 188.18449716689065,
     "ttft": 26.373096906586497,
-    "ttft90": 43.806586056016386,
     "ttft99": 60.30112371407449,
     "tpot": 134.1807994044747,
-    "tpot90": 149.43080671387267,
     "tpot99": 151.7242966000648,
     "out_s": 195.89286341322426,
     "tpgs": 25098.77312481936,
@@ -2352,7 +2253,8 @@
     "requests_sha256": "517eecfc6201ba58e96dc33517f8536bab85ebd86c4d9eeb9b605a24e2669ca6",
     "engine_admission_total": 32,
     "client_concurrency": 48,
-    "time_includes_queue": true
+    "time_includes_queue": true,
+    "latency_slo_pass": false
   },
   {
     "n": 1024,
@@ -2365,10 +2267,8 @@
     "seconds": 0,
     "elapsed": 6.056373329367489,
     "ttft": 0.04623806678379575,
-    "ttft90": 0.052195969969034195,
     "ttft99": 0.052195969969034195,
     "tpot": 7.73444749183612,
-    "tpot90": 7.739940636298236,
     "tpot99": 7.739940636298236,
     "out_s": 126.80856318350637,
     "tpgs": 79.25535198969148,
@@ -2376,7 +2276,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.008759729098528624,
     "latency_gate": true,
-    "requests_sha256": "97a887e2319f42ff3eef7048434574787ddb0841b7f749695906c13a4f07a08a"
+    "requests_sha256": "97a887e2319f42ff3eef7048434574787ddb0841b7f749695906c13a4f07a08a",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -2389,10 +2290,8 @@
     "seconds": 0,
     "elapsed": 6.047118277288973,
     "ttft": 0.04036017398660382,
-    "ttft90": 0.04329212289303541,
     "ttft99": 0.04329212289303541,
     "tpot": 7.736121325637975,
-    "tpot90": 7.745470977662241,
     "tpot99": 7.745470977662241,
     "out_s": 254.0052847599692,
     "tpgs": 158.75330297498076,
@@ -2400,7 +2299,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.009015384130179882,
     "latency_gate": true,
-    "requests_sha256": "3c1fa532940cdc3844ac88f906f7690a78a1f916aef86470bb5c71c8f1bfa91d"
+    "requests_sha256": "3c1fa532940cdc3844ac88f906f7690a78a1f916aef86470bb5c71c8f1bfa91d",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -2413,10 +2313,8 @@
     "seconds": 0,
     "elapsed": 6.958570407237858,
     "ttft": 0.05693090136628598,
-    "ttft90": 0.08098817896097898,
     "ttft99": 0.08580982591956854,
     "tpot": 8.856885922537034,
-    "tpot90": 8.922341341773668,
     "tpot99": 8.953969273716211,
     "out_s": 441.46998883631375,
     "tpgs": 275.91874302269605,
@@ -2424,7 +2322,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.042385444045066833,
     "latency_gate": true,
-    "requests_sha256": "d995b4e8edf83c9960b779349136433dab11f9ad40d9bbaef4c47659ddedbe97"
+    "requests_sha256": "d995b4e8edf83c9960b779349136433dab11f9ad40d9bbaef4c47659ddedbe97",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -2437,10 +2336,8 @@
     "seconds": 0,
     "elapsed": 8.71223664097488,
     "ttft": 0.08098232140764594,
-    "ttft90": 0.12058581970632076,
     "ttft99": 0.1209573969244957,
     "tpot": 11.00489431566078,
-    "tpot90": 11.136486266246614,
     "tpot99": 11.217397279745223,
     "out_s": 705.2150042738624,
     "tpgs": 440.759377671164,
@@ -2448,7 +2345,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.06139877112582326,
     "latency_gate": true,
-    "requests_sha256": "6896ee36114af64b3e517d2a8f2ffb4f770a867d1cfd4c69544e423fb030da04"
+    "requests_sha256": "6896ee36114af64b3e517d2a8f2ffb4f770a867d1cfd4c69544e423fb030da04",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -2461,10 +2359,8 @@
     "seconds": 0,
     "elapsed": 11.297809340059757,
     "ttft": 0.11075987481550935,
-    "ttft90": 0.14270213432610035,
     "ttft99": 0.14321768376976252,
     "tpot": 14.322103598015078,
-    "tpot90": 14.51580358450027,
     "tpot99": 14.70714843484993,
     "out_s": 1087.6444831149015,
     "tpgs": 679.7778019468134,
@@ -2472,7 +2368,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.06495764805004,
     "latency_gate": true,
-    "requests_sha256": "6f2921ad611392f86fe5e79c2bda2cec6de8c13613271fc89e0fc3e575295055"
+    "requests_sha256": "6f2921ad611392f86fe5e79c2bda2cec6de8c13613271fc89e0fc3e575295055",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -2485,10 +2382,8 @@
     "seconds": 0,
     "elapsed": 15.717360397335142,
     "ttft": 0.1349993123052021,
-    "ttft90": 0.17420048685744405,
     "ttft99": 0.17607463616877794,
     "tpot": 19.88094631507171,
-    "tpot90": 20.25382063150698,
     "tpot99": 20.37959825977975,
     "out_s": 1563.6213319996677,
     "tpgs": 977.2633324997922,
@@ -2496,7 +2391,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 0.08759300597012043,
     "latency_gate": true,
-    "requests_sha256": "924f90fd2bb3db3c8a524342859b00c5bfe27c847e922318dcfd47c21676b738"
+    "requests_sha256": "924f90fd2bb3db3c8a524342859b00c5bfe27c847e922318dcfd47c21676b738",
+    "latency_slo_pass": true
   },
   {
     "n": 1024,
@@ -2509,10 +2405,8 @@
     "seconds": 0,
     "elapsed": 18.136088219005615,
     "ttft": 0.15271031820642142,
-    "ttft90": 0.1666603982448578,
     "ttft99": 0.16785740898922086,
     "tpot": 23.017881405620972,
-    "tpot90": 23.137561567858153,
     "tpot99": 23.39999997148327,
     "out_s": 2032.6323711509394,
     "tpgs": 1270.3952319693371,
@@ -2520,7 +2414,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 0.1195071479305625,
     "latency_gate": true,
-    "requests_sha256": "e30e6bc9afa8efe4378af7da397498bb3ade5b4b20ad0395e982d76c54b0e856"
+    "requests_sha256": "e30e6bc9afa8efe4378af7da397498bb3ade5b4b20ad0395e982d76c54b0e856",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -2533,10 +2428,8 @@
     "seconds": 0,
     "elapsed": 6.2224916140548885,
     "ttft": 0.06748692163576682,
-    "ttft90": 0.06841538427397609,
     "ttft99": 0.06841538427397609,
     "tpot": 7.868415605447261,
-    "tpot90": 7.874297704912868,
     "tpot99": 7.874297704912868,
     "out_s": 123.4232278056109,
     "tpgs": 509.120814698145,
@@ -2544,7 +2437,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.0157986031845212,
     "latency_gate": true,
-    "requests_sha256": "c6f42777bc6880e7cd40694aa2a2be4dd7b2f66b267389a3c7d074a6368e3fad"
+    "requests_sha256": "c6f42777bc6880e7cd40694aa2a2be4dd7b2f66b267389a3c7d074a6368e3fad",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -2557,10 +2451,8 @@
     "seconds": 0,
     "elapsed": 6.224268470425159,
     "ttft": 0.06473089591600001,
-    "ttft90": 0.06773244682699442,
     "ttft99": 0.06773244682699442,
     "tpot": 7.8719220799850484,
-    "tpot90": 7.879360608172183,
     "tpot99": 7.879360608172183,
     "out_s": 246.77598778046942,
     "tpgs": 1017.9509495944363,
@@ -2568,7 +2460,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.008859094232320786,
     "latency_gate": true,
-    "requests_sha256": "75d841617bbeca429bc949036772164a76283f93639c9d9cb26fadac679eaf89"
+    "requests_sha256": "75d841617bbeca429bc949036772164a76283f93639c9d9cb26fadac679eaf89",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -2581,10 +2474,8 @@
     "seconds": 0,
     "elapsed": 7.309066894929856,
     "ttft": 0.11562355056715508,
-    "ttft90": 0.164710174780339,
     "ttft99": 0.16509421495720744,
     "tpot": 9.090903925928561,
-    "tpot90": 9.28448054428194,
     "tpot99": 9.306119804215783,
     "out_s": 420.2998883661854,
     "tpgs": 1733.737039510515,
@@ -2592,7 +2483,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.09973530890420079,
     "latency_gate": true,
-    "requests_sha256": "9b7e25f7a29db58a78b0e0c5c18d58fb7f900e2a0358e6d0898a13e021171d0f"
+    "requests_sha256": "9b7e25f7a29db58a78b0e0c5c18d58fb7f900e2a0358e6d0898a13e021171d0f",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -2605,10 +2497,8 @@
     "seconds": 0,
     "elapsed": 9.138836042955518,
     "ttft": 0.16701926968138045,
-    "ttft90": 0.2537614293396473,
     "ttft99": 0.2674147798679769,
     "tpot": 11.186685555255394,
-    "tpot90": 11.476277874088755,
     "tpot99": 11.738331752884037,
     "out_s": 672.2956808855297,
     "tpgs": 2773.21968365281,
@@ -2616,7 +2506,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.12398379296064377,
     "latency_gate": true,
-    "requests_sha256": "69c520e3fe2e31655fed2dcc314361e4d4387cd149330d474fb5f445f8fe5b10"
+    "requests_sha256": "69c520e3fe2e31655fed2dcc314361e4d4387cd149330d474fb5f445f8fe5b10",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -2629,10 +2520,8 @@
     "seconds": 0,
     "elapsed": 11.650203832890838,
     "ttft": 0.23965383196870485,
-    "ttft90": 0.3217432997189462,
     "ttft99": 0.3225834919139743,
     "tpot": 14.210567567756193,
-    "tpot90": 14.745720490521075,
     "tpot99": 15.113568508668857,
     "out_s": 1054.7454942641034,
     "tpgs": 4350.825163839427,
@@ -2640,7 +2529,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.1799490489065647,
     "latency_gate": true,
-    "requests_sha256": "ada1aab5194e8044d9b356d2ad72b63afff50b181f4a3cd7db3e7c96cd23a3aa"
+    "requests_sha256": "ada1aab5194e8044d9b356d2ad72b63afff50b181f4a3cd7db3e7c96cd23a3aa",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -2653,10 +2543,8 @@
     "seconds": 0,
     "elapsed": 15.734008865896612,
     "ttft": 0.3625880203471752,
-    "ttft90": 0.41009338200092316,
     "ttft99": 0.4132124022580683,
     "tpot": 19.12111226097206,
-    "tpot90": 19.14825252640773,
     "tpot99": 20.2316829916455,
     "out_s": 1561.9668330852642,
     "tpgs": 6443.113186476715,
@@ -2664,7 +2552,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 0.30406344728544354,
     "latency_gate": true,
-    "requests_sha256": "f5df5c123ba4364b3b8062b87697d16e5d37520589ecfc0dbff7413c7f1bffc2"
+    "requests_sha256": "f5df5c123ba4364b3b8062b87697d16e5d37520589ecfc0dbff7413c7f1bffc2",
+    "latency_slo_pass": true
   },
   {
     "n": 8192,
@@ -2677,10 +2566,8 @@
     "seconds": 0,
     "elapsed": 18.953570949845016,
     "ttft": 0.45485467170106453,
-    "ttft90": 0.5169792408123612,
     "ttft99": 0.5746414526365697,
     "tpot": 22.824721419113466,
-    "tpot90": 23.212325591228755,
     "tpot99": 24.321319394763194,
     "out_s": 1944.9633052024658,
     "tpgs": 8022.973633960171,
@@ -2688,7 +2575,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 0.3558748019859195,
     "latency_gate": true,
-    "requests_sha256": "2487b3ba85dabe635b7ebf886e37abe81eb8b2ede6772ff54980edec06a34926"
+    "requests_sha256": "2487b3ba85dabe635b7ebf886e37abe81eb8b2ede6772ff54980edec06a34926",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -2701,10 +2589,8 @@
     "seconds": 0,
     "elapsed": 6.415801363065839,
     "ttft": 0.12640854669734836,
-    "ttft90": 0.12928606197237968,
     "ttft99": 0.12928606197237968,
     "tpot": 7.889970944086516,
-    "tpot90": 7.897504263867934,
     "tpot99": 7.897504263867934,
     "out_s": 119.7044541343165,
     "tpgs": 1930.2343229158537,
@@ -2712,7 +2598,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.015888316091150045,
     "latency_gate": true,
-    "requests_sha256": "03387f4b518770373d323933579162ffeb7817524feca0fcd301dc78f4248e6c"
+    "requests_sha256": "03387f4b518770373d323933579162ffeb7817524feca0fcd301dc78f4248e6c",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -2725,10 +2612,8 @@
     "seconds": 0,
     "elapsed": 6.410605490673333,
     "ttft": 0.1255035027085493,
-    "ttft90": 0.12826624792069197,
     "ttft99": 0.12826624792069197,
     "tpot": 7.8846283996587285,
-    "tpot90": 7.887561257709475,
     "tpot99": 7.887561257709475,
     "out_s": 239.60295205104993,
     "tpgs": 3863.59760182318,
@@ -2736,7 +2621,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.015817651990801096,
     "latency_gate": true,
-    "requests_sha256": "7ec99eb6a335fc3536241d7f0278db3ce1b58cb762e9dbb31cec1b51d3e0b9e2"
+    "requests_sha256": "7ec99eb6a335fc3536241d7f0278db3ce1b58cb762e9dbb31cec1b51d3e0b9e2",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -2749,10 +2635,8 @@
     "seconds": 0,
     "elapsed": 7.518457745201886,
     "ttft": 0.18063349513492236,
-    "ttft90": 0.2371959500014782,
     "ttft99": 0.2401442308910191,
     "tpot": 9.08935424488257,
-    "tpot90": 9.311181991635,
     "tpot99": 9.320494271449599,
     "out_s": 408.59443573523873,
     "tpgs": 6588.585276230725,
@@ -2760,7 +2644,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.11063659097999334,
     "latency_gate": true,
-    "requests_sha256": "8ee3ab6ad802bbd7f54b75dae32105f6d67506fb2748548df811c3ce3ad259ca"
+    "requests_sha256": "8ee3ab6ad802bbd7f54b75dae32105f6d67506fb2748548df811c3ce3ad259ca",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -2773,10 +2658,8 @@
     "seconds": 0,
     "elapsed": 9.426347394939512,
     "ttft": 0.3054301938973367,
-    "ttft90": 0.39797894563525915,
     "ttft99": 0.41587748983874917,
     "tpot": 11.109199438219756,
-    "tpot90": 11.7649396388408,
     "tpot99": 11.87475159691245,
     "out_s": 651.7901094222749,
     "tpgs": 10510.115514434181,
@@ -2784,7 +2667,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.29851636989042163,
     "latency_gate": true,
-    "requests_sha256": "4c3294c746efb1eebcb3ec1e66dfb84131cd79445511d613fded689fb0edd1fe"
+    "requests_sha256": "4c3294c746efb1eebcb3ec1e66dfb84131cd79445511d613fded689fb0edd1fe",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -2797,10 +2681,8 @@
     "seconds": 0,
     "elapsed": 12.40835799369961,
     "ttft": 0.4782924160826951,
-    "ttft90": 0.6702720117755234,
     "ttft99": 0.6845755740068853,
     "tpot": 14.177839865366277,
-    "tpot90": 15.126933325447288,
     "tpot99": 15.941791373359806,
     "out_s": 990.300248126245,
     "tpgs": 15968.5915010357,
@@ -2808,7 +2690,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.34972130972892046,
     "latency_gate": true,
-    "requests_sha256": "b3fa717bae1f3361a0b6bbce0ea5f5304f9c170f8ea9415c33c866e522b16333"
+    "requests_sha256": "b3fa717bae1f3361a0b6bbce0ea5f5304f9c170f8ea9415c33c866e522b16333",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -2821,10 +2704,8 @@
     "seconds": 0,
     "elapsed": 17.36802336666733,
     "ttft": 0.75406485235726,
-    "ttft90": 1.1965687461197376,
     "ttft99": 1.2666335077956319,
     "tpot": 19.61049800350641,
-    "tpot90": 20.87120056955838,
     "tpot99": 22.132854333476107,
     "out_s": 1415.014217862362,
     "tpgs": 22817.10426303059,
@@ -2832,7 +2713,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 0.6775403181090951,
     "latency_gate": true,
-    "requests_sha256": "40498496c80123c9f19c977493dfb3a986af9ae46452fad591020ddd6e735a3c"
+    "requests_sha256": "40498496c80123c9f19c977493dfb3a986af9ae46452fad591020ddd6e735a3c",
+    "latency_slo_pass": true
   },
   {
     "n": 32768,
@@ -2845,10 +2727,8 @@
     "seconds": 0,
     "elapsed": 21.10922554321587,
     "ttft": 0.9439226634082539,
-    "ttft90": 1.5448836390860379,
     "ttft99": 1.8130853828042746,
     "tpot": 23.80295841194271,
-    "tpot90": 25.633257548963908,
     "tpot99": 26.970215623869617,
     "out_s": 1746.3454509276128,
     "tpgs": 28159.820396207753,
@@ -2856,7 +2736,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 0.977810685057193,
     "latency_gate": true,
-    "requests_sha256": "56aa41be4cd06ff0fefa30f83b0aa5a1dc87b9270608a4d2abb8668c6a729832"
+    "requests_sha256": "56aa41be4cd06ff0fefa30f83b0aa5a1dc87b9270608a4d2abb8668c6a729832",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -2869,10 +2750,8 @@
     "seconds": 0,
     "elapsed": 6.626850580796599,
     "ttft": 0.19143879072119793,
-    "ttft90": 0.19324890011921525,
     "ttft99": 0.19324890011921525,
     "tpot": 7.910572955981384,
-    "tpot90": 7.914671902636103,
     "tpot99": 7.914671902636103,
     "out_s": 115.89215580407433,
     "tpgs": 3723.035505205888,
@@ -2880,7 +2759,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.02384272962808609,
     "latency_gate": true,
-    "requests_sha256": "f34d1091cf626490416eb30873359b8d49898f97f1ecf31307ff97b76237c9d9"
+    "requests_sha256": "f34d1091cf626490416eb30873359b8d49898f97f1ecf31307ff97b76237c9d9",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -2893,10 +2773,8 @@
     "seconds": 0,
     "elapsed": 6.62896867794916,
     "ttft": 0.19210332701914012,
-    "ttft90": 0.19506136793643236,
     "ttft99": 0.19506136793643236,
     "tpot": 7.905299651126067,
-    "tpot90": 7.9116473832697265,
     "tpot99": 7.9116473832697265,
     "out_s": 231.71025156739773,
     "tpgs": 7443.691831602652,
@@ -2904,7 +2782,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.023864684160798788,
     "latency_gate": true,
-    "requests_sha256": "8e5bf064267cc122107085b20f6fccf1ce6acb7fa83a50b3548936a67ff92d5e"
+    "requests_sha256": "8e5bf064267cc122107085b20f6fccf1ce6acb7fa83a50b3548936a67ff92d5e",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -2917,10 +2796,8 @@
     "seconds": 0,
     "elapsed": 7.930543967988342,
     "ttft": 0.29608985405260074,
-    "ttft90": 0.3740870086476207,
     "ttft99": 0.3765022000297904,
     "tpot": 9.153532668844694,
-    "tpot90": 9.599271469621682,
     "tpot99": 9.606546125210384,
     "out_s": 387.3630878789822,
     "tpgs": 12444.039198112301,
@@ -2928,7 +2805,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.1771343108266592,
     "latency_gate": true,
-    "requests_sha256": "f2fa73572374d13e3d8c6ce8cf04e1a60f3358c1452d64873efb22104cfa9e7e"
+    "requests_sha256": "f2fa73572374d13e3d8c6ce8cf04e1a60f3358c1452d64873efb22104cfa9e7e",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -2941,10 +2819,8 @@
     "seconds": 0,
     "elapsed": 10.420431052800268,
     "ttft": 0.45578223455231637,
-    "ttft90": 0.5871602799743414,
     "ttft99": 0.7011826317757368,
     "tpot": 11.771184434350337,
-    "tpot90": 12.777691904236288,
     "tpot99": 12.892591838231859,
     "out_s": 589.6109257734527,
     "tpgs": 18941.250990472166,
@@ -2952,7 +2828,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.3682805197313428,
     "latency_gate": true,
-    "requests_sha256": "37472d0f0c10249e0723af3f9248d8b0d9c7ccb73796244ed88861e608e8b99e"
+    "requests_sha256": "37472d0f0c10249e0723af3f9248d8b0d9c7ccb73796244ed88861e608e8b99e",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -2965,10 +2842,8 @@
     "seconds": 0,
     "elapsed": 14.163300801999867,
     "ttft": 0.7281752668786794,
-    "ttft90": 1.2359821619465947,
     "ttft99": 1.2516784337349236,
     "tpot": 15.527305434027298,
-    "tpot90": 17.458936150240547,
     "tpot99": 17.806870890233448,
     "out_s": 867.5943674277487,
     "tpgs": 27871.469053616427,
@@ -2976,7 +2851,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.6607106649316847,
     "latency_gate": true,
-    "requests_sha256": "bd660944d7d86f65ed3b5874b28f5eba7ff1f84a46fb08242fe3d374048ca944"
+    "requests_sha256": "bd660944d7d86f65ed3b5874b28f5eba7ff1f84a46fb08242fe3d374048ca944",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -2989,10 +2865,8 @@
     "seconds": 0,
     "elapsed": 21.10175869613886,
     "ttft": 1.1059025669237599,
-    "ttft90": 2.0390709238126874,
     "ttft99": 2.4940993092022836,
     "tpot": 23.06551568079253,
-    "tpot90": 25.312054180996675,
     "tpot99": 26.76151257154404,
     "out_s": 1164.6422629454505,
     "tpgs": 37414.1326971226,
@@ -3000,7 +2874,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 1.0742570590227842,
     "latency_gate": true,
-    "requests_sha256": "9c8eabcfca3a065ae06ffeccc5ecee794215fc4581a172d3e501123298050ec1"
+    "requests_sha256": "9c8eabcfca3a065ae06ffeccc5ecee794215fc4581a172d3e501123298050ec1",
+    "latency_slo_pass": true
   },
   {
     "n": 65536,
@@ -3013,10 +2888,8 @@
     "seconds": 0,
     "elapsed": 26.669996591750532,
     "ttft": 1.3846668725050728,
-    "ttft90": 2.7922616079449654,
     "ttft99": 3.636249981354922,
     "tpot": 29.275149936356108,
-    "tpot90": 32.26689728634322,
     "tpot99": 33.741040253902185,
     "out_s": 1382.2273982368126,
     "tpgs": 44404.055168357605,
@@ -3024,7 +2897,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 1.0772492387332022,
     "latency_gate": true,
-    "requests_sha256": "b71b54d98a9ca149e7e5846ab305913101306782aeacaadd4bf3fd00f7016748"
+    "requests_sha256": "b71b54d98a9ca149e7e5846ab305913101306782aeacaadd4bf3fd00f7016748",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -3037,10 +2911,8 @@
     "seconds": 0,
     "elapsed": 6.871541224885732,
     "ttft": 0.26101462403312325,
-    "ttft90": 0.2630341639742255,
     "ttft99": 0.2630341639742255,
     "tpot": 7.957262553128541,
-    "tpot90": 7.961928972280493,
     "tpot99": 7.961928972280493,
     "out_s": 111.76531943352653,
     "tpgs": 5378.705997738464,
@@ -3048,7 +2920,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.02385306404903531,
     "latency_gate": true,
-    "requests_sha256": "500eedbe94456ca6a7f2e07dc7aa66795a55a60754f8d37481b11799a73dd8a9"
+    "requests_sha256": "500eedbe94456ca6a7f2e07dc7aa66795a55a60754f8d37481b11799a73dd8a9",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -3061,10 +2934,8 @@
     "seconds": 0,
     "elapsed": 6.879042960237712,
     "ttft": 0.26145666643666726,
-    "ttft90": 0.26569739589467645,
     "ttft99": 0.26569739589467645,
     "tpot": 7.958775812309552,
-    "tpot90": 7.973882479264455,
     "tpot99": 7.973882479264455,
     "out_s": 223.28687418851678,
     "tpgs": 10745.68082032237,
@@ -3072,7 +2943,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.023934429045766592,
     "latency_gate": true,
-    "requests_sha256": "cad476bcd45cc69d67a2360c3b80567dd8c140674297750b7f33ca9f262aab18"
+    "requests_sha256": "cad476bcd45cc69d67a2360c3b80567dd8c140674297750b7f33ca9f262aab18",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -3085,10 +2957,8 @@
     "seconds": 0,
     "elapsed": 8.328742573037744,
     "ttft": 0.38335939244522405,
-    "ttft90": 0.5040846671909094,
     "ttft99": 0.5044986633583903,
     "tpot": 9.361576871167308,
-    "tpot90": 9.829245171710557,
     "tpot99": 9.845414193456664,
     "out_s": 368.84319248200137,
     "tpgs": 17750.578638196315,
@@ -3096,7 +2966,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.2424491448327899,
     "latency_gate": true,
-    "requests_sha256": "b50d22c2d41ee0a9e3d5e522f66959d6c0682b8167d4b9c2833d5af85a4aaeac"
+    "requests_sha256": "b50d22c2d41ee0a9e3d5e522f66959d6c0682b8167d4b9c2833d5af85a4aaeac",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -3109,10 +2980,8 @@
     "seconds": 0,
     "elapsed": 11.207093197852373,
     "ttft": 0.6967838713123152,
-    "ttft90": 0.9623697367496789,
     "ttft99": 0.9718123786151409,
     "tpot": 11.744823206438275,
-    "tpot90": 13.488916599867391,
     "tpot99": 13.615952457721328,
     "out_s": 548.2242265262308,
     "tpgs": 26383.29090157486,
@@ -3120,7 +2989,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.6647225031629205,
     "latency_gate": true,
-    "requests_sha256": "6841e0b4dfeb8a4844822d187a0f624545cd21f1d4934f2e52dcf58cf394e735"
+    "requests_sha256": "6841e0b4dfeb8a4844822d187a0f624545cd21f1d4934f2e52dcf58cf394e735",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -3133,10 +3003,8 @@
     "seconds": 0,
     "elapsed": 16.07160773826763,
     "ttft": 0.9647882926995711,
-    "ttft90": 1.7772941840812564,
     "ttft99": 1.9087594170123339,
     "tpot": 17.06492652781034,
-    "tpot90": 19.57705756101538,
     "tpot99": 19.887439572416685,
     "out_s": 764.578143028056,
     "tpgs": 36795.323133225196,
@@ -3144,7 +3012,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.9053803528659046,
     "latency_gate": true,
-    "requests_sha256": "2a40a877fb50b7f6fd0abd8ba55a3345ea26eca746b6f376201b8e4bf8b11f74"
+    "requests_sha256": "2a40a877fb50b7f6fd0abd8ba55a3345ea26eca746b6f376201b8e4bf8b11f74",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -3157,10 +3026,8 @@
     "seconds": 0,
     "elapsed": 24.74012711783871,
     "ttft": 1.4360600064198177,
-    "ttft90": 2.926722490694374,
     "ttft99": 3.687280487269163,
     "tpot": 26.50517848937763,
-    "tpot90": 29.808071533254548,
     "tpot99": 31.091153004444113,
     "out_s": 993.365954950152,
     "tpgs": 47805.73658197606,
@@ -3168,7 +3035,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 1.0854569766670465,
     "latency_gate": true,
-    "requests_sha256": "048ce98fcebeb5c5bdec18500b07ae820b5ec321b45f75d7c1045ce0204e9d9f"
+    "requests_sha256": "048ce98fcebeb5c5bdec18500b07ae820b5ec321b45f75d7c1045ce0204e9d9f",
+    "latency_slo_pass": true
   },
   {
     "n": 98304,
@@ -3181,10 +3049,8 @@
     "seconds": 0,
     "elapsed": 31.940358221996576,
     "ttft": 1.7888175305011424,
-    "ttft90": 4.019210598897189,
     "ttft99": 5.408441693987697,
     "tpot": 34.46627460902786,
-    "tpot90": 38.406398255085826,
     "tpot99": 40.23372303219695,
     "out_s": 1154.1511132649923,
     "tpgs": 55543.522325877755,
@@ -3192,7 +3058,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 1.0927327880635858,
     "latency_gate": true,
-    "requests_sha256": "68cd7da3fc697ecf7ab32c92d15e0e45090ac47dc93794bf12534ed16dfff181"
+    "requests_sha256": "68cd7da3fc697ecf7ab32c92d15e0e45090ac47dc93794bf12534ed16dfff181",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -3205,10 +3072,8 @@
     "seconds": 0,
     "elapsed": 7.130704110022634,
     "ttft": 0.3394438219256699,
-    "ttft90": 0.3415439617820084,
     "ttft99": 0.3415439617820084,
     "tpot": 7.987120692173835,
-    "tpot90": 7.995381635412866,
     "tpot99": 7.995381635412866,
     "out_s": 107.70324895693396,
     "tpgs": 6906.47083936339,
@@ -3216,7 +3081,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.01595092797651887,
     "latency_gate": true,
-    "requests_sha256": "acb6e537770a5476307885131aa4c417f16b6924c54f0e3bb5a60461d6d5e823"
+    "requests_sha256": "acb6e537770a5476307885131aa4c417f16b6924c54f0e3bb5a60461d6d5e823",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -3229,10 +3095,8 @@
     "seconds": 0,
     "elapsed": 7.133015040308237,
     "ttft": 0.33766962160977226,
-    "ttft90": 0.3468522569164634,
     "ttft99": 0.3468522569164634,
     "tpot": 7.987282784606993,
-    "tpot90": 8.000050870446014,
     "tpot99": 8.000050870446014,
     "out_s": 215.3367112392385,
     "tpgs": 13808.46660821617,
@@ -3240,7 +3104,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.024033973924815655,
     "latency_gate": true,
-    "requests_sha256": "190ec68d05059cd0c3faa49506142e7a743dfe61cbc783f01d30df625a2e87bd"
+    "requests_sha256": "190ec68d05059cd0c3faa49506142e7a743dfe61cbc783f01d30df625a2e87bd",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -3253,10 +3118,8 @@
     "seconds": 0,
     "elapsed": 8.735864510759711,
     "ttft": 0.49203142325859517,
-    "ttft90": 0.6476649260148406,
     "ttft99": 0.6500933053903282,
     "tpot": 9.405649140982408,
-    "tpot90": 10.101024729802328,
     "tpot99": 10.11871299980318,
     "out_s": 351.6538055525365,
     "tpgs": 22549.800281056403,
@@ -3264,7 +3127,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.30028929794207215,
     "latency_gate": true,
-    "requests_sha256": "874141dadf05e7dfaee441b42696f6c9a9c3f11927ec466ce3198150b9cfc4b4"
+    "requests_sha256": "874141dadf05e7dfaee441b42696f6c9a9c3f11927ec466ce3198150b9cfc4b4",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -3277,10 +3141,8 @@
     "seconds": 0,
     "elapsed": 11.890928711276501,
     "ttft": 0.8128716059145518,
-    "ttft90": 1.2310335370711982,
     "ttft99": 1.3101000101305544,
     "tpot": 12.294139162396855,
-    "tpot90": 14.121788497283763,
     "tpot99": 14.242812419565869,
     "out_s": 516.6963951414049,
     "tpgs": 33133.15633844259,
@@ -3288,7 +3150,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.6008474617265165,
     "latency_gate": true,
-    "requests_sha256": "2bd87c281dc33ade608a3298aa7343632d471407b294bae81aa30b455cc457fd"
+    "requests_sha256": "2bd87c281dc33ade608a3298aa7343632d471407b294bae81aa30b455cc457fd",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -3301,10 +3164,8 @@
     "seconds": 0,
     "elapsed": 17.325683783274144,
     "ttft": 1.180873376763581,
-    "ttft90": 2.2473949836567044,
     "ttft99": 2.5152390748262405,
     "tpot": 17.767774730500783,
-    "tpot90": 20.75710078409197,
     "tpot99": 21.201985322085083,
     "out_s": 709.2360771274482,
     "tpgs": 45479.76344579762,
@@ -3312,7 +3173,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 1.0369814550504088,
     "latency_gate": true,
-    "requests_sha256": "408b2ca8084ffcd14400bef3857a523f66b6504e908a32b761b473177cab4d7a"
+    "requests_sha256": "408b2ca8084ffcd14400bef3857a523f66b6504e908a32b761b473177cab4d7a",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -3325,10 +3187,8 @@
     "seconds": 0,
     "elapsed": 27.789957358967513,
     "ttft": 1.6760477100178832,
-    "ttft90": 3.7977780369110405,
     "ttft99": 4.944912873208523,
     "tpot": 29.232745351908225,
-    "tpot90": 33.09008934188123,
     "tpot99": 34.74642355360237,
     "out_s": 884.348244315301,
     "tpgs": 56708.83116671868,
@@ -3336,7 +3196,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 1.1068198680877686,
     "latency_gate": true,
-    "requests_sha256": "3b1bdbc237c3d3864dea0f31acb501386e63ab1821461a268648022fe1549612"
+    "requests_sha256": "3b1bdbc237c3d3864dea0f31acb501386e63ab1821461a268648022fe1549612",
+    "latency_slo_pass": true
   },
   {
     "n": 131072,
@@ -3349,10 +3210,8 @@
     "seconds": 0,
     "elapsed": 35.86666262894869,
     "ttft": 2.1484602165615394,
-    "ttft90": 5.2436804682947695,
     "ttft99": 7.23740101698786,
     "tpot": 38.15118269204803,
-    "tpot90": 43.267997766972755,
     "tpot99": 45.14314415590728,
     "out_s": 1027.8068071559671,
     "tpgs": 65908.11150887639,
@@ -3360,7 +3219,8 @@
     "window_completed": 144,
     "max_sse_gap_s": 1.1222871420904994,
     "latency_gate": true,
-    "requests_sha256": "f960519d431f467ec21945684579e175aafc2a7b80b081e155b2e92dbe263ccc"
+    "requests_sha256": "f960519d431f467ec21945684579e175aafc2a7b80b081e155b2e92dbe263ccc",
+    "latency_slo_pass": true
   },
   {
     "n": 262144,
@@ -3373,10 +3233,8 @@
     "seconds": 0,
     "elapsed": 8.235737661831081,
     "ttft": 0.6967451235589882,
-    "ttft90": 0.7008114159107208,
     "ttft99": 0.7008114159107208,
     "tpot": 8.0305300829506,
-    "tpot90": 8.04698548151874,
     "tpot99": 8.04698548151874,
     "out_s": 93.25212039709966,
     "tpgs": 11947.927925878394,
@@ -3384,7 +3242,8 @@
     "window_completed": 3,
     "max_sse_gap_s": 0.024133075959980488,
     "latency_gate": true,
-    "requests_sha256": "182ff6c89766521ba4c20ccc3d7667348490d1a10babebede1acf9f24d8fbbb3"
+    "requests_sha256": "182ff6c89766521ba4c20ccc3d7667348490d1a10babebede1acf9f24d8fbbb3",
+    "latency_slo_pass": true
   },
   {
     "n": 262144,
@@ -3397,10 +3256,8 @@
     "seconds": 0,
     "elapsed": 8.258002326823771,
     "ttft": 0.697362588175262,
-    "ttft90": 0.7083328790031374,
     "ttft99": 0.7083328790031374,
     "tpot": 8.032054931010588,
-    "tpot90": 8.054793142147508,
     "tpot99": 8.054793142147508,
     "out_s": 186.00140072747874,
     "tpgs": 23831.42946820821,
@@ -3408,7 +3265,8 @@
     "window_completed": 6,
     "max_sse_gap_s": 0.01643286505714059,
     "latency_gate": true,
-    "requests_sha256": "7f040bb3df1863983427b5f97660cb8f6817fb4c6c27f20ad240317f017a4256"
+    "requests_sha256": "7f040bb3df1863983427b5f97660cb8f6817fb4c6c27f20ad240317f017a4256",
+    "latency_slo_pass": true
   },
   {
     "n": 262144,
@@ -3421,10 +3279,8 @@
     "seconds": 0,
     "elapsed": 10.735418742056936,
     "ttft": 1.0748861694009975,
-    "ttft90": 1.3296615676954389,
     "ttft99": 1.35776526061818,
     "tpot": 9.722183499138291,
-    "tpot90": 10.931430053988509,
     "tpot99": 10.935653187334538,
     "out_s": 286.15558217260525,
     "tpgs": 36663.68396586505,
@@ -3432,7 +3288,8 @@
     "window_completed": 12,
     "max_sse_gap_s": 0.3704099557362497,
     "latency_gate": true,
-    "requests_sha256": "62294ad74e37b72a37149cc1907a7b785743561d5f3d155ce1ef54470e7605e1"
+    "requests_sha256": "62294ad74e37b72a37149cc1907a7b785743561d5f3d155ce1ef54470e7605e1",
+    "latency_slo_pass": true
   },
   {
     "n": 262144,
@@ -3445,10 +3302,8 @@
     "seconds": 0,
     "elapsed": 15.978191734291613,
     "ttft": 1.6711636854258056,
-    "ttft90": 2.262733953073621,
     "ttft99": 2.566160161048174,
     "tpot": 14.187854280226615,
-    "tpot90": 17.495325063446572,
     "tpot99": 18.11315693034261,
     "out_s": 384.52411275138525,
     "tpgs": 49267.15194627123,
@@ -3456,7 +3311,8 @@
     "window_completed": 24,
     "max_sse_gap_s": 0.5668174433521926,
     "latency_gate": true,
-    "requests_sha256": "a54da40de0ce6a2a99131b00dda9e93a6d5a46e221a9af648f4015621ba8b987"
+    "requests_sha256": "a54da40de0ce6a2a99131b00dda9e93a6d5a46e221a9af648f4015621ba8b987",
+    "latency_slo_pass": true
   },
   {
     "n": 262144,
@@ -3469,10 +3325,8 @@
     "seconds": 0,
     "elapsed": 25.258256832603365,
     "ttft": 2.341411162090177,
-    "ttft90": 4.210394478403032,
     "ttft99": 5.123187724966556,
     "tpot": 23.56938115135444,
-    "tpot90": 29.115093059326504,
     "tpot99": 30.023108327797814,
     "out_s": 486.4943800927167,
     "tpgs": 62332.09244937933,
@@ -3480,7 +3334,8 @@
     "window_completed": 48,
     "max_sse_gap_s": 0.7753944513387978,
     "latency_gate": true,
-    "requests_sha256": "c8f489b70adb90cb409d12d15b1d4418ee63338960b9a2154fb84336b05f10b8"
+    "requests_sha256": "c8f489b70adb90cb409d12d15b1d4418ee63338960b9a2154fb84336b05f10b8",
+    "latency_slo_pass": true
   },
   {
     "n": 262144,
@@ -3493,10 +3348,8 @@
     "seconds": 0,
     "elapsed": 42.73748762719333,
     "ttft": 3.0537117291629934,
-    "ttft90": 7.582016303669661,
     "ttft99": 10.112102731596678,
     "tpot": 43.485171242093585,
-    "tpot90": 49.13511437674364,
     "tpot99": 52.58914448284343,
     "out_s": 575.0455013729585,
     "tpgs": 73677.70486341031,
@@ -3504,7 +3357,8 @@
     "window_completed": 96,
     "max_sse_gap_s": 1.1596010299399495,
     "latency_gate": true,
-    "requests_sha256": "e8f4d20d30313c52887e242cffd6b41132d0f77f830cf677bfb8f2063985f342"
+    "requests_sha256": "e8f4d20d30313c52887e242cffd6b41132d0f77f830cf677bfb8f2063985f342",
+    "latency_slo_pass": true
   },
   {
     "n": 262144,
@@ -3517,10 +3371,8 @@
     "seconds": 0,
     "elapsed": 59.52067972207442,
     "ttft": 3.958266621112772,
-    "ttft90": 10.929618120659143,
     "ttft99": 15.0943931681104,
     "tpot": 61.201428832873816,
-    "tpot90": 69.45918736723708,
     "tpot99": 73.4399836199979,
     "out_s": 619.3477657199579,
     "tpgs": 79353.93248286961,
@@ -3528,6 +3380,7 @@
     "window_completed": 144,
     "max_sse_gap_s": 1.1859021987766027,
     "latency_gate": false,
-    "requests_sha256": "0c58749b0f7d515b647635573a98f78a56c99d1d23f4aa0c7fc6f77765af2236"
+    "requests_sha256": "0c58749b0f7d515b647635573a98f78a56c99d1d23f4aa0c7fc6f77765af2236",
+    "latency_slo_pass": false
   }
 ]

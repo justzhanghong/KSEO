@@ -20,7 +20,7 @@ python3 tools/serving_reports.py --config "$TASK_ROOT/contracts/report.json" --w
 
 额外历史材料可显式登记在 `measurements`（同一运行内的 `stability` 或 `diagnostic` 目录）及 `api_reports`（同一运行实际部署的机器可读验收记录）。API／真实客户端必须绑定当前部署；HTTP 通过标记不能替代五类真实客户端结果。客户端增量默认读取 `steps/api/clients/<case_id>/independent.json`，可用 `client_subdir` 指定实际相对位置。
 
-报告只读重算请求数、Mean/P50/P90/P99、实际 token、缓存和吞吐，每轮重新核对 raw SHA256。统计核验不替代 HTTP/SSE、模型局部数值和服务稳定性独立 Validator。完整机器可读内容在每次生成的 `evidence.json` 与 `performance.csv`，包括逐点来源和实际部署绑定。
+报告只读重算请求数、Mean/P50/P99、实际 token、缓存和吞吐，每轮重新核对 raw SHA256。统计核验不替代 HTTP/SSE、模型局部数值和服务稳定性独立 Validator。完整机器可读内容在每次生成的 `evidence.json` 与 `performance.csv`，包括逐点来源和实际部署绑定。
 
 ## 不同协议的独立诊断
 
@@ -54,7 +54,7 @@ python3 examples/adapters/serving_select_protocol_data.py --source "$TASK_ROOT/d
 
 三组速度表列名、顺序和单位严格使用 `docs/report-speed-columns.json` 中的原参考合同。固定256数单独列示，缺失及不支持项留空。TTFT 10s、TPOT 50ms 只用于表内参考状态，不决定验收、候选选择或停止。
 
-64K／128K 同时显示 TTFT、TPOT 的 Mean／P90 曲线，按实际来源、源码和 GPU 分线。前缀比例 0.8 显示为 80%，实际缓存命中率仍取后端 usage。不同配置不会被平均成一个结果。
+64K／128K 同时显示 TTFT、TPOT 的 Mean 曲线，按实际来源、源码和 GPU 分线。前缀比例 0.8 显示为 80%，实际缓存命中率仍取后端 usage。不同配置不会被平均成一个结果。
 
 HTML 有固定左侧章节导航、窄屏展开菜单、当前章节高亮与返回目录。长协议名、摘要等连续文本自动换行，避免窄屏横向溢出影响章节定位。PDF 有内部可点击目录、真实页码和分层书签；长表按打印分段重复完整表头，逐单元格核对分段前后内容一致。Chromium 用私有 CDP pipe，仅清理自己创建的浏览器进程。`tmp_dir` 需使用较短的任务内目录（模板为 `tmp`），避免 Unix socket 路径过长。
 

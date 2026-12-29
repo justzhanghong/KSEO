@@ -76,7 +76,7 @@ def summary(rows, start, seconds, n, m, rate, c):
     for field in ('ttft','tpot','gap'):
         values = sorted(r[field] for r in valid)
         result[field] = statistics.mean(values)
-        for q in (50,90,99,100):
+        for q in (50,99,100):
             result[field+str(q)] = values[math.ceil(len(values)*q/100)-1]
     result['hit'] = sum(r['hit'] for r in valid)/(n*len(valid))
     result['out_s'] = len(valid)*m/elapsed

@@ -11,17 +11,17 @@ class CurveTests(unittest.TestCase):
     def point(self,rows=None,**kwargs):
         return point_statistics(self.rows() if rows is None else rows,
             **dict(window_start=100,window_end=1300,gpu_count=4,concurrency=2,**kwargs))
-    def test_e2e_p90_ratio_inverse_and_fixed_window_excludes_drain_tokens(self):
-        p=self.point();ratio=.1*(10/201)+.9*(21/401)
-        self.assertAlmostEqual(p['p90_interactivity_tokens_s_user'],1/ratio)
-        self.assertNotAlmostEqual(p['p90_interactivity_tokens_s_user'],1000/p['p90_tpot_ms'])
+    def test_e2e_mean_ratio_inverse_and_fixed_window_excludes_drain_tokens(self):
+        p=self.point();ratio=(10/201+21/401)/2
+        self.assertAlmostEqual(p['interactivity_tokens_s_user'],1/ratio)
+        self.assertNotAlmostEqual(p['interactivity_tokens_s_user'],1000/p['mean_tpot_ms'])
         self.assertEqual(p['total_tpgs'],1201/4800)
         self.assertEqual(p['late_completed_requests'],1)
-        self.assertAlmostEqual(p['p90_ttft_seconds'],2)
+        self.assertAlmostEqual(p['mean_ttft_seconds'],2)
         self.assertAlmostEqual(p['cache_hit_ratio'],.5)
         self.assertFalse(p['measurement_verified'])
     def test_late_latency_is_in_slo_and_errors_not_hidden(self):
-        rows=self.rows();rows[1]['first_output_monotonic']=1310
+        rows=self.rows();rows[1]['first_output_monotonic']=1319
         rows.append(dict(id='error',status='http_500',start_monotonic=200,end_monotonic=201))
         p=self.point(rows);self.assertFalse(p['latency_slo_pass']);self.assertEqual(p['failures'],{'http_500':1})
         self.assertAlmostEqual(p['success_rate'],2/3)
@@ -38,7 +38,7 @@ class CurveTests(unittest.TestCase):
         self.assertEqual(capacity_observation([p,failed])['slo_bracket'],[2,4])
     def test_single_output_has_no_zero_tpot(self):
         row=self.rows()[0];row['output_tokens']=1;p=self.point([row])
-        self.assertIsNone(p['p90_tpot_ms']);self.assertFalse(p['latency_slo_pass']);self.assertEqual(p['output_lt2_excluded'],1)
+        self.assertIsNone(p['mean_tpot_ms']);self.assertFalse(p['latency_slo_pass']);self.assertEqual(p['output_lt2_excluded'],1)
     def test_coarse_to_fine_never_repeats_and_stops_at_four(self):
         points=[];seen=[]
         while True:

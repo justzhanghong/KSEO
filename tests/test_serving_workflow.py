@@ -18,7 +18,7 @@ class ServingContractTests(unittest.TestCase):
         config=self.contract();del config['adapters']['api']
         with self.assertRaises(KSEOError):validate_contract(config)
     def test_threshold_free_pareto_preserves_latency_throughput_tradeoff(self):
-        def candidate(name,ttft,tpot,tps):return dict(id=name,valid=True,measurements={'64k':dict(ttft_mean=ttft,ttft_p90=ttft*1.2,tpot_mean=tpot,tpot_p90=tpot*1.2,output_tps=tps,gpu_efficiency=tps/2)})
+        def candidate(name,ttft,tpot,tps):return dict(id=name,valid=True,measurements={'64k':dict(ttft_mean=ttft,tpot_mean=tpot,output_tps=tps,gpu_efficiency=tps/2)})
         baseline=candidate('baseline',50000,100,100)
         faster=candidate('faster',40000,80,120)
         tradeoff=candidate('throughput',60000,90,140)

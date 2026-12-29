@@ -55,8 +55,8 @@ class BusinessAcceptanceTests(unittest.TestCase):
         result=b.requests_summary(self.raw([self.row(),bad]),self.contract)
         self.assertEqual(result['denominator'],2);self.assertEqual(result['success_rate'],.5)
         self.assertEqual(result['peak_inflight'],2)
-        self.assertEqual(result['input_buckets'][3]['ttft_p90'],None)
-    def test_reference_only_ttft_requires_an_actual_cold_c261_standard_case(self):
+        self.assertAlmostEqual(result['input_buckets'][3]['tpot_mean'],7000/767)
+    def test_cold_speed_always_enforces_mean_latency(self):
         self.contract['standard']['concurrency'] = 261
         rows = [{**self.row(), 'id': str(i), 'ttft_seconds': 12, 'e2e_seconds': 20,
                  'end_seconds': 20, 'cache_read_tokens': 0} for i in range(261)]
@@ -65,8 +65,8 @@ class BusinessAcceptanceTests(unittest.TestCase):
         self.assertFalse(summarize(rows)['thresholds_passed'])
         self.contract['thresholds']['cold_c261_ttft_reference_only'] = True
         cold = summarize(rows)
-        self.assertTrue(cold['thresholds_passed'])
-        self.assertFalse(cold['ttft_mean_enforced'])
+        self.assertFalse(cold['thresholds_passed'])
+        self.assertTrue(cold['ttft_mean_enforced'])
         self.assertFalse(cold['ttft_mean_meets_reference'])
         self.assertEqual(cold['statistics']['ttft_seconds']['mean'], 12)
         self.assertFalse(summarize(rows[:-1])['thresholds_passed'])
@@ -78,8 +78,8 @@ class BusinessAcceptanceTests(unittest.TestCase):
         self.assertFalse(summarize(slow)['thresholds_passed'])
         self.contract['thresholds']['cold_c261_tpot_reference_only'] = True
         cold_slow = summarize(slow)
-        self.assertTrue(cold_slow['thresholds_passed'])
-        self.assertFalse(cold_slow['tpot_mean_enforced'])
+        self.assertFalse(cold_slow['thresholds_passed'])
+        self.assertTrue(cold_slow['tpot_mean_enforced'])
         self.assertFalse(cold_slow['tpot_mean_meets_reference'])
         self.assertGreater(cold_slow['statistics']['tpot_ms']['mean'], 50)
         self.assertFalse(summarize(slow, target_concurrency=351)['thresholds_passed'])
@@ -104,7 +104,7 @@ class BusinessAcceptanceTests(unittest.TestCase):
         result=b.requests_summary(self.raw([row]),self.contract)
         self.assertIsNone(result['statistics']['tpot_ms']['mean'])
         self.assertEqual(result['tpot_excluded_short_output'],1)
-        self.assertEqual(b.distribution([1,3])['p90'],2.8)
+        self.assertEqual(b.distribution([1,3])['mean'],2)
     def test_touching_request_boundaries_do_not_inflate_concurrency(self):
         first=self.row();second=self.row();second.update(id='two',start_seconds=8,end_seconds=16)
         self.assertEqual(b.requests_summary(self.raw([first,second]),self.contract)['peak_inflight'],1)

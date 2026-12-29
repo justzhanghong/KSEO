@@ -20,7 +20,7 @@ PYTHONPATH="$EVALUATOR_ROOT/src" python3 -m kseo.serving_agentx_scan \
 
 prepare通过Platform完整重启自有易失后端，启动observer并保存native-before、后端/proc与GPU进程原件；不会修改网关源码或调度策略。collect只在正式1200秒内发新请求，之后自然排空。finish重新读取registry中的新model_command，等待原生running/waiting归零、保存after原件并等GPU采样覆盖排空后再停observer。审计器重建原HTTP、源预算与DAG依赖，并独立复算物理证据。
 
-横轴=1/Q90(完整E2E秒/实际输出token)，不是1/P90(TPOT)；纵轴只计1200秒内完成请求的实际输入（含缓存）+输出（含思考），除以全部实际GPU数及1200秒。迟完成请求进入延迟统计，不进入窗口吞吐。P90 TTFT≤10秒、P90 TPOT≤50毫秒分别判断；Mean与P90都保留。点内自然积累缓存允许，点间继承或预热禁止。
+横轴=1/Mean(完整E2E秒/实际输出token)，纵轴只计1200秒内完成请求的实际输入（含缓存）+输出（含思考），除以全部实际GPU数及1200秒。迟完成请求进入延迟统计，不进入窗口吞吐。平均 TTFT≤10秒、平均 TPOT≤50毫秒分别判断；每条有效请求等权。点内自然积累缓存允许，点间继承或预热禁止。
 
 ## 失败恢复
 

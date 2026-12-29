@@ -26,7 +26,7 @@ def quantile(values, p):
 
 
 def stats(values):
-    return dict(mean=statistics.fmean(values), p50=quantile(values,.5), p90=quantile(values,.9), p99=quantile(values,.99)) if values else dict(mean=None,p50=None,p90=None,p99=None)
+    return dict(mean=statistics.fmean(values), p50=quantile(values,.5), p99=quantile(values,.99)) if values else dict(mean=None,p50=None,p99=None)
 
 
 def payloads(path):
@@ -112,8 +112,9 @@ def summarize(rows, case, *, fixed_output=True, references=None, gpu_count=1):
                 uncached_input_tokens_per_second=(inp-cached)/window if window>0 else None,
                 tpgs=(inp+out)/window/gpu_count if window>0 else None,gpu_count=gpu_count,gpu_hours=window*gpu_count/3600,
                 reference_status='not_configured',accuracy_status='not_evaluated')
+    result['latency_slo_pass'] = bool(ttft and tpot and result['ttft_ms']['mean'] <= 10000 and result['tpot_ms']['mean'] <= 50)
     if references:
-        result['reference_status']={name:{mouth:('met' if value is not None and value<=limit else 'not_met') for mouth,value in result[name].items() if mouth in ('mean','p90')} for name,limit in references.items()}
+        result['reference_status']={name:{mouth:('met' if value is not None and value<=limit else 'not_met') for mouth,value in result[name].items() if mouth == 'mean'} for name,limit in references.items()}
     return result
 
 

@@ -37,9 +37,7 @@ def audit(folder):
     report['slo'] = (report['finite_samples_ok'] and report['hit_check'] and len(good)/len(rows)>=.999
         and report['ttft_s'] <=10 and report['tpot_ms'] <=50
         and (not seconds or (end-t0>=seconds and report['admitted_span'] <= seconds)))
-    if c==140 and n==100000 and m==768:
-        report['gate']='performance_only'
-        report['latency_reference']=report.pop('slo',None)
+    report['latency_slo_pass'] = report['ttft_s'] <= 10 and report['tpot_ms'] <= 50
     return report
 
 

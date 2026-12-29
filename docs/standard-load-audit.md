@@ -20,11 +20,11 @@ PYTHONPATH="$VALIDATOR_ROOT/src" python3 -m kseo.serving_standard_audit \
   --out "$TASK_ROOT/reports/standard-independent"
 ```
 
-原payload准备后、实际HTTP调用前重新核对截止时间，并保存client_call_monotonic。到点不新增请求；保留未发送意图及原始原因，在途自然排空后观察所有准入和原生计数连续空闲。独立审计不信采集器的成功标签；按原SSE和后端usage重算Mean/P50/P90/P99、成功率、真实并发、缓存命中及固定输出。发送超时、普通HTTP400、5xx和流式错误不会被抹去。
+原payload准备后、实际HTTP调用前重新核对截止时间，并保存client_call_monotonic。到点不新增请求；保留未发送意图及原始原因，在途自然排空后观察所有准入和原生计数连续空闲。独立审计不信采集器的成功标签；按原SSE和后端usage重算Mean/P50/P99、成功率、真实并发、缓存命中及固定输出。发送超时、普通HTTP400、5xx和流式错误不会被抹去。
 
 可在首次请求前声明payload_reuse=cycle_original_pool_with_unique_ids_v1，使有限pool在固定时长内循环，所有实际HTTP使用唯一transport ID并记录原source ID、pool索引和序号。输入内容、max_tokens与thinking预算均保持原件。循环可能增加缓存命中，必须披露实际复用策略和原生缓存计量；不声称这些循环是互异新样本或冷缓存测试。不声明时保持一次性pool，耗尽会如实记录不完整，禁止虚构持续900秒。
 
-此标准测试的均值门槛和Best最终曲线的P90门槛分别判断。正式曲线继续逐点全层冷缓存1200秒、大步长到4网格、每个并发一轮。
+此标准测试的均值门槛和Best最终曲线的均值门槛分别判断。正式曲线继续逐点全层冷缓存1200秒、大步长到4网格、每个并发一轮。
 
 ## 指定用户的Claude运行环境
 

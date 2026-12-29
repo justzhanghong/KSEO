@@ -16,9 +16,9 @@ def _rows(path):
 
 
 def _distribution(values):
-    if not values:return dict(mean=None,p50=None,p90=None,p99=None)
+    if not values:return dict(mean=None,p50=None,p99=None)
     cuts=statistics.quantiles(values,n=100,method='inclusive') if len(values)>1 else [values[0]]*99
-    return dict(mean=math.fsum(values)/len(values),p50=cuts[49],p90=cuts[89],p99=cuts[98])
+    return dict(mean=math.fsum(values)/len(values),p50=cuts[49],p99=cuts[98])
 
 
 def audit_case(directory,case,*,dataset_root=None,fixed_output=True,gpu_count=1,expected_identity=None,require_protocol=False,require_metrics=False):
@@ -74,7 +74,7 @@ def audit_case(directory,case,*,dataset_root=None,fixed_output=True,gpu_count=1,
     generated=sum(r.get('output_tokens',0) for r in completed if type(r.get('output_tokens')) is int)
     incoming=sum(r.get('input_tokens',0) for r in completed if type(r.get('input_tokens')) is int)
     cached=sum(r.get('cache_read_tokens',0) for r in completed if type(r.get('cache_read_tokens')) is int)
-    return dict(case_id=case['id'],passed=not issues,issues=sorted(set(issues)),planned=case['requests'],terminal=len(rows),success=len(completed),failed=len(rows)-len(completed),
+    result = dict(case_id=case['id'],passed=not issues,issues=sorted(set(issues)),planned=case['requests'],terminal=len(rows),success=len(completed),failed=len(rows)-len(completed),
                 ttft_ms=_distribution([(r['first_output_monotonic']-r['start_monotonic'])*1000 for r in valid_times]),
                 tpot_ms=_distribution([(r['last_output_monotonic']-r['first_output_monotonic'])*1000/(r['output_tokens']-1) for r in valid_times if r.get('output_tokens',0)>1]),
                 e2e_seconds=_distribution([r['end_monotonic']-r['start_monotonic'] for r in valid_times]),
@@ -83,6 +83,9 @@ def audit_case(directory,case,*,dataset_root=None,fixed_output=True,gpu_count=1,
                 uncached_input_tokens_per_second=(incoming-cached)/duration if duration>0 else None,tpgs=(incoming+generated)/duration/gpu_count if duration>0 else None,
                 gpu_count=gpu_count,gpu_hours=duration*gpu_count/3600,raw_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                 evaluator='independent implementation; statistics.quantiles inclusive; no developer PASS fields used')
+    first, token = result['ttft_ms']['mean'], result['tpot_ms']['mean']
+    result['latency_slo_pass'] = first is not None and token is not None and first <= 10000 and token <= 50
+    return result
 
 
 def matches_report(recomputed,reported):
@@ -242,14 +245,14 @@ def audit_search(root,config,task,result):
         if valid:
             for case_id in case_ids:
                 values=[t[case_id] for t in fresh_trials]
-                metrics[case_id]=dict(ttft_mean=math.fsum(t['ttft_ms']['mean'] for t in values)/len(values),ttft_p90=math.fsum(t['ttft_ms']['p90'] for t in values)/len(values),tpot_mean=math.fsum(t['tpot_ms']['mean'] for t in values)/len(values),tpot_p90=math.fsum(t['tpot_ms']['p90'] for t in values)/len(values),output_tps=math.fsum(t['output_tokens_per_second'] for t in values)/len(values),gpu_efficiency=math.fsum(t['output_tokens_per_second']/t['gpu_count'] for t in values)/len(values))
+                metrics[case_id]=dict(ttft_mean=math.fsum(t['ttft_ms']['mean'] for t in values)/len(values),tpot_mean=math.fsum(t['tpot_ms']['mean'] for t in values)/len(values),output_tps=math.fsum(t['output_tokens_per_second'] for t in values)/len(values),gpu_efficiency=math.fsum(t['output_tokens_per_second']/t['gpu_count'] for t in values)/len(values))
                 if set(candidate['measurements'].get(case_id,{}))!=set(metrics[case_id]) or any(not math.isclose(value,candidate['measurements'][case_id][key],rel_tol=1e-12,abs_tol=1e-9) for key,value in metrics[case_id].items()):issues.append('candidate_aggregate:'+cid)
         audited.append(dict(id=cid,valid=valid,measurements=metrics,groups=groups))
     baseline=next(c for c in audited if c['id']=='baseline')
     if not baseline['valid']:issues.append('paired_baseline_invalid')
     if not any(c['id']!='baseline' and c['valid'] for c in audited):issues.append('no_valid_distinct_measured_candidate')
     if baseline['valid']:
-        directions=dict(ttft_mean=-1,ttft_p90=-1,tpot_mean=-1,tpot_p90=-1,output_tps=1,gpu_efficiency=1)
+        directions=dict(ttft_mean=-1,tpot_mean=-1,output_tps=1,gpu_efficiency=1)
         def dominates(a,b):
             deltas=[(a['measurements'][case][metric]-b['measurements'][case][metric])*direction for case in case_ids for metric,direction in directions.items()]
             return all(x>=0 for x in deltas) and any(x>0 for x in deltas)

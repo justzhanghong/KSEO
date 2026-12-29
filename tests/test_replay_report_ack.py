@@ -7,7 +7,7 @@ import serving_replay_report as report
 def write(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=2))
 
 def fixture(root):
- headers=[['输入长度','并发','TTFT均值（ms）','TTFT P90（ms）','TPOT均值（ms/token）','TPOT P90（ms/token）','完整耗时均值（s）','完整耗时P90（s）','满足均值SLA'],['输入长度','并发','TTFT P50（ms）','TTFT P99（ms）','TPOT P50（ms/token）','TPOT P99（ms/token）','完整耗时P50（s）','完整耗时P99（s）'],['输入长度','并发','请求数','完成数','固定256数','失败/未完成','实际缓存命中率','整机输出（tok/s）','总处理（tok/s）','每GPU总吞吐（tok/(GPU·s)）']]
+ headers=[['输入长度','并发','TTFT均值（ms）','TPOT均值（ms/token）','完整耗时均值（s）','满足均值SLA'],['输入长度','并发','TTFT P50（ms）','TTFT P99（ms）','TPOT P50（ms/token）','TPOT P99（ms/token）','完整耗时P50（s）','完整耗时P99（s）'],['输入长度','并发','请求数','完成数','固定256数','失败/未完成','实际缓存命中率','整机输出（tok/s）','总处理（tok/s）','每GPU总吞吐（tok/(GPU·s)）']]
  columns=root/'columns.json';write(columns,dict(headers=headers));identity=dict(deployment_id='CPU_SYNTHETIC',source_sha256='a'*64,gpu_uuids=['CPU_GPU0','CPU_GPU1'])
  canonical=root/'requests.jsonl';rows=[]
  for n in range(102):
@@ -76,7 +76,7 @@ class ReplayReportTests(unittest.TestCase):
  def test_exact_three_formats_unknown_fields_and_latency_throughput_windows(self):
   with tempfile.TemporaryDirectory() as t:
    root=Path(t);point=fixture(root);tables=report.speed_tables(point)
-   self.assertEqual([len(x['headers']) for x in tables],[9,8,10]);self.assertEqual(tables[0]['rows'][4][3],None)
+   self.assertEqual([len(x['headers']) for x in tables],[6,8,10]);self.assertIsNotNone(tables[0]['rows'][4][3])
    self.assertEqual(tables[2]['rows'][0][8],102*(9000+256)/10800)
    self.assertEqual(tables[2]['rows'][0][9],102*(9000+256)/10800/2)
    self.assertEqual(tables[2]['rows'][0][4],102)

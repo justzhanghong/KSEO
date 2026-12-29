@@ -7,14 +7,9 @@ from pathlib import Path
 from .util import KSEOError, read_json, write_json
 
 
-def percentile(values, q=.9):
-    if not values:
-        return None
-    values = sorted(values)
-    position = (len(values) - 1) * q
-    lo = int(position)
-    hi = min(lo + 1, len(values) - 1)
-    return values[lo] + (values[hi] - values[lo]) * (position - lo)
+def request_mean(values):
+    """Arithmetic mean of eligible request samples, including drained replies."""
+    return math.fsum(values) / len(values) if values else None
 
 
 def point_statistics(rows, *, window_start, window_end, gpu_count, concurrency):
@@ -50,11 +45,11 @@ def point_statistics(rows, *, window_start, window_end, gpu_count, concurrency):
         if end <= window_end:
             completed.append(row)
     ratios = [(r['end_monotonic'] - r['start_monotonic']) / r['output_tokens'] for r in valid]
-    qratio = percentile(ratios)
-    ttft = percentile([r['first_output_monotonic'] - r['start_monotonic'] for r in valid])
+    ratio = request_mean(ratios)
+    ttft = request_mean([r['first_output_monotonic'] - r['start_monotonic'] for r in valid])
     tpots = [1000 * (r['end_monotonic'] - r['first_output_monotonic']) / (r['output_tokens'] - 1)
              for r in valid if r['output_tokens'] >= 2]
-    tpot = percentile(tpots)
+    tpot = request_mean(tpots)
     inputs = sum(r['input_tokens'] for r in completed)
     outputs = sum(r['output_tokens'] for r in completed)
     all_inputs = sum(r['input_tokens'] for r in valid)
@@ -62,9 +57,9 @@ def point_statistics(rows, *, window_start, window_end, gpu_count, concurrency):
         posted_requests=len(rows), valid_requests=len(valid), window_completed_requests=len(completed),
         late_completed_requests=len(valid)-len(completed), failures=failures,
         tpot_samples=len(tpots), output_lt2_excluded=len(valid)-len(tpots),
-        p90_full_request_seconds_per_output_token=qratio,
-        p90_interactivity_tokens_s_user=1/qratio if qratio and qratio > 0 else None,
-        p90_ttft_seconds=ttft, p90_tpot_ms=tpot,
+        mean_full_request_seconds_per_output_token=ratio,
+        interactivity_tokens_s_user=1/ratio if ratio and ratio > 0 else None,
+        mean_ttft_seconds=ttft, mean_tpot_ms=tpot,
         latency_slo_pass=(ttft is not None and tpot is not None and ttft <= 10 and tpot <= 50),
         total_tpgs=(inputs+outputs)/(gpu_count*1200), output_tpgs=outputs/(gpu_count*1200),
         output_tokens_per_second=outputs/1200,

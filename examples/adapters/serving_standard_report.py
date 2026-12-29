@@ -27,7 +27,7 @@ def registration(path):
  allowed={root/'steps/business_acceptance/delivery/standard-load'}
  if task['workflow']=='day0':allowed.add(root/'steps/launch_conclusion_tests/delivery/standard-load')
  assert stage in allowed
- headers=read(checked(v['report_columns']))['headers'];assert [len(h) for h in headers]==[9,8,10]
+ headers=read(checked(v['report_columns']))['headers'];assert [len(h) for h in headers]==[6,8,10]
  return p,v,task,outer,stage,evaluator
 
 def verify_closed(original,independent):
@@ -87,13 +87,13 @@ def case_anchor(point):
 
 def speed_tables(point):
  headers=read(checked(point['report_columns']))['headers']
- assert [len(h) for h in headers]==[9,8,10]
+ assert [len(h) for h in headers]==[6,8,10]
  stats=point['statistics'];d=stats['statistics'];w=point['window_performance']
  t=d['ttft_seconds'];p=d['tpot_ms'];e=d['e2e_seconds'];scale=lambda n:1000*n if n is not None else None
  concurrency=int(point['case_id'].rsplit('-c',1)[1])
  assert point.get('concurrency',concurrency)==concurrency
- sla='是' if t['mean'] is not None and p['mean'] is not None and t['mean']<10 and p['mean']<50 else '否'
- row0=['100000',concurrency,scale(t['mean']),scale(t['p90']),p['mean'],p['p90'],e['mean'],e['p90'],sla]
+ sla='是' if t['mean'] is not None and p['mean'] is not None and t['mean']<=10 and p['mean']<=50 else '否'
+ row0=['100000',concurrency,scale(t['mean']),p['mean'],e['mean'],sla]
  row1=['100000',concurrency,scale(t['p50']),scale(t['p99']),p['p50'],p['p99'],e['p50'],e['p99']]
  ratio=stats['cache_hit_ratio_total'];success=stats['counts'].get('success',0)
  row2=['100000',concurrency,stats['sent'],success,w['fixed256_requests'],stats['sent']-success,f'{100*ratio:.2f}%' if ratio is not None else None,w['output_tokens_per_second'],w['total_tokens_per_second'],w['total_tpgs']]

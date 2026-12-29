@@ -75,12 +75,11 @@ def artifact(root, record):
 def distribution(values):
     values = sorted(values)
     if not values:
-        return dict(n=0, mean=None, p50=None, p90=None, p99=None, max=None)
+        return dict(n=0, mean=None, p50=None, p99=None, max=None)
     def percentile(p):
         i=(len(values)-1)*p; lo=math.floor(i); hi=math.ceil(i)
         return values[lo]+(values[hi]-values[lo])*(i-lo)
-    return dict(n=len(values), mean=sum(values)/len(values), p50=percentile(.5),
-                p90=percentile(.9), p99=percentile(.99), max=values[-1])
+    return dict(n=len(values), mean=sum(values)/len(values), p50=percentile(.5), p99=percentile(.99), max=values[-1])
 
 def context_error_body_verified(row):
     """只按真实HTTP错误字节判定上下文拒绝；普通400不豁免。"""
@@ -152,19 +151,12 @@ def requests_summary(path, contract, *, standard=False, expected_identity=None, 
     rate=counts['success']/denominator if denominator else None
     stats={k:distribution(v) for k,v in metrics.items()}
     thresholds=contract['thresholds']
-    requested_concurrency = contract['standard']['concurrency'] if target_concurrency is None else target_concurrency
-    cold_c261 = standard and requested_concurrency == peak == 261 and inputs > 0 and cache == 0
-    ttft_enforced = not (cold_c261 and thresholds.get('cold_c261_ttft_reference_only', False))
-    shape = contract['standard']
-    tpot_enforced = not (cold_c261 and (shape['input_tokens'], shape['output_tokens']) == (100000, 768)
-                         and thresholds.get('cold_c261_tpot_reference_only', False))
     ttft_mean = stats['ttft_seconds']['mean']
-    ttft_reference_met = ttft_mean is not None and ttft_mean < thresholds['ttft_seconds']
+    ttft_reference_met = ttft_mean is not None and ttft_mean <= 10
     tpot_mean = stats['tpot_ms']['mean']
-    tpot_reference_met = tpot_mean is not None and tpot_mean < thresholds['tpot_ms']
-    passed = (rate is not None and rate >= thresholds['success_rate'] and ttft_mean is not None
-              and (ttft_reference_met or not ttft_enforced) and tpot_mean is not None
-              and (tpot_reference_met or not tpot_enforced))
+    tpot_reference_met = tpot_mean is not None and tpot_mean <= 50
+    latency_ok = ttft_reference_met and tpot_reference_met
+    passed = rate is not None and rate >= thresholds['success_rate'] and latency_ok
     if standard:passed=passed and fixed==counts['success'] and counts['success']>0
     bucket_stats=[]
     for index,bucket in enumerate(buckets):
@@ -173,8 +165,7 @@ def requests_summary(path, contract, *, standard=False, expected_identity=None, 
         e2e=distribution([r['e2e_seconds'] for r in bucket]);total=sum(bucket_counts[index].values())
         bucket_stats.append(dict(index=index,total_requests=total,success_samples=len(bucket),
             success_rate=len(bucket)/total if total else None,sample_insufficient=len(bucket)<100,
-            ttft_mean=quantiles['mean'],ttft_p90=quantiles['p90'] if len(bucket)>=100 else None,
-            tpot_p90=tpot['p90'] if tpot['n']>=100 else None,e2e_p90=e2e['p90'] if len(bucket)>=100 else None))
+            ttft_mean=quantiles['mean'],tpot_mean=tpot['mean'],e2e_mean=e2e['mean']))
     hourly=[]
     for h,counts_h in sorted(hours.items()):
         total=sum(counts_h.values());eligible=total-hours_excluded[h]
@@ -191,8 +182,9 @@ def requests_summary(path, contract, *, standard=False, expected_identity=None, 
         worst_hour_success_rate_all=min(h['success_rate_all'] for h in hourly),
         hourly_requests=hourly,worst_hour_success_rate=min(hour_rates) if all(r is not None for r in hour_rates) else None,
         hourly_success_threshold_passed=hourly_passed,thresholds_passed=passed,
-        ttft_mean_enforced=ttft_enforced,ttft_mean_meets_reference=ttft_reference_met,
-        tpot_mean_enforced=tpot_enforced,tpot_mean_meets_reference=tpot_reference_met)
+        latency_slo_pass=latency_ok,
+        ttft_mean_enforced=True,ttft_mean_meets_reference=ttft_reference_met,
+        tpot_mean_enforced=True,tpot_mean_meets_reference=tpot_reference_met)
 
 def audit_standard_cache(contract, record, root, identity):
     """独立复算业务shape有限缓存档；完成测速与满足性能SLO分别记账。"""

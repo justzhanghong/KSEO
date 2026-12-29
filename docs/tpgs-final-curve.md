@@ -12,8 +12,8 @@
 
 ## 指标与判定
 
-- SLO：窗口内POST的全部有效请求（包括窗口后自然完成者）**P90 TTFT≤10秒且P90 TPOT≤50毫秒**；错误、超时、取消、429、5xx分别计数，技术错误不能当作正常容量拐点。TPOT逐请求=(E2E−TTFT)/(实际输出token−1)，输出不足2个单列，不补0。
-- 横轴固定为`P90 interactivity (tokens/s/user)`：每条有效请求先算`(finish_monotonic-start_monotonic)/actual_output_tokens`，以位置`(n-1)*0.9`线性插值得P90，再求倒数。包含TTFT和请求结束；不是P90 TPOT倒数，也不是逐请求速度的P90。
+- SLO：窗口内POST的全部有效请求（包括窗口后自然完成者）**平均 TTFT≤10秒且平均 TPOT≤50毫秒**；错误、超时、取消、429、5xx分别计数，技术错误不能当作正常容量拐点。TPOT逐请求=(E2E−TTFT)/(实际输出token−1)，输出不足2个单列，不补0。
+- 横轴固定为`Mean-based interactivity (tokens/s/user)`：每条有效请求先算`(finish_monotonic-start_monotonic)/actual_output_tokens`，按请求取算术平均，再求倒数。
 - 纵轴总TPGS=`sum(窗口内完成请求的实际输入token+实际输出token)/(实际GPU数*1200)`；输入已含缓存，不再次加cache_read；输出含thinking时不重复累计。迟完成请求的token不进入窗口吞吐，但延迟进入横轴/SLO。另报output tokens/s、output TPGS、实际命中率、窗口内/迟完成/错误样本数。
 - 先列每点原始值、完整SLO和技术有效性，再给最后通过/首个超限并发的区间、最小4步长结果，以及已测达标点中TPGS最高的一点。区间是SLO容量边界，不把单个局部吞吐峰值称为全局最优。没有超限点就写“尚未找到饱和点”。
 

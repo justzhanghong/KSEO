@@ -41,9 +41,9 @@ class PortableReportTests(unittest.TestCase):
         raw = directory / 'requests.jsonl'
         raw.write_text(''.join(json.dumps(row) + '\n' for row in rows))
         summary = dict(case_id=case_id, passed=True, planned=2, terminal=2, success=2, failed=0,
-                       ttft_ms=dict(mean=1000, p50=1000, p90=1000, p99=1000),
-                       tpot_ms=dict.fromkeys(['mean', 'p50', 'p90', 'p99'], 1000 / (output-1)),
-                       e2e_seconds=dict(mean=3, p50=3, p90=3, p99=3), window_seconds=4,
+                       ttft_ms=dict(mean=1000, p50=1000, p99=1000),
+                       tpot_ms=dict.fromkeys(['mean', 'p50', 'p99'], 1000 / (output-1)),
+                       e2e_seconds=dict(mean=3, p50=3, p99=3), window_seconds=4,
                        input_tokens=20, output_tokens=output*2, cache_read_tokens=0, gpu_count=2,
                        output_tokens_per_second=output/2, total_tokens_per_second=(20+output*2)/4,
                        tpgs=(20+output*2)/8, raw_sha256=reporter.sha(raw))
@@ -80,7 +80,7 @@ class PortableReportTests(unittest.TestCase):
     def test_inclusive_percentiles_are_independently_known(self):
         value = reporter.distribution([0, 10, 20])
         self.assertEqual(value['mean'], 10)
-        self.assertEqual(value['p90'], 18)
+        self.assertEqual(value['mean'], 10)
         self.assertEqual(value['p99'], 19.8)
 
     def test_cached_raw_is_rehashed_even_when_size_and_mtime_are_preserved(self):
@@ -97,7 +97,7 @@ class PortableReportTests(unittest.TestCase):
     def test_claimed_percentile_and_false_success_are_rejected(self):
         directory = self.root / 'measurement'
         summary = self.measurement(directory)
-        summary['ttft_ms']['p90'] = 1
+        summary['ttft_ms']['mean'] = 1
         self.put(directory / 'summary.json', summary)
         with self.assertRaisesRegex(ValueError, '重算不一致'):
             reporter.verify_measurement(directory)

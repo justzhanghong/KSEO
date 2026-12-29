@@ -47,7 +47,7 @@ class PolicyTests(unittest.TestCase):
    names=['__init__','util','serving_measure','serving_cache_evaluator','serving_acceptance','serving_agentx_auditor']
    files={'src/kseo/'+name+'.py':a.sha(repo/'src/kseo'/(name+'.py')) for name in names}
    manifest=dict(root=str(repo),files=files,source_sha256=hashlib.sha256(json.dumps(files,sort_keys=True,separators=(',',':')).encode()).hexdigest())
-   mp=root/'source_manifest.json';mp.write_text(json.dumps(manifest));policy=dict(schema='agentx_audit_policy_v1',phase='best_final_curve',duration_seconds=1200,minimum_concurrency=4,concurrency_grid=4,slo=dict(p90_ttft_seconds=10,p90_tpot_ms=50),max_resource_gap_seconds=15,max_wall_clock_offset_change_seconds=1,auditor_sha256=a.sha(Path(a.__file__)))
+   mp=root/'source_manifest.json';mp.write_text(json.dumps(manifest));policy=dict(schema='agentx_audit_policy_v2',phase='best_final_curve',duration_seconds=1200,minimum_concurrency=4,concurrency_grid=4,slo=dict(mean_ttft_seconds=10,mean_tpot_ms=50),max_resource_gap_seconds=15,max_wall_clock_offset_change_seconds=1,auditor_sha256=a.sha(Path(a.__file__)))
    pp=root/'policy.json';pp.write_text(json.dumps(policy));config=dict(assets=dict(audit_policy=dict(path=str(pp),sha256=a.sha(pp)),auditor_source=dict(path=a.__file__,sha256=a.sha(Path(a.__file__))),evaluator_source_manifest=dict(path=str(mp),sha256=a.sha(mp))))
    actual,_=a.audit_policy(config);self.assertEqual(actual['max_resource_gap_seconds'],15)
    policy['duration_seconds']=60;pp.write_text(json.dumps(policy));config['assets']['audit_policy']['sha256']=a.sha(pp)
@@ -56,3 +56,27 @@ class PolicyTests(unittest.TestCase):
    with self.assertRaises(AssertionError):a.audit_policy(config)
 
 if __name__=='__main__':unittest.main(verbosity=2)
+
+class MeanLatencyTests(unittest.TestCase):
+    def test_inclusive_means_with_late_completion_and_short_output(self):
+        rows = [
+            dict(status='success', start_monotonic=0, first_output_monotonic=0,
+                 end_monotonic=0.1, input_tokens=8, output_tokens=2, cache_read_tokens=0),
+            dict(status='success', start_monotonic=0, first_output_monotonic=20,
+                 end_monotonic=20, input_tokens=8, output_tokens=401, cache_read_tokens=0),
+        ]
+        def score():
+            return a.statistics(rows, dict(deadline_monotonic=10),
+                                dict(concurrency=2, gpu_count=1, duration_seconds=10))
+        value = score()
+        self.assertEqual(value['window_completed_requests'], 1)
+        self.assertEqual(value['mean_ttft_seconds'], 10)
+        self.assertEqual(value['mean_tpot_ms'], 50)
+        self.assertTrue(value['latency_slo_pass'])
+        rows[0]['end_monotonic'] += 1e-8
+        self.assertFalse(score()['latency_slo_pass'])
+        rows[0]['end_monotonic'] = .1
+        rows[1]['first_output_monotonic'] = rows[1]['end_monotonic'] = 20.00001
+        self.assertFalse(score()['latency_slo_pass'])
+        self.assertFalse(a.statistics([], dict(deadline_monotonic=10),
+                                     dict(concurrency=2, gpu_count=1, duration_seconds=10))['latency_slo_pass'])

@@ -47,5 +47,12 @@
     "passed": 72,
     "entry_concurrency": 16,
     "max_sse_output_gap_s": 0.17578552709892392
-  }
+  },
+  "mean_ttft_seconds": 57.30030081421387,
+  "mean_tpot_ms": 64.01145784976964,
+  "ttft_samples": 15652,
+  "tpot_samples": 15592,
+  "output_lt2_excluded": 60,
+  "latency_slo_pass": false,
+  "requests_sha256": "ac9220cf17e18aee9c98b4b1f0337f3819744763729aadf0afbc36ecc99c7af9"
 }

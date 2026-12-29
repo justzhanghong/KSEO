@@ -24,7 +24,7 @@ Kimi/B300 任务先选一台 B300 下载并冻结主模型与 DSpark 草稿，�
 
 `kseo.serving_acceptance`记录真实HTTP响应，验收缓存冷／热／控制、流式和非流式Messages、metrics增量、Running／Waiting、上下文、两类额度、取消和错误传播。独立审计从原始响应重算，不能用developer提供的PASS字段替代。
 
-性能使用closed-loop流式测量，持续落盘逐请求原始记录。TTFT包含首个有效reasoning／content／tool输出；TPOT按实际输出token数归一化首尾输出时间；chunk间隔不作为ITL。Mean和线性插值P90均保留。可选TTFT／TPOT参考线不参与硬门禁或Pareto选择，没有阈值也可比较候选。总时间、GPU小时和候选数量均无隐式上限；独立步骤与网络请求仍有用于识别故障的超时。
+性能使用closed-loop流式测量，持续落盘逐请求原始记录。TTFT包含首个有效reasoning／content／tool输出；TPOT按实际输出token数归一化首尾输出时间；chunk间隔不作为ITL。Mean和线性插值均值均保留。可选TTFT／TPOT参考线不参与硬门禁或Pareto选择，没有阈值也可比较候选。总时间、GPU小时和候选数量均无隐式上限；独立步骤与网络请求仍有用于识别故障的超时。
 
 ## 独立用例并行调度
 

@@ -149,8 +149,8 @@ class AdmissionCurveTests(unittest.TestCase):
             manifest = root / 'manifest.json'
             manifest.write_text(json.dumps(dict(root=str(repo), files=files,
                 source_sha256=hashlib.sha256(json.dumps(files, sort_keys=True, separators=(',', ':')).encode()).hexdigest())))
-            policy = dict(schema='agentx_audit_policy_v1', phase='best_final_curve', duration_seconds=1200,
-                          minimum_concurrency=4, concurrency_grid=4, slo=dict(p90_ttft_seconds=10, p90_tpot_ms=50),
+            policy = dict(schema='agentx_audit_policy_v2', phase='best_final_curve', duration_seconds=1200,
+                          minimum_concurrency=4, concurrency_grid=4, slo=dict(mean_ttft_seconds=10, mean_tpot_ms=50),
                           max_resource_gap_seconds=15, max_wall_clock_offset_change_seconds=1,
                           auditor_sha256=auditor.sha(Path(auditor.__file__)), normal_overload_policy='kseo_admission_429_v1')
             asset = root / 'policy.json'

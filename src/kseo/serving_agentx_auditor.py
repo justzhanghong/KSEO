@@ -31,10 +31,10 @@ def audit_policy(config):
     """Bind auditor code and monitoring thresholds before the first model POST."""
     assets = config['assets']
     policy = read(checked(assets['audit_policy']))
-    assert policy['schema'] == 'agentx_audit_policy_v1'
+    assert policy['schema'] == 'agentx_audit_policy_v2'
     assert policy['phase'] == 'best_final_curve' and policy['duration_seconds'] == 1200
     assert policy['minimum_concurrency'] == policy['concurrency_grid'] == 4
-    assert policy['slo'] == dict(p90_ttft_seconds=10,p90_tpot_ms=50)
+    assert policy['slo'] == dict(mean_ttft_seconds=10,mean_tpot_ms=50)
     assert policy.get('normal_overload_policy', 'stop_on_any_error_v1') in ('stop_on_any_error_v1', 'kseo_admission_429_v1')
     assert all(number(policy[name]) and policy[name] > 0 for name in ('max_resource_gap_seconds','max_wall_clock_offset_change_seconds'))
     assert policy['auditor_sha256'] == assets['auditor_source']['sha256'] == sha(Path(__file__))
@@ -60,15 +60,6 @@ def inside(root, name):
 
 def rows(path):
     return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
-
-
-def quantile(values, p=.9):
-    if not values:
-        return None
-    data = sorted(values)
-    position = (len(data) - 1) * p
-    lo, hi = math.floor(position), math.ceil(position)
-    return data[lo] + (data[hi] - data[lo]) * (position - lo)
 
 
 def number(value):
@@ -333,19 +324,19 @@ def statistics(records, window, config):
     failures = dict(Counter(r['status'] for r in records if r['status'] != 'success'))
     ttfts = [r['first_output_monotonic'] - r['start_monotonic'] for r in successful]
     tpots = [1000 * (r['end_monotonic'] - r['first_output_monotonic']) / (r['output_tokens'] - 1) for r in successful if r['output_tokens'] >= 2]
-    ratio = quantile([(r['end_monotonic'] - r['start_monotonic']) / r['output_tokens'] for r in successful])
-    ttft, tpot = quantile(ttfts), quantile(tpots)
+    ratios = [(r['end_monotonic'] - r['start_monotonic']) / r['output_tokens'] for r in successful]
+    ratio = math.fsum(ratios)/len(ratios) if ratios else None
+    ttft = math.fsum(ttfts)/len(ttfts) if ttfts else None
+    tpot = math.fsum(tpots)/len(tpots) if tpots else None
     inputs = sum(r['input_tokens'] for r in completed)
     outputs = sum(r['output_tokens'] for r in completed)
     total_inputs = sum(r['input_tokens'] for r in successful)
     return dict(concurrency=config['concurrency'], gpu_count=config['gpu_count'], window_seconds=config['duration_seconds'],
                 posted_requests=len(records), valid_requests=len(successful), window_completed_requests=len(completed),
                 late_completed_requests=len(successful)-len(completed), failures=failures,
-                p90_ttft_seconds=ttft, p90_tpot_ms=tpot,
-                mean_ttft_seconds=math.fsum(ttfts)/len(ttfts) if ttfts else None,
-                mean_tpot_ms=math.fsum(tpots)/len(tpots) if tpots else None,
-                p90_full_request_seconds_per_output_token=ratio,
-                p90_interactivity_tokens_s_user=1/ratio if ratio and ratio > 0 else None,
+                mean_ttft_seconds=ttft, mean_tpot_ms=tpot,
+                mean_full_request_seconds_per_output_token=ratio,
+                interactivity_tokens_s_user=1/ratio if ratio and ratio > 0 else None,
                 latency_slo_pass=ttft is not None and tpot is not None and ttft <= 10 and tpot <= 50,
                 total_tpgs=(inputs+outputs)/(config['gpu_count']*config['duration_seconds']),
                 output_tpgs=outputs/(config['gpu_count']*config['duration_seconds']),

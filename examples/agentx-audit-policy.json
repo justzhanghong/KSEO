@@ -1,12 +1,12 @@
 {
-  "schema": "agentx_audit_policy_v1",
+  "schema": "agentx_audit_policy_v2",
   "phase": "best_final_curve",
   "duration_seconds": 1200,
   "minimum_concurrency": 4,
   "concurrency_grid": 4,
   "slo": {
-    "p90_ttft_seconds": 10,
-    "p90_tpot_ms": 50
+    "mean_ttft_seconds": 10,
+    "mean_tpot_ms": 50
   },
   "max_resource_gap_seconds": 15,
   "max_wall_clock_offset_change_seconds": 1,

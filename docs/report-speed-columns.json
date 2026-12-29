@@ -6,11 +6,8 @@
       "输入长度",
       "并发",
       "TTFT均值（ms）",
-      "TTFT P90（ms）",
       "TPOT均值（ms/token）",
-      "TPOT P90（ms/token）",
       "完整耗时均值（s）",
-      "完整耗时P90（s）",
       "满足均值SLA"
     ],
     [

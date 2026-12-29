@@ -7,9 +7,9 @@ p=ROOT/'examples/adapters/serving_standard_report.py';spec=importlib.util.spec_f
 class ReportAckTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)
-        headers=[['输入长度','并发','TTFT均值（ms）','TTFT P90（ms）','TPOT均值（ms/token）','TPOT P90（ms/token）','完整耗时均值（s）','完整耗时P90（s）','满足均值SLA'],['输入长度','并发','TTFT P50（ms）','TTFT P99（ms）','TPOT P50（ms/token）','TPOT P99（ms/token）','完整耗时P50（s）','完整耗时P99（s）'],['输入长度','并发','请求数','完成数','固定256数','失败/未完成','实际缓存命中率','整机输出（tok/s）','总处理（tok/s）','每GPU总吞吐（tok/(GPU·s)）']]
+        headers=[['输入长度','并发','TTFT均值（ms）','TPOT均值（ms/token）','完整耗时均值（s）','满足均值SLA'],['输入长度','并发','TTFT P50（ms）','TTFT P99（ms）','TPOT P50（ms/token）','TPOT P99（ms/token）','完整耗时P50（s）','完整耗时P99（s）'],['输入长度','并发','请求数','完成数','固定256数','失败/未完成','实际缓存命中率','整机输出（tok/s）','总处理（tok/s）','每GPU总吞吐（tok/(GPU·s)）']]
         (self.root/'columns.json').write_text(json.dumps(dict(headers=headers),ensure_ascii=False))
-        self.point=dict(case_id='standard-i100000-o768-c21',audit_sha256='f'*64,audit=dict(path=str(self.root/'original-audit.json'),sha256='a'*64),identity=dict(deployment_id='synthetic-CPU-only',gpu_uuids=['fake0','fake1']),statistics=dict(sent=3,counts=dict(success=2,other_error=1),cache_hit_ratio_total=.5,statistics=dict(ttft_seconds=dict(mean=.1,p90=.2,p50=.1,p99=.3),tpot_ms=dict(mean=20.,p90=40.,p50=15.,p99=50.),e2e_seconds=dict(mean=1.,p90=2.,p50=.9,p99=2.4))),window_performance=dict(fixed256_requests=0,output_tokens_per_second=768/900,total_tokens_per_second=100768/900,total_tpgs=100768/1800),native_accounting=dict(complete=False),resource_observation=dict(complete=False,process_restarts=None),verdict='不通过',report_columns=report.asset(self.root/'columns.json'))
+        self.point=dict(case_id='standard-i100000-o768-c21',audit_sha256='f'*64,audit=dict(path=str(self.root/'original-audit.json'),sha256='a'*64),identity=dict(deployment_id='synthetic-CPU-only',gpu_uuids=['fake0','fake1']),statistics=dict(sent=3,counts=dict(success=2,other_error=1),cache_hit_ratio_total=.5,statistics=dict(ttft_seconds=dict(mean=.1,p50=.1,p99=.3),tpot_ms=dict(mean=20.,p50=15.,p99=50.),e2e_seconds=dict(mean=1.,p50=.9,p99=2.4))),window_performance=dict(fixed256_requests=0,output_tokens_per_second=768/900,total_tokens_per_second=100768/900,total_tpgs=100768/1800),native_accounting=dict(complete=False),resource_observation=dict(complete=False,process_restarts=None),verdict='不通过',report_columns=report.asset(self.root/'columns.json'))
         (self.root/'original-audit.json').write_text(json.dumps(dict(kind='synthetic_cpu_only_report_fixture')))
         self.point['audit']=report.asset(self.root/'original-audit.json');self.point['audit_sha256']=self.point['audit']['sha256']
         self.value=dict(status='INDEPENDENTLY_VERIFIED',points=[self.point],scope='Synthetic report-format fixture, not actual measured model data')
@@ -25,7 +25,7 @@ class ReportAckTests(unittest.TestCase):
     def files(self):return {k:report.asset(v) for k,v in dict(md=self.md,html=self.html,pdf=self.pdf).items()}
     def test_correct_visible_tables_acknowledge_exact_data_and_three_artifacts(self):
         row=report.speed_tables(self.point)[0]['rows'][0]
-        self.assertEqual(row,['100000',21,100.,200.,20.,40.,1.,2.,'是'])
+        self.assertEqual(row,['100000',21,100.,20.,1.,'是'])
         report.acknowledge(self.value,report.asset(self.data),self.files(),self.ack)
         a=json.loads(self.ack.read_text());self.assertEqual(a['audit'],self.point['audit']);self.assertEqual(set(a['files']),{'md','html','pdf'})
         report.acknowledge(self.value,report.asset(self.data),self.files(),self.ack)

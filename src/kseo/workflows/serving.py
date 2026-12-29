@@ -81,7 +81,7 @@ def pareto(candidates):
     """同场景、同资源的多目标非支配集；参考阈值不参与准入或排名。"""
     valid=[c for c in candidates if c.get('valid') is True]
     if len({c['id'] for c in candidates})!=len(candidates):raise KSEOError('candidate ID 重复')
-    fields=('ttft_mean','ttft_p90','tpot_mean','tpot_p90','output_tps','gpu_efficiency')
+    fields=('ttft_mean','tpot_mean','output_tps','gpu_efficiency')
     for candidate in valid:
         if not candidate.get('measurements') or any(type(row.get(k)) not in (int,float) or not math.isfinite(row[k]) or row[k]<0 for row in candidate['measurements'].values() for k in fields):raise KSEOError('候选指标缺失或无效，不能假定验证通过')
     if valid and any(set(c['measurements'])!=set(valid[0]['measurements']) for c in valid):raise KSEOError('有效候选的比较 case 集合不同')
@@ -90,7 +90,7 @@ def pareto(candidates):
         better=False
         for case,x in a['measurements'].items():
             y=b['measurements'][case]
-            for metric,direction in (('ttft_mean',-1),('ttft_p90',-1),('tpot_mean',-1),('tpot_p90',-1),('output_tps',1),('gpu_efficiency',1)):
+            for metric,direction in (('ttft_mean',-1),('tpot_mean',-1),('output_tps',1),('gpu_efficiency',1)):
                 va,vb=x.get(metric),y.get(metric)
                 if va is None or vb is None or not math.isfinite(va) or not math.isfinite(vb):return False
                 delta=(va-vb)*direction
@@ -263,9 +263,9 @@ class ServingRunner(Runner):
         write_json(self.root/'summary.json',report)
         content='# '+self.config['workflow'].upper()+' 工作流报告\n\n状态：'+state['status']+'。精度：not_evaluated。\n\n'+f'已完成覆盖：{coverage}。累计执行时间：{state["elapsed_seconds"]:.1f}s。\n\n所有结论来自本运行目录中的 measured 原始记录。参考线不决定验收。\n\n'
         content+='## 0. 上线结论\n\n业务上线：'+report['business_acceptance']['production_verdict']+'。性能、能力及平台复核完整前不得声明生产上线通过；完整逐项清单见正式报告第0章。\n\n'
-        content+='| Case | PASS | Mean TTFT ms | P90 TTFT ms | Mean TPOT ms | P90 TPOT ms | 输出 token/s |\n|---|---|---|---|---|---|---|\n'
+        content+='| Case | PASS | Mean TTFT ms | Mean TPOT ms | 输出 token/s |\n|---|---|---|---|---|\n'
         for record in state.get('case_results',{}).get('benchmark',{}).values():
-            s=record['summary'];content+=f'| {s["case_id"]} | {s["passed"]} | {s["ttft_ms"]["mean"]} | {s["ttft_ms"]["p90"]} | {s["tpot_ms"]["mean"]} | {s["tpot_ms"]["p90"]} | {s["output_tokens_per_second"]} |\n'
+            s=record['summary'];content+=f'| {s["case_id"]} | {s["passed"]} | {s["ttft_ms"]["mean"]} | {s["tpot_ms"]["mean"]} | {s["output_tokens_per_second"]} |\n'
         (self.root/'report.md').write_text(content,encoding='utf-8')
         (self.root/'report.html').write_text('<!doctype html><meta charset="utf-8"><title>上线工作流报告</title><pre>'+html.escape(content)+'</pre>',encoding='utf-8')
         return report

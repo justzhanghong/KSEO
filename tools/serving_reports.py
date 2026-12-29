@@ -22,7 +22,7 @@ CLIENTS = [('text', '纯文本'), ('image', '图文'), ('tool', '实际工具往
 REQUIRED_API = ['dual_metrics', 'messages_nonstream', 'messages_stream', 'cache_usage', 'cache_hit_control',
                 'ttft_decode_metrics', 'running_waiting', 'global_admission', 'cancel_release', 'context_budget', 'error_visibility']
 EXPECTED_HEADERS = [
-    ['输入长度', '并发', 'TTFT均值（ms）', 'TTFT P90（ms）', 'TPOT均值（ms/token）', 'TPOT P90（ms/token）', '完整耗时均值（s）', '完整耗时P90（s）', '满足均值SLA'],
+    ['输入长度', '并发', 'TTFT均值（ms）', 'TPOT均值（ms/token）', '完整耗时均值（s）', '满足均值SLA'],
     ['输入长度', '并发', 'TTFT P50（ms）', 'TTFT P99（ms）', 'TPOT P50（ms/token）', 'TPOT P99（ms/token）', '完整耗时P50（s）', '完整耗时P99（s）'],
     ['输入长度', '并发', '请求数', '完成数', '固定256数', '失败/未完成', '实际缓存命中率', '整机输出（tok/s）', '总处理（tok/s）', '每GPU总吞吐（tok/s）']]
 
@@ -82,7 +82,7 @@ def distribution(values):
         point = (len(ordered) - 1) * fraction
         low, high = math.floor(point), math.ceil(point)
         return ordered[low] + (ordered[high] - ordered[low]) * (point - low)
-    return dict(mean=statistics.fmean(ordered), p50=quantile(.5), p90=quantile(.9), p99=quantile(.99)) if ordered else dict.fromkeys(['mean', 'p50', 'p90', 'p99'])
+    return dict(mean=statistics.fmean(ordered), p50=quantile(.5), p99=quantile(.99)) if ordered else dict.fromkeys(['mean', 'p50', 'p99'])
 
 
 def equivalent(actual, expected):
@@ -442,14 +442,14 @@ def latency_curves(doc, cases, selected, prefix, asset_namespace=''):
     width, height = 960, 440 + 24 * len(identities)
     prefix_label = f'{100 * prefix:g}'
     for metric, label, unit, scale in [('ttft_ms', 'TTFT', 's', 1000), ('tpot_ms', 'TPOT', 'ms/token', 1)]:
-        svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-label="{label} Mean and P90, prefix {prefix_label}%">',
+        svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-label="{label} Mean, prefix {prefix_label}%">',
                '<rect width="100%" height="100%" fill="white"/>',
                '<style>text{font-family:Arial,"Noto Sans CJK SC",sans-serif;fill:#28333d;font-size:14px}</style>',
-               f'<text x="480" y="26" text-anchor="middle" font-size="19">{label} 均值 / P90 · 前缀目标 {prefix_label}%</text>']
+               f'<text x="480" y="26" text-anchor="middle" font-size="19">{label} 均值 · 前缀目标 {prefix_label}%</text>']
         for panel, length in enumerate([65536, 131072]):
             panel_values = [(case, event) for case, event in chosen if case['body_tokens'] == length]
             x0, y0, plot_width, plot_height = 70 + panel * 475, 66, 370, 280
-            values = [event['summary'][metric][field] / scale for _, event in panel_values for field in ['mean', 'p90']
+            values = [event['summary'][metric][field] / scale for _, event in panel_values for field in ['mean']
                       if event['summary'][metric][field] is not None]
             maximum = max(values, default=1) or 1
             magnitude = 10 ** math.floor(math.log10(maximum))
@@ -475,7 +475,7 @@ def latency_curves(doc, cases, selected, prefix, asset_namespace=''):
             for identity_index, identity in enumerate(identities):
                 series = sorted([(case, event) for case, event in panel_values
                                  if (event['source_sha256'], event['summary']['gpu_count'], event['label']) == identity], key=lambda pair: pair[0]['concurrency'])
-                for field, dash in [('mean', ''), ('p90', ' stroke-dasharray="7 4"')]:
+                for field, dash in [('mean', ''),]:
                     points = [(x(case['concurrency']), y(event['summary'][metric][field] / scale), case, event)
                               for case, event in series if event['summary'][metric][field] is not None]
                     if len(points) > 1:
@@ -490,10 +490,10 @@ def latency_curves(doc, cases, selected, prefix, asset_namespace=''):
         for index, (source, gpu, origin) in enumerate(identities):
             ordinate = 421 + 24 * index
             svg.append(f'<line x1="70" y1="{ordinate}" x2="102" y2="{ordinate}" stroke="{colors[index % len(colors)]}" stroke-width="3"/>')
-            legend = f'来源 {index + 1}：{origin}；{gpu} GPU；源码 {source[:12]}；实线圆点=均值，虚线方点=P90'
+            legend = f'来源 {index + 1}：{origin}；{gpu} GPU；源码 {source[:12]}；实线圆点=均值'
             svg.append(f'<text x="112" y="{ordinate + 5}">{html.escape(legend)}</text>')
         svg.append('</svg>')
-        caption = f'{label} 64K／128K实测曲线，前缀目标{prefix_label}%。横轴为并发，纵轴为{unit}；每点来自对应case成功请求的均值或P90，图线按实际来源、源码和GPU数分组。样本数及完整身份见表格与机器可读材料。'
+        caption = f'{label} 64K／128K实测曲线，前缀目标{prefix_label}%。横轴为并发，纵轴为{unit}；每点来自对应case成功请求的均值，图线按实际来源、源码和GPU数分组。样本数及完整身份见表格与机器可读材料。'
         doc.figure(asset_namespace + f'{metric.replace("_", "-")}-p{prefix_label.replace(".", "d")}.svg', ''.join(svg), caption)
 
 
@@ -509,14 +509,14 @@ def speed_tables(doc, cases, selected, headers):
         reference = None
         if summary and metric('ttft_ms', 'mean') is not None and metric('tpot_ms', 'mean') is not None:
             reference = '是' if metric('ttft_ms', 'mean') <= 10000 and metric('tpot_ms', 'mean') <= 50 else '否'
-        groups[0].append(base + [metric('ttft_ms', 'mean'), metric('ttft_ms', 'p90'), metric('tpot_ms', 'mean'), metric('tpot_ms', 'p90'), metric('e2e_seconds', 'mean'), metric('e2e_seconds', 'p90'), reference])
+        groups[0].append(base + [metric('ttft_ms', 'mean'), metric('tpot_ms', 'mean'), metric('e2e_seconds', 'mean'), reference])
         groups[1].append(base + [metric('ttft_ms', 'p50'), metric('ttft_ms', 'p99'), metric('tpot_ms', 'p50'), metric('tpot_ms', 'p99'), metric('e2e_seconds', 'p50'), metric('e2e_seconds', 'p99')])
         cache = f"{100 * summary['cache_read_tokens'] / summary['input_tokens']:.2f}%" if summary.get('input_tokens') else None
         planned, completed = summary.get('planned'), summary.get('success')
         groups[2].append(base + [planned, completed, event['fixed256'] if event else None,
             planned - completed if planned is not None and completed is not None else None, cache,
             summary.get('output_tokens_per_second'), summary.get('total_tokens_per_second'), summary.get('tpgs')])
-    notes = ['均值／P90按客户端逐请求统计；满足均值SLA仅表示TTFT≤10000ms、TPOT≤50ms/token的参考状态，不参与技术验收、选择或停止。',
+    notes = ['均值按客户端逐请求统计；速度 SLO 要求平均 TTFT ≤ 10 秒且平均 TPOT ≤ 50 毫秒。',
              'P50／P99来自同一case的原始请求，使用包含端点的线性插值；完整耗时单位为秒。',
              '请求、完成、固定256、缓存usage和吞吐均经原始记录重算。总处理为输入（含缓存）加输出，按实际活动GPU数计算每GPU总吞吐；未测或不支持的项留空。']
     for group, rows, note in zip(headers, groups, notes):
@@ -538,8 +538,8 @@ def speed_tables(doc, cases, selected, headers):
 
 LAUNCH_ITEMS = [
     ('最大上下文', True), ('测试长度', True), ('并发', True), ('成功率', True),
-    ('TTFT 均值', True), ('TTFT P50', False), ('TTFT P90', False), ('TTFT P99', False),
-    ('TPOT 均值', True), ('TPOT P50', False), ('TPOT P90', False), ('TPOT P99', False),
+    ('TTFT 均值', True), ('TTFT P50', False), ('TTFT P99', False),
+    ('TPOT 均值', True), ('TPOT P50', False), ('TPOT P99', False),
     ('稳定性', True), ('协议', True), ('模型能力回归', True)]
 LAUNCH_VERDICTS = {'通过', '不通过', '证据不足'}
 
@@ -597,7 +597,7 @@ def append_launch_conclusion(doc, content=None):
     doc.table(['验收项', '验收标准', '本版实测', '上一版本实测', '变化', '是否达标', '证据／测试方法'],
         [[row['item'], row.get('standard'), row.get('current'), row.get('previous'),
           row.get('change'), row['verdict'], row.get('evidence')] for row in criteria])
-    doc.text('上一版本实测只引用同模型的已署名报告及日期；缺失留空，不能从候选搜索或跨配置数据推定改善。TTFT、TPOT均值按冻结业务合同验收，P50／P90／P99只报告；优化搜索使用的参考线另行说明。')
+    doc.text('上一版本实测只引用同模型的已署名报告及日期；缺失留空，不能从候选搜索或跨配置数据推定改善。TTFT、TPOT均值按冻结业务合同验收，P50／P99只报告；优化搜索使用的参考线另行说明。')
     doc.heading('0.3 模型能力回归', 3)
     capability = data.get('capability_results', [])
     doc.table(['评测集', '上一版本得分', '本版得分', '变化', '结论／证据'],

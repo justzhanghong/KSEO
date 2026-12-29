@@ -40,7 +40,7 @@ def registration(path):
   q=(evaluator/name).resolve();assert q.is_relative_to(evaluator) and sha(q)==h
  stage=Path(v['replay_directory']).resolve();assert stage==Path(outer['replay_directory']).resolve()
  assert stage in {root/'steps/business_acceptance/delivery/replay',root/'steps/launch_conclusion_tests/delivery/replay'}
- assert [len(h) for h in read(checked(v['report_columns']))['headers']]==[9,8,10]
+ assert [len(h) for h in read(checked(v['report_columns']))['headers']]==[6,8,10]
  return p,v,task,outer,stage,evaluator
 
 def verify_closed(original,fresh,original_directory,fresh_directory,run):
@@ -96,9 +96,9 @@ def snapshot(registration_path,audit_directory):
 
 def distribution(values):
  a=sorted(values)
- if not a:return dict(mean=None,p50=None,p90=None,p99=None)
+ if not a:return dict(mean=None,p50=None,p99=None)
  def q(p):x=(len(a)-1)*p;lo=math.floor(x);hi=math.ceil(x);return a[lo]+(a[hi]-a[lo])*(x-lo)
- return dict(mean=math.fsum(a)/len(a),p50=q(.5),p90=q(.9),p99=q(.99))
+ return dict(mean=math.fsum(a)/len(a),p50=q(.5),p99=q(.99))
 
 def exempt_context_rejection(row,context):
  return (row.get('status')=='context_rejected' and type(context) is int and context>0
@@ -115,7 +115,7 @@ def canonical_rows(point):
 
 def speed_tables(point, rows=None):
  if rows is None: rows=canonical_rows(point)
- headers=read(checked(point['report_columns']))['headers'];assert [len(h) for h in headers]==[9,8,10]
+ headers=read(checked(point['report_columns']))['headers'];assert [len(h) for h in headers]==[6,8,10]
  concurrency=int(point['case_id'].split('-c',1)[1].split('-',1)[0])
  buckets=[[],[],[],[],[],[]];edges=(8192,32768,65536,131072,262144)
  for row in rows:
@@ -130,7 +130,7 @@ def speed_tables(point, rows=None):
   good=[r for r in group if r['status']=='success'];done=[r for r in good if r['end_seconds']<=window]
   tt=distribution([r['ttft_seconds']*1000 for r in good]);tp=distribution([(r['e2e_seconds']-r['ttft_seconds'])*1000/(r['output_tokens']-1) for r in good if r['output_tokens']>1]);ee=distribution([r['e2e_seconds'] for r in good]);quant=len(good)>=100
   mean_sla='' if tt['mean'] is None or tp['mean'] is None else '是' if tt['mean']<=10000 and tp['mean']<=50 else '否'
-  columns[0].append([label,concurrency,tt['mean'],tt['p90'] if quant else None,tp['mean'],tp['p90'] if quant else None,ee['mean'],ee['p90'] if quant else None,mean_sla])
+  columns[0].append([label,concurrency,tt['mean'],tp['mean'],ee['mean'],mean_sla])
   columns[1].append([label,concurrency,tt['p50'] if quant else None,tt['p99'] if quant else None,tp['p50'] if quant else None,tp['p99'] if quant else None,ee['p50'] if quant else None,ee['p99'] if quant else None])
   inputs=sum(r['input_tokens'] for r in good);cache=sum(r['cache_read_tokens'] for r in good);out=sum(r['output_tokens'] for r in done);total=out+sum(r['input_tokens'] for r in done)
   columns[2].append([label,concurrency,len(group),len(good),sum(r['output_tokens']==256 for r in good),len(group)-len(good)-sum(exempt_context_rejection(row,point['native_context_tokens']) for row in group),f'{100*cache/inputs:.2f}%' if inputs else None,out/window,total/window,total/window/gpus])
