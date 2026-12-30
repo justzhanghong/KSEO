@@ -1,0 +1,1008 @@
+[
+  {
+    "effort": "max",
+    "ordinal": 1,
+    "planned": 47,
+    "passed": 47,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 47,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "7fc62516a200ea4fcbe541c29f44f1a28aba76637878de6763bab2e1dc8749a7",
+    "verdict_hash": "3723d3b5e3e1992fc525c341397e2d8a46d2b8f7352aaa427db0fd0c58c40ba0",
+    "submission_receipt": "d3e65d1b9fef36ab54fec28a5d6f59359439e62a5a7f4c22b4df46e5fb9fba34",
+    "archived_infra_retries": 2
+  },
+  {
+    "effort": "max",
+    "ordinal": 2,
+    "planned": 25,
+    "passed": 25,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "434e85ad3d0209eb2fc465840567e04aa62741aacba663421b21d89c5d6f82a5",
+    "verdict_hash": "9a624c288b2881ae96394d189bdf4638c8e8ed53f91927277ac9977ca1088f30",
+    "submission_receipt": "0a5efac9a079024cb647e024e668ec57099f7e931dafa29a74a9c09733c61fec",
+    "archived_infra_retries": 1
+  },
+  {
+    "effort": "max",
+    "ordinal": 3,
+    "planned": 25,
+    "passed": 25,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "bde667abe2b017d200db6ea5405d08ed935c1e7b36695ac33dfd25845bd1e2b4",
+    "verdict_hash": "386875457ab4938102900cbf687fac01fc29d5df3601b8589c1ef2ed6a117351",
+    "submission_receipt": "8074218439bfe451fb86ce26ba0116e35be648190f321fe7a1e4a56d4f3d783e",
+    "archived_infra_retries": 1
+  },
+  {
+    "effort": "max",
+    "ordinal": 4,
+    "planned": 7,
+    "passed": 6,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 7,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "15689642b326bd98133ee78cefdb77cbfa5324ef7e124fe44f4fa39bf3d0abc5",
+    "verdict_hash": "57cdea43505d630f119a6b784466ec836b0dba528360ad0593bca549c9eaa42d",
+    "submission_receipt": "3613f806a62fb38428b5680cb9a5f0fc57a8b9ff0628899f07dae3266b4f54a9",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "max",
+    "ordinal": 5,
+    "planned": 9,
+    "passed": 9,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "a3f6cd23a7a56ac9ebb87110d93c8ba3bb2d77fd9c483517480bed1e6879dc50",
+    "verdict_hash": "d5c825b626d8a1c280e6607943b54242678d258466c3944204384b7599649569",
+    "submission_receipt": "83d1a9b8219722495fde69e89da381f609605ca0783fe971859ee6d585c6f297",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "max",
+    "ordinal": 6,
+    "planned": 33,
+    "passed": 33,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 33,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "81dd9534152aa48dd2ae7508de226655790517e1f7d83de62a66ae09e596142c",
+    "verdict_hash": "86cf70201c2a36089a8c42846962510b3a5e8b6ade5d8a2ad0d09394330a0392",
+    "submission_receipt": "d1ef7fbb30c89a52cbd1549a85b4a9608478edc0c6e9b240468e15c5cbb82930",
+    "archived_infra_retries": 1
+  },
+  {
+    "effort": "max",
+    "ordinal": 7,
+    "planned": 6,
+    "passed": 5,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 6,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "7b4ecf07f1af6c16bd737c12fc9ef2acfa8b52af486a0b61ee5c43a8e05acf95",
+    "verdict_hash": "7750da5f237f84fc800cfdff7f8d7e9ef47ad3e21eb37d232dc9acd731a87310",
+    "submission_receipt": "11dbcef718d80b03f5fe381755c2c29705cf3365b2e01a374228a16cd2a43a25",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "max",
+    "ordinal": 8,
+    "planned": 48,
+    "passed": 45,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 48,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "9727c59bd7ab8eb19c79deda1d8a43ea7436202080c763a7fbecd0009ac3d45d",
+    "verdict_hash": "23f6781c8eb9a91dd4f031fc07305a54424f92152cbee92bfc514d753cfbd55e",
+    "submission_receipt": "0455d337fb08dbb7712b2c8eae07e26b462123f3c0d19a186bc73998dd02d488",
+    "archived_infra_retries": 1
+  },
+  {
+    "effort": "max",
+    "ordinal": 9,
+    "planned": 10,
+    "passed": 10,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "11a90adadbf60e5585f50a537c224644796a4c0143b5242776a3d16b7f57f62c",
+    "verdict_hash": "d57873191e1398beb87da3fb15bf5e421c57c588374341a781f6b13f65dc4772",
+    "submission_receipt": "46e9be326ed53865bb1e6ae41f8d7e8da925e6489f1ed9c21c838cf75b5d10f9",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "max",
+    "ordinal": 10,
+    "planned": 13,
+    "passed": 13,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "7a22a7a1a96967d71f1b1e25cd507891018fbba4f707af8557a9ffa32ece0ed2",
+    "verdict_hash": "d82e076ab6beef5b1bb29755c984af66c734b4bef418ee403c730a4f54ead134",
+    "submission_receipt": "dd3754a22404ba881a97d14e44c1ee95c1b42a763c45cb27689db293dc5f88db",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "max",
+    "ordinal": 11,
+    "planned": 18,
+    "passed": 18,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "4f7f2097697df8c617fc78a53dde3a63d169e9fef8a3e06ed7498a84cc653848",
+    "verdict_hash": "09197e12efba84ec2e6b1716d908e0219dff57b30c40ac0428039d0bef2b5a17",
+    "submission_receipt": "61dba9aa7734a7b968621ed22c90c7ef375c32d7c1f6c4dbbdd0f268b7b9e393",
+    "archived_infra_retries": 1
+  },
+  {
+    "effort": "max",
+    "ordinal": 12,
+    "planned": 7,
+    "passed": 0,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "candidate_missing_launch_record",
+    "complete": false,
+    "counts": {
+      "total": 7,
+      "passed": 0,
+      "failed": 7
+    },
+    "record_hash": "b7e72601ddf8d7e1ff15b4b3ab95d3fb558a22799009c5501ce6288d74d44aae",
+    "verdict_hash": "108636ee1254a9e9a5b8396db135703c77f8a9fb2684050b5c941db459524699",
+    "submission_receipt": "6008078994952a97d6d906bae3e648f155f9ab8c7bf4f9b728c8d96913925078",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "max",
+    "ordinal": 13,
+    "planned": 6,
+    "passed": 6,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "record_hash": "4862415222b65b40bffa3f48d3370c3e5f4935eb9a0ac1758a469bc201df4410",
+    "verdict_hash": "bd0128a03a3c6d616793b7bd22c1013b0c8b6f1023b276183c20efbf4ea2752e",
+    "submission_receipt": "ce84df54543a5ff9977504f02f3c12f555ead0f47888e95351b50ce828e5ef60",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "max",
+    "ordinal": 14,
+    "planned": 32,
+    "passed": 32,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 21,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 11,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "825d0e333658b431c38a201c32276b906a3e8dff34d272246c76a9978c0fd4b8",
+    "verdict_hash": "eadacb7257ac329bf67c9843b440445cd633652a8a7877ebf2d54dc05fc0d7be",
+    "submission_receipt": "8c52b5ca84e885e5ac3f4bd1b62e2319f7173791ca760ef11b1e738e24a96137",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "max",
+    "ordinal": 15,
+    "planned": 54,
+    "passed": 43,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 33,
+        "failed": 11,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 21,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "db9132cd845797c4a01ce4a6f6a0a410d80fb092d837ad1ffa7208f4b2bae3bd",
+    "verdict_hash": "e549e219f83721e95e75c2998f7e5a5774e071d7140dc5c7e26b98772a5cee2c",
+    "submission_receipt": "f4c255bc586fd939c8931db0032e1db7b9cf94350dcc2d1a1d696c91975fd760",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "max",
+    "ordinal": 16,
+    "planned": 29,
+    "passed": 28,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 15,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 14,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "e34e9a0b672e9d7c5afa9eee28bed3e522b805938350c96553f7507d242ddc7f",
+    "verdict_hash": "98477843ba9a3e1d6027962ec7f04ad3783b9d455510bbd5c6b27eec229dda14",
+    "submission_receipt": "7ec6ec30380e5eab10472da1d3f8228c64c03c79087c29d4d2e9bf1282735c25",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "max",
+    "ordinal": 17,
+    "planned": 65,
+    "passed": 65,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 34,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 31,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "a8a4fc04f41d12b0fd38ecf4fb64e4f4e6384f8ec3618f4c9acd3e7ae97a516f",
+    "verdict_hash": "88ef0e395a7c75f875e5ed4d7724979fecd558ed651e706766af7d0a18e5845e",
+    "submission_receipt": "48d489387199820b35ba98a94aa3e280157c49715527aa35903f40deb42d32c9",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "max",
+    "ordinal": 18,
+    "planned": 28,
+    "passed": 27,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 18,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 10,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "620952e322b022f422f2fcafc60ccac89996fcb507709282429626c82c7a79ee",
+    "verdict_hash": "60f4941f3e6c65ca6ae5f62bf1b2ab5245f41e789772ee56f6712037ac6674c9",
+    "submission_receipt": "743d3ef5ca30f49c7423e9bf4c9a7de0d1c488b5551ca3ac86c96085ae8d689f",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "max",
+    "ordinal": 19,
+    "planned": 247,
+    "passed": 247,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 6,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 241,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "0f66cf316e54871f76cd01fa001341772cbb6a97c5de4be684c021785b66feac",
+    "verdict_hash": "a35b945f83d856694e9c86984f8ce6f598b8af4810df103e333048cf97dc4761",
+    "submission_receipt": "b0a47823f2c1980f160b52621a86709e7f37324b6202006b5244ed9a4f185066",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "max",
+    "ordinal": 20,
+    "planned": 46,
+    "passed": 46,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 39,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "1062ddba5322cb5b3e42e14d93d166f508d24550c022cfc9237fa14493ba4eb3",
+    "verdict_hash": "2b0ae9c77315b960ee768baf0e4a95953a506ae907c242d2095a00e6e911493d",
+    "submission_receipt": "13876a96aa86f0f02d3601f476edbb7d09e415c1ec721bc7ab174d6fd26c7d3d",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "max",
+    "ordinal": 21,
+    "planned": 89,
+    "passed": 85,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 63,
+        "failed": 4,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 26,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "a63e874d7ec7a4f8a064635c478982a5bf24692a2e6090b3289004a7185527ab",
+    "verdict_hash": "9bacf6b19e12d3b4ef93b41f551a52381a645b0e96209fa80b8a437bb08b242c",
+    "submission_receipt": "7f13e8c1e721d5a489082c0be29f022cc517c80dadcbf543cf46392bee498328",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 1,
+    "planned": 47,
+    "passed": 47,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 47,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "0c29736510e7d0d1d25ca0df99b86af613114fd4f2f912e5220abd67ac618bea",
+    "verdict_hash": "6a5b712ed3231f80aa29f6957384f8aaf16c5266ab28cf01964ba62c7762ea13",
+    "submission_receipt": "9fe7379a94439c44045a0dd9469569de34ea5f6ec4c895bc98a1646c48a03203",
+    "archived_infra_retries": 2
+  },
+  {
+    "effort": "high",
+    "ordinal": 2,
+    "planned": 25,
+    "passed": 24,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 25,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "af62624af727ecab45c3368c35e282a1bf8443457f06740be620979934141c71",
+    "verdict_hash": "9e54e59bea98559cd8cda87348288081789be7fbcdcf1c839f42e49e58bc24e6",
+    "submission_receipt": "eba5eb85a9f8f4305dbe0e1ff5549730e5549ce3d5a5077995a80c0f14a35255",
+    "archived_infra_retries": 1
+  },
+  {
+    "effort": "high",
+    "ordinal": 3,
+    "planned": 25,
+    "passed": 24,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 25,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "6cda1e429023614155537f5d75306c6a07c139744de51018a46f3a0b6098977c",
+    "verdict_hash": "b7a7635da1e5543dffa978fb6b6c56ee4a0ebf0e698153dafdd1a36c34d00fe5",
+    "submission_receipt": "ce9ab447359cddf718bd55179d0bc54491881536d9aa40dedfd5f2fb87045679",
+    "archived_infra_retries": 1
+  },
+  {
+    "effort": "high",
+    "ordinal": 4,
+    "planned": 7,
+    "passed": 6,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 7,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "6c00744560898285ce571865c967ee28b292dd2e8161bcf1535991f4dd60c527",
+    "verdict_hash": "7a95e3c86908193a19c95098eb74ee483e800bf15c4696e7b1e30865057f9a8e",
+    "submission_receipt": "623c11c808caba8bbd545e7c62b7a31b40b021cf61ed5dce450c691ce7446fc7",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 5,
+    "planned": 9,
+    "passed": 9,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "bc095488e7b73197ca02a36f621c323e0b9e6f3ed57ead9c77a5b858df3ab3f8",
+    "verdict_hash": "ed74358d4bc2394f43fce1d5c99552a2ebb74a7482020f701a7d882e2f95dada",
+    "submission_receipt": "f80cc9dbe6ca0ef00f99fc3dc1cdf55810d56890a6de8ee3fb25e6928bb7b572",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 6,
+    "planned": 33,
+    "passed": 33,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 33,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "00806d7d50fa7a8890cf92eea99f5413088a8a4623620aebdf3e838b0dd4ff61",
+    "verdict_hash": "584d1dbfff2e017ef4f8a368e773f94495b93c4b991d483c508f919feff86697",
+    "submission_receipt": "a5855514aab822fce3442f48a3c65355d9b7157014a45baac0d0ebb50f0259b1",
+    "archived_infra_retries": 1
+  },
+  {
+    "effort": "high",
+    "ordinal": 7,
+    "planned": 6,
+    "passed": 5,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 6,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "d730076db97b11ceb09bffc12046c6fa52e4e0b9ddf4de01be0f9b20d08fe9e5",
+    "verdict_hash": "8ebe8f5fec868497e2d663c5136a19d71be8135ecb675dd03d39ad5d756f9a7e",
+    "submission_receipt": "413d0e1e4e4e15379d36ac0e71245e992176b3d4f8154b74a39c2aa500930bf4",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 8,
+    "planned": 48,
+    "passed": 48,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "f86ce27d02ef421f3e61759ba45a203ac52388374279ce5b5f7910bfd12fa2dd",
+    "verdict_hash": "540309e71e1afe3aadc6e6bbb88b67fd83009cc3aac342000fb57d0db060facf",
+    "submission_receipt": "77b35824d8607c64881d7a024e2017ae303155c413c75cf012adb945af4ed377",
+    "archived_infra_retries": 1
+  },
+  {
+    "effort": "high",
+    "ordinal": 9,
+    "planned": 10,
+    "passed": 10,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "26c8118e0faee03d6adf5cbcd22eab1ff9ea11b2caf663e95927ca39cfaae3a5",
+    "verdict_hash": "00f5adb5ab96c9a7b8502722f06ce4dc2512c0e09a99f18d167b312a916e920b",
+    "submission_receipt": "dd16af92149029039bd9e058eefe88da61af758916425fd84224906cc8ae7e6f",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 10,
+    "planned": 13,
+    "passed": 13,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "fbca87ca30b25329d547e34b70ac26769f7b86160388e5b65c5b713bba92df01",
+    "verdict_hash": "f43897ef2003d7a78bd243d330c81c37b5031ada22e147e7c4dc58487ddadd69",
+    "submission_receipt": "08f93b0663935ae60f18c0ab8ff57d6c9bc04c7e86f00f5ad86b3d1ef20b95ff",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 11,
+    "planned": 18,
+    "passed": 18,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "record_hash": "744e71cb9b5b3347d71b9846068c2a3779ab8ac15f8700de217a2bc9a6f24d14",
+    "verdict_hash": "86eae781cda512c3296a4c15842d68a41750bd2ec23ba4393efc28786a6e3956",
+    "submission_receipt": "26d8d0710f3ff571eca0e64a96c19d79d2cdd5a4825c439fb2e4c397c0fea742",
+    "archived_infra_retries": 1
+  },
+  {
+    "effort": "high",
+    "ordinal": 12,
+    "planned": 7,
+    "passed": 0,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "candidate_run_tag_mismatch",
+    "complete": false,
+    "counts": {
+      "total": 7,
+      "passed": 0,
+      "failed": 7
+    },
+    "record_hash": "e6a5838b5281c5ce26a1cf3c369ed07be0a9c208d898778ec9d238464647e3f9",
+    "verdict_hash": "45134aa360186111e98af1c603dbd2ef860e4a9e9e03bf90350557244921a496",
+    "submission_receipt": "2b456c3ae3987c280c3395980546b9656e71bb3252d3a6ccc3afe3a783ee4c75",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 13,
+    "planned": 6,
+    "passed": 6,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "record_hash": "83dd916a494dccea7a7390bd1201d78a03558d1f6d5b1e0b6f1de60b7f96d0b6",
+    "verdict_hash": "eb4a25487b0d85759f397fc97570f88ce5568b61b7f640950b33ae8f6573e255",
+    "submission_receipt": "1f0621002c152d0f98a6f53a6cd38abe4e51b2cd5dc95b6b5e60dc2c67f02ce7",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 14,
+    "planned": 32,
+    "passed": 32,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 21,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 11,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "ec51cd5c031700a29199ee12aeece81151f7647874e246659dfd190938d1f421",
+    "verdict_hash": "d6667f4470c9b59872b843b5b32dc4b9ff1f2d2ff2763b308ca96161903de38b",
+    "submission_receipt": "37f788fd58bcfb9c2cb7f2231221b0e0e5ee05254f60900214e82a45427c2873",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 15,
+    "planned": 54,
+    "passed": 39,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 33,
+        "failed": 15,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 21,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "3ab249d32898c9744fa72fc7a6c884a20c87864d8ad467147360a872057b5665",
+    "verdict_hash": "a9223443d0b607f9d4b0d32bd177f3479e79663d5fa3fa51c1cee75a32a267b5",
+    "submission_receipt": "2437bad26708134e011a9d18280c52dd2e60a3db5d87ebb1200648a0772c0cb4",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 16,
+    "planned": 29,
+    "passed": 26,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 15,
+        "failed": 3,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 14,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "33d43b2924ce116a3cc721106eac7e16d7eff2164788b05db78e89fd911606d2",
+    "verdict_hash": "96417bca01c55e0db0e6f15164d76d5e5ee758251faa7bdfbd0c282eead9c9fc",
+    "submission_receipt": "6dfa29895c495bce952a03b230fbce14a52ba858bef3ca79c47a006c026fe439",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 17,
+    "planned": 65,
+    "passed": 65,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 34,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 31,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "593f4063eb13e7540e9e5e1c201daade8a3e6b2b82889914b3231290efff053d",
+    "verdict_hash": "91063e95dd65f1a613f7f6fde3c126633cb2433b9e12690a843d4db646e94568",
+    "submission_receipt": "1232283e4b67674e746547b67dc3b447ab9700c35f6902b016f36b0608b3e8f8",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 18,
+    "planned": 28,
+    "passed": 28,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 18,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 10,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "9dbb1063e281062256c8a9ccd9f113477a51ec8724b45fcf5dccfb6a76dd9af6",
+    "verdict_hash": "ad7edd03168fd5677ae27115c57a8a17343c03d14b67db85546181616e6cb538",
+    "submission_receipt": "a7317559717982946e93928d074857f164833807a53ba528fcdecc3695aaa33d",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 19,
+    "planned": 247,
+    "passed": 247,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 6,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 241,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "ce54640fcc163ccbff551386fa711cc6340683c2205a523ce82b6f0de23fda78",
+    "verdict_hash": "3db4d6d9f8bea82659cb346ad71e1d53172c9bfacfeb2cb8802972eb90bbadd9",
+    "submission_receipt": "7551c7375f6426c4f86230a162e7e226220b4215103151d9d2b95e6e71521ffb",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 20,
+    "planned": 46,
+    "passed": 46,
+    "accepted": true,
+    "status": "passed",
+    "exit_code": 0,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 39,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "83bf907312d87cd6d0d4f76b28a0ca7ea755e84d0ba315cbb56dcc54a13a863e",
+    "verdict_hash": "3565f82205f5f38569bef35feca33c2bc49aa663bac0e20d46882e310b1252f7",
+    "submission_receipt": "9c06f20412815aba5907a0ed240722eadd557cd4d9ada7f76441d6ff2c50cfd5",
+    "archived_infra_retries": 0
+  },
+  {
+    "effort": "high",
+    "ordinal": 21,
+    "planned": 89,
+    "passed": 77,
+    "accepted": false,
+    "status": "failed",
+    "exit_code": 1,
+    "assessment": "fixed_case_evaluation",
+    "complete": true,
+    "counts": {
+      "core": {
+        "total": 63,
+        "failed": 12,
+        "errors": 0,
+        "skipped": 0
+      },
+      "regression": {
+        "total": 26,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "record_hash": "98fd32ea60a38a474f55c29ca96039f9f9ed661d6025b2ca4d9a558570383c15",
+    "verdict_hash": "1adb3c8cf2eb6fb9faa7f07b7327214649b8a631dc2f08d2f96c478185c439a1",
+    "submission_receipt": "3dfa2c5bdb35caea679f7e01fa64a6a2a1f2e96a290949e18d2da4a10767fc49",
+    "archived_infra_retries": 0
+  }
+]
