@@ -16,8 +16,12 @@ args=()
 if [[ ${MTP:-0} != 0 ]]; then
     args+=(--speculative-config "{\"method\":\"mtp\",\"num_speculative_tokens\":$MTP}")
 fi
-if [[ -s kv.json ]]; then
-    args+=(--kv-transfer-config "$(cat kv.json)")
+kv_path=${KV_CONFIG_PATH:-kv.json}
+if [[ -s $kv_path ]]; then
+    args+=(--kv-transfer-config "$(cat "$kv_path")")
+elif [[ -n ${KV_CONFIG_PATH:-} ]]; then
+    printf 'Missing KV configuration file: %s\n' "$kv_path" >&2
+    exit 2
 fi
 mounts=()
 if [[ -n ${KV75724_DIR:-} ]]; then

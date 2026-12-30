@@ -63,3 +63,13 @@ bench/bin/python business.py
 ## 大上下文 KV 调度修复
 
 两路同时使用异步回读的场景见 [KV 预留修复与回归步骤](kv75724/README.md)。仅在匹配版本和源码摘要的镜像启用 KV75724_DIR。网关支持 maintenance-node 逐路排空，升级期间使用当前健康副本继续处理请求。
+
+## 双路回读配置
+
+双 TP4 运行时，先按 [缓存页与调度补丁说明](kv75724/README.md) 校验四个源码文件。默认的 `kv.json` 选用已在目标镜像确认生效的 `kv_connector_extra_config.tp_sharded_load=true`。同一组内由不同 rank 读回各自的块，再在组内聚合。该选项适用于本次实测的多卡 TP 部署。更换镜像、显存格式或并行拓扑时需在新组合上确认日志输出表明分片生效。
+
+切换前核对两个健康接口与共享池，按 `maintenance-node` 分路停止新请求。核对连续清空的 Running、Waiting 和推理连接，保留该路原容器与配置，启动同路新实例。检查健康、镜像、端口、四项补丁摘要、容器挂载和 TP 分片启动日志。完成后恢复该路，再切换对侧。问题回退优先启动刚保留的原容器。新建原读法的实例可显式设置 `KV_CONFIG_PATH=kv-read-original.json`。日志采集必须对应当前运行的两个实例。切换期间网关仍接收模型请求，正在初始化的实例指标端点会短时缺失。
+
+- [修复默认读法与分片读法的 56 路对照](results/kv-read-comparison.md)
+- [修复调度后、启用分片前的边界数据](results/dual-recheck.md)
+- [冻结答案和 21 题验收](results/agent-21.md)
