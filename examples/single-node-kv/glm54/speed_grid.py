@@ -36,7 +36,7 @@ def next_point(observed):
     lo = max(passed)
     exceeded = [c for c, good in observed.items() if not good and c > lo]
     if not exceeded:
-        return next((v for v in (64, 96, 128, 160, 192, 224, 256) if v > lo), None)
+        return next((v for v in (64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384) if v > lo), None)
     hi = min(exceeded)
     stride = 1 if hi <= 8 else 4
     if hi - lo <= stride:
