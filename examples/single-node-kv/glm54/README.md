@@ -78,3 +78,9 @@ bench/bin/python business.py
 - [多轮窗口的分段计数与首字时间](results/agentx-windows.json)
 
 在示例目录执行 `python3 -B check_current.py` 复核本次测试的冷热顺序、计时、窗口结束后的排空、两路排队计数及均值门槛。每阶段另校验容器指纹。面向低时延的容量判断取平均首字耗时不超过 10 秒且平均 TPOT 不超过 50 毫秒。固定负载 140 路只观察压力。AgentX 结果按根会话报告，单个会话可能并行发出多个工具依赖请求。
+
+### 冻结输入与回放
+
+设置 `export FROZEN_CASES="$PWD/results/frozen-cases.json"` 后，回放脚本在首次重置前检查 8 个固定档和 147 个变长档的完整键集、输入长度、输出长度、命中目标、并发和派发窗口。每点按原始整数初始化生成器。种子可达 60 位，转存时使用 Python 整数或支持大整数的解析器。关闭此开关时仍按首次采集方式随机生成。可先运行 `FROZEN_CASES="$PWD/results/frozen-cases.json" python3 -B -c 'import fixed; print(len(fixed.FROZEN))'` 确认 155 个档位就绪。正式目录使用空的 results 数据目录并通过环境变量指向只读配置副本。先在忙闲指标、网关排空及镜像指纹校验通过后执行冷启，保留原始计时和回放顺序。
+
+变长负载的首次复测因目录缺少种子，在首条样本派发前中止。现场从初轮结果逐点补齐配置并按字节核对后续测。单个点结束后核验 `case.json`、`requests.jsonl` 与汇总结果。

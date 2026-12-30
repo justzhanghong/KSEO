@@ -86,7 +86,37 @@ def summary(rows, start, seconds, n, m, rate, c):
     return result
 
 
+def frozen_cases():
+    """Validate the entire Day0 load manifest before the first cache reset."""
+    source = os.environ.get("FROZEN_CASES")
+    if not source:
+        return None
+    cases = json.loads(Path(source).read_text(encoding="utf-8"))
+    expected = {f"slo-{c}": [100000, 768, .95, c, 900] for c in (104, 122, 126, 128, 129, 130, 131, 140)}
+    for k in (1, 8, 32, 64, 96, 128, 256):
+        for rate in (0, 80, 95):
+            for c in (1, 2, 4, 8, 16, 32, 48):
+                expected[f"matrix-{k}k-{rate}-c{c}"] = [k * 1024, 256, rate / 100, c, 0]
+    if cases.keys() != expected.keys():
+        raise ValueError("Incomplete Day0 replay profiles")
+    for point, shape in expected.items():
+        entry = cases[point]
+        if not isinstance(entry, list) or entry[1:] != shape or type(entry[0]) is not int:
+            raise ValueError(f"Invalid replay shape for {point}")
+    return cases
+
+
+FROZEN = frozen_cases()
+
+
 async def point(client, name, n, m, rate, c, seconds=0):
+    if FROZEN is not None:
+        case = FROZEN.get(name)
+        if case is None or case[1:] != [n, m, rate, c, seconds]:
+            raise ValueError(f"No matching frozen profile for {name}")
+        seed = case[0]
+    else:
+        seed = random.SystemRandom().randrange(2**60)
     folder = OUT/name
     if (folder/'summary.json').exists():
         return json.loads((folder/'summary.json').read_text())['passed']
@@ -94,7 +124,6 @@ async def point(client, name, n, m, rate, c, seconds=0):
         from campaign import reset
         reset(name)
     folder.mkdir()
-    seed = random.SystemRandom().randrange(2**60)
     rng = random.Random(seed)
     salt = 'glm54-'+str(seed)
     target = round(n*rate)

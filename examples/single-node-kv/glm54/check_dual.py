@@ -1,4 +1,5 @@
 """Check closed-window load, dual scheduler telemetry and archived outcomes."""
+import hashlib
 import json
 import math
 import re
@@ -29,6 +30,10 @@ def report_row(row):
         goal = data["latency_slo_pass"]
     else:
         require(row["workload"][1:] == [100000, 768, .95, workers, 900], "fixed profile")
+        frozen = json.loads((Path(__file__).parent / "results" / "frozen-cases.json").read_text())
+        require(row["workload"] == frozen[point], "changed seed or shape")
+        digest = hashlib.sha256(json.dumps(row["workload"]).encode()).hexdigest()
+        require(digest == row["hashes"]["case.json"], "case hash")
         n, ok = data["sent"], data["valid"]
         duration = 900
         ttft, tpot = data["ttft_s"], data["tpot_ms"]
