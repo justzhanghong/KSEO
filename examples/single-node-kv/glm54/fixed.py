@@ -109,8 +109,12 @@ def frozen_cases():
 FROZEN = frozen_cases()
 
 
-async def point(client, name, n, m, rate, c, seconds=0):
-    if FROZEN is not None:
+async def point(client, name, n, m, rate, c, seconds=0, *, replay_seed=None):
+    if replay_seed is not None:
+        if type(replay_seed) is not int or not name.startswith("matrix-") or seconds:
+            raise ValueError("Expected an integer seed for a matrix replay")
+        seed = replay_seed
+    elif FROZEN is not None:
         case = FROZEN.get(name)
         if case is None or case[1:] != [n, m, rate, c, seconds]:
             raise ValueError(f"No matching frozen profile for {name}")
