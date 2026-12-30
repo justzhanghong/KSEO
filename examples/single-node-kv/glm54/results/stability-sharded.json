@@ -1,0 +1,137 @@
+{
+  "duration_s": 10800,
+  "source_length": 46848,
+  "source_unique": 16949,
+  "started_utc": "2026-12-30T09:48:20.116712+00:00",
+  "ended_utc": "2026-12-30T12:50:18.660311+00:00",
+  "sent_ratio": 0.361787056010929,
+  "cap": 140,
+  "peak": 140,
+  "receipts": 16949,
+  "valid": 16949,
+  "output_lt2_excluded": 63,
+  "tpot_samples": 16886,
+  "mean_ttft_s": 49.29392361188814,
+  "mean_tpot_ms": 65.82679339103424,
+  "drain_s": 118.4841428026557,
+  "service_rate": 1,
+  "all_rate": 1,
+  "minimum_ratio": 0.999,
+  "first_drain_offset": 10798.71188982483,
+  "remaining": 140,
+  "hour_groups": [
+    {
+      "hour": 1,
+      "sent": 3768,
+      "valid": 3768,
+      "ratio": 1,
+      "mean_ttft_s": 81.51452122829387,
+      "mean_tpot_ms": 84.02323230886351
+    },
+    {
+      "hour": 2,
+      "sent": 6593,
+      "valid": 6593,
+      "ratio": 1,
+      "mean_ttft_s": 34.88366500274306,
+      "mean_tpot_ms": 66.2862103364091
+    },
+    {
+      "hour": 3,
+      "sent": 6588,
+      "valid": 6588,
+      "ratio": 1,
+      "mean_ttft_s": 45.28658044119546,
+      "mean_tpot_ms": 54.98720030924082
+    }
+  ],
+  "missing_terminal": 0,
+  "timeouts": 0,
+  "max_sse_gap_s": 8.184813229367137,
+  "status_codes": {
+    "200": 728
+  },
+  "max_health_ms": 23.355,
+  "containers_same": true,
+  "events": 0,
+  "samples": {
+    "samples": 5400,
+    "A": {
+      "running": 34.1152,
+      "waiting": 35.8041,
+      "wait_max": 69,
+      "queue_dominant": 3593,
+      "max_dominant_s": 784,
+      "idle_waiting": 0,
+      "flat_s": 0,
+      "wait_area": 193342,
+      "capacity_area": 192097,
+      "deferred_area": 1245,
+      "kv_peak": 1,
+      "max_gap_s": 2.001,
+      "counts": {
+        "preempt": 270,
+        "abort": 0,
+        "error": 0,
+        "prompt": 335372818,
+        "out": 5288981,
+        "load_ok_total": 6543
+      }
+    },
+    "B": {
+      "running": 30.3248,
+      "waiting": 39.6054,
+      "wait_max": 69,
+      "queue_dominant": 3782,
+      "max_dominant_s": 834,
+      "idle_waiting": 0,
+      "flat_s": 0,
+      "wait_area": 213869,
+      "capacity_area": 212502,
+      "deferred_area": 1367,
+      "kv_peak": 0.9999552091731614,
+      "max_gap_s": 2.002,
+      "counts": {
+        "preempt": 281,
+        "abort": 0,
+        "error": 0,
+        "prompt": 351173498,
+        "out": 4944973,
+        "load_ok_total": 7865
+      }
+    },
+    "pair": {
+      "running": 64.44,
+      "waiting": 75.4094,
+      "wait_max": 138,
+      "queue_dominant": 3855,
+      "max_dominant_s": 988,
+      "idle_waiting": 0,
+      "flat_s": 0,
+      "wait_area": 407211,
+      "capacity_area": 404599,
+      "deferred_area": 2612,
+      "kv_peak": 1,
+      "max_gap_s": 2.001,
+      "counts": {
+        "preempt": 551,
+        "abort": 0,
+        "error": 0,
+        "prompt": 686546316,
+        "out": 10233954,
+        "load_ok_total": 14408
+      }
+    }
+  },
+  "clock_anchor_error_s": 0.014065742492675781,
+  "latency_gate_required": false,
+  "pass_stability": true,
+  "checksums": {
+    "requests.jsonl": "b6356fca6c3cecf2379c6f8b93b5a3496c988be0d2a0a99203158e471e6f5378",
+    "health.log": "2bc2f8bf21154bb5727bbfcbaaa2a3aa994069c4139f38efb1d0947e3655e160",
+    "contract.json": "c88f6c9d214971adef0b448e80c8c1af375c3b2cc79501f16056524062e3ed61",
+    "hourly.json": "c75295b52e7a0eb22111df41d467da81dea4f9acc654cd62c82898ba70c878dc",
+    "summary.json": "0c5d94dda03c8349a51fb045fab0a8f1baa7dd7faa55b28c439d043e2a26c5a2",
+    "replay-samples.jsonl": "e695516b39928d9ef2fe1fc69e50b5bbf82d914926171d201ff3bf0c0fb5c592"
+  }
+}
