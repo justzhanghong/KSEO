@@ -73,3 +73,8 @@ bench/bin/python business.py
 - [修复默认读法与分片读法的 56 路对照](results/kv-read-comparison.md)
 - [修复调度后、启用分片前的边界数据](results/dual-recheck.md)
 - [冻结答案和 21 题验收](results/agent-21.md)
+
+- [双实例分片回读正式复验与分档等待统计](results/acceptance-sharded.md)
+- [多轮窗口的分段计数与首字时间](results/agentx-windows.json)
+
+在示例目录执行 `python3 -B check_current.py` 复核本次测试的冷热顺序、计时、窗口结束后的排空、两路排队计数及均值门槛。每阶段另校验容器指纹。面向低时延的容量判断取平均首字耗时不超过 10 秒且平均 TPOT 不超过 50 毫秒。固定负载 140 路只观察压力。AgentX 结果按根会话报告，单个会话可能并行发出多个工具依赖请求。
