@@ -4,7 +4,7 @@
 
 ## 2026-12-31 对照基线分支和验收范围
 
-依据用户确认，基线 Workflow 的实现维护在独立的 [workflow-v1 分支](https://github.com/justzhanghong/KSEO/tree/workflow-v1)。从 [main 的 cbe26f3](https://github.com/justzhanghong/KSEO/commit/cbe26f31d184e5803ebb3e2e1828f5a850b10768) 派生，首个可运行基线提交为 [dcf360c](https://github.com/justzhanghong/KSEO/commit/dcf360c939bb36c7f59fa5b2e9f6e195eea15d48)。本轮检查确认 main 保留本次任务开始前的版本。
+依据用户确认，基线 Workflow 的实现维护在独立的 [workflow-v2 分支](https://github.com/justzhanghong/KSEO/tree/workflow-v2)。从 [main 的 cbe26f3](https://github.com/justzhanghong/KSEO/commit/cbe26f31d184e5803ebb3e2e1828f5a850b10768) 派生，首个可运行基线提交为 [dcf360c](https://github.com/justzhanghong/KSEO/commit/dcf360c939bb36c7f59fa5b2e9f6e195eea15d48)。本轮检查确认 main 保留本次任务开始前的版本。
 
 - 精度验收采用 GSM8K 全部 1,319 题，速度验收采用 AgentX 15 分钟集群入口回放。优化者自行验证局部改动。基线、可晋级候选和独立复验使用相同范围。两组比较前共同登记输入、精度门槛、硬件和计时条件。
 - 跑一轮的时间目标仍为 60 分钟。基线已通过 CPU 流程和接口测试。实机时长、吞吐和达标情况待恢复后核验。79 服务器继续暂停。先前九档运行保留原始记录。
