@@ -101,7 +101,9 @@
 
 ### 4.1 固定 Workflow 和公共评测层
 
-以 [workflow-v2 的起始提交](https://github.com/justzhanghong/KSEO/commit/dcf360c939bb36c7f59fa5b2e9f6e195eea15d48) 为参考。准备时使用 `git ls-remote` 验证分支头，差异先审查再统一冻结。核对 [操作说明](https://github.com/justzhanghong/KSEO/blob/workflow-v2/docs/workflow-v1.md)、[控制逻辑](https://github.com/justzhanghong/KSEO/blob/workflow-v2/src/kseo/workflow_v1.py)、[客户端](https://github.com/justzhanghong/KSEO/blob/workflow-v2/src/kseo/workflow_v1_client.py) 和测试。分支名与 CLI 名分别登记。已查分支仍使用 `kseo workflow-v1`。
+**冻结时点。** [workflow-v2](https://github.com/justzhanghong/KSEO/tree/workflow-v2) 在首次正式优化开钟前可以继续更新。[原始提交](https://github.com/justzhanghong/KSEO/commit/dcf360c939bb36c7f59fa5b2e9f6e195eea15d48) 用于追溯改动。[公共评测兼容提交](https://github.com/justzhanghong/KSEO/commit/fad0518efed9a97e8b9482fa903d64a721d720d2) 是当前准备版本。每次更新都审查差异、复跑测试并刷新受影响的公共包、转换结果和签收记录。若改变计分口径或部署起点，先重新核验相应测量。首次开钟前用 `git ls-remote` 核实最终分支头并登记完整提交号。此后本批次各组统一引用该提交，分支后续变动不自动进入本轮。
+
+准备时核对 [操作说明](https://github.com/justzhanghong/KSEO/blob/workflow-v2/docs/workflow-v1.md)、[控制逻辑](https://github.com/justzhanghong/KSEO/blob/workflow-v2/src/kseo/workflow_v1.py)、[客户端](https://github.com/justzhanghong/KSEO/blob/workflow-v2/src/kseo/workflow_v1_client.py) 和测试。分支名与 CLI 名分别登记。已查分支仍使用 `kseo workflow-v1`。
 
 - 公共评测维护者单独提交兼容补丁。移除整轮 3,600 秒硬上限，覆盖控制器传参、阶段计时校验、外层 runner、恢复、测试和文档。保留 900 秒业务窗口、请求超时、清理和 43,200 秒总预算。用模拟时钟验证 3,601 秒合法、超预算不得晋级、重启不得重置计时。不要把一个小时目标换成另一道隐形限额。
 - 精度下限为 93%，高于 97% 触发独立复核。测试 1,226、1,227、1,279、1,280 个正确答案以及漏题、重复 ID、超时、截断和 Thinking 漂移。记录复核通过、复核失败、待查三个状态。即使准确率合格，仍须满足请求完整性与数学语义要求。
