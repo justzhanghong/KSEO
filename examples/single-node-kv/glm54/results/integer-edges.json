@@ -1,0 +1,1409 @@
+{
+  "unit": "integer",
+  "step_bisection": "(pass+fail)//2",
+  "mean_ttft_seconds": 10,
+  "mean_tpot_ms": 50,
+  "valid_requests": 55641,
+  "receipts_sha256": "f62f5f1f5ba2cb9a485f7f5c50335ae44c31486a3172f077e8c48d9723857a41",
+  "sequence": [
+    "matrix-1k-0-c178",
+    "matrix-1k-0-c177",
+    "matrix-8k-0-c58",
+    "matrix-8k-0-c57",
+    "matrix-32k-0-c18",
+    "matrix-32k-0-c19",
+    "matrix-64k-0-c10",
+    "matrix-64k-0-c11",
+    "matrix-96k-0-c10",
+    "matrix-96k-0-c9",
+    "matrix-1k-80-c262",
+    "matrix-1k-80-c263",
+    "matrix-8k-80-c146",
+    "matrix-8k-80-c145",
+    "matrix-32k-80-c66",
+    "matrix-32k-80-c65",
+    "matrix-64k-80-c38",
+    "matrix-64k-80-c39",
+    "matrix-96k-80-c30",
+    "matrix-96k-80-c29",
+    "matrix-128k-80-c22",
+    "matrix-128k-80-c23",
+    "matrix-256k-80-c14",
+    "matrix-256k-80-c13",
+    "matrix-1k-95-c294",
+    "matrix-1k-95-c295",
+    "matrix-8k-95-c258",
+    "matrix-8k-95-c257",
+    "matrix-32k-95-c162",
+    "matrix-32k-95-c161",
+    "matrix-64k-95-c102",
+    "matrix-64k-95-c103",
+    "matrix-96k-95-c78",
+    "matrix-96k-95-c77",
+    "matrix-128k-95-c66",
+    "matrix-128k-95-c65",
+    "matrix-256k-95-c38",
+    "matrix-256k-95-c37"
+  ],
+  "profiles": {
+    "matrix-1k-0-c178": [
+      143651580549359871,
+      1024,
+      256,
+      0.0,
+      178,
+      0
+    ],
+    "matrix-1k-0-c177": [
+      143651580549359871,
+      1024,
+      256,
+      0.0,
+      177,
+      0
+    ],
+    "matrix-8k-0-c58": [
+      359712582010126175,
+      8192,
+      256,
+      0.0,
+      58,
+      0
+    ],
+    "matrix-8k-0-c57": [
+      359712582010126175,
+      8192,
+      256,
+      0.0,
+      57,
+      0
+    ],
+    "matrix-32k-0-c18": [
+      1141494580823010896,
+      32768,
+      256,
+      0.0,
+      18,
+      0
+    ],
+    "matrix-32k-0-c19": [
+      1141494580823010896,
+      32768,
+      256,
+      0.0,
+      19,
+      0
+    ],
+    "matrix-64k-0-c10": [
+      888799624309246925,
+      65536,
+      256,
+      0.0,
+      10,
+      0
+    ],
+    "matrix-64k-0-c11": [
+      888799624309246925,
+      65536,
+      256,
+      0.0,
+      11,
+      0
+    ],
+    "matrix-96k-0-c10": [
+      976036680285829062,
+      98304,
+      256,
+      0.0,
+      10,
+      0
+    ],
+    "matrix-96k-0-c9": [
+      976036680285829062,
+      98304,
+      256,
+      0.0,
+      9,
+      0
+    ],
+    "matrix-1k-80-c262": [
+      336149378571867255,
+      1024,
+      256,
+      0.8,
+      262,
+      0
+    ],
+    "matrix-1k-80-c263": [
+      336149378571867255,
+      1024,
+      256,
+      0.8,
+      263,
+      0
+    ],
+    "matrix-8k-80-c146": [
+      136407767793255106,
+      8192,
+      256,
+      0.8,
+      146,
+      0
+    ],
+    "matrix-8k-80-c145": [
+      136407767793255106,
+      8192,
+      256,
+      0.8,
+      145,
+      0
+    ],
+    "matrix-32k-80-c66": [
+      117673508823141130,
+      32768,
+      256,
+      0.8,
+      66,
+      0
+    ],
+    "matrix-32k-80-c65": [
+      117673508823141130,
+      32768,
+      256,
+      0.8,
+      65,
+      0
+    ],
+    "matrix-64k-80-c38": [
+      187010997223961263,
+      65536,
+      256,
+      0.8,
+      38,
+      0
+    ],
+    "matrix-64k-80-c39": [
+      187010997223961263,
+      65536,
+      256,
+      0.8,
+      39,
+      0
+    ],
+    "matrix-96k-80-c30": [
+      528810238152765995,
+      98304,
+      256,
+      0.8,
+      30,
+      0
+    ],
+    "matrix-96k-80-c29": [
+      528810238152765995,
+      98304,
+      256,
+      0.8,
+      29,
+      0
+    ],
+    "matrix-128k-80-c22": [
+      1145782652991190873,
+      131072,
+      256,
+      0.8,
+      22,
+      0
+    ],
+    "matrix-128k-80-c23": [
+      1145782652991190873,
+      131072,
+      256,
+      0.8,
+      23,
+      0
+    ],
+    "matrix-256k-80-c14": [
+      453379630728730151,
+      262144,
+      256,
+      0.8,
+      14,
+      0
+    ],
+    "matrix-256k-80-c13": [
+      453379630728730151,
+      262144,
+      256,
+      0.8,
+      13,
+      0
+    ],
+    "matrix-1k-95-c294": [
+      579147741188964845,
+      1024,
+      256,
+      0.95,
+      294,
+      0
+    ],
+    "matrix-1k-95-c295": [
+      579147741188964845,
+      1024,
+      256,
+      0.95,
+      295,
+      0
+    ],
+    "matrix-8k-95-c258": [
+      404744610507043628,
+      8192,
+      256,
+      0.95,
+      258,
+      0
+    ],
+    "matrix-8k-95-c257": [
+      404744610507043628,
+      8192,
+      256,
+      0.95,
+      257,
+      0
+    ],
+    "matrix-32k-95-c162": [
+      421184556407985418,
+      32768,
+      256,
+      0.95,
+      162,
+      0
+    ],
+    "matrix-32k-95-c161": [
+      421184556407985418,
+      32768,
+      256,
+      0.95,
+      161,
+      0
+    ],
+    "matrix-64k-95-c102": [
+      42603024632373646,
+      65536,
+      256,
+      0.95,
+      102,
+      0
+    ],
+    "matrix-64k-95-c103": [
+      42603024632373646,
+      65536,
+      256,
+      0.95,
+      103,
+      0
+    ],
+    "matrix-96k-95-c78": [
+      485934425063087357,
+      98304,
+      256,
+      0.95,
+      78,
+      0
+    ],
+    "matrix-96k-95-c77": [
+      485934425063087357,
+      98304,
+      256,
+      0.95,
+      77,
+      0
+    ],
+    "matrix-128k-95-c66": [
+      1041389539399705537,
+      131072,
+      256,
+      0.95,
+      66,
+      0
+    ],
+    "matrix-128k-95-c65": [
+      1041389539399705537,
+      131072,
+      256,
+      0.95,
+      65,
+      0
+    ],
+    "matrix-256k-95-c38": [
+      772235080695186657,
+      262144,
+      256,
+      0.95,
+      38,
+      0
+    ],
+    "matrix-256k-95-c37": [
+      772235080695186657,
+      262144,
+      256,
+      0.95,
+      37,
+      0
+    ]
+  },
+  "groups": [
+    {
+      "n_k": 1,
+      "hit_target_pct": 0,
+      "before": [
+        176,
+        180
+      ],
+      "steps": [
+        {
+          "before": [
+            176,
+            180
+          ],
+          "level": 178,
+          "passed": false,
+          "after": [
+            176,
+            178
+          ],
+          "receipt_digest": "0d2ff82d433f5ff9d41ebcd28e7cab6f52f7b58faccb4a9cc1b12e9e75c42b9d"
+        },
+        {
+          "before": [
+            176,
+            178
+          ],
+          "level": 177,
+          "passed": true,
+          "after": [
+            177,
+            178
+          ],
+          "receipt_digest": "5a4ef4b06b84db3ad1e8e5343c02628427dd498b4b3cd505e3305d0dc370277d"
+        }
+      ],
+      "last_pass": {
+        "c": 177,
+        "ttft": 1.6067121861600746,
+        "tpot": 49.83802365654224,
+        "hit": 0.0,
+        "profile": "matrix-1k-0-c177"
+      },
+      "first_over": {
+        "c": 178,
+        "ttft": 1.6147109587643687,
+        "tpot": 50.32024715262161,
+        "hit": 0.0,
+        "profile": "matrix-1k-0-c178"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 8,
+      "hit_target_pct": 0,
+      "before": [
+        56,
+        60
+      ],
+      "steps": [
+        {
+          "before": [
+            56,
+            60
+          ],
+          "level": 58,
+          "passed": false,
+          "after": [
+            56,
+            58
+          ],
+          "receipt_digest": "e7e9db70d710607ffe4f52251b424491d89207e98aaab50c49e81de9f4f061ce"
+        },
+        {
+          "before": [
+            56,
+            58
+          ],
+          "level": 57,
+          "passed": false,
+          "after": [
+            56,
+            57
+          ],
+          "receipt_digest": "d558a48b0da6571f0432653950de1f0afb4f6e8e246eb922f0c244dab38f35bd"
+        }
+      ],
+      "last_pass": {
+        "c": 56,
+        "ttft": 2.6182772579708224,
+        "tpot": 49.596259221747644,
+        "hit": 0.0,
+        "profile": "matrix-8k-0-c56"
+      },
+      "first_over": {
+        "c": 57,
+        "ttft": 2.7429582664704943,
+        "tpot": 50.267544256478615,
+        "hit": 0.0,
+        "profile": "matrix-8k-0-c57"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 32,
+      "hit_target_pct": 0,
+      "before": [
+        16,
+        20
+      ],
+      "steps": [
+        {
+          "before": [
+            16,
+            20
+          ],
+          "level": 18,
+          "passed": true,
+          "after": [
+            18,
+            20
+          ],
+          "receipt_digest": "b79097ab390206a477526ae8ef21faa5acec5b542da5fb5a0443dd21cfb09080"
+        },
+        {
+          "before": [
+            18,
+            20
+          ],
+          "level": 19,
+          "passed": true,
+          "after": [
+            19,
+            20
+          ],
+          "receipt_digest": "fab294f619993ab4808f378b8f0626269c136f105a2660cd2b0c9cc5c2b729d5"
+        }
+      ],
+      "last_pass": {
+        "c": 19,
+        "ttft": 4.1743260624475385,
+        "tpot": 48.00507354809245,
+        "hit": 0.0,
+        "profile": "matrix-32k-0-c19"
+      },
+      "first_over": {
+        "c": 20,
+        "ttft": 4.018921318774422,
+        "tpot": 51.076803482228925,
+        "hit": 0.0,
+        "profile": "matrix-32k-0-c20"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 64,
+      "hit_target_pct": 0,
+      "before": [
+        8,
+        12
+      ],
+      "steps": [
+        {
+          "before": [
+            8,
+            12
+          ],
+          "level": 10,
+          "passed": true,
+          "after": [
+            10,
+            12
+          ],
+          "receipt_digest": "e848871ec78ca70f4e3948799a18190d1de040084ffa755528a5ea50dfd5e359"
+        },
+        {
+          "before": [
+            10,
+            12
+          ],
+          "level": 11,
+          "passed": true,
+          "after": [
+            11,
+            12
+          ],
+          "receipt_digest": "b19fd2b103d6f0fce7877c610578778fbf25a72e63eb80f7bc3d67a9dde1bdd0"
+        }
+      ],
+      "last_pass": {
+        "c": 11,
+        "ttft": 5.687215282878077,
+        "tpot": 47.6423671498421,
+        "hit": 0.0,
+        "profile": "matrix-64k-0-c11"
+      },
+      "first_over": {
+        "c": 12,
+        "ttft": 5.547104284387185,
+        "tpot": 53.543509680053425,
+        "hit": 0.0,
+        "profile": "matrix-64k-0-c12"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 96,
+      "hit_target_pct": 0,
+      "before": [
+        8,
+        12
+      ],
+      "steps": [
+        {
+          "before": [
+            8,
+            12
+          ],
+          "level": 10,
+          "passed": false,
+          "after": [
+            8,
+            10
+          ],
+          "receipt_digest": "788ac7a76ebcdc2bf8cf1ec77356172089c7ea5b7ddac5a3003dd67358602c8f"
+        },
+        {
+          "before": [
+            8,
+            10
+          ],
+          "level": 9,
+          "passed": false,
+          "after": [
+            8,
+            9
+          ],
+          "receipt_digest": "4c434aaf31c91545cd01bb4f1e1c2ddd4ba7ff2a5d392151a9dca7776608e586"
+        }
+      ],
+      "last_pass": {
+        "c": 8,
+        "ttft": 6.605910469176403,
+        "tpot": 48.10517667374251,
+        "hit": 0.0,
+        "profile": "matrix-96k-0-c8"
+      },
+      "first_over": {
+        "c": 9,
+        "ttft": 7.921594852995542,
+        "tpot": 51.66021400748785,
+        "hit": 0.0,
+        "profile": "matrix-96k-0-c9"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 128,
+      "hit_target_pct": 0,
+      "before": [
+        7,
+        8
+      ],
+      "steps": [],
+      "last_pass": {
+        "c": 7,
+        "ttft": 9.49432457418048,
+        "tpot": 47.619578698397824,
+        "hit": 0.0,
+        "profile": "matrix-128k-0-c7"
+      },
+      "first_over": {
+        "c": 8,
+        "ttft": 8.860727447783574,
+        "tpot": 60.18358446517655,
+        "hit": 0.0,
+        "profile": "matrix-128k-0-c8"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 256,
+      "hit_target_pct": 0,
+      "before": [
+        0,
+        1
+      ],
+      "steps": [],
+      "last_pass": null,
+      "first_over": {
+        "c": 1,
+        "ttft": 11.095109755949428,
+        "tpot": 7.983519636045873,
+        "hit": 0.0,
+        "profile": "matrix-256k-0-c1"
+      },
+      "limiting": [
+        "ttft"
+      ]
+    },
+    {
+      "n_k": 1,
+      "hit_target_pct": 80,
+      "before": [
+        260,
+        264
+      ],
+      "steps": [
+        {
+          "before": [
+            260,
+            264
+          ],
+          "level": 262,
+          "passed": true,
+          "after": [
+            262,
+            264
+          ],
+          "receipt_digest": "ee882480708fd29120206b115dd8b0c1ea8606d24623f72ca50379d9d160df0c"
+        },
+        {
+          "before": [
+            262,
+            264
+          ],
+          "level": 263,
+          "passed": false,
+          "after": [
+            262,
+            263
+          ],
+          "receipt_digest": "677618c5bf0f81f44940f155526671c82c0d8252bed40989115a0180d5130d85"
+        }
+      ],
+      "last_pass": {
+        "c": 262,
+        "ttft": 0.9923170774359891,
+        "tpot": 49.86783700588986,
+        "hit": 0.75,
+        "profile": "matrix-1k-80-c262"
+      },
+      "first_over": {
+        "c": 263,
+        "ttft": 1.0041289490078669,
+        "tpot": 50.03828443420415,
+        "hit": 0.75,
+        "profile": "matrix-1k-80-c263"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 8,
+      "hit_target_pct": 80,
+      "before": [
+        144,
+        148
+      ],
+      "steps": [
+        {
+          "before": [
+            144,
+            148
+          ],
+          "level": 146,
+          "passed": false,
+          "after": [
+            144,
+            146
+          ],
+          "receipt_digest": "d6786c4c8fa27ac2448790afffc9505c0b7a65323403c4beca4fc8c522c091c7"
+        },
+        {
+          "before": [
+            144,
+            146
+          ],
+          "level": 145,
+          "passed": true,
+          "after": [
+            145,
+            146
+          ],
+          "receipt_digest": "18e599fe11611b48dfb528aaf3ef8f8dbd94c282a2ba4ba38b13cc8661591e07"
+        }
+      ],
+      "last_pass": {
+        "c": 145,
+        "ttft": 1.6332125653662644,
+        "tpot": 49.08250108668117,
+        "hit": 0.796875,
+        "profile": "matrix-8k-80-c145"
+      },
+      "first_over": {
+        "c": 146,
+        "ttft": 1.6386824095925767,
+        "tpot": 50.429413149516726,
+        "hit": 0.796875,
+        "profile": "matrix-8k-80-c146"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 32,
+      "hit_target_pct": 80,
+      "before": [
+        64,
+        68
+      ],
+      "steps": [
+        {
+          "before": [
+            64,
+            68
+          ],
+          "level": 66,
+          "passed": false,
+          "after": [
+            64,
+            66
+          ],
+          "receipt_digest": "77eb4cdd020ea580fd2208fa1a2c34abb21f5e39a7d73f3e171c55e315664b85"
+        },
+        {
+          "before": [
+            64,
+            66
+          ],
+          "level": 65,
+          "passed": true,
+          "after": [
+            65,
+            66
+          ],
+          "receipt_digest": "c575e2a9dc24cfd979be5c34de289c67fac48ca84ca4cce94cab557cec2c62ab"
+        }
+      ],
+      "last_pass": {
+        "c": 65,
+        "ttft": 2.3563714504337465,
+        "tpot": 48.55317183322137,
+        "hit": 0.798828125,
+        "profile": "matrix-32k-80-c65"
+      },
+      "first_over": {
+        "c": 66,
+        "ttft": 2.3872804125380522,
+        "tpot": 50.12422383326287,
+        "hit": 0.798828125,
+        "profile": "matrix-32k-80-c66"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 64,
+      "hit_target_pct": 80,
+      "before": [
+        36,
+        40
+      ],
+      "steps": [
+        {
+          "before": [
+            36,
+            40
+          ],
+          "level": 38,
+          "passed": true,
+          "after": [
+            38,
+            40
+          ],
+          "receipt_digest": "fb5aa3b1a75ef4673cda2d10e0c5234811801a5b77d556a8d5880d93f7066f6d"
+        },
+        {
+          "before": [
+            38,
+            40
+          ],
+          "level": 39,
+          "passed": true,
+          "after": [
+            39,
+            40
+          ],
+          "receipt_digest": "1f810c85d8ace47858d7aa3206a8e7bf46670e42d76b59c4cdc607e69d95a67f"
+        }
+      ],
+      "last_pass": {
+        "c": 39,
+        "ttft": 3.0727807181871407,
+        "tpot": 49.31659789890793,
+        "hit": 0.7998046875,
+        "profile": "matrix-64k-80-c39"
+      },
+      "first_over": {
+        "c": 40,
+        "ttft": 2.9816836738648513,
+        "tpot": 50.778861640255556,
+        "hit": 0.7998046875,
+        "profile": "matrix-64k-80-c40"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 96,
+      "hit_target_pct": 80,
+      "before": [
+        28,
+        32
+      ],
+      "steps": [
+        {
+          "before": [
+            28,
+            32
+          ],
+          "level": 30,
+          "passed": false,
+          "after": [
+            28,
+            30
+          ],
+          "receipt_digest": "057fa13f7ca614fa065f9b1413d1ba4bc7121cbd7fc210be49ec4e1127802900"
+        },
+        {
+          "before": [
+            28,
+            30
+          ],
+          "level": 29,
+          "passed": true,
+          "after": [
+            29,
+            30
+          ],
+          "receipt_digest": "77ac1733482b9cdc47749a24b0a2feccd17376ae97f61a82d8fc25dfb80a1084"
+        }
+      ],
+      "last_pass": {
+        "c": 29,
+        "ttft": 3.5896621430881495,
+        "tpot": 49.914055309957995,
+        "hit": 0.7994791666666666,
+        "profile": "matrix-96k-80-c29"
+      },
+      "first_over": {
+        "c": 30,
+        "ttft": 3.4718123192329786,
+        "tpot": 52.35317392516191,
+        "hit": 0.7994791666666666,
+        "profile": "matrix-96k-80-c30"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 128,
+      "hit_target_pct": 80,
+      "before": [
+        20,
+        24
+      ],
+      "steps": [
+        {
+          "before": [
+            20,
+            24
+          ],
+          "level": 22,
+          "passed": true,
+          "after": [
+            22,
+            24
+          ],
+          "receipt_digest": "a93eed75907087cee2fccadaaa8ca64a1bbd31343fd2cfd87a0e47e1c1cec13b"
+        },
+        {
+          "before": [
+            22,
+            24
+          ],
+          "level": 23,
+          "passed": false,
+          "after": [
+            22,
+            23
+          ],
+          "receipt_digest": "84aa732c9af28a416110e9a9980e6eb455b107eae522478b8790bc9010850cd4"
+        }
+      ],
+      "last_pass": {
+        "c": 22,
+        "ttft": 3.8135269742289726,
+        "tpot": 49.31533203003192,
+        "hit": 0.7998046875,
+        "profile": "matrix-128k-80-c22"
+      },
+      "first_over": {
+        "c": 23,
+        "ttft": 4.172508634039727,
+        "tpot": 50.19378356572582,
+        "hit": 0.7998046875,
+        "profile": "matrix-128k-80-c23"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 256,
+      "hit_target_pct": 80,
+      "before": [
+        12,
+        16
+      ],
+      "steps": [
+        {
+          "before": [
+            12,
+            16
+          ],
+          "level": 14,
+          "passed": false,
+          "after": [
+            12,
+            14
+          ],
+          "receipt_digest": "0d0c3a747a1249282e8beb1ce0dd5bc3de48ca481401606d33356e272f8af866"
+        },
+        {
+          "before": [
+            12,
+            14
+          ],
+          "level": 13,
+          "passed": true,
+          "after": [
+            13,
+            14
+          ],
+          "receipt_digest": "f5d32550c9010630c7f2a68cea25534ce3c23e710632423b55b93ee552c722ca"
+        }
+      ],
+      "last_pass": {
+        "c": 13,
+        "ttft": 6.1275083392094345,
+        "tpot": 48.20588944950869,
+        "hit": 0.7998046875,
+        "profile": "matrix-256k-80-c13"
+      },
+      "first_over": {
+        "c": 14,
+        "ttft": 5.802253808560116,
+        "tpot": 54.3215155329757,
+        "hit": 0.7998046875,
+        "profile": "matrix-256k-80-c14"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 1,
+      "hit_target_pct": 95,
+      "before": [
+        292,
+        296
+      ],
+      "steps": [
+        {
+          "before": [
+            292,
+            296
+          ],
+          "level": 294,
+          "passed": true,
+          "after": [
+            294,
+            296
+          ],
+          "receipt_digest": "289ad015a8dbfe5152193e8ab6eb2b7cb2cfc9730337e3b9c72b1950f19300f1"
+        },
+        {
+          "before": [
+            294,
+            296
+          ],
+          "level": 295,
+          "passed": true,
+          "after": [
+            295,
+            296
+          ],
+          "receipt_digest": "8511333654c728801924e621e607285e215885ac39d942fd2df5a095c3c3e148"
+        }
+      ],
+      "last_pass": {
+        "c": 295,
+        "ttft": 0.4944721292462305,
+        "tpot": 49.9489362396455,
+        "hit": 0.9375,
+        "profile": "matrix-1k-95-c295"
+      },
+      "first_over": {
+        "c": 296,
+        "ttft": 0.4991878839110041,
+        "tpot": 50.289611503068684,
+        "hit": 0.9375,
+        "profile": "matrix-1k-95-c296"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 8,
+      "hit_target_pct": 95,
+      "before": [
+        256,
+        260
+      ],
+      "steps": [
+        {
+          "before": [
+            256,
+            260
+          ],
+          "level": 258,
+          "passed": false,
+          "after": [
+            256,
+            258
+          ],
+          "receipt_digest": "ab1267ff82eff9f923d3b6c3056f4e8162d3800d34801d83db60ed3f11a5a15c"
+        },
+        {
+          "before": [
+            256,
+            258
+          ],
+          "level": 257,
+          "passed": true,
+          "after": [
+            257,
+            258
+          ],
+          "receipt_digest": "868ce6f28e6b45235324697951ecc0665e4a59583f0d1e0e2d4cbc6ba9abbdb8"
+        }
+      ],
+      "last_pass": {
+        "c": 257,
+        "ttft": 1.159393306157821,
+        "tpot": 48.94432013004136,
+        "hit": 0.9453125,
+        "profile": "matrix-8k-95-c257"
+      },
+      "first_over": {
+        "c": 258,
+        "ttft": 1.1312930910452208,
+        "tpot": 50.61760196655408,
+        "hit": 0.9453125,
+        "profile": "matrix-8k-95-c258"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 32,
+      "hit_target_pct": 95,
+      "before": [
+        160,
+        164
+      ],
+      "steps": [
+        {
+          "before": [
+            160,
+            164
+          ],
+          "level": 162,
+          "passed": false,
+          "after": [
+            160,
+            162
+          ],
+          "receipt_digest": "c7475358ee1df19f4471a198f37be8728ba4d610b2460f99c77922ff41e37bdd"
+        },
+        {
+          "before": [
+            160,
+            162
+          ],
+          "level": 161,
+          "passed": false,
+          "after": [
+            160,
+            161
+          ],
+          "receipt_digest": "105ca01c036c9b939a608ac0a9069130c6938fdabe06c0a5ab13ebff9a1001ca"
+        }
+      ],
+      "last_pass": {
+        "c": 160,
+        "ttft": 1.760727115556559,
+        "tpot": 49.33131421644551,
+        "hit": 0.94921875,
+        "profile": "matrix-32k-95-c160"
+      },
+      "first_over": {
+        "c": 161,
+        "ttft": 1.775394526717116,
+        "tpot": 50.08101783953258,
+        "hit": 0.94921875,
+        "profile": "matrix-32k-95-c161"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 64,
+      "hit_target_pct": 95,
+      "before": [
+        100,
+        104
+      ],
+      "steps": [
+        {
+          "before": [
+            100,
+            104
+          ],
+          "level": 102,
+          "passed": true,
+          "after": [
+            102,
+            104
+          ],
+          "receipt_digest": "ca206566412043673f382f4cbaa68dc0bc23109f38bd6ff81c89724a05c6e46c"
+        },
+        {
+          "before": [
+            102,
+            104
+          ],
+          "level": 103,
+          "passed": false,
+          "after": [
+            102,
+            103
+          ],
+          "receipt_digest": "5ebfe849bbc4ee3d25222379b0cef51fcf22c6f08eef8a91bd0ef5f363e63d4d"
+        }
+      ],
+      "last_pass": {
+        "c": 102,
+        "ttft": 2.1348862436895253,
+        "tpot": 49.914642663430996,
+        "hit": 0.94921875,
+        "profile": "matrix-64k-95-c102"
+      },
+      "first_over": {
+        "c": 103,
+        "ttft": 2.1794703101534334,
+        "tpot": 50.37831955954165,
+        "hit": 0.94921875,
+        "profile": "matrix-64k-95-c103"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 96,
+      "hit_target_pct": 95,
+      "before": [
+        76,
+        80
+      ],
+      "steps": [
+        {
+          "before": [
+            76,
+            80
+          ],
+          "level": 78,
+          "passed": false,
+          "after": [
+            76,
+            78
+          ],
+          "receipt_digest": "48e03d1b5ca5221df40f0b43502f9c950b13bd6d1e48852feec2de9248bbb4f7"
+        },
+        {
+          "before": [
+            76,
+            78
+          ],
+          "level": 77,
+          "passed": true,
+          "after": [
+            77,
+            78
+          ],
+          "receipt_digest": "fc75cf7b9f4731e89f307fc4b99df62ae27c2a2f0b3fcb176e9898b45fd84623"
+        }
+      ],
+      "last_pass": {
+        "c": 77,
+        "ttft": 2.37494934443586,
+        "tpot": 49.86370562166026,
+        "hit": 0.9498697916666666,
+        "profile": "matrix-96k-95-c77"
+      },
+      "first_over": {
+        "c": 78,
+        "ttft": 2.4017353856251535,
+        "tpot": 50.43878439037828,
+        "hit": 0.9498697916666666,
+        "profile": "matrix-96k-95-c78"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 128,
+      "hit_target_pct": 95,
+      "before": [
+        64,
+        68
+      ],
+      "steps": [
+        {
+          "before": [
+            64,
+            68
+          ],
+          "level": 66,
+          "passed": false,
+          "after": [
+            64,
+            66
+          ],
+          "receipt_digest": "ca4ec1d15decf143f8b1ea7755cbff859e06397b996e5974a007c7944ddf992c"
+        },
+        {
+          "before": [
+            64,
+            66
+          ],
+          "level": 65,
+          "passed": true,
+          "after": [
+            65,
+            66
+          ],
+          "receipt_digest": "28200debc8b2bf4e5fdcdb939b2ced513073d3b5336cd4e40a47277302d9918a"
+        }
+      ],
+      "last_pass": {
+        "c": 65,
+        "ttft": 2.6350507995352532,
+        "tpot": 49.15368577307151,
+        "hit": 0.94970703125,
+        "profile": "matrix-128k-95-c65"
+      },
+      "first_over": {
+        "c": 66,
+        "ttft": 2.658678860300117,
+        "tpot": 51.122222904838615,
+        "hit": 0.94970703125,
+        "profile": "matrix-128k-95-c66"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    },
+    {
+      "n_k": 256,
+      "hit_target_pct": 95,
+      "before": [
+        36,
+        40
+      ],
+      "steps": [
+        {
+          "before": [
+            36,
+            40
+          ],
+          "level": 38,
+          "passed": false,
+          "after": [
+            36,
+            38
+          ],
+          "receipt_digest": "d7297d9d93866ba07cc09187d1f17aa15543aa5c1699552527de6db1c6945792"
+        },
+        {
+          "before": [
+            36,
+            38
+          ],
+          "level": 37,
+          "passed": true,
+          "after": [
+            37,
+            38
+          ],
+          "receipt_digest": "2f83672d5a325f28e391cbb890cf12ec8913339b1d6c1a3a2e6d330528613634"
+        }
+      ],
+      "last_pass": {
+        "c": 37,
+        "ttft": 3.5757873171671957,
+        "tpot": 48.95546563269761,
+        "hit": 0.949951171875,
+        "profile": "matrix-256k-95-c37"
+      },
+      "first_over": {
+        "c": 38,
+        "ttft": 3.4031135017183005,
+        "tpot": 50.6061733433625,
+        "hit": 0.949951171875,
+        "profile": "matrix-256k-95-c38"
+      },
+      "limiting": [
+        "tpot"
+      ]
+    }
+  ]
+}

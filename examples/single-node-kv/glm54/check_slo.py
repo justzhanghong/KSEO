@@ -16,7 +16,7 @@ def check(folder):
     measurements = read("speed-walk.json")
     root = read("matrix-scheduling.json")
     proof = root["observations"]
-    require(len(measurements)==len(proof)==243,"profile coverage")
+    require(len(measurements)==len(proof)>=243,"profile coverage")
     require(len(set(x["requests_sha256"]for x in measurements))==len(measurements),"duplicate ledger")
     require({r["profile"]for r in measurements}==set(proof),"profile map")
     groups=series(measurements)
@@ -42,9 +42,11 @@ def check(folder):
         count+=observed["samples"]
     for profile,points in groups.items():
         last, _, upper, _ = edges(points)
-        require(upper is not None and (last is None or (0<upper-last<=(1 if upper<=8 else 4))),"bracket")
+        require(upper == (last or 0) + 1,"bracket")
         require(next_point({c:p['qualified'] for c,p in points.items()}) is None,"unfinished group")
-    require((total,count,qualified)==(44556,5417,173),"release totals")
+    require(sum(1 for r in measurements if r["source"]=="matrix")==147, "baseline count")
+    require(sum(r["count"] for r in measurements if r["source"]=="matrix")==6993, "baseline sample volume")
+    require(all(row["count"]==row["success"]for row in measurements), "missing receipts")
     print("Rechecked", len(groups), "brackets", len(measurements), "points", total, "receipts", count, "paired samples")
 
 

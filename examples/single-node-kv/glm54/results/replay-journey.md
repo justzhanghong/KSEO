@@ -19,4 +19,7 @@
 1. 承接完整回放结果，在工作区中放置新版 results 和 original 目录。每个点的原始 case.json 与 results 中同名档位逐个对齐。
 2. `python3 -B slo_measure.py . --destination base.json` 复算 147 档逐请求 token、平均延迟、缓存命中及回执摘要。
 3. 设定 `FROZEN_CASES=$PWD/results/frozen-cases.json`，通过当前任务的互斥机制获得测试窗口并核对服务指纹后，执行 `python3 -B extra_grid.py --run`。只读预查可省略 `--run`。脚本将扩展数据独立归档在 results/extra-grid，沿用既有双实例清缓存和预热检查。
-4. `python3 -B slo_measure.py . --expanded --destination extended.json` 用原始精度计算附加点，执行 `python3 -B slo_matrix_report.py extended.json results/SLO并发遍历.html` 重建表格及 CSV。
+4. 在独立输出文件上用 `python3 -B slo_measure.py . --expanded --destination extended.json` 复算完整回执。源目录沿用旧档时，保留其中全部有效点并核对同档 48 路种子。起始档和所有派生档都按原始精度复核。
+5. 发布时先执行 `python3 -B check_slo.py` 和 `python3 -B check_integer_grid.py`，再执行 `python3 -B slo_matrix_bundle.py` 和 `python3 -B release.py`。第一份 CSV 保存全部实测，第二份 CSV 的相邻值与二分证据可交叉校验。原始请求不随分支分发。
+
+详见[整数二分与部署复算](../README.md#integer-slo)。
