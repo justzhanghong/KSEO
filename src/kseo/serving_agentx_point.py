@@ -15,7 +15,7 @@ def verify(config):
     duration=config['duration_seconds'];assert type(duration)in(int,float) and duration>0
     if config['mode']=='measured':
         assert duration==1200 and config['phase']=='best_final_curve' and config['identity']['workflow']=='best'
-        assert type(config['concurrency'])is int and config['concurrency']>=4 and config['concurrency']%4==0
+        assert type(config['concurrency'])is int and config['concurrency']>=1
         assert config['gpu_count']==config['identity']['active_gpu_count']==len(config['identity']['gpu_uuids']) and config['gpu_count']>0
         assert config['endpoint']==config['identity']['endpoint'] and process_live(config['parent_process'])
         for name in ['cold_start_evidence','observer_ready','selection_evidence']:

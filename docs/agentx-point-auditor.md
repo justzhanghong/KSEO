@@ -25,6 +25,6 @@ PYTHONPATH=src python3 -m kseo.serving_agentx_auditor \
 
 独立结果置measurement_verified=true只表示原始测量及物理证据已核验；latency_slo_pass、错误与业务上线结论分别判断。采集器自己的COLLECTED及measurement_verified=false原样保留，不手改。审计失败保留原件，不能修改合同放宽条件或自动重测有效并发。审计输出放在原始点目录之外。
 6. Validator独立重建源hash块token-ID、原out目标预算和Agent依赖／等待，从原SSE判断首输出、usage、完成与错误，不信采集器success标签。TPOT及完整E2E／实际输出算术平均值分别重算；横轴是后者均值再求倒数，迟完成进入延迟但不进入窗口吞吐。所有错误保留；技术错误不能作为正常SLO饱和拐点。
-7. 仅已独立核验的点交给serving_curve.next_concurrency；按预冻结最大步长粗扫，再细化32／16／8／4，不低于4、不重复有效并发。每点先更新同名Best报告，再进入下一点；[连续控制器](agentx-continuous-scan.md)执行物理准备／收尾及报告确认；完整20分钟链路须实机验证。
+7. 仅已独立核验的点交给serving_curve.next_concurrency；按预冻结最大步长粗扫，再细化至相邻整数、不重复有效并发。每点先更新同名Best报告，再进入下一点；[连续控制器](agentx-continuous-scan.md)执行物理准备／收尾及报告确认；完整20分钟链路须实机验证。
 
 CPU资格包括真实socket原件及缺失DONE、提前依赖派发、预算改动反例。进程探针另在自有四卡服务上做过一次只读实机核验，覆盖9个关键进程；未发送新推理、未清KV。这些证明不替代最终Best端点、20分钟物理冷缓存或整条曲线资格。

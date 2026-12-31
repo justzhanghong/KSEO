@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from audit_matrix import SHAPES, check, summarize
-from speed_grid import next_point, validate
+from speed_grid import bracket, validate
 
 
 def collect(root, expanded=False):
@@ -25,7 +25,10 @@ def collect(root, expanded=False):
         for (rate, size), points in grades.items():
             prefix = f"matrix-{size}k-{rate}-c"
             seed = json.loads((root/"original"/(prefix+"48")/"case.json").read_text())[0]
-            while (c := next_point(points)) is not None:
+            # Replay all archived probes, including historical coarse observations.
+            for folder in sorted(extra.glob(prefix+"*")):
+                c = int(folder.name[len(prefix):])
+                check(c > 0 and c not in points and folder.name == prefix+str(c), "ambiguous load")
                 name = prefix+str(c)
                 path = extra / name
                 validate(path, size*1024, rate, c, seed)
@@ -33,7 +36,9 @@ def collect(root, expanded=False):
                 row.update(source="supplement", profile=name)
                 points[c] = row["qualified"]
                 rows.append(row)
-        check(len(rows)-147==len(list(extra.glob('matrix-*/summary.json'))), "unexpected supplement")
+            lo, hi = bracket(points)
+            check(hi == lo + 1, f"{prefix} not bracketed at single concurrency")
+        check(len(rows)-147 == len(list(extra.glob('matrix-*'))), "unexpected or unfinished supplement")
     return rows
 
 

@@ -95,7 +95,7 @@ class BoundPoint:
         self.parent = parent
         self.factory = platform_factory
         self.task, self.runtime = validate(binding)
-        assert type(concurrency) is int and concurrency >= 4 and concurrency % 4 == 0
+        assert type(concurrency) is int and concurrency >= 1
         self.record = self.directory/'physical-state.json'
         self.phase = 'final-curve-'+self.case_id+'-'+self.runtime['deployment_id']
 

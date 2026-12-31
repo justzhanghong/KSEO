@@ -24,7 +24,7 @@ PYTHONPATH="$VALIDATOR_ROOT/src" python3 -m kseo.serving_standard_audit \
 
 可在首次请求前声明payload_reuse=cycle_original_pool_with_unique_ids_v1，使有限pool在固定时长内循环，所有实际HTTP使用唯一transport ID并记录原source ID、pool索引和序号。输入内容、max_tokens与thinking预算均保持原件。循环可能增加缓存命中，必须披露实际复用策略和原生缓存计量；不声称这些循环是互异新样本或冷缓存测试。不声明时保持一次性pool，耗尽会如实记录不完整，禁止虚构持续900秒。
 
-此标准测试的均值门槛和Best最终曲线的均值门槛分别判断。正式曲线继续逐点全层冷缓存1200秒、大步长到4网格、每个并发一轮。
+此标准测试的均值门槛和Best最终曲线的均值门槛分别判断。正式曲线继续逐点全层冷缓存1200秒、大步长二分至相邻整数、每个并发一轮。
 
 ## 指定用户的Claude运行环境
 

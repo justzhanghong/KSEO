@@ -112,13 +112,13 @@ def scan_has_technical_failure(point):
 
 
 def next_concurrency(points, *, initial_step):
-    """预冻结最大步长，先粗扫再二分细化；每个并发只测一轮，最小步长4。"""
+    """预冻结最大步长，先粗扫再二分细化；每个并发只测一轮，二分至相邻整数。"""
     if (type(initial_step) is not int or initial_step < 4
             or initial_step % 4 or (initial_step//4) & (initial_step//4-1)):
-        raise KSEOError('最大步长须预冻结为4的2次幂倍数，例如64；最小步长4')
+        raise KSEOError('最大步长须预冻结为4的2次幂倍数，例如64；二分至相邻整数')
     by_c = {p['concurrency']: p for p in points}
-    if len(by_c) != len(points) or any(type(c) is not int or c < 4 or c % 4 for c in by_c):
-        raise KSEOError('每并发只测一轮，并发必须落在不小于4的4步长网格')
+    if len(by_c) != len(points) or any(type(c) is not int or c < 1 for c in by_c):
+        raise KSEOError('每并发只测一轮，并发必须为正整数')
     if any(scan_has_technical_failure(p) or p.get('measurement_verified') is not True for p in points):
         return dict(status='EVIDENCE_OR_TECHNICAL_FAILURE',next_concurrency=None,
                     reason='先独立核对原始证据，不能将技术错误或仅CPU数值当成SLO饱和点')
@@ -131,14 +131,11 @@ def next_concurrency(points, *, initial_step):
         return dict(status='NON_MONOTONIC_REVIEW',next_concurrency=None,
                     reason='保留全部单轮点；不能把非单调证据压成唯一饱和边界')
     lower=max([c for c in passed if c < upper],default=0)
-    if upper-lower <= 4:
+    if upper-lower == 1:
         return dict(status='BRACKETED' if lower else 'NO_PASSING_POINT_AT_MINIMUM',
-                    next_concurrency=None,slo_bracket=[lower,upper] if lower else None,step=4)
-    step=initial_step
-    while step >= upper-lower:
-        step//=2
-    step=max(4,step)
-    target=lower+step
+                    next_concurrency=None,slo_bracket=[lower,upper] if lower else None,step=1)
+    target=(lower+upper)//2
+    step=target-lower
     if target in by_c:
         raise KSEOError('细化计划不得重复已测并发')
     return dict(status='REFINE',next_concurrency=target,step=step,slo_bracket=[lower,upper])

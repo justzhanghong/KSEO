@@ -541,7 +541,7 @@ def audit_point(root, contract):
     assert config['mode'] == 'measured' and config['phase'] == 'best_final_curve'
     assert config['duration_seconds'] == 1200 and config['identity']['workflow'] == 'best'
     assert type(config['gpu_count']) is int and config['gpu_count'] > 0
-    assert type(config['concurrency']) is int and config['concurrency'] >= 4 and config['concurrency'] % 4 == 0
+    assert type(config['concurrency']) is int and config['concurrency'] >= 1
     core = audit_core(root, config)
     core['physical'] = physical_evidence(Path(root).resolve(), config, contract, core['statistics'])
     evaluator_root = Path(evaluator_manifest['root']).resolve()

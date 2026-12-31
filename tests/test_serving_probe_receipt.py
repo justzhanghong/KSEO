@@ -38,9 +38,15 @@ class Checks(unittest.TestCase):
   for expected in (64,128,192,160,144,136,132):
    actual=next_concurrency(seen,initial_step=64)['next_concurrency'];self.assertEqual(actual,expected);self.assertNotIn(actual,[x['concurrency']for x in seen]);seen.append(p(actual,actual<=132))
   self.assertEqual(next_concurrency(seen,initial_step=64)['slo_bracket'],[132,136])
+  for expected in (134,133):
+   self.assertEqual(next_concurrency(seen,initial_step=64)['next_concurrency'],expected)
+   seen.append(p(expected,False))
+  result=next_concurrency(seen,initial_step=64)
+  self.assertIsNone(result['next_concurrency'])
+  self.assertEqual(result['slo_bracket'],[132,133])
   seen=[p(64,False)]
-  for expected in (32,16,8,4):
-   decision=next_concurrency(seen,initial_step=64);self.assertEqual(decision['next_concurrency'],expected);self.assertGreaterEqual(decision['step'],4);seen.append(p(expected,False))
+  for expected in (32,16,8,4,2,1):
+   decision=next_concurrency(seen,initial_step=64);self.assertEqual(decision['next_concurrency'],expected);self.assertGreaterEqual(decision['step'],1);seen.append(p(expected,False))
   self.assertEqual(next_concurrency(seen,initial_step=64)['status'],'NO_PASSING_POINT_AT_MINIMUM')
 
 class ProbeOutputVisibilityTests(Checks):

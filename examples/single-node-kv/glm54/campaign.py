@@ -90,22 +90,17 @@ def agent(c):
 
 
 def curve():
-    begin=64
-    left=0
-    right=None
-    for c in range(begin,2049,64):
-        if not agent(c):
-            right=c
-            break
-        left=c
-    if right:
-        for step in [32,16,8,4]:
-            c=left+step
-            if agent(c):
-                left=c
-            else:
-                right=c
-    Path('agent-boundary.json').write_text(json.dumps(dict(last_pass=left,first_fail=right)))
+    from agentx_integer import bisect
+    left = 0
+    for c in range(64, 2049, 64):
+        if agent(c):
+            left = c
+            continue
+        passed, over = bisect(left, c, agent)
+        write = dict(last_pass=passed or None, first_fail=over, adjacent=True)
+        Path("agent-boundary.json").write_text(json.dumps(write))
+        return
+    raise RuntimeError("no upper failure through the tested safety cap")
 
 
 if __name__=='__main__':

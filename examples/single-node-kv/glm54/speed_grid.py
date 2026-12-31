@@ -28,18 +28,26 @@ def validate(folder, n, rate, c, seed):
     return summary
 
 
+PROBES = (64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384)
+
+
+def bracket(observed):
+    """Return 0 when no positive concurrency has passed and None if no higher load has failed."""
+    if not observed or any(type(c) is not int or c < 1 or type(ok) is not bool
+                           for c, ok in observed.items()):
+        raise ValueError("Expected integer loads with boolean outcomes")
+    lower = max((c for c, ok in observed.items() if ok), default=0)
+    failed = [c for c, ok in observed.items() if not ok]
+    if any(c < lower for c in failed):
+        raise ValueError("Nonmonotone SLO curve. Retain the conflicting points for review.")
+    return lower, min(failed, default=None)
+
+
 def next_point(observed):
-    # All seven initial points are measured even if an earlier one exceeded the SLO.
-    passed = [c for c, good in observed.items() if good]
-    if not passed:
+    """Expand first if needed. Never declare a missing upper bound a saturation point."""
+    lo, hi = bracket(observed)
+    if hi is None:
+        return next((c for c in PROBES if c > lo), None)
+    if hi == lo + 1:
         return None
-    lo = max(passed)
-    exceeded = [c for c, good in observed.items() if not good and c > lo]
-    if not exceeded:
-        return next((v for v in (64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384) if v > lo), None)
-    hi = min(exceeded)
-    stride = 1 if hi <= 8 else 4
-    if hi - lo <= stride:
-        return None
-    mid = (lo+hi)//(2*stride)*stride
-    return mid if lo < mid < hi else None
+    return (hi + lo) // 2

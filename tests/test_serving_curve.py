@@ -39,15 +39,25 @@ class CurveTests(unittest.TestCase):
     def test_single_output_has_no_zero_tpot(self):
         row=self.rows()[0];row['output_tokens']=1;p=self.point([row])
         self.assertIsNone(p['mean_tpot_ms']);self.assertFalse(p['latency_slo_pass']);self.assertEqual(p['output_lt2_excluded'],1)
-    def test_coarse_to_fine_never_repeats_and_stops_at_four(self):
+    def test_coarse_to_fine_never_repeats_and_stops_at_adjacent_integer(self):
         points=[];seen=[]
         while True:
             plan=next_concurrency(points,initial_step=64)
             if plan['next_concurrency'] is None:break
             c=plan['next_concurrency'];self.assertNotIn(c,seen);seen.append(c)
             points.append(dict(concurrency=c,latency_slo_pass=c<=104,failures={},measurement_verified=True))
-        self.assertEqual(seen,[64,128,96,112,104,108]);self.assertEqual(plan['slo_bracket'],[104,108])
-        self.assertEqual(plan['step'],4)
+        self.assertEqual(seen,[64,128,96,112,104,108,106,105]);self.assertEqual(plan['slo_bracket'],[104,105])
+        self.assertEqual(plan['step'],1)
+    def test_reuse_odd_bracket_and_exact_agentx_cutoff(self):
+        def plan(cases):
+            return next_concurrency([dict(concurrency=c,latency_slo_pass=ok,failures={},measurement_verified=True)
+                                     for c,ok in cases.items()],initial_step=64)
+        self.assertEqual(plan({72:True,75:False})['next_concurrency'],73)
+        self.assertEqual(plan({72:True,76:False,74:False})['next_concurrency'],73)
+        self.assertEqual(plan({72:True,76:False,74:False,73:True})['slo_bracket'],[73,74])
+        self.assertEqual(plan({73:False,74:True})['status'],'NON_MONOTONIC_REVIEW')
+        with self.assertRaises(KSEOError):
+            plan({0:False})
     def test_first_coarse_failure_searches_down_to_minimum(self):
         points=[];seen=[]
         while True:
@@ -55,7 +65,7 @@ class CurveTests(unittest.TestCase):
             if plan['next_concurrency'] is None:break
             c=plan['next_concurrency'];seen.append(c)
             points.append(dict(concurrency=c,latency_slo_pass=False,failures={},measurement_verified=True))
-        self.assertEqual(seen,[64,32,16,8,4]);self.assertEqual(plan['status'],'NO_PASSING_POINT_AT_MINIMUM')
+        self.assertEqual(seen,[64,32,16,8,4,2,1]);self.assertEqual(plan['status'],'NO_PASSING_POINT_AT_MINIMUM')
     def test_unverified_or_error_point_cannot_drive_scan(self):
         point=self.point();point['concurrency']=4
         self.assertEqual(next_concurrency([point],initial_step=64)['status'],'EVIDENCE_OR_TECHNICAL_FAILURE')

@@ -98,7 +98,7 @@ def continue_scan(config,root,state,*,runner=invoke,planner=next_concurrency):
         plan=planner(points,initial_step=config['initial_step']);state['next_decision']=plan;save();c=plan.get('next_concurrency')
         if c is None:
             state['status']=plan['status'];state['capacity_observation']=capacity_observation(points);save();return state
-        assert type(c)is int and c>=4 and c%4==0 and c not in state['attempted_concurrencies']
+        assert type(c)is int and c>=1 and c not in state['attempted_concurrencies']
         if config['mode']=='synthetic':assert len(state['attempted_concurrencies'])<8
         context=context_for(root,c);Path(context['point_directory']).mkdir(exist_ok=False);state['attempted_concurrencies'].append(c);state['current_context']=context;state['point_stage']='PREPARING';save();records={};exception=None
         try:

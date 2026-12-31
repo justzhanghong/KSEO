@@ -29,8 +29,8 @@ class ScanTests(unittest.TestCase):
  def test_coarse_fine_report_before_next_point_and_no_repeat(self):
   with tempfile.TemporaryDirectory() as t:
    root=Path(t);config=self.config(root);trace=[];result=m.scan(config,root/'out',runner=self.fixture(config,trace),planner=self.planner)
-   self.assertEqual(result['kind'],'synthetic');self.assertFalse(result['model_acceptance']);self.assertEqual(result['status'],'BRACKETED');self.assertEqual(result['attempted_concurrencies'],[64,128,96,112,104,108])
-   self.assertEqual(len(trace),30)
+   self.assertEqual(result['kind'],'synthetic');self.assertFalse(result['model_acceptance']);self.assertEqual(result['status'],'BRACKETED');self.assertEqual(result['attempted_concurrencies'],[64,128,96,112,104,108,106,105])
+   self.assertEqual(len(trace),40)
    for offset in range(0,len(trace),5):self.assertEqual([s for s,_ in trace[offset:offset+5]],['prepare','collect','finish','audit','report'])
    self.assertTrue(all(not x['statistics']['measurement_verified'] for x in result['accepted_points']))
  def test_report_recovery_does_not_send_a_second_model_point(self):
@@ -44,7 +44,7 @@ class ScanTests(unittest.TestCase):
    # Only C64 report failed; recover it, then carry on without repeating C64.
    runner2=self.fixture(config,trace)
    result=m.resume_scan(config,root/'out',runner=runner2,planner=self.planner)
-   self.assertEqual(result['status'],'BRACKETED');self.assertEqual(result['attempted_concurrencies'],[64,128,96,112,104,108]);self.assertEqual(trace.count(('collect',64)),1)
+   self.assertEqual(result['status'],'BRACKETED');self.assertEqual(result['attempted_concurrencies'],[64,128,96,112,104,108,106,105]);self.assertEqual(trace.count(('collect',64)),1)
    with self.assertRaises(AssertionError):m.resume_scan(config,root/'out',runner=runner2,planner=self.planner)
  def test_resume_refuses_partial_or_changed_frozen_run(self):
   with tempfile.TemporaryDirectory() as t:
