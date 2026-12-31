@@ -21,6 +21,14 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(prog="kseo", description="Kernel、Scheduling 与 End-to-End 推理优化工具")
     result.add_argument("--version", action="version", version=__version__)
     sub = result.add_subparsers(dest="command", required=True)
+    workflow = sub.add_parser("workflow-v1", help="生成 GSM8K 精度、AgentX 速度的基线合同")
+    workflow.add_argument("--base", type=Path, help="已有部署任务，保留源码、资源与优化器")
+    workflow.add_argument("--agentx", type=Path, help="冻结的 AgentX 900 秒回放文件")
+    workflow.add_argument("--min-accuracy", type=float, help="事前登记的 GSM8K 最低准确率，范围 (0,1]")
+    workflow.add_argument("--context-limit", type=int, help="实际服务上下文上限")
+    workflow.add_argument("--thinking", choices=["think", "no_think"], help="冻结 GSM8K 思考模式")
+    workflow.add_argument("--out", type=Path, required=True, help="基线任务输出文件")
+    workflow.add_argument("--demo", action="store_true", help="生成独立 CPU synthetic 演示任务")
     run = sub.add_parser("run", help="执行冻结任务合同")
     run.add_argument("task", type=Path, help="任务 JSON 路径")
     run.add_argument("--run-dir", type=Path, required=True, help="独立运行目录")
@@ -82,7 +90,8 @@ def audit(task_path: Path, directory: Path) -> dict:
     identity = read_json(directory / "identity.json")
     if identity.get("contract_sha256") != digest(config):
         raise KSEOError("任务合同与实验 identity 不符")
-    if (config["validation"].get("final_accuracy") or config["validation"].get("multi_turn") or config["validation"].get("milestones")) and identity.get("phase") != record.get("phase"):
+    if (config.get("workflow") == "workflow-v1" or config["validation"].get("final_accuracy")
+            or config["validation"].get("multi_turn") or config["validation"].get("milestones")) and identity.get("phase") != record.get("phase"):
         raise KSEOError("实验 phase 与 identity 不符，不能跳过最终精度门禁")
     from .source import assert_unchanged
     assert_unchanged(directory / "source", identity["source_revision"])
@@ -111,13 +120,20 @@ def audit(task_path: Path, directory: Path) -> dict:
             previous.append(prior.get('results',{}).get('deploy',{}).get('runtime',{}).get('deployment_id'))
     artifacts.validate(results, identity, config['validation'], phase=record['phase'], previous_deployments=previous)
     decisions = validation.gates(results, config["validation"], phase=record["phase"])
+    if config.get("workflow") == "workflow-v1":
+        from .workflow_v1 import audit_time
+        decisions.append(audit_time(directory, record))
     return {"trial": record["id"], "phase": record["phase"], "acceptance_scope": record.get("acceptance_scope", "FULL_TRIAL_CONTRACT"), "pass": all(gate["pass"] for gate in decisions), "gates": decisions}
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     try:
-        if args.command == 'roles':
+        if args.command == "workflow-v1":
+            from .workflow_v1 import prepare
+            prepare(args)
+            print(f"已生成 Workflow v1 任务 {args.out}，可运行 kseo validate 检查")
+        elif args.command == 'roles':
             from .roles import catalog
             print(json.dumps(catalog(), ensure_ascii=False, indent=2))
         elif args.command in ("defaults", "prepare", "doctor"):

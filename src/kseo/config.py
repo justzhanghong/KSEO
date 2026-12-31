@@ -79,7 +79,11 @@ def validate(config: dict[str, Any]) -> dict[str, Any]:
         for row in manifest:
             _sha(row.get('prompt_sha256'),'quality.prompt_sha256')
             output_budget(gen,row.get('prompt_tokens'))
-    if config["mode"] == "measured" or "final_accuracy" in names or "final_accuracy" in validation:
+    workflow_v1 = "workflow" in config or "agentx" in validation or "gsm8k" in validation
+    if workflow_v1:
+        from .workflow_v1 import check_contract
+        check_contract(config)
+    elif config["mode"] == "measured" or "final_accuracy" in names or "final_accuracy" in validation:
         from .final_accuracy import validate_policy
         if "final_accuracy" not in names or "final_accuracy" not in validation or not config.get("final_validation", True):
             raise KSEOError("真实优化必须配置 final_accuracy 和最终复验，执行三个完整精度数据集")
@@ -102,7 +106,7 @@ def validate(config: dict[str, Any]) -> dict[str, Any]:
                 and g.get("op") == "==" and g.get("value") is True for g in validation["gates"]):
             raise KSEOError("多轮验收必须包含 multi_turn.passed == true 硬门禁")
     cases = validation.get("cases", [])
-    if not cases or len({c.get("id") for c in cases}) != len(cases):
+    if not workflow_v1 and (not cases or len({c.get("id") for c in cases}) != len(cases)):
         raise KSEOError("validation.cases 不能为空且 id 必须唯一")
     for case in cases:
         if not re.fullmatch(r"[A-Za-z0-9_-]+", case.get("id", "")):

@@ -97,6 +97,7 @@ class Runner:
 
     def trial(self, parameters: dict, phase: str, base: Path, patch: Path | None, hypothesis: str,
               *, kernel_evidence: dict | None = None, workflow: dict | None = None, equivalence: dict | None = None) -> dict:
+        started = time.monotonic()
         number = len(self.state["trials"])
         identifier = f"t{number:04d}"
         relative = f"trials/{identifier}"
@@ -154,7 +155,10 @@ class Runner:
                 self.event("stage_start", trial=identifier, stage=stage)
                 variables, env = self.variables(record, stage)
                 self.check_tools()
-                execute(step, Path(variables["stage_dir"]), variables, env, remaining=self.remaining())
+                remaining = self.remaining()
+                if self.config.get("workflow") == "workflow-v1":
+                    remaining = min(remaining, 3600 - (time.monotonic() - started))
+                execute(step, Path(variables["stage_dir"]), variables, env, remaining=remaining)
                 source.assert_unchanged(directory / "source", revision)
                 result_path = Path(variables["stage_dir"]) / "result.json"
                 result = validation.ingest_stage(result_path, identity, self.config["mode"], stage, self.config["validation"])
@@ -202,6 +206,12 @@ class Runner:
         finally:
             record["finished_at"] = now()
             self.cleanup(record)
+            if self.config.get("workflow") == "workflow-v1":
+                record["finished_at"] = now()
+                record["round_seconds"] = time.monotonic() - started
+                if record["round_seconds"] > 3600:
+                    record["status"] = "ROUND_TIMEOUT"
+                    record.pop("score", None)
             if record["cleanup"] != "FAILED":
                 self.state["active_trial"] = None
             self.save()
@@ -347,6 +357,9 @@ class Runner:
             lines += ["## 阶段目标", "", "搜索 best 只表示当前最佳正确候选；最终性能与完整最终验收通过后才能完成交付。", ""]
             lines += [f"- {row['name']}：{'PASS' if row['passed'] else 'NOT_MET'}" for row in best.get('milestones', [])]
             lines += [""]
+        if self.config.get("workflow") == "workflow-v1":
+            from .workflow_v1 import report
+            lines.extend(report(self.state["trials"], self.config["validation"]))
         if self.config["validation"].get("final_accuracy"):
             final = next((t for t in self.state["trials"] if t["id"] == self.state.get("final_trial")), None)
             results = (final or {}).get("results", {}).get("final_accuracy", {}).get("benchmarks", {})

@@ -145,11 +145,19 @@ def ingest_stage(path: Path, identity: dict, mode: str, stage: str, policy: dict
     if not isinstance(result["checks"], dict) or not isinstance(result["runtime"], dict):
         raise KSEOError("checks 和 runtime 必须是对象")
     if stage == "benchmark":
-        result.update(benchmark(payload, path.parent, policy))
+        if "agentx" in policy:
+            from .workflow_v1 import throughput
+            plan = policy["agentx"]
+            result.update(throughput(payload, path.parent, plan, plan["gpu_count"]))
+        else:
+            result.update(benchmark(payload, path.parent, policy))
     if stage == "profile" and "profile" in payload:
         from .profiling import normalize
         result["profile"] = normalize(payload["profile"])
-    if stage == "quality" and ("samples_file" in payload or policy.get("quality_samples") is not None):
+    if stage == "quality" and "gsm8k" in policy:
+        from .workflow_v1 import accuracy
+        result.update(accuracy(payload, path.parent, policy["gsm8k"]))
+    elif stage == "quality" and ("samples_file" in payload or policy.get("quality_samples") is not None):
         result.update(quality(payload, path.parent, policy))
     if stage == "multi_turn":
         from .multi_turn import evaluate
