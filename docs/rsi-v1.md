@@ -2,6 +2,10 @@
 
 本分支用本文记录用户在任务书之后补充的要求。后续每次补充都随分支提交同步更新相关操作说明、测试和验收条件。已冻结的运行保留原版本号、适用范围和证据。变更影响负载、时限或统计口径时，在下一次配对前为两臂一起重新冻结，旧结果按原口径保留。
 
+## 2026-12-31 原始模型精度测量
+
+按用户补充要求，先单独测 Qwen4-35B-A3B 原始 BF16 权重的 GSM8K 全量精度。关闭 Thinking，使用原生模板 `enable_thinking=False` 和贪心解码，核对全部 1,319 题与冻结的 `no_think` 输入。保留每题第一次正式输出，解析失败或请求失败均计入分母。按精确比例判断 80% 门槛，至少答对 1,056 题。分开记录权重加载、预检和正式答题耗时。配对优化继续暂停。
+
 ## 2026-12-31 对照基线分支和验收范围
 
 依据用户确认，基线 Workflow 的实现维护在独立的 [workflow-v2 分支](https://github.com/justzhanghong/KSEO/tree/workflow-v2)。从 [main 的 cbe26f3](https://github.com/justzhanghong/KSEO/commit/cbe26f31d184e5803ebb3e2e1828f5a850b10768) 派生，首个可运行基线提交为 [dcf360c](https://github.com/justzhanghong/KSEO/commit/dcf360c939bb36c7f59fa5b2e9f6e195eea15d48)。本轮检查确认 main 保留本次任务开始前的版本。
