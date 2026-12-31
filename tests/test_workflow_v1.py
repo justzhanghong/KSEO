@@ -58,8 +58,27 @@ class WorkflowTests(unittest.TestCase):
         base["inputs"].update(model_revision="weights", image="img@sha256:" + "0" * 64)
         base["resources"]["gpu_count"] = 4
         base["steps"].insert(1, {"name": "deploy", "command": ["deploy"]})
-        live = wf.make_task(base, self.workload, .91, self.spec["gsm8k"]["generation"])
+        base["public_evaluator"] = ["/synthetic/evaluator"]
+        write_json(self.workload, dict(fixed_concurrency=7, contract_sha256="1"*64, endpoint_sha256="2"*64,
+                                       run_id="S0", baseline_tpgs=1, manifest_sha256="0"*64))
+        gen = dict(self.spec["gsm8k"]["generation"], context_limit=131072, thinking="no_think")
+        live = wf.make_task(base, self.workload, .93, gen)
         self.assertEqual(config.validate(live)["validation"]["gsm8k"]["samples"], 1319)
+        self.assertEqual(live["optimizer"], base["optimizer"])
+        for step in live["steps"][-2:]:
+            self.assertEqual(step["timeout_seconds"], 43200)
+            self.assertEqual(step["command"], base["public_evaluator"])
+        for change in (dict(thinking="think"), dict(context_limit=65536)):
+            with self.assertRaises(KSEOError):
+                wf.make_task(base, self.workload, .93, dict(gen, **change))
+        with self.assertRaises(KSEOError):
+            wf.make_task(base, self.workload, .80, gen)
+        for section, key, value in (("agentx", "fixed_concurrency", 8), ("agentx", "window_ms", 3600000),
+                                     ("gsm8k", "timeout_seconds", 1), ("gsm8k", "min_accuracy", .8)):
+            altered = copy.deepcopy(live)
+            altered["validation"][section][key] = value
+            with self.assertRaises(KSEOError):
+                config.validate(altered)
         self.assertEqual([s["name"] for s in live["steps"]][-2:], ["benchmark", "quality"])
         for key in ("quality", "benchmark"):
             changed = copy.deepcopy(live)
@@ -234,6 +253,10 @@ class WorkflowTests(unittest.TestCase):
         state = Runner(run).run(self.task)
         self.assertEqual(state["status"], "COMPLETED")
         self.assertEqual([t["phase"] for t in state["trials"]], ["baseline", "candidate", "final"])
+        self.assertEqual(state["best"]["id"], state["trials"][1]["id"])
+        self.assertEqual(state["best"]["parameters"]["chunk_tokens"], 1024)
+        self.assertEqual(state["trials"][0]["parameters"]["chunk_tokens"], 512)
+        self.assertNotEqual(state["trials"][0]["parameters"], state["best"]["parameters"])
         final = run / state["trials"][-1]["directory"]
         self.assertTrue(audit(self.task, final)["pass"])
         for t in state["trials"]:
@@ -242,7 +265,11 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("GSM8K", (run / "report.md").read_text())
         self.assertIn("TPGS", (run / "report.md").read_text())
         meta = read_json(final / "trial.json")
-        meta["round_seconds"] = 3600.001
+        meta["round_seconds"] = 3601
+        meta["budget_elapsed_seconds"] = 3602
+        write_json(final / "trial.json", meta)
+        self.assertTrue(audit(self.task, final)["pass"])
+        meta["budget_elapsed_seconds"] = 43201
         write_json(final / "trial.json", meta)
         self.assertFalse(audit(self.task, final)["pass"])
         (final / "steps/quality/samples.jsonl").write_bytes(b"{}\n")

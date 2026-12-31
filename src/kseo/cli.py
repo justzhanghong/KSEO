@@ -23,8 +23,8 @@ def parser() -> argparse.ArgumentParser:
     sub = result.add_subparsers(dest="command", required=True)
     workflow = sub.add_parser("workflow-v1", help="生成 GSM8K 精度、AgentX 速度的基线合同")
     workflow.add_argument("--base", type=Path, help="已有部署任务，保留源码、资源与优化器")
-    workflow.add_argument("--agentx", type=Path, help="冻结的 AgentX 900 秒回放文件")
-    workflow.add_argument("--min-accuracy", type=float, help="事前登记的 GSM8K 最低准确率，范围 (0,1]")
+    workflow.add_argument("--agentx", type=Path, help="冻结 C* 与 S0 的公共评测摘要")
+    workflow.add_argument("--min-accuracy", type=float, help="公共合同固定为 0.93")
     workflow.add_argument("--context-limit", type=int, help="实际服务上下文上限")
     workflow.add_argument("--thinking", choices=["think", "no_think"], help="冻结 GSM8K 思考模式")
     workflow.add_argument("--out", type=Path, required=True, help="基线任务输出文件")
@@ -112,6 +112,15 @@ def audit(task_path: Path, directory: Path) -> dict:
         path = directory / "steps" / name / "result.json"
         if path.exists():
             results[name] = validation.ingest_stage(path, identity, config["mode"], name, config["validation"])
+    if "fixed_concurrency" in config["validation"].get("agentx", {}):
+        if digest(results) != digest(record["results"]):
+            raise KSEOError("公共评测回执与冻结结果不符")
+        if identity["phase"] == "final":
+            from .public_eval import check_reuse
+            frozen = read_json(directory.parent.parent / "state.json")
+            best = frozen["best"]["id"]
+            winner = next(t for t in frozen["trials"] if t["id"] == best)
+            check_reuse(results["benchmark"], winner["results"]["benchmark"])
     from . import artifacts
     previous = []
     for sibling in directory.parent.glob('*/trial.json'):

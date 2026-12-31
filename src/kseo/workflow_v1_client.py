@@ -1,4 +1,4 @@
-"""Workflow v1 评测端。对外只访问已部署的集群统一入口，不创建推理服务。"""
+"""仅供 CPU 合成协议验证。实测由独立评测端接管。"""
 from __future__ import annotations
 
 import hashlib
@@ -14,7 +14,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kseo.adapter import emit
-from kseo.util import KSEOError, digest, file_digest, positive_int, read_json
+from kseo.util import KSEOError, digest, positive_int, read_json
 from kseo.workflow_v1 import WINDOW_MS, check_contract, questions, require, trace
 
 
@@ -108,7 +108,7 @@ def replay(rows, model, *, workers=32):
             for r in rows]
 
 
-def evaluate_math(model, generation, *, workers=8):
+def evaluate_math(model, generation, *, workers=48):
     """全量单次生成。参考值只留在控制侧，逐题发送问题。"""
     def request(case):
         sid, prompt, _ = case
@@ -118,7 +118,7 @@ def evaluate_math(model, generation, *, workers=8):
             params = dict(model=model, messages=[dict(role="user", content=prompt)], stream=False,
                           temperature=generation["temperature"], top_p=1, seed=generation.get("seed", 20261020),
                           chat_template_kwargs={"enable_thinking": generation["thinking"] == "think"})
-            with call(params, 600) as response:
+            with call(params, 1800) as response:
                 content = json.load(response)
             choice, = content["choices"]
             require(positive_int(content["usage"]["prompt_tokens"], "GSM8K 输入长度")
@@ -161,15 +161,7 @@ def main():
     if mode == "synthetic":
         synthetic(stage, task)
         return
-    require(mode == "measured" and os.environ.get("KSEO_BASE_URL"), "请提供实测集群服务的 KSEO_BASE_URL")
-    model = task["inputs"]["model"]
-    if stage == "benchmark":
-        path = Path(task["inputs"]["workload"])
-        rows = trace(path)
-        require(file_digest(path) == task["inputs"]["workload_sha256"], "加载 AgentX 期间负载发生变化")
-        emit(requests=replay(rows, model), runtime={"window_ms": WINDOW_MS})
-    else:
-        emit(samples=evaluate_math(model, task["validation"]["gsm8k"]["generation"]))
+    raise KSEOError("实测须通过独立公共评测端")
 
 
 if __name__ == "__main__":

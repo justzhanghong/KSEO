@@ -31,7 +31,16 @@ class Runner:
 
     def save(self) -> None:
         timestamp = time.time()
-        if self.state.get("charged_at") is not None:
+        if "workflow_start" in self.state:
+            start = self.state["workflow_start"]
+            delta = time.monotonic() - start["monotonic"]
+            # 控制机重启后不能证明同一单调时钟，保守封钟。
+            if delta < 0 or timestamp < start["wall"]:
+                delta = 43_200
+            self.state["elapsed_seconds"] = max(
+                self.state["elapsed_seconds"], delta, timestamp - start["wall"]
+            )
+        elif self.state.get("charged_at") is not None:
             self.state["elapsed_seconds"] += max(0, timestamp - self.state["charged_at"])
             self.state["charged_at"] = timestamp
         self.state["updated_at"] = now()
@@ -156,12 +165,17 @@ class Runner:
                 variables, env = self.variables(record, stage)
                 self.check_tools()
                 remaining = self.remaining()
-                if self.config.get("workflow") == "workflow-v1":
-                    remaining = min(remaining, 3600 - (time.monotonic() - started))
+                if self.config.get("workflow") == "workflow-v1" and remaining <= 0:
+                    raise StepFailure("总预算耗尽", timeout=True)
                 execute(step, Path(variables["stage_dir"]), variables, env, remaining=remaining)
                 source.assert_unchanged(directory / "source", revision)
                 result_path = Path(variables["stage_dir"]) / "result.json"
                 result = validation.ingest_stage(result_path, identity, self.config["mode"], stage, self.config["validation"])
+                if (phase == "final" and stage == "benchmark"
+                        and "fixed_concurrency" in self.config["validation"].get("agentx", {})):
+                    from .public_eval import check_reuse
+                    winner = next(t for t in self.state["trials"] if t["id"] == self.state["best"]["id"])
+                    check_reuse(result, winner["results"]["benchmark"])
                 record["results"][stage] = result
                 previous = [t.get('results',{}).get('deploy',{}).get('runtime',{}).get('deployment_id') for t in self.state['trials'] if t['id'] != identifier]
                 built = artifacts.validate(record['results'], identity, self.config['validation'], phase=phase, previous_deployments=previous)
@@ -209,8 +223,10 @@ class Runner:
             if self.config.get("workflow") == "workflow-v1":
                 record["finished_at"] = now()
                 record["round_seconds"] = time.monotonic() - started
-                if record["round_seconds"] > 3600:
-                    record["status"] = "ROUND_TIMEOUT"
+                remaining = self.remaining()
+                record["budget_elapsed_seconds"] = self.state["elapsed_seconds"]
+                if remaining <= 0 or record["cleanup"] == "FAILED":
+                    record["status"] = "BUDGET_EXHAUSTED" if remaining <= 0 else "CLEANUP_FAILED"
                     record.pop("score", None)
             if record["cleanup"] != "FAILED":
                 self.state["active_trial"] = None
@@ -221,6 +237,13 @@ class Runner:
 
     def consider(self, trial: dict) -> None:
         if trial["status"] != "VALID":
+            return
+        if self.config.get("workflow") == "workflow-v1" and self.remaining() <= 0:
+            trial["budget_elapsed_seconds"] = self.state["elapsed_seconds"]
+            trial["status"] = "BUDGET_EXHAUSTED"
+            trial.pop("score", None)
+            self.save()
+            write_json(self.root / trial["directory"] / "trial.json", trial)
             return
         best = self.state.get("best")
         direction = self.config["validation"]["objective"]["direction"]
@@ -272,8 +295,13 @@ class Runner:
         recover_processes(self.root / trial["directory"])
         if not self.cleanup(trial, recovery=True):
             return False
+        if self.config.get("workflow") == "workflow-v1":
+            trial.pop("score", None)
+            trial["budget_elapsed_seconds"] = self.state["elapsed_seconds"]
         trial["status"] = "INTERRUPTED"
         trial["finished_at"] = now()
+        if self.config.get("workflow") == "workflow-v1":
+            write_json(self.root / trial["directory"] / "trial.json", trial)
         self.state["active_trial"] = None
         self.event("interrupted_trial_recovered", trial=active)
         self.save()
@@ -397,6 +425,10 @@ class Runner:
             with resource_locks(lock_dir, self.config["resources"]["keys"], str(self.root)) as lease:
                 self.lease = lease
                 self.save()  # 崩溃后的未结束时间保守计入预算。
+                if self.config.get("workflow") == "workflow-v1":
+                    if exists and "workflow_start" not in self.state:
+                        raise KSEOError("缺少首次开钟证据，禁止重置")
+                    self.state.setdefault("workflow_start", {"wall": time.time(), "monotonic": time.monotonic()})
                 self.state["charged_at"] = time.time()
                 self.state["status"] = "RUNNING"
                 self.save()

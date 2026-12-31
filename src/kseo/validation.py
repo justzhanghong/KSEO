@@ -144,6 +144,10 @@ def ingest_stage(path: Path, identity: dict, mode: str, stage: str, policy: dict
     result = {"checks": payload.get("checks", {}), "runtime": payload.get("runtime", {})}
     if not isinstance(result["checks"], dict) or not isinstance(result["runtime"], dict):
         raise KSEOError("checks 和 runtime 必须是对象")
+    if stage in ("benchmark", "quality") and "fixed_concurrency" in policy.get("agentx", {}):
+        from .public_eval import normalize
+        result.update(normalize(payload, stage, policy, identity))
+        return result
     if stage == "benchmark":
         if "agentx" in policy:
             from .workflow_v1 import throughput
@@ -169,6 +173,9 @@ def ingest_stage(path: Path, identity: dict, mode: str, stage: str, policy: dict
 
 
 def gates(results: dict, policy: dict, stage: str | None = None, *, phase: str | None = None) -> list[dict]:
+    if "fixed_concurrency" in policy.get("agentx", {}):
+        from .public_eval import check_pair
+        check_pair(results)
     decisions = []
     for gate in policy["gates"]:
         if phase in ("baseline", "candidate") and gate["stage"] in ("final_accuracy", "multi_turn"):

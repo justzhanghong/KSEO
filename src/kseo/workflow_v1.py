@@ -2,13 +2,11 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 from decimal import Decimal
-from importlib.resources import files
 from pathlib import Path
 
-from . import datasets
+from . import public_eval
 from .util import KSEOError, digest, file_digest, finite, positive_int, read_json, write_json
 from .validation import artifact, jsonl, stats
 
@@ -34,14 +32,9 @@ def numeric_answer(content):
 
 
 def questions():
-    """仅供独立评测进程调用。题号按仓库原始文件的行号生成。"""
-    datasets.verify("gsm8k-main")
-    source = files("kseo").joinpath("data/datasets/gsm8k/test.jsonl")
-    for i, line in enumerate(source.read_bytes().splitlines()):
-        row = json.loads(line)
-        gold = numeric_answer(row["answer"])
-        require(gold is not None, "GSM8K 参考答案格式错误")
-        yield f"gsm8k-{i}", row["question"] + INSTRUCTION, gold
+    """CPU 协议测试专用。实测只收独立评测摘要。"""
+    for i in range(SAMPLES):
+        yield f"synthetic-{i}", str(i), i
 
 
 def accuracy(payload, directory, spec):
@@ -62,7 +55,7 @@ def accuracy(payload, directory, spec):
         answer = numeric_answer(row.get("final_content"))
         unparseable += answer is None
         correct += answer == expected
-    return dict(dataset="gsm8k-main", samples=SAMPLES, correct=correct, failed_requests=failed,
+    return dict(dataset="synthetic-v1", samples=SAMPLES, correct=correct, failed_requests=failed,
                 unparseable=unparseable, accuracy=correct / SAMPLES, raw_sha256=file_digest(path))
 
 
@@ -159,7 +152,12 @@ def policy(workload, gpu_count, minimum, generation):
             and generation.get("output_limit") == "context_remaining", "GSM8K 需冻结思考模式、零温度和剩余上下文")
     require(generation.get("retry_policy") == "none", "Workflow v1 每题仅允许一次生成")
     require(finite(generation.get("top_p", 1), "top_p") == 1, "GSM8K 需要 top_p=1")
-    require(0 < finite(minimum, "GSM8K 最低准确率") <= 1, "请给出 (0,1] 内的 GSM8K 门槛")
+    require(finite(minimum, "GSM8K 最低准确率") == 0.93, "GSM8K 最低准确率冻结为 93%")
+    plan = read_json(workload)
+    require(isinstance(plan, dict), "回放合同需要 JSON 对象")
+    if "fixed_concurrency" in plan:
+        require(type(generation.get("seed")) is int, "冻结种子缺失")
+        return public_eval.contract(workload, minimum, generation)
     positive_int(gpu_count, "AgentX 计量卡数")
     return {
         "agentx": {"window_ms": WINDOW_MS, "gpu_count": gpu_count,
@@ -168,7 +166,7 @@ def policy(workload, gpu_count, minimum, generation):
                                      max_tokens=r["payload"]["max_tokens"], payload_sha256=digest(r["payload"]))
                                 for r in trace(workload)]},
         "gsm8k": {"generation": generation, "min_accuracy": minimum, "samples": SAMPLES,
-                  "manifest_sha256": datasets.verify("gsm8k-main")["dataset_manifest_sha256"]},
+                  "manifest_sha256": digest("synthetic-v1")},
         "gates": [
             {"name": "AgentX 完整回放", "stage": "benchmark", "field": "benchmark.all_completed_in_window",
              "op": "==", "value": True},
@@ -198,8 +196,17 @@ def check_contract(config):
     require(path.is_absolute() and path.is_file()
             and file_digest(path) == config["inputs"].get("workload_sha256"), "AgentX 负载必须冻结为绝对路径和摘要")
     count = config["resources"].get("gpu_count")
+    frozen = read_json(path)
+    require(isinstance(frozen, dict), "需要 JSON 对象")
     if config["mode"] == "synthetic":
+        require("fixed_concurrency" not in frozen, "CPU 示例仅接受合成清单")
         require(count == 0, "CPU 演示不占用显卡")
+    else:
+        require("fixed_concurrency" in frozen,
+                "实测需要冻结并发合同")
+        for step in config["steps"]:
+            if step["name"] in ("benchmark", "quality"):
+                require(step == public_eval.adapter_step(config, step["name"]), "评测命令或时限漂移")
     expected = policy(path, 4 if config["mode"] == "synthetic" else count,
                       q.get("min_accuracy"), q.get("generation"))
     require(digest(spec) == digest(expected), "Workflow v1 合同的清单、目标或门槛已变化")
@@ -219,22 +226,27 @@ def make_task(base, workload, min_accuracy, generation, *, synthetic=False):
     workload = workload.resolve(strict=True)
     task.update(workflow=PROFILE, final_validation=True)
     task["context"]["workload"] = "AgentX"
-    if not synthetic:
-        task["budget"].update(max_wall_seconds=43_200, max_gpu_hours=48)
     task["inputs"].update(workload=str(workload), workload_sha256=file_digest(workload))
+    if not synthetic:
+        task["budget"].update(max_wall_seconds=public_eval.WALL_SECONDS, max_gpu_hours=48)
+        frozen = read_json(workload)
+        require(isinstance(frozen, dict) and "fixed_concurrency" in frozen, "缺少 C*")
     task["validation"] = policy(workload, 4 if synthetic else task["resources"]["gpu_count"],
                                 min_accuracy, generation)
     task["steps"] = [s for s in task["steps"] if s["name"] in ("preflight", "build", "deploy", "smoke", "profile")]
     for name in ("benchmark", "quality"):
+        if not synthetic:
+            task["steps"].append(public_eval.adapter_step(task, name))
+            continue
         task["steps"].append({"name": name, "command": ["{python}", "{package_dir}/workflow_v1_client.py"],
-                              "timeout_seconds": 3600})
+                              "timeout_seconds": public_eval.WALL_SECONDS})
     return task
 
 
 def report(trials, spec):
     lines = ["## Workflow v1 · 两项独立验收", "",
              f"GSM8K 门槛 {spec['gsm8k']['min_accuracy']:.2%}，AgentX 窗口 900 秒。TPGS 单位为词元/卡/秒。", "",
-             "| 实验 | 阶段 | GSM8K 正确 / 全量 | 准确率 | AgentX 窗口完成 / 计划 | 失败 | TPGS | 本轮秒数 |",
+             "| 实验 | 阶段 | GSM8K 正确 / 全量 | 准确率 | AgentX 窗口完成 / 登记 | 失败 | TPGS | 本轮秒数 |",
              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for t in trials:
         b = t["results"].get("benchmark", {})
@@ -249,7 +261,7 @@ def report(trials, spec):
         initial_score = baseline["results"]["benchmark"]["tpgs"]
         final_score = final["results"]["benchmark"]["tpgs"]
         lines += ["", f"独立复验相对初始服务的 TPGS 变化为 {final_score / initial_score - 1:+.2%}。"]
-    return lines + ["", "单轮从部署准备计至清理完成，超过 3,600 秒的记录单列为超时。", ""]
+    return lines + ["", "单轮含清理。按首次开钟累计计费，超过总预算禁止晋级。", ""]
 
 
 def audit_time(directory, record):
@@ -257,8 +269,10 @@ def audit_time(directory, record):
     stage_seconds = sum(finite(t["elapsed_seconds"], "阶段耗时") for t in clocks)
     require(all(t["returncode"] == 0 and t["elapsed_seconds"] >= 0 for t in clocks), "双项阶段或清理执行失败")
     elapsed = record.get("round_seconds")
+    total = finite(record.get("budget_elapsed_seconds"), "总耗时")
     passed = (isinstance(elapsed, (float, int)) and not isinstance(elapsed, bool)
-              and stage_seconds <= elapsed <= 3600 and record.get("cleanup") == "PASS")
+              and stage_seconds <= elapsed <= total < public_eval.WALL_SECONDS
+              and record.get("status") not in ("BUDGET_EXHAUSTED", "INTERRUPTED") and record.get("cleanup") == "PASS")
     return {"name": "单轮包含清理用时", "actual": elapsed, "pass": passed}
 
 
@@ -278,7 +292,7 @@ def prepare(args):
                      "input_tokens": 512, "payload": {"messages": [{"role": "user", "content": f"synthetic-{i}"}],
                                                      "max_tokens": 32}} for i in range(3)]
         write_json(path, dict(dataset="AgentX", window_ms=WINDOW_MS, requests=requests))
-        threshold = 0.80
+        threshold = 0.93
         context = 4096
         thinking = "no_think"
     else:
@@ -288,7 +302,7 @@ def prepare(args):
         require(isinstance(base, dict) and not base.get("draft", False), "部署任务仍是草稿，先补齐实测部署和清理入口")
         require(args.base.resolve().parent == args.out.resolve().parent, "请将合同保存在原部署任务所在目录，保留相对路径")
         path, threshold = args.agentx, args.min_accuracy
-        require(path.is_file(), "需要本地 AgentX 回放清单")
+        require(path.is_file(), "需要冻结并发合同")
         context = args.context_limit
         thinking = args.thinking
         require(context and thinking, "实测必须指定 --context-limit 与 --thinking")

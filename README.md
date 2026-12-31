@@ -1,13 +1,13 @@
 # KSEO Workflow v1
 
-这是从 [main 的 cbe26f3](https://github.com/justzhanghong/KSEO/commit/cbe26f31d184e5803ebb3e2e1828f5a850b10768) 建立的推理优化基线。每轮用 **AgentX 测速度**，用 **GSM8K 验收精度**。保留 KSEO 的配置搜索、诊断、调度提案、可回退集成、独立重跑和原始结果审计。分支的专用入口为 `kseo workflow-v1`。
+这是从 [main 的 cbe26f3](https://github.com/justzhanghong/KSEO/commit/cbe26f31d184e5803ebb3e2e1828f5a850b10768) 建立的推理优化基线。每轮用 **AgentX 测速度**，用 **GSM8K 验收精度**。保留 KSEO 的配置搜索、诊断、调度提案、可回退集成、独立回执校验和证据复算。分支的专用入口为 `kseo workflow-v1`。
 
 | 验收 | 数据与范围 | 选优规则 |
 | --- | --- | --- |
-| 速度 | 四张卡组成一组，AgentX 从集群统一入口回放 15 分钟 | 从逐请求结果计算每卡吞吐 TPGS，列出完成量、失败、首词和总时延 |
-| 精度 | 本地冻结的 GSM8K main test 全部 1,319 题，每题单次生成 | 从原始回答重判，传输完整且准确率达到任务指定下限 |
+| 速度 | 固定活跃客户端并发，四卡单入口，900 秒 | 独立端复算完整窗口的 TPGS，跨窗排空单列 |
+| 精度 | 1,319 个 ID 的首次正式请求，关闭思考 | 93% 下限，超过 97% 独立复核，完整性与语义另验 |
 
-每个候选限时一小时，包含部署、验收、清理和计量。优化器按通过两项门槛的候选排序。最后重新部署最佳候选，独立重跑两项。局部试验由优化器自行组织。历史通用合同、模型经验和其他评测器仍可在原入口使用，Workflow v1 生成的任务中只有表中的两项业务验收。
+Workflow v1 从首次开钟连续计时 43,200 秒，候选计时包含清理。按原生流程生成提案和排序。初态、恢复和最终复验使用独立端已登记的速度证据。
 
 ## 快速验证
 
@@ -26,11 +26,11 @@ kseo validate ./runs/v1-input/task.json --trial-dir ./runs/v1/trials/t0002
 
 ## 实测
 
-准备带有部署与清理命令的现有 measured 任务和已核准的私有 AgentX 回放清单。生成器保留部署、优化器、搜索空间和资源锁。用户显式指定 GSM8K 最低准确率、思考开关与服务上下文长度。参数示例和回放文件规范见 [实测与验收](docs/workflow-v1.md)。
+准备带部署、幂等清理与公共评测命令的 measured 合同。将公共冻结点摘要传给 --agentx。字段和复验协议见 [实测与验收](docs/workflow-v1.md)。
 
 ```bash
-kseo workflow-v1 --base ./deployment/base.json --agentx ./private/agentx-15m.json \
-  --min-accuracy 0.80 --thinking no_think --context-limit 131072 \
+kseo workflow-v1 --base ./deployment/base.json --agentx ./private/frozen.json \
+  --min-accuracy 0.93 --thinking no_think --context-limit 131072 \
   --out ./deployment/workflow.json
 kseo validate ./deployment/workflow.json
 ```
