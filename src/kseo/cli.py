@@ -24,7 +24,7 @@ def parser() -> argparse.ArgumentParser:
     workflow = sub.add_parser("workflow-v1", help="生成 GSM8K 精度、AgentX 速度的基线合同")
     workflow.add_argument("--base", type=Path, help="已有部署任务，保留源码、资源与优化器")
     workflow.add_argument("--agentx", type=Path, help="冻结 C* 与 S0 的公共评测摘要")
-    workflow.add_argument("--min-accuracy", type=float, help="公共合同固定为 0.93")
+    workflow.add_argument("--min-accuracy", type=float, help="实测时从冻结的 vLLM 首测正确数自动推导，无需传入")
     workflow.add_argument("--context-limit", type=int, help="实际服务上下文上限")
     workflow.add_argument("--thinking", choices=["think", "no_think"], help="冻结 GSM8K 思考模式")
     workflow.add_argument("--out", type=Path, required=True, help="基线任务输出文件")

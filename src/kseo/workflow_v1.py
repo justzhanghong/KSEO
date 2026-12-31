@@ -152,12 +152,12 @@ def policy(workload, gpu_count, minimum, generation):
             and generation.get("output_limit") == "context_remaining", "GSM8K 需冻结思考模式、零温度和剩余上下文")
     require(generation.get("retry_policy") == "none", "Workflow v1 每题仅允许一次生成")
     require(finite(generation.get("top_p", 1), "top_p") == 1, "GSM8K 需要 top_p=1")
-    require(finite(minimum, "GSM8K 最低准确率") == 0.93, "GSM8K 最低准确率冻结为 93%")
     plan = read_json(workload)
     require(isinstance(plan, dict), "回放合同需要 JSON 对象")
     if "fixed_concurrency" in plan:
         require(type(generation.get("seed")) is int, "冻结种子缺失")
         return public_eval.contract(workload, minimum, generation)
+    require(finite(minimum, "演示最低准确率") == 0.93, "仅合成演示保留原样例门槛")
     positive_int(gpu_count, "AgentX 计量卡数")
     return {
         "agentx": {"window_ms": WINDOW_MS, "gpu_count": gpu_count,
@@ -244,8 +244,11 @@ def make_task(base, workload, min_accuracy, generation, *, synthetic=False):
 
 
 def report(trials, spec):
+    q = spec["gsm8k"]
+    band = (f"vLLM 基准 {q['vllm_correct']}/{SAMPLES}，允许 {q['min_correct']} 至 {q['max_correct']} 题"
+            if "vllm_correct" in q else f"演示门槛 {q['min_accuracy']:.2%}")
     lines = ["## Workflow v1 · 两项独立验收", "",
-             f"GSM8K 门槛 {spec['gsm8k']['min_accuracy']:.2%}，AgentX 窗口 900 秒。TPGS 单位为词元/卡/秒。", "",
+             f"GSM8K {band}，AgentX 窗口 900 秒。TPGS 单位为词元/卡/秒。", "",
              "| 实验 | 阶段 | GSM8K 正确 / 全量 | 准确率 | AgentX 窗口完成 / 登记 | 失败 | TPGS | 本轮秒数 |",
              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for t in trials:
@@ -296,8 +299,8 @@ def prepare(args):
         context = 4096
         thinking = "no_think"
     else:
-        require(args.base and args.agentx and args.min_accuracy is not None,
-                "实测需要 --base、--agentx、--min-accuracy")
+        require(args.base and args.agentx,
+                "实测需要 --base 和含 vLLM 精度证据的 --agentx")
         base = read_json(args.base)
         require(isinstance(base, dict) and not base.get("draft", False), "部署任务仍是草稿，先补齐实测部署和清理入口")
         require(args.base.resolve().parent == args.out.resolve().parent, "请将合同保存在原部署任务所在目录，保留相对路径")

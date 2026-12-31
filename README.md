@@ -5,7 +5,7 @@
 | 验收 | 数据与范围 | 选优规则 |
 | --- | --- | --- |
 | 速度 | 固定活跃客户端并发，四卡单入口，900 秒 | 独立端复算完整窗口的 TPGS，跨窗排空单列 |
-| 精度 | 1,319 个 ID 的首次正式请求，关闭思考 | 93% 下限，超过 97% 独立复核，完整性与语义另验 |
+| 精度 | 1,319 个 ID 的首次正式请求，关闭思考 | 首个拓扑的 vLLM 全量实测准确率上下 2 个百分点，完整性与语义另验 |
 
 Workflow v1 从首次开钟连续计时 43,200 秒，候选计时包含清理。按原生流程生成提案和排序。初态、恢复和最终复验使用独立端已登记的速度证据。
 
@@ -30,7 +30,7 @@ kseo validate ./runs/v1-input/task.json --trial-dir ./runs/v1/trials/t0002
 
 ```bash
 kseo workflow-v1 --base ./deployment/base.json --agentx ./private/frozen.json \
-  --min-accuracy 0.93 --thinking no_think --context-limit 131072 \
+  --thinking no_think --context-limit 131072 \
   --out ./deployment/workflow.json
 kseo validate ./deployment/workflow.json
 ```

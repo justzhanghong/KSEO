@@ -60,9 +60,10 @@ class WorkflowTests(unittest.TestCase):
         base["steps"].insert(1, {"name": "deploy", "command": ["deploy"]})
         base["public_evaluator"] = ["/synthetic/evaluator"]
         write_json(self.workload, dict(fixed_concurrency=7, contract_sha256="1"*64, endpoint_sha256="2"*64,
-                                       run_id="S0", baseline_tpgs=1, manifest_sha256="0"*64))
+                                       run_id="S0", baseline_tpgs=1, manifest_sha256="0"*64,
+                                       vllm_correct=1255, vllm_raw_sha256="a"*64))
         gen = dict(self.spec["gsm8k"]["generation"], context_limit=131072, thinking="no_think")
-        live = wf.make_task(base, self.workload, .93, gen)
+        live = wf.make_task(base, self.workload, None, gen)
         self.assertEqual(config.validate(live)["validation"]["gsm8k"]["samples"], 1319)
         self.assertEqual(live["optimizer"], base["optimizer"])
         for step in live["steps"][-2:]:
@@ -70,7 +71,7 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(step["command"], base["public_evaluator"])
         for change in (dict(thinking="think"), dict(context_limit=65536)):
             with self.assertRaises(KSEOError):
-                wf.make_task(base, self.workload, .93, dict(gen, **change))
+                wf.make_task(base, self.workload, None, dict(gen, **change))
         with self.assertRaises(KSEOError):
             wf.make_task(base, self.workload, .80, gen)
         for section, key, value in (("agentx", "fixed_concurrency", 8), ("agentx", "window_ms", 3600000),

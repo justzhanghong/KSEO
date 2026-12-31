@@ -24,13 +24,19 @@ def contract(path, minimum, generation):
     frozen = read_json(path)
     require(isinstance(frozen, dict), "缺少冻结合同")
     fields = {"fixed_concurrency", "baseline_tpgs", "contract_sha256", "endpoint_sha256",
-              "manifest_sha256", "run_id", "max_inflight"}
+              "manifest_sha256", "run_id", "max_inflight", "vllm_correct", "vllm_raw_sha256"}
     require(set(frozen) <= fields, "仅允许固定点摘要")
     concurrency = positive_int(frozen.get("fixed_concurrency"), "C*")
     peak = positive_int(frozen.get("max_inflight", 48), "质量并发")
     require(peak <= 48, "质量并发超限")
-    require(minimum == 0.93 and generation.get("thinking") == "no_think"
-            and generation.get("context_limit") == 131072, "必须冻结 93% 和非 Thinking 128K")
+    center = positive_int(frozen.get("vllm_correct"), "vLLM 基准正确数")
+    require(center <= SAMPLES and abs(center - 1255) * 100 <= 5 * SAMPLES, "初始 vLLM 与历史结果差异过大")
+    radius = 2 * SAMPLES // 100
+    lower, upper = center - radius, min(SAMPLES, center + radius)
+    require(minimum is None or (type(minimum) in (int, float) and minimum == lower / SAMPLES),
+            "不能覆盖冻结的 vLLM 精度区间")
+    require(generation.get("thinking") == "no_think"
+            and generation.get("context_limit") == 131072, "必须冻结非 Thinking 128K")
     require(isinstance(frozen.get("run_id"), str) and frozen["run_id"].strip()
             and finite(frozen.get("baseline_tpgs"), "T0") > 0, "冻结起点缺失")
     return {
@@ -39,7 +45,9 @@ def contract(path, minimum, generation):
                        endpoint_sha256=sha(frozen.get("endpoint_sha256")),
                        baseline_run_id=frozen.get("run_id"),
                        baseline_tpgs=finite(frozen.get("baseline_tpgs"), "T0")),
-        "gsm8k": dict(generation=generation, min_accuracy=minimum, samples=SAMPLES,
+        "gsm8k": dict(generation=generation, min_accuracy=lower / SAMPLES, samples=SAMPLES,
+                      vllm_correct=center, vllm_raw_sha256=sha(frozen.get("vllm_raw_sha256")),
+                      min_correct=lower, max_correct=upper,
                       manifest_sha256=sha(frozen.get("manifest_sha256")),
                       timeout_seconds=TIMEOUT_SECONDS, max_inflight=peak),
         "gates": [
@@ -100,7 +108,9 @@ def quality(row, spec):
             and positive_int(row.get("peak_inflight"), "在途题数") <= spec["max_inflight"],
             "单题时限或并发异常")
     review = row.get("review")
-    high = 100 * correct > 97 * SAMPLES
+    require(row.get("vllm_correct") == spec["vllm_correct"]
+            and row.get("vllm_raw_sha256") == spec["vllm_raw_sha256"], "起点精度证据漂移")
+    high = correct > spec["max_correct"]
     require(review in (("pending", "approved", "rejected") if high else ("not_required",)),
             "独立复核状态无效")
     if high and review == "approved":
@@ -111,9 +121,9 @@ def quality(row, spec):
                          ("missing", "duplicates", "timeouts", "truncated", "thinking_drift"))
                  and all(row.get(key) is True for key in
                          ("first_attempt_only", "generation_ok", "ids_ok", "integrity_ok", "semantic_ok")))
-    passed = integrity and 100 * correct >= 93 * SAMPLES and review in ("not_required", "approved")
+    passed = integrity and 100 * abs(correct - spec["vllm_correct"]) <= 2 * SAMPLES and review == "not_required"
     return dict(samples=SAMPLES, correct=correct, accuracy=correct / SAMPLES, wrong=wrong,
-                delta_pp=100 * correct / SAMPLES - 95,
+                delta_pp=100 * (correct - spec["vllm_correct"]) / SAMPLES,
                 failed_requests=failed, unparseable=unparseable, review=review,
                 integrity=integrity, passed=passed)
 
@@ -140,6 +150,8 @@ def normalize(payload, stage, spec, identity):
         if identity["phase"] == "baseline":
             require(run == spec["agentx"]["baseline_run_id"] and row.get("recomputed") is True,
                     "基线须复用初态精度证据")
+            require(row.get("correct") == spec["gsm8k"]["vllm_correct"]
+                    and row.get("raw_sha256") == spec["gsm8k"]["vllm_raw_sha256"], "初态精度不一致")
         result = quality(row, spec["gsm8k"])
     return dict(result, run_id=run, raw_sha256=row["raw_sha256"], service_sha256=row["service_sha256"])
 

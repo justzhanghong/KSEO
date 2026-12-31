@@ -15,10 +15,11 @@ class PublicTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.frozen = dict(fixed_concurrency=16, contract_sha256="1"*64, endpoint_sha256="2"*64,
-                           run_id="S0", baseline_tpgs=10, manifest_sha256="3"*64)
+                           run_id="S0", baseline_tpgs=10, manifest_sha256="3"*64,
+                           vllm_correct=1253, vllm_raw_sha256="a"*64)
         path = self.root / "frozen.json"
         write_json(path, self.frozen)
-        self.spec = adapter.contract(path, .93, dict(thinking="no_think", context_limit=131072))
+        self.spec = adapter.contract(path, None, dict(thinking="no_think", context_limit=131072))
         self.identity = {"phase": "candidate", "trial_id": "mock"}
         self.common = dict(run_id="local", raw_sha256="a"*64, service_sha256="b"*64,
                            contract_sha256="1"*64)
@@ -28,7 +29,7 @@ class PublicTests(unittest.TestCase):
                           input_tokens=32000, output_tokens=4000, tpgs=10, parents_ok=True,
                           unique_ok=True, usage_ok=True, window_ok=True, drain_ok=True,
                           integrity_ok=True, registration_ok=True, frozen_schedule_ok=True)
-        self.math = dict(self.common, samples=1319, manifest_sha256="3"*64, correct=1227, wrong=91,
+        self.math = dict(self.common, samples=1319, vllm_correct=1253, vllm_raw_sha256="a"*64, manifest_sha256="3"*64, correct=1227, wrong=91,
                          unparseable=1, failed_requests=0, timeout_seconds=1800, peak_inflight=48,
                          review="not_required", enable_thinking=False, missing=0, duplicates=0,
                          timeouts=0, truncated=0, thinking_drift=0, first_attempt_only=True,
@@ -44,7 +45,7 @@ class PublicTests(unittest.TestCase):
     def test_integer_cutoffs_and_review(self):
         for n, status, expected in [(1226, "not_required", False), (1227, "not_required", True),
                                     (1279, "not_required", True), (1280, "pending", False),
-                                    (1280, "approved", True), (1280, "rejected", False)]:
+                                    (1280, "approved", False), (1280, "rejected", False)]:
             with self.subTest(n=n, status=status):
                 result = self.ingest("quality", correct=n, wrong=1318-n, review=status,
                                      independent_review=True, reviewed_sha256="a"*64)
@@ -181,11 +182,11 @@ class PublicTests(unittest.TestCase):
         for cfg in (dict(thinking="think", context_limit=131072),
                     dict(thinking="no_think", context_limit=4096)):
             with self.assertRaises(KSEOError):
-                adapter.contract(path, .93, cfg)
+                adapter.contract(path, None, cfg)
         for changes in (dict(fixed_concurrency=True), dict(search=True), dict(max_inflight=49)):
             write_json(path, dict(self.frozen, **changes))
             with self.assertRaises(KSEOError):
-                adapter.contract(path, .93, dict(thinking="no_think", context_limit=131072))
+                adapter.contract(path, None, dict(thinking="no_think", context_limit=131072))
 
     def test_clock_recovery_cleanup(self):
         runner = Runner(self.root)
@@ -220,7 +221,30 @@ class PublicTests(unittest.TestCase):
         self.identity["phase"] = "baseline"
         with self.assertRaises(KSEOError):
             self.ingest("quality", run_id="S0")
-        self.assertTrue(self.ingest("quality", run_id="S0", recomputed=True)["passed"])
+        with self.assertRaises(KSEOError):
+            self.ingest("quality", run_id="S0", recomputed=True)
+        self.assertTrue(self.ingest("quality", run_id="S0", recomputed=True, correct=1253, wrong=65)["passed"])
+
+    def test_vllm_integer_reference(self):
+        path = self.root / "frozen.json"
+        gen = dict(thinking="no_think", context_limit=131072)
+        for bad in [1189, True, None, 1255.0, 1320]:
+            write_json(path, dict(self.frozen, vllm_correct=bad))
+            with self.assertRaises(KSEOError):
+                adapter.contract(path, None, gen)
+        for center in [1190, 1201, 1255, 1293, 1319]:
+            write_json(path, dict(self.frozen, vllm_correct=center))
+            self.spec = adapter.contract(path, None, gen)
+            for offset in [-27, -26, 0, 26, 27]:
+                n = center + offset
+                if n > 1319:
+                    continue
+                result = self.ingest("quality", correct=n, wrong=1319-n, unparseable=0, vllm_correct=center,
+                                     review="pending" if offset > 26 else "not_required")
+                self.assertEqual(result["passed"], abs(offset) <= 26)
+                self.assertAlmostEqual(result["delta_pp"], 100 * offset / 1319)
+        with self.assertRaises(KSEOError):
+            self.ingest("quality", vllm_raw_sha256="0"*64)
 
     def test_invalid_results_cannot_rank(self):
         for speed, quality in ((self.ingest("benchmark", drain_ok=False), self.ingest("quality")),

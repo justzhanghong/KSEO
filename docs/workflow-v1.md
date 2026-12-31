@@ -6,7 +6,7 @@
 
 ## 实测接入
 
-使用 workflow-v2 分支的 kseo workflow-v1。基础合同提供部署、幂等清理、资源锁和 public_evaluator（受信任的绝对路径 argv）。控制端冻结命令、代码和服务入口，隔离候选与评测进程。按首页实测参数生成合同。--agentx 指向只读 JSON，含 fixed_concurrency、baseline_tpgs、run_id、contract_sha256、endpoint_sha256 和 manifest_sha256，质量并发 max_inflight 默认 48。测量端独立核实外部许可，持有原始题目、回放、评分器和每次登记的证据。CPU demo 使用合成数据。
+使用 workflow-v2 分支的 kseo workflow-v1。基础合同提供部署、幂等清理、资源锁和 public_evaluator（受信任的绝对路径 argv）。控制端冻结命令、代码和服务入口，隔离候选与评测进程。按首页实测参数生成合同。--agentx 指向只读 JSON，含 fixed_concurrency、baseline_tpgs、run_id、contract_sha256、endpoint_sha256、manifest_sha256、vllm_correct 和 vllm_raw_sha256，质量并发 max_inflight 默认 48。测量端独立核实外部许可，持有原始题目、回放、评分器和每次登记的证据。CPU demo 使用合成数据。
 
 命令从 KSEO_STAGE、KSEO_IDENTITY_PATH、KSEO_RUN_DIR 取得阶段、实验身份和任务，向 KSEO_RESULT_PATH 原子写入 schema_version=1、kind=measured、identity、stage、summary。两个阶段共享本组 run_id、service_sha256 和合同摘要，各自附 raw_sha256。字段定义见 [公共回执](../src/kseo/public_eval.py) 和 [合成测试](../tests/test_public_workflow.py)。控制器重新校验回执门禁，逐条原始证据审计由独立评测方执行。
 
@@ -16,7 +16,7 @@ AgentX 以冻结的活跃 Agent 客户端数闭环回放。子请求依赖、请
 
 ## GSM8K
 
-固定非 Thinking、上下文 131072、温度 0、top_p=1、冻结种子、原生 EOS 和剩余上下文生成。每题仅计首次请求，单题 1800 秒，失败、超时、不可解析均计错。固定分母 1319。正确数至多 1226 淘汰，1227 至 1279 通过精度，1280 起需独立复核绑定证据摘要。待查或驳回不能晋级。漏题、重复、超时、截断、思考开关漂移、完整性或语义异常单独阻断。末行和精确十进制判分由独立端完成。最终阶段沿用原生验证流程，封存后独立验收由控制端安排。
+固定非 Thinking、上下文 131072、温度 0、top_p=1、冻结种子、原生 EOS 和剩余上下文生成。每题仅计首次请求，单题 1800 秒，失败、超时、不可解析均计错。固定分母 1319。首个四卡拓扑完成 AgentX 饱和点测试后，用同一模型和 vLLM 测全量 GSM8K。首轮相对历史 1255 题允许上下 5 个百分点，即至少 1190 题。用这次首轮正确数 vllm_correct 和原始证据摘要 vllm_raw_sha256 锁定精度基准。所有组及复验统一按正确数绝对差乘 100 不超过 2 × 1319 判定，即最多相差 26 题。超过上界仍独立核查异常，超出区间不能晋级。漏题、重复、超时、截断、思考开关漂移、完整性或语义异常单独阻断。末行和精确十进制判分由独立端完成。最终阶段沿用原生验证流程，封存后独立验收由控制端安排。
 
 
-回执的 run_id 使用组内不透明编号。benchmark 和 quality 服务摘要一致，精度高于 97% 时使用 pending、approved 或 rejected。批准必须带 independent_review=true 且 reviewed_sha256 绑定本次 raw_sha256。正常区间填 not_required。质量服务回执首次请求资格与异常标志均由独立端从已封存证据产生。
+回执的 run_id 使用组内不透明编号。benchmark 和 quality 服务摘要一致，精度比 vLLM 基准高出 2 个百分点以上时使用 pending、approved 或 rejected。批准必须带 independent_review=true 且 reviewed_sha256 绑定本次 raw_sha256。正常区间或低于下限填 not_required。每次回执都需绑定相同的 vllm_correct 和 vllm_raw_sha256。质量服务回执首次请求资格与异常标志均由独立端从已封存证据产生。
