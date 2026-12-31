@@ -9492,6 +9492,1410 @@
         "requests.jsonl": "3105249f14595426cdb749cf56654eec8a5867418dbedcb94f4eaa5e41bbc238",
         "events.jsonl": "e466aea052220f9a8b5399afec6f700952740eec69710e9c57f313297be06037"
       }
+    },
+    {
+      "id": "agentx-74",
+      "gate": false,
+      "workload": {
+        "seed": 20261128,
+        "duration_seconds": 1200,
+        "concurrency": 74,
+        "max_http_inflight": 2048,
+        "request_timeout_seconds": 3600,
+        "physical_evidence_pending": true,
+        "measurement_verified": false,
+        "recount_ttft_s": 10.489291397243147,
+        "recount_tpot_ms": 40.5056225041155,
+        "window_output": 1380967,
+        "dispatch_hash": "7434168099e4ab2bac2eca9d334e462247ac86c3476c385876ee24065773f005",
+        "drain_hash": "a64084ed006a6f02d127a4a2743520ff2c13277912892944058d5a17bbec4534",
+        "request_receipts": 1944,
+        "graph_pool_size": 215,
+        "drain_s": 104.43281197547913,
+        "cold_snapshot_sha256": "602ab16f11d918c73b2c79ba70ddbd34fb099b75f5c8ad6fea9810d81d5b9722",
+        "all_asset_sha256": {
+          "source_manifest": "5efe3739810ef2cc0f1e8db2fa16ed0f10ac08bb34e3643ee9ea867fc4cf0962",
+          "graph_manifest": "3bcc3c752042ec9a2d12fb3648d05440f5fd17ec669f574acb6d8931745cf157",
+          "graph_audit": "85187e0d417fa1bd6e085f8b70038abfc71ebce66caae775303d05f7d53c44f8",
+          "token_pool": "ace05524ac883e2aa6e2253ffdfd73424bf169554537f4f0d776d6c050be2999",
+          "target_recipe": "8f5c10f8b1780be70ad4791fe2071f34ff6e10718ed23ddf906a69f7a268d678",
+          "target_tokenizer": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d"
+        }
+      },
+      "prior": {},
+      "observed": {
+        "concurrency": 74,
+        "window_seconds": 1200,
+        "posted_requests": 1944,
+        "valid_requests": 1944,
+        "window_completed_requests": 1913,
+        "late_completed_requests": 31,
+        "failures": {},
+        "mean_ttft_seconds": 10.489291397243147,
+        "mean_tpot_ms": 40.5056225041155,
+        "total_tpgs": 14813.090729166666,
+        "output_tpgs": 143.85072916666667,
+        "output_tokens_per_second": 1150.8058333333333,
+        "cache_hit_ratio": 0.9249581196338003,
+        "success_rate": 1,
+        "tpot_samples": 1944,
+        "output_lt2_excluded": 0,
+        "technical_failures": {},
+        "raw_evidence_valid": true,
+        "latency_slo_pass": false
+      },
+      "queue": {
+        "point": "agentx-74",
+        "origin_monotonic": 2577739.971118005,
+        "deadline_monotonic": 2578939.971118005,
+        "window_start": 1798676081.7317765,
+        "deadline": 1798677281.731777,
+        "drained": 1798677386.164589,
+        "midpoint_samples": 600,
+        "failed_pair_samples": 0,
+        "sample_2s": {
+          "A": {
+            "coverage": 600,
+            "max_gap_s": 2.0007832651026547,
+            "mean_metric_ms": 1.5351666666666668,
+            "run": {
+              "avg": 15.89,
+              "maximum": 30
+            },
+            "wait": {
+              "avg": 8.1633,
+              "maximum": 55
+            },
+            "deferred": {
+              "avg": 0.37,
+              "maximum": 3
+            },
+            "capacity": {
+              "avg": 7.7933,
+              "maximum": 55
+            },
+            "waiting_to_start": {
+              "avg": 0.8417,
+              "maximum": 2
+            },
+            "in_progress": {
+              "avg": 0.3583,
+              "maximum": 3
+            },
+            "completed_waiting": {
+              "avg": 0.0117,
+              "maximum": 1
+            },
+            "kv": {
+              "avg": 0.9359,
+              "maximum": 0.9999552091731614
+            },
+            "w_gt_r_pct": 10,
+            "waiting_area": 4898,
+            "unclassified_area": -505,
+            "stage_area": [
+              215,
+              505,
+              7,
+              4676
+            ],
+            "longest_more_waiting_s": 48,
+            "longest_fetched_without_output_s": 0,
+            "longest_all_waiting_no_output_s": 0,
+            "max_metric_flat_wait_s": 0,
+            "average_seconds": {
+              "queue": null,
+              "ttft": null,
+              "prefill": null,
+              "load_ok_time_seconds": 0.3607
+            },
+            "increments": {
+              "out": 721128,
+              "prompt": 68210112,
+              "stop": 0,
+              "abort": 0,
+              "error": 0,
+              "preempt": 9,
+              "local_compute": 5352384,
+              "local_cache_hit": 100288,
+              "external_kv_transfer": 62757440,
+              "load_ok_bytes_total": 1903068144384,
+              "load_ok_total": 3252,
+              "load_partial_failure_total": 0,
+              "load_partial_failure_failed_keys_total": 0
+            },
+            "over_count": 60,
+            "n_wait_zero_running": 0,
+            "n_empty": 0,
+            "peak_interval": {
+              "instant0": 724.953,
+              "instant1": 772.953,
+              "coverage": 25,
+              "avg": {
+                "run": 10.92,
+                "wait": 14.08,
+                "capacity": 13.92,
+                "deferred": 0.16,
+                "in_progress": 0.12,
+                "kv": 0.97
+              },
+              "delta": {
+                "load_ok_bytes_total": 24461358592,
+                "load_ok_total": 39,
+                "local_compute": 17664,
+                "external_kv_transfer": 660544,
+                "out": 30264,
+                "preempt": 0,
+                "abort": 0,
+                "error": 0
+              }
+            },
+            "preemption_events": [
+              {
+                "when": 312.953,
+                "before": {
+                  "kv": 0.9812326435546,
+                  "run": 17,
+                  "wait": 4,
+                  "capacity": 3,
+                  "deferred": 1
+                },
+                "count": 1
+              },
+              {
+                "when": 314.953,
+                "before": {
+                  "kv": 0.9999552091731614,
+                  "run": 17,
+                  "wait": 5,
+                  "capacity": 5,
+                  "deferred": 0
+                },
+                "count": 1
+              },
+              {
+                "when": 536.953,
+                "before": {
+                  "kv": 0.9992385559437427,
+                  "run": 15,
+                  "wait": 11,
+                  "capacity": 10,
+                  "deferred": 1
+                },
+                "count": 1
+              },
+              {
+                "when": 540.953,
+                "before": {
+                  "kv": 0.9875481501388516,
+                  "run": 14,
+                  "wait": 10,
+                  "capacity": 9,
+                  "deferred": 1
+                },
+                "count": 2
+              },
+              {
+                "when": 878.953,
+                "before": {
+                  "kv": 0.9992385559437427,
+                  "run": 13,
+                  "wait": 9,
+                  "capacity": 9,
+                  "deferred": 0
+                },
+                "count": 1
+              },
+              {
+                "when": 1008.953,
+                "before": {
+                  "kv": 0.9997760458658067,
+                  "run": 14,
+                  "wait": 6,
+                  "capacity": 6,
+                  "deferred": 0
+                },
+                "count": 1
+              },
+              {
+                "when": 1150.953,
+                "before": {
+                  "kv": 0.9834273940696945,
+                  "run": 14,
+                  "wait": 6,
+                  "capacity": 6,
+                  "deferred": 0
+                },
+                "count": 1
+              },
+              {
+                "when": 1152.953,
+                "before": {
+                  "kv": 0.9948490549135537,
+                  "run": 14,
+                  "wait": 6,
+                  "capacity": 6,
+                  "deferred": 0
+                },
+                "count": 1
+              }
+            ],
+            "intervals": [
+              {
+                "seconds_from_start": 0,
+                "coverage": 150,
+                "mean_busy": 21.56,
+                "mean_queued": 9.527,
+                "waiting_sum": 1429,
+                "deferred_sum": 62,
+                "over": 21,
+                "generated": 152999
+              },
+              {
+                "seconds_from_start": 300,
+                "coverage": 150,
+                "mean_busy": 16.607,
+                "mean_queued": 7.54,
+                "waiting_sum": 1131,
+                "deferred_sum": 56,
+                "over": 0,
+                "generated": 202335
+              },
+              {
+                "seconds_from_start": 600,
+                "coverage": 150,
+                "mean_busy": 12.193,
+                "mean_queued": 10.34,
+                "waiting_sum": 1551,
+                "deferred_sum": 55,
+                "over": 39,
+                "generated": 181108
+              },
+              {
+                "seconds_from_start": 900,
+                "coverage": 150,
+                "mean_busy": 13.2,
+                "mean_queued": 5.247,
+                "waiting_sum": 787,
+                "deferred_sum": 49,
+                "over": 0,
+                "generated": 180126
+              }
+            ],
+            "waiting_by_reason": {
+              "capacity": 4676,
+              "deferred": 222
+            },
+            "waiting_reason_distinct": true
+          },
+          "B": {
+            "coverage": 600,
+            "max_gap_s": 2.001001617871225,
+            "mean_metric_ms": 1.3942333333333332,
+            "run": {
+              "avg": 15.8067,
+              "maximum": 30
+            },
+            "wait": {
+              "avg": 8.135,
+              "maximum": 51
+            },
+            "deferred": {
+              "avg": 0.4417,
+              "maximum": 4
+            },
+            "capacity": {
+              "avg": 7.6933,
+              "maximum": 51
+            },
+            "waiting_to_start": {
+              "avg": 0.8683,
+              "maximum": 2
+            },
+            "in_progress": {
+              "avg": 0.4333,
+              "maximum": 4
+            },
+            "completed_waiting": {
+              "avg": 0.0083,
+              "maximum": 1
+            },
+            "kv": {
+              "avg": 0.9369,
+              "maximum": 0.9994625100779361
+            },
+            "w_gt_r_pct": 3.5,
+            "waiting_area": 4881,
+            "unclassified_area": -521,
+            "stage_area": [
+              260,
+              521,
+              5,
+              4616
+            ],
+            "longest_more_waiting_s": 38,
+            "longest_fetched_without_output_s": 0,
+            "longest_all_waiting_no_output_s": 0,
+            "max_metric_flat_wait_s": 0,
+            "average_seconds": {
+              "queue": null,
+              "ttft": null,
+              "prefill": null,
+              "load_ok_time_seconds": 0.3541
+            },
+            "increments": {
+              "out": 704543,
+              "prompt": 74978560,
+              "stop": 0,
+              "abort": 0,
+              "error": 0,
+              "preempt": 12,
+              "local_compute": 5333760,
+              "local_cache_hit": 92864,
+              "external_kv_transfer": 69551936,
+              "load_ok_bytes_total": 2109612324864,
+              "load_ok_total": 3612,
+              "load_partial_failure_total": 0,
+              "load_partial_failure_failed_keys_total": 0
+            },
+            "over_count": 21,
+            "n_wait_zero_running": 0,
+            "n_empty": 0,
+            "peak_interval": {
+              "instant0": 0.953,
+              "instant1": 38.953,
+              "coverage": 20,
+              "avg": {
+                "run": 15.9,
+                "wait": 29.5,
+                "capacity": 29.5,
+                "deferred": 0,
+                "in_progress": 0,
+                "kv": 0.335
+              },
+              "delta": {
+                "load_ok_bytes_total": 0,
+                "load_ok_total": 0,
+                "local_compute": 867264,
+                "external_kv_transfer": 0,
+                "out": 1614,
+                "preempt": 0,
+                "abort": 0,
+                "error": 0
+              }
+            },
+            "preemption_events": [
+              {
+                "when": 118.953,
+                "before": {
+                  "kv": 0.9948938457403924,
+                  "run": 22,
+                  "wait": 6,
+                  "capacity": 5,
+                  "deferred": 1
+                },
+                "count": 2
+              },
+              {
+                "when": 124.953,
+                "before": {
+                  "kv": 0.9831138582818238,
+                  "run": 24,
+                  "wait": 5,
+                  "capacity": 5,
+                  "deferred": 0
+                },
+                "count": 1
+              },
+              {
+                "when": 212.953,
+                "before": {
+                  "kv": 0.9711547075159007,
+                  "run": 21,
+                  "wait": 4,
+                  "capacity": 4,
+                  "deferred": 0
+                },
+                "count": 2
+              },
+              {
+                "when": 450.953,
+                "before": {
+                  "kv": 0.995610498969811,
+                  "run": 18,
+                  "wait": 8,
+                  "capacity": 8,
+                  "deferred": 0
+                },
+                "count": 1
+              },
+              {
+                "when": 588.953,
+                "before": {
+                  "kv": 0.935053301083938,
+                  "run": 16,
+                  "wait": 9,
+                  "capacity": 9,
+                  "deferred": 0
+                },
+                "count": 1
+              },
+              {
+                "when": 610.953,
+                "before": {
+                  "kv": 0.9905939263638807,
+                  "run": 13,
+                  "wait": 12,
+                  "capacity": 10,
+                  "deferred": 2
+                },
+                "count": 3
+              },
+              {
+                "when": 900.953,
+                "before": {
+                  "kv": 0.9646152467974559,
+                  "run": 13,
+                  "wait": 5,
+                  "capacity": 3,
+                  "deferred": 2
+                },
+                "count": 2
+              }
+            ],
+            "intervals": [
+              {
+                "seconds_from_start": 0,
+                "coverage": 150,
+                "mean_busy": 20.407,
+                "mean_queued": 10.687,
+                "waiting_sum": 1603,
+                "deferred_sum": 65,
+                "over": 20,
+                "generated": 140851
+              },
+              {
+                "seconds_from_start": 300,
+                "coverage": 150,
+                "mean_busy": 16.487,
+                "mean_queued": 7.58,
+                "waiting_sum": 1137,
+                "deferred_sum": 72,
+                "over": 0,
+                "generated": 198970
+              },
+              {
+                "seconds_from_start": 600,
+                "coverage": 150,
+                "mean_busy": 13.727,
+                "mean_queued": 8.587,
+                "waiting_sum": 1288,
+                "deferred_sum": 65,
+                "over": 1,
+                "generated": 187445
+              },
+              {
+                "seconds_from_start": 900,
+                "coverage": 150,
+                "mean_busy": 12.607,
+                "mean_queued": 5.687,
+                "waiting_sum": 853,
+                "deferred_sum": 63,
+                "over": 0,
+                "generated": 174148
+              }
+            ],
+            "waiting_by_reason": {
+              "capacity": 4616,
+              "deferred": 265
+            },
+            "waiting_reason_distinct": true
+          },
+          "pair": {
+            "coverage": 600,
+            "max_gap_s": 2.000154804904014,
+            "mean_metric_ms": 1.7368833333333336,
+            "run": {
+              "avg": 31.6967,
+              "maximum": 60
+            },
+            "wait": {
+              "avg": 16.2983,
+              "maximum": 106
+            },
+            "deferred": {
+              "avg": 0.8117,
+              "maximum": 5
+            },
+            "capacity": {
+              "avg": 15.4867,
+              "maximum": 106
+            },
+            "waiting_to_start": {
+              "avg": 1.71,
+              "maximum": 3
+            },
+            "in_progress": {
+              "avg": 0.7917,
+              "maximum": 5
+            },
+            "completed_waiting": {
+              "avg": 0.02,
+              "maximum": 1
+            },
+            "kv": {
+              "avg": 0.9509,
+              "maximum": 0.9999552091731614
+            },
+            "w_gt_r_pct": 4.5,
+            "waiting_area": 9779,
+            "unclassified_area": -1026,
+            "stage_area": [
+              475,
+              1026,
+              12,
+              9292
+            ],
+            "longest_more_waiting_s": 40,
+            "longest_fetched_without_output_s": 0,
+            "longest_all_waiting_no_output_s": 0,
+            "max_metric_flat_wait_s": 0,
+            "average_seconds": {
+              "queue": null,
+              "ttft": null,
+              "prefill": null,
+              "load_ok_time_seconds": 0.3573
+            },
+            "increments": {
+              "out": 1425671,
+              "prompt": 143188672,
+              "stop": 0,
+              "abort": 0,
+              "error": 0,
+              "preempt": 21,
+              "local_compute": 10686144,
+              "local_cache_hit": 193152,
+              "external_kv_transfer": 132309376,
+              "load_ok_bytes_total": 4012680469248,
+              "load_ok_total": 6864,
+              "load_partial_failure_total": 0,
+              "load_partial_failure_failed_keys_total": 0
+            },
+            "over_count": 27,
+            "n_wait_zero_running": 0,
+            "n_empty": 0,
+            "waiting_by_reason": {
+              "capacity": 9292,
+              "deferred": 487
+            },
+            "waiting_reason_distinct": true
+          }
+        },
+        "baseline_log": {},
+        "patched_log": {
+          "A": {
+            "samples": 114,
+            "r_avg": 16.04,
+            "w_avg": 8.07,
+            "r_max": 30,
+            "w_max": 32,
+            "w_gt_r_pct": 12.3,
+            "r0_wait_pct": 0,
+            "cmax": 0,
+            "cw": 0,
+            "waiting": 920,
+            "reading": 38,
+            "scheduled": 94,
+            "kvmax": 100,
+            "served": 862,
+            "queue_excl_kv": 882,
+            "idle_flat": 0
+          },
+          "B": {
+            "samples": 113,
+            "r_avg": 15.59,
+            "w_avg": 8.31,
+            "r_max": 25,
+            "w_max": 36,
+            "w_gt_r_pct": 4.4,
+            "r0_wait_pct": 0,
+            "cmax": 1,
+            "cw": 1,
+            "waiting": 939,
+            "reading": 55,
+            "scheduled": 100,
+            "kvmax": 100,
+            "served": 915,
+            "queue_excl_kv": 883,
+            "idle_flat": 0
+          },
+          "pair": {
+            "samples": 113,
+            "r_avg": 31.65,
+            "w_avg": 16.39,
+            "r_max": 51,
+            "w_max": 68,
+            "w_gt_r_pct": 5.3,
+            "r0_wait_pct": 0,
+            "cmax": 1,
+            "cw": 1,
+            "waiting": 1852,
+            "reading": 92,
+            "scheduled": 193,
+            "kvmax": 100,
+            "served": 1776,
+            "queue_excl_kv": 1759,
+            "idle_flat": 0
+          },
+          "seconds": [
+            1798676081.732,
+            1798677281.732,
+            1798677386.165
+          ]
+        },
+        "flags": [],
+        "service_time": {
+          "A": {
+            "queue": {
+              "seconds": 9710.487717450596,
+              "count": 909,
+              "mean_s": 10.682604749670624
+            },
+            "ttft": {
+              "seconds": 10144.87899518013,
+              "count": 912,
+              "mean_s": 11.123770828048388
+            },
+            "prefill": {
+              "seconds": 364.98991762055084,
+              "count": 909,
+              "mean_s": 0.4015290622888348
+            }
+          },
+          "B": {
+            "queue": {
+              "seconds": 9638.423028416466,
+              "count": 1000,
+              "mean_s": 9.638423028416465
+            },
+            "ttft": {
+              "seconds": 10141.510268211365,
+              "count": 1000,
+              "mean_s": 10.141510268211364
+            },
+            "prefill": {
+              "seconds": 370.8838743069209,
+              "count": 1000,
+              "mean_s": 0.37088387430692094
+            }
+          },
+          "pair": {
+            "queue": {
+              "seconds": 19348.910745867062,
+              "count": 1909,
+              "mean_s": 10.135626372900504
+            },
+            "ttft": {
+              "seconds": 20286.389263391495,
+              "count": 1912,
+              "mean_s": 10.610036225623167
+            },
+            "prefill": {
+              "seconds": 735.8737919274718,
+              "count": 1909,
+              "mean_s": 0.38547605653612976
+            }
+          }
+        }
+      },
+      "hashes": {
+        "task.json": "9e60df38b3a87d210a85c3edca3978064ee184c355f7b6fd09c530d01d44d970",
+        "scheduler.json": "48f614e3f379a68aa48a52dd64a58933c6007d06331e28c50ebca19db16b71eb",
+        "comparison.json": "4d8a82fde39e0a6ad0adb74122f0d74b8b7e1c39a4b87a6eee544fec4eda6264",
+        "engine-states.jsonl": "eb30598d540b3f3b2debd4694a93b030f595b72f144ea67a4d82ba1ec1f885be",
+        "requests.jsonl": "a6af2fa3fd25549b5b5e139b96921498b49a8170213cc54212cfb7d9cc26ad4c",
+        "events.jsonl": "8df55ba5a9d0c2e59bda3561d28e756b66aa18f0726333f4056516bb3f4d22b5"
+      }
+    },
+    {
+      "id": "agentx-73",
+      "gate": true,
+      "workload": {
+        "seed": 20261128,
+        "duration_seconds": 1200,
+        "concurrency": 73,
+        "max_http_inflight": 2048,
+        "request_timeout_seconds": 3600,
+        "physical_evidence_pending": true,
+        "measurement_verified": false,
+        "recount_ttft_s": 9.613830526905295,
+        "recount_tpot_ms": 39.8055879405394,
+        "window_output": 1394346,
+        "dispatch_hash": "bc00710e990f68a1a1d270f20cf3cf1483927f0f1cfc14f0823c7612f6da3e70",
+        "drain_hash": "79f1fbcd1ff318d0379ff40874f859bc23708d12e188231263194210297cbba6",
+        "request_receipts": 1938,
+        "graph_pool_size": 215,
+        "drain_s": 94.97785830497742,
+        "cold_snapshot_sha256": "debc5522e0b205edbd759ba7e0e4170eae54d4049ac0a62cba0a1805923fff73",
+        "all_asset_sha256": {
+          "source_manifest": "5efe3739810ef2cc0f1e8db2fa16ed0f10ac08bb34e3643ee9ea867fc4cf0962",
+          "graph_manifest": "3bcc3c752042ec9a2d12fb3648d05440f5fd17ec669f574acb6d8931745cf157",
+          "graph_audit": "85187e0d417fa1bd6e085f8b70038abfc71ebce66caae775303d05f7d53c44f8",
+          "token_pool": "ace05524ac883e2aa6e2253ffdfd73424bf169554537f4f0d776d6c050be2999",
+          "target_recipe": "8f5c10f8b1780be70ad4791fe2071f34ff6e10718ed23ddf906a69f7a268d678",
+          "target_tokenizer": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d"
+        }
+      },
+      "prior": {},
+      "observed": {
+        "concurrency": 73,
+        "window_seconds": 1200,
+        "posted_requests": 1938,
+        "valid_requests": 1938,
+        "window_completed_requests": 1908,
+        "late_completed_requests": 30,
+        "failures": {},
+        "mean_ttft_seconds": 9.613830526905295,
+        "mean_tpot_ms": 39.8055879405394,
+        "total_tpgs": 14945.797708333334,
+        "output_tpgs": 145.244375,
+        "output_tokens_per_second": 1161.955,
+        "cache_hit_ratio": 0.9260823611755102,
+        "success_rate": 1,
+        "tpot_samples": 1938,
+        "output_lt2_excluded": 0,
+        "technical_failures": {},
+        "raw_evidence_valid": true,
+        "latency_slo_pass": true
+      },
+      "queue": {
+        "point": "agentx-73",
+        "origin_monotonic": 2579091.136074691,
+        "deadline_monotonic": 2580291.136074691,
+        "window_start": 1798677432.8967333,
+        "deadline": 1798678632.896734,
+        "drained": 1798678727.8745923,
+        "midpoint_samples": 600,
+        "failed_pair_samples": 0,
+        "sample_2s": {
+          "A": {
+            "coverage": 600,
+            "max_gap_s": 2.0019762911833823,
+            "mean_metric_ms": 1.52505,
+            "run": {
+              "avg": 16.05,
+              "maximum": 27
+            },
+            "wait": {
+              "avg": 7.0867,
+              "maximum": 53
+            },
+            "deferred": {
+              "avg": 0.3967,
+              "maximum": 6
+            },
+            "capacity": {
+              "avg": 6.69,
+              "maximum": 53
+            },
+            "waiting_to_start": {
+              "avg": 0.82,
+              "maximum": 1
+            },
+            "in_progress": {
+              "avg": 0.3883,
+              "maximum": 6
+            },
+            "completed_waiting": {
+              "avg": 0.0083,
+              "maximum": 1
+            },
+            "kv": {
+              "avg": 0.9359,
+              "maximum": 0.9999552091731614
+            },
+            "w_gt_r_pct": 4.33,
+            "waiting_area": 4252,
+            "unclassified_area": -492,
+            "stage_area": [
+              233,
+              492,
+              5,
+              4014
+            ],
+            "longest_more_waiting_s": 34,
+            "longest_fetched_without_output_s": 0,
+            "longest_all_waiting_no_output_s": 0,
+            "max_metric_flat_wait_s": 0,
+            "average_seconds": {
+              "queue": null,
+              "ttft": null,
+              "prefill": null,
+              "load_ok_time_seconds": 0.3579
+            },
+            "increments": {
+              "out": 730131,
+              "prompt": 72987776,
+              "stop": 0,
+              "abort": 0,
+              "error": 0,
+              "preempt": 5,
+              "local_compute": 5316416,
+              "local_cache_hit": 86592,
+              "external_kv_transfer": 67584768,
+              "load_ok_bytes_total": 2049512712192,
+              "load_ok_total": 3552,
+              "load_partial_failure_total": 0,
+              "load_partial_failure_failed_keys_total": 0
+            },
+            "over_count": 26,
+            "n_wait_zero_running": 0,
+            "n_empty": 0,
+            "peak_interval": {
+              "instant0": 2.512,
+              "instant1": 36.513,
+              "coverage": 18,
+              "avg": {
+                "run": 15.5556,
+                "wait": 30,
+                "capacity": 30,
+                "deferred": 0,
+                "in_progress": 0,
+                "kv": 0.3289
+              },
+              "delta": {
+                "load_ok_bytes_total": 0,
+                "load_ok_total": 0,
+                "local_compute": 817344,
+                "external_kv_transfer": 0,
+                "out": 1454,
+                "preempt": 0,
+                "abort": 0,
+                "error": 0
+              }
+            },
+            "preemption_events": [
+              {
+                "when": 108.512,
+                "before": {
+                  "kv": 0.9877721042730448,
+                  "run": 26,
+                  "wait": 5,
+                  "capacity": 4,
+                  "deferred": 1
+                },
+                "count": 1
+              },
+              {
+                "when": 384.512,
+                "before": {
+                  "kv": 0.9998208366926453,
+                  "run": 18,
+                  "wait": 6,
+                  "capacity": 6,
+                  "deferred": 0
+                },
+                "count": 1
+              },
+              {
+                "when": 426.513,
+                "before": {
+                  "kv": 0.9082683866344172,
+                  "run": 14,
+                  "wait": 7,
+                  "capacity": 7,
+                  "deferred": 0
+                },
+                "count": 1
+              },
+              {
+                "when": 452.512,
+                "before": {
+                  "kv": 0.9999552091731614,
+                  "run": 18,
+                  "wait": 8,
+                  "capacity": 8,
+                  "deferred": 0
+                },
+                "count": 1
+              },
+              {
+                "when": 618.512,
+                "before": {
+                  "kv": 0.999596882558452,
+                  "run": 14,
+                  "wait": 10,
+                  "capacity": 10,
+                  "deferred": 0
+                },
+                "count": 1
+              }
+            ],
+            "intervals": [
+              {
+                "seconds_from_start": 0,
+                "coverage": 150,
+                "mean_busy": 21.733,
+                "mean_queued": 9.013,
+                "waiting_sum": 1352,
+                "deferred_sum": 57,
+                "over": 18,
+                "generated": 150611
+              },
+              {
+                "seconds_from_start": 300,
+                "coverage": 150,
+                "mean_busy": 16.593,
+                "mean_queued": 7.107,
+                "waiting_sum": 1066,
+                "deferred_sum": 67,
+                "over": 7,
+                "generated": 204961
+              },
+              {
+                "seconds_from_start": 600,
+                "coverage": 150,
+                "mean_busy": 12.9,
+                "mean_queued": 9.053,
+                "waiting_sum": 1358,
+                "deferred_sum": 48,
+                "over": 1,
+                "generated": 190954
+              },
+              {
+                "seconds_from_start": 900,
+                "coverage": 150,
+                "mean_busy": 12.973,
+                "mean_queued": 3.173,
+                "waiting_sum": 476,
+                "deferred_sum": 66,
+                "over": 0,
+                "generated": 179528
+              }
+            ],
+            "waiting_by_reason": {
+              "capacity": 4014,
+              "deferred": 238
+            },
+            "waiting_reason_distinct": true
+          },
+          "B": {
+            "coverage": 600,
+            "max_gap_s": 2.002075192052871,
+            "mean_metric_ms": 1.4246333333333332,
+            "run": {
+              "avg": 15.3533,
+              "maximum": 29
+            },
+            "wait": {
+              "avg": 7.7933,
+              "maximum": 51
+            },
+            "deferred": {
+              "avg": 0.4233,
+              "maximum": 5
+            },
+            "capacity": {
+              "avg": 7.37,
+              "maximum": 51
+            },
+            "waiting_to_start": {
+              "avg": 0.8283,
+              "maximum": 1
+            },
+            "in_progress": {
+              "avg": 0.4217,
+              "maximum": 5
+            },
+            "completed_waiting": {
+              "avg": 0.0017,
+              "maximum": 1
+            },
+            "kv": {
+              "avg": 0.9341,
+              "maximum": 0.999596882558452
+            },
+            "w_gt_r_pct": 5.67,
+            "waiting_area": 4676,
+            "unclassified_area": -497,
+            "stage_area": [
+              253,
+              497,
+              1,
+              4422
+            ],
+            "longest_more_waiting_s": 38,
+            "longest_fetched_without_output_s": 0,
+            "longest_all_waiting_no_output_s": 0,
+            "max_metric_flat_wait_s": 0,
+            "average_seconds": {
+              "queue": null,
+              "ttft": null,
+              "prefill": null,
+              "load_ok_time_seconds": 0.3823
+            },
+            "increments": {
+              "out": 698159,
+              "prompt": 71501824,
+              "stop": 0,
+              "abort": 0,
+              "error": 0,
+              "preempt": 7,
+              "local_compute": 5385216,
+              "local_cache_hit": 0,
+              "external_kv_transfer": 66116608,
+              "load_ok_bytes_total": 2007399006976,
+              "load_ok_total": 3308,
+              "load_partial_failure_total": 0,
+              "load_partial_failure_failed_keys_total": 0
+            },
+            "over_count": 34,
+            "n_wait_zero_running": 0,
+            "n_empty": 0,
+            "peak_interval": {
+              "instant0": 2.512,
+              "instant1": 40.513,
+              "coverage": 20,
+              "avg": {
+                "run": 14.95,
+                "wait": 30.4,
+                "capacity": 30.4,
+                "deferred": 0,
+                "in_progress": 0,
+                "kv": 0.3604
+              },
+              "delta": {
+                "load_ok_bytes_total": 0,
+                "load_ok_total": 0,
+                "local_compute": 922432,
+                "external_kv_transfer": 0,
+                "out": 1546,
+                "preempt": 0,
+                "abort": 0,
+                "error": 0
+              }
+            },
+            "preemption_events": [
+              {
+                "when": 186.513,
+                "before": {
+                  "kv": 0.972453641494222,
+                  "run": 19,
+                  "wait": 2,
+                  "capacity": 1,
+                  "deferred": 1
+                },
+                "count": 1
+              },
+              {
+                "when": 218.512,
+                "before": {
+                  "kv": 0.949162411538117,
+                  "run": 15,
+                  "wait": 10,
+                  "capacity": 8,
+                  "deferred": 2
+                },
+                "count": 1
+              },
+              {
+                "when": 556.512,
+                "before": {
+                  "kv": 0.9790378930395055,
+                  "run": 13,
+                  "wait": 10,
+                  "capacity": 9,
+                  "deferred": 1
+                },
+                "count": 1
+              },
+              {
+                "when": 844.513,
+                "before": {
+                  "kv": 0.9578070411179791,
+                  "run": 10,
+                  "wait": 10,
+                  "capacity": 9,
+                  "deferred": 1
+                },
+                "count": 1
+              },
+              {
+                "when": 1038.512,
+                "before": {
+                  "kv": 0.9735286213383499,
+                  "run": 14,
+                  "wait": 2,
+                  "capacity": 0,
+                  "deferred": 2
+                },
+                "count": 2
+              },
+              {
+                "when": 1060.513,
+                "before": {
+                  "kv": 0.9755442085460898,
+                  "run": 14,
+                  "wait": 1,
+                  "capacity": 0,
+                  "deferred": 1
+                },
+                "count": 1
+              }
+            ],
+            "intervals": [
+              {
+                "seconds_from_start": 0,
+                "coverage": 150,
+                "mean_busy": 20.193,
+                "mean_queued": 10.633,
+                "waiting_sum": 1595,
+                "deferred_sum": 57,
+                "over": 20,
+                "generated": 146287
+              },
+              {
+                "seconds_from_start": 300,
+                "coverage": 150,
+                "mean_busy": 16.387,
+                "mean_queued": 7.26,
+                "waiting_sum": 1089,
+                "deferred_sum": 74,
+                "over": 0,
+                "generated": 201915
+              },
+              {
+                "seconds_from_start": 600,
+                "coverage": 150,
+                "mean_busy": 12.453,
+                "mean_queued": 9.407,
+                "waiting_sum": 1411,
+                "deferred_sum": 67,
+                "over": 14,
+                "generated": 175217
+              },
+              {
+                "seconds_from_start": 900,
+                "coverage": 150,
+                "mean_busy": 12.38,
+                "mean_queued": 3.873,
+                "waiting_sum": 581,
+                "deferred_sum": 56,
+                "over": 0,
+                "generated": 170404
+              }
+            ],
+            "waiting_by_reason": {
+              "capacity": 4422,
+              "deferred": 254
+            },
+            "waiting_reason_distinct": true
+          },
+          "pair": {
+            "coverage": 600,
+            "max_gap_s": 2.0003894888795912,
+            "mean_metric_ms": 1.7402166666666665,
+            "run": {
+              "avg": 31.4033,
+              "maximum": 53
+            },
+            "wait": {
+              "avg": 14.88,
+              "maximum": 104
+            },
+            "deferred": {
+              "avg": 0.82,
+              "maximum": 7
+            },
+            "capacity": {
+              "avg": 14.06,
+              "maximum": 104
+            },
+            "waiting_to_start": {
+              "avg": 1.6483,
+              "maximum": 2
+            },
+            "in_progress": {
+              "avg": 0.81,
+              "maximum": 7
+            },
+            "completed_waiting": {
+              "avg": 0.01,
+              "maximum": 1
+            },
+            "kv": {
+              "avg": 0.9499,
+              "maximum": 0.9999552091731614
+            },
+            "w_gt_r_pct": 3.33,
+            "waiting_area": 8928,
+            "unclassified_area": -989,
+            "stage_area": [
+              486,
+              989,
+              6,
+              8436
+            ],
+            "longest_more_waiting_s": 36,
+            "longest_fetched_without_output_s": 0,
+            "longest_all_waiting_no_output_s": 0,
+            "max_metric_flat_wait_s": 0,
+            "average_seconds": {
+              "queue": null,
+              "ttft": null,
+              "prefill": null,
+              "load_ok_time_seconds": 0.3696
+            },
+            "increments": {
+              "out": 1428290,
+              "prompt": 144489600,
+              "stop": 0,
+              "abort": 0,
+              "error": 0,
+              "preempt": 12,
+              "local_compute": 10701632,
+              "local_cache_hit": 86592,
+              "external_kv_transfer": 133701376,
+              "load_ok_bytes_total": 4056911719168,
+              "load_ok_total": 6860,
+              "load_partial_failure_total": 0,
+              "load_partial_failure_failed_keys_total": 0
+            },
+            "over_count": 20,
+            "n_wait_zero_running": 0,
+            "n_empty": 0,
+            "waiting_by_reason": {
+              "capacity": 8436,
+              "deferred": 492
+            },
+            "waiting_reason_distinct": true
+          }
+        },
+        "baseline_log": {},
+        "patched_log": {
+          "A": {
+            "samples": 115,
+            "r_avg": 15.82,
+            "w_avg": 7.04,
+            "r_max": 27,
+            "w_max": 42,
+            "w_gt_r_pct": 5.2,
+            "r0_wait_pct": 0,
+            "cmax": 0,
+            "cw": 0,
+            "waiting": 810,
+            "reading": 54,
+            "scheduled": 95,
+            "kvmax": 99.9,
+            "served": 935,
+            "queue_excl_kv": 756,
+            "idle_flat": 0
+          },
+          "B": {
+            "samples": 114,
+            "r_avg": 15.41,
+            "w_avg": 7.68,
+            "r_max": 26,
+            "w_max": 32,
+            "w_gt_r_pct": 6.1,
+            "r0_wait_pct": 0,
+            "cmax": 0,
+            "cw": 0,
+            "waiting": 876,
+            "reading": 55,
+            "scheduled": 95,
+            "kvmax": 99.8,
+            "served": 874,
+            "queue_excl_kv": 821,
+            "idle_flat": 0
+          },
+          "pair": {
+            "samples": 115,
+            "r_avg": 31.09,
+            "w_avg": 14.69,
+            "r_max": 50,
+            "w_max": 59,
+            "w_gt_r_pct": 3.5,
+            "r0_wait_pct": 0,
+            "cmax": 0,
+            "cw": 0,
+            "waiting": 1689,
+            "reading": 114,
+            "scheduled": 190,
+            "kvmax": 99.9,
+            "served": 1813,
+            "queue_excl_kv": 1575,
+            "idle_flat": 0
+          },
+          "seconds": [
+            1798677432.897,
+            1798678632.897,
+            1798678727.875
+          ]
+        },
+        "flags": [],
+        "service_time": {
+          "A": {
+            "queue": {
+              "seconds": 8448.477750595193,
+              "count": 985,
+              "mean_s": 8.577134772177862
+            },
+            "ttft": {
+              "seconds": 8847.566586256027,
+              "count": 992,
+              "mean_s": 8.918917929693576
+            },
+            "prefill": {
+              "seconds": 363.22064879722893,
+              "count": 985,
+              "mean_s": 0.36875192771292276
+            }
+          },
+          "B": {
+            "queue": {
+              "seconds": 9297.620551434811,
+              "count": 922,
+              "mean_s": 10.084187149061618
+            },
+            "ttft": {
+              "seconds": 9723.111562728882,
+              "count": 929,
+              "mean_s": 10.466212661710314
+            },
+            "prefill": {
+              "seconds": 370.85943632526323,
+              "count": 922,
+              "mean_s": 0.40223366195798615
+            }
+          },
+          "pair": {
+            "queue": {
+              "seconds": 17746.098302030005,
+              "count": 1907,
+              "mean_s": 9.30576733195071
+            },
+            "ttft": {
+              "seconds": 18570.67814898491,
+              "count": 1921,
+              "mean_s": 9.667193206134778
+            },
+            "prefill": {
+              "seconds": 734.0800851224922,
+              "count": 1907,
+              "mean_s": 0.3849397404942277
+            }
+          }
+        }
+      },
+      "hashes": {
+        "task.json": "6cff5cbc57a9937dd152c09d98b6b96118f81a9148a36ff04fa8e3a75558e1b6",
+        "scheduler.json": "c96058ed334a8e9febb36e13721f09807a5f499a988c37656bea60456b906c0a",
+        "comparison.json": "072c58f96f19a0e111a63e5037818855fe079445963445f36970f1f3fee0b333",
+        "engine-states.jsonl": "4206c90d492a46e1b50b6afb274f27977b9f73617406eeac74a5792b8bbf0d43",
+        "requests.jsonl": "c38550b58fe6ec38bd539865cc3ad1275d2c8cccd17cd0c0612ac1cc16899727",
+        "events.jsonl": "925813923082784a08db6e73cce35513ea0d837acc68ff3ca52eac12d56c1736"
+      }
     }
   ]
 }

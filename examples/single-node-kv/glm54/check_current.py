@@ -135,6 +135,26 @@ def main():
             order.append(f"agentx-{cap}")
             if points.get(f"agentx-{cap}") is False:
                 break
+        if points.get("agentx-76") is False and points.get("agentx-72"):
+            lower, upper = 72, 76
+            reference = next(r["workload"] for r in rows if r["id"] == "agentx-72")
+            assets = ("seed", "duration_seconds", "graph_pool_size", "all_asset_sha256",
+                      "max_http_inflight", "request_timeout_seconds")
+            for item in rows:
+                if item["id"].startswith("agentx-"):
+                    require(all(item["workload"][a] == reference[a] for a in assets), "changed task pool or settings")
+            while upper - lower > 1:
+                mid = (lower + upper) // 2
+                name = f"agentx-{mid}"
+                order.append(name)
+                if name not in points:
+                    break
+                if points[name]:
+                    lower = mid
+                else:
+                    upper = mid
+            if upper == lower + 1:
+                print(f"AgentX last pass {lower}, first over {upper}")
     require(list(points) == order[:len(rows)], "unexpected replay order")
     require(all(not r["queue"]["flags"] for r in rows[:-1]), "unreviewed queue alarm before advancing")
 

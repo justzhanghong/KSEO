@@ -67,3 +67,4 @@ fixed、matrix、agentx、stability 四份历史文件来自调度修复前。�
 - [正式 3 小时 140 路会话回放](stability-sharded.md) 计入排空后的全部请求，按成功率与服务健康验收，压力时延单列为观测值。
 - [AgentX 多轮上界与一小时复核](agentx-boundary.md) 以 20 分钟单档派发定位档间区间，另做 3,600 秒多轮连续回放。
 - [均值并发遍历与引擎计数](speed-walk.md) 243 点已闭合，基础 147 点与补充的 96 点独立保留。用 python3 -B check_slo.py 在无服务环境下复核。
+- [AgentX 整数二分](agentx-integer.md) 同一组合固定冷缓存，74 路平均首字超过 10 秒，73 路通过，两侧没有未审计的调度告警。
