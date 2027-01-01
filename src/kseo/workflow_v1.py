@@ -148,8 +148,7 @@ def policy(workload, gpu_count, minimum, generation):
     from .generation import validate_generation
     validate_generation(generation)
     require(generation.get("thinking") in ("no_think", "think")
-            and finite(generation.get("temperature"), "temperature") == 0
-            and generation.get("output_limit") == "context_remaining", "GSM8K 需冻结思考模式、零温度和剩余上下文")
+            and finite(generation.get("temperature"), "temperature") == 0, "GSM8K 需冻结思考模式和零温度")
     require(generation.get("retry_policy") == "none", "Workflow v1 每题仅允许一次生成")
     require(finite(generation.get("top_p", 1), "top_p") == 1, "GSM8K 需要 top_p=1")
     plan = read_json(workload)
@@ -157,6 +156,7 @@ def policy(workload, gpu_count, minimum, generation):
     if "fixed_concurrency" in plan:
         require(type(generation.get("seed")) is int, "冻结种子缺失")
         return public_eval.contract(workload, minimum, generation)
+    require(generation.get("output_limit") == "context_remaining", "合成演示保留原样例预算")
     require(finite(minimum, "演示最低准确率") == 0.93, "仅合成演示保留原样例门槛")
     positive_int(gpu_count, "AgentX 计量卡数")
     return {
@@ -311,5 +311,7 @@ def prepare(args):
         require(context and thinking, "实测必须指定 --context-limit 与 --thinking")
     generation = dict(thinking=thinking, context_limit=context, output_limit="context_remaining",
                       retry_policy="none", temperature=0, top_p=1, seed=20261020)
+    if not args.demo:
+        generation.update(output_limit="fixed", first_max_output_tokens=32768)
     config = make_task(base, path, threshold, generation, synthetic=args.demo)
     write_json(args.out, validate(config))

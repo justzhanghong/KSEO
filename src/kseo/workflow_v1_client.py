@@ -118,13 +118,23 @@ def evaluate_math(model, generation, *, workers=48):
             params = dict(model=model, messages=[dict(role="user", content=prompt)], stream=False,
                           temperature=generation["temperature"], top_p=1, seed=generation.get("seed", 20261020),
                           chat_template_kwargs={"enable_thinking": generation["thinking"] == "think"})
+            cap = None
+            if generation["output_limit"] == "fixed":
+                cap = positive_int(generation["first_max_output_tokens"], "GSM8K 输出上限")
+                require(cap == 32768 and generation["retry_policy"] == "none", "GSM8K 只允许 32K 首答")
+                params["max_tokens"] = cap
             with call(params, 1800) as response:
                 content = json.load(response)
             choice, = content["choices"]
             require(positive_int(content["usage"]["prompt_tokens"], "GSM8K 输入长度")
                     + positive_int(content["usage"]["completion_tokens"], "GSM8K 输出长度")
                     <= generation["context_limit"], "GSM8K 上下文越界")
-            require(choice["finish_reason"] == "stop", "GSM8K 缺失有效自然终止")
+            used = content["usage"]["completion_tokens"]
+            if cap is not None:
+                require(used <= cap, "GSM8K 超过输出上限")
+            require(choice["finish_reason"] == "stop" or
+                    (choice["finish_reason"] == "length" and cap is not None and used == cap
+                     and choice.get("stop_reason") is None), "GSM8K 异常截断")
             text = choice["message"]["content"]
             require(isinstance(text, str), "GSM8K 返回内容无效")
             return dict(row, status="completed", final_content=text)

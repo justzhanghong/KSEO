@@ -39,6 +39,9 @@ def contract(path, minimum, generation):
             and generation.get("context_limit") == 131072, "必须冻结非 Thinking 128K")
     require(isinstance(frozen.get("run_id"), str) and frozen["run_id"].strip()
             and finite(frozen.get("baseline_tpgs"), "T0") > 0, "冻结起点缺失")
+    require(generation.get("output_limit") == "fixed"
+            and positive_int(generation.get("first_max_output_tokens"), "GSM8K 输出上限") == 32768
+            and generation.get("retry_policy") == "none", "GSM8K 每题只取首答，最多生成 32,768 个词元")
     return {
         "agentx": dict(window_ms=WINDOW_MS, gpu_count=4, fixed_concurrency=concurrency,
                        contract_sha256=sha(frozen.get("contract_sha256")),

@@ -19,7 +19,8 @@ class PublicTests(unittest.TestCase):
                            vllm_correct=1253, vllm_raw_sha256="a"*64)
         path = self.root / "frozen.json"
         write_json(path, self.frozen)
-        self.spec = adapter.contract(path, None, dict(thinking="no_think", context_limit=131072))
+        self.spec = adapter.contract(path, None, dict(thinking="no_think", context_limit=131072,
+                                                    output_limit="fixed", first_max_output_tokens=32768, retry_policy="none"))
         self.identity = {"phase": "candidate", "trial_id": "mock"}
         self.common = dict(run_id="local", raw_sha256="a"*64, service_sha256="b"*64,
                            contract_sha256="1"*64)
@@ -186,7 +187,8 @@ class PublicTests(unittest.TestCase):
         for changes in (dict(fixed_concurrency=True), dict(search=True), dict(max_inflight=49)):
             write_json(path, dict(self.frozen, **changes))
             with self.assertRaises(KSEOError):
-                adapter.contract(path, None, dict(thinking="no_think", context_limit=131072))
+                adapter.contract(path, None, dict(thinking="no_think", context_limit=131072,
+                                                    output_limit="fixed", first_max_output_tokens=32768, retry_policy="none"))
 
     def test_clock_recovery_cleanup(self):
         runner = Runner(self.root)
@@ -227,7 +229,8 @@ class PublicTests(unittest.TestCase):
 
     def test_vllm_integer_reference(self):
         path = self.root / "frozen.json"
-        gen = dict(thinking="no_think", context_limit=131072)
+        gen = dict(thinking="no_think", context_limit=131072,
+                                                    output_limit="fixed", first_max_output_tokens=32768, retry_policy="none")
         for bad in [1189, True, None, 1255.0, 1320]:
             write_json(path, dict(self.frozen, vllm_correct=bad))
             with self.assertRaises(KSEOError):

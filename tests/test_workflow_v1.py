@@ -62,14 +62,17 @@ class WorkflowTests(unittest.TestCase):
         write_json(self.workload, dict(fixed_concurrency=7, contract_sha256="1"*64, endpoint_sha256="2"*64,
                                        run_id="S0", baseline_tpgs=1, manifest_sha256="0"*64,
                                        vllm_correct=1255, vllm_raw_sha256="a"*64))
-        gen = dict(self.spec["gsm8k"]["generation"], context_limit=131072, thinking="no_think")
+        gen = dict(self.spec["gsm8k"]["generation"], context_limit=131072, thinking="no_think",
+                   output_limit="fixed", first_max_output_tokens=32768)
         live = wf.make_task(base, self.workload, None, gen)
         self.assertEqual(config.validate(live)["validation"]["gsm8k"]["samples"], 1319)
         self.assertEqual(live["optimizer"], base["optimizer"])
         for step in live["steps"][-2:]:
             self.assertEqual(step["timeout_seconds"], 43200)
             self.assertEqual(step["command"], base["public_evaluator"])
-        for change in (dict(thinking="think"), dict(context_limit=65536)):
+        for change in (dict(thinking="think"), dict(context_limit=65536),
+                       dict(first_max_output_tokens=32767), dict(first_max_output_tokens=32769),
+                       dict(output_limit="context_remaining", first_max_output_tokens=None)):
             with self.assertRaises(KSEOError):
                 wf.make_task(base, self.workload, None, dict(gen, **change))
         with self.assertRaises(KSEOError):
@@ -248,6 +251,24 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(samples[0]["final_content"], "#### 7")
         self.assertEqual(hits[-1]["messages"], [dict(role="user", content="mock question")])
         self.assertNotIn("max_tokens", hits[-1])
+
+    def test_gsm_output_budget(self):
+        gen = dict(self.spec["gsm8k"]["generation"], context_limit=131072, output_limit="fixed",
+                   first_max_output_tokens=32768, thinking="no_think")
+        for count, reason, content, expected in (
+                (32768, "length", "", "completed"), (32768, "length", "#### 7", "completed"),
+                (32768, "stop", "#### 7", "completed"), (32767, "length", "", "failed"),
+                (32769, "stop", "#### 7", "failed")):
+            reply = dict(choices=[dict(finish_reason=reason, message=dict(content=content))],
+                         usage=dict(prompt_tokens=101, completion_tokens=count))
+            with patch.object(client, "questions", return_value=[("gsm8k-0", "example", 7)]), \
+                    patch.object(client, "call", return_value=io.StringIO(json.dumps(reply))) as request:
+                record, = client.evaluate_math("mock", gen)
+            self.assertEqual(request.call_count, 1)
+            self.assertEqual(request.call_args.args[0]["max_tokens"], 32768)
+            self.assertEqual(record["status"], expected)
+            if expected == "completed":
+                self.assertEqual(record["final_content"], content)
 
     def test_search_and_raw_revalidation(self):
         run = self.root / "run"
