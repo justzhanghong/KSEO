@@ -1,4 +1,10 @@
-# KSEO Workflow v1
+# KSEO-RSI v2.1
+
+本版从 [workflow-v2 的冻结提交](https://github.com/justzhanghong/KSEO/commit/1fc4541c9208d4826165e12feba46da7ad67fc02) 建立。它使用本轮实测反馈修正候选排序，按父服务和验证类型隔离历史。评测端保留每轮更新前、更新后及冻结机制的选案记录。参见[候选设计与复现说明](docs/rsi-v2.1/candidate.md)和[公共任务书](docs/rsi-v2.md)。
+
+选案器在 [tools/rsi_v2_policy.py](tools/rsi_v2_policy.py)，记录和重放入口在 [tools/rsi_v2_traces.py](tools/rsi_v2_traces.py)。下方是共同工程的 CPU 使用说明，验证原有命令行和接口。正式优化需要独立的评测器与新建的空实验目录。
+
+## 共同工程与 Workflow 入口
 
 这是从 [main 的 cbe26f3](https://github.com/justzhanghong/KSEO/commit/cbe26f31d184e5803ebb3e2e1828f5a850b10768) 建立的推理优化基线。每轮用 **AgentX 测速度**，用 **GSM8K 验收精度**。保留 KSEO 的配置搜索、诊断、调度提案、可回退集成、独立回执校验和证据复算。分支的专用入口为 `kseo workflow-v1`。
 
