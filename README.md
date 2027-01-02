@@ -1,4 +1,10 @@
-# KSEO Workflow v1
+# KSEO-RSI v2.2
+
+本版从 [workflow-v2 的冻结提交](https://github.com/justzhanghong/KSEO/commit/1fc4541c9208d4826165e12feba46da7ad67fc02) 建立。选案器根据参数相对父服务的变化方向和幅度，判断哪些历史结果可用于调整预期收益和耗时。每次执行从空历史开始。参见[候选设计与复现说明](docs/rsi-v2.2/candidate.md)和[公共任务书](docs/rsi-v2.md)。
+
+[选案器](tools/rsi_v2_policy.py)与[签收和回放程序](tools/rsi_v2_traces.py)记录规则更新前、更新后和固定初始规则各自的选择。[核查程序](tools/rsi_v2_audit.py)区分实际改选与停止派发。下方的 CPU 示例用于验证共同工程的原有命令和接口。正式优化需要独立评测器和新的空实验目录。
+
+## 共同工程与 Workflow 入口
 
 这是从 [main 的 cbe26f3](https://github.com/justzhanghong/KSEO/commit/cbe26f31d184e5803ebb3e2e1828f5a850b10768) 建立的推理优化基线。每轮用 **AgentX 测速度**，用 **GSM8K 验收精度**。保留 KSEO 的配置搜索、诊断、调度提案、可回退集成、独立回执校验和证据复算。分支的专用入口为 `kseo workflow-v1`。
 
